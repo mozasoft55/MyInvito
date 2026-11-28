@@ -199,7 +199,7 @@ async function uploadPhotoToSupabase(file, prefix = 'photo') {
   }
 
   const supabaseBase = ONBOARDING_CONFIG.supabaseUrl 
-    || (ONBOARDING_CONFIG.onboardingEndpoint ? ONBOARDING_CONFIG.onboardingEndpoint.split('/functions/')[0] : 'https://skpcxbdrmsnwmggjodkz.supabase.co');
+    || (ONBOARDING_CONFIG.onboardingEndpoint ? ONBOARDING_CONFIG.onboardingEndpoint.split('/functions/')[0] : '');
   const bucket = 'wedding-photos';
   const cleanName = `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}.webp`;
   const uploadUrl = `${supabaseBase}/storage/v1/object/${bucket}/${cleanName}`;
@@ -1285,7 +1285,7 @@ function updateReview() {
 async function loadConfiguration() {
   try {
     const supabaseBase = ONBOARDING_CONFIG.supabaseUrl 
-      || (ONBOARDING_CONFIG.onboardingEndpoint ? ONBOARDING_CONFIG.onboardingEndpoint.split('/functions/')[0] : 'https://skpcxbdrmsnwmggjodkz.supabase.co');
+      || (ONBOARDING_CONFIG.onboardingEndpoint ? ONBOARDING_CONFIG.onboardingEndpoint.split('/functions/')[0] : '');
     const rpcConfigUrl = `${supabaseBase}/rest/v1/rpc/get_onboarding_config`;
 
     const response = await fetch(rpcConfigUrl, {
@@ -1549,7 +1549,7 @@ async function validatePromoPreview(packageCode, promoCode, phone) {
 
   try {
     const supabaseBase = ONBOARDING_CONFIG.supabaseUrl 
-      || (ONBOARDING_CONFIG.onboardingEndpoint ? ONBOARDING_CONFIG.onboardingEndpoint.split('/functions/')[0] : 'https://skpcxbdrmsnwmggjodkz.supabase.co');
+      || (ONBOARDING_CONFIG.onboardingEndpoint ? ONBOARDING_CONFIG.onboardingEndpoint.split('/functions/')[0] : '');
     const rpcUrl = `${supabaseBase}/rest/v1/rpc/validate_promo_preview`;
 
     const response = await fetch(rpcUrl, {
@@ -1710,7 +1710,7 @@ form.addEventListener('submit', async event => {
     submitButton.textContent = cashRequestMode ? 'Sending request…' : 'Creating your order…';
 
     const supabaseBase = ONBOARDING_CONFIG.supabaseUrl 
-      || (ONBOARDING_CONFIG.onboardingEndpoint ? ONBOARDING_CONFIG.onboardingEndpoint.split('/functions/')[0] : 'https://skpcxbdrmsnwmggjodkz.supabase.co');
+      || (ONBOARDING_CONFIG.onboardingEndpoint ? ONBOARDING_CONFIG.onboardingEndpoint.split('/functions/')[0] : '');
     const rpcUrl = `${supabaseBase}/rest/v1/rpc/submit_customer_onboarding`;
 
     const response = await fetch(rpcUrl, {
@@ -1925,7 +1925,7 @@ async function checkPaymentStatus({ silent = false } = {}) {
 
   try {
     const supabaseBase = ONBOARDING_CONFIG.supabaseUrl 
-      || (ONBOARDING_CONFIG.dashboardEndpoint ? ONBOARDING_CONFIG.dashboardEndpoint.split('/functions/')[0] : 'https://skpcxbdrmsnwmggjodkz.supabase.co');
+      || (ONBOARDING_CONFIG.dashboardEndpoint ? ONBOARDING_CONFIG.dashboardEndpoint.split('/functions/')[0] : '');
     const rpcUrl = `${supabaseBase}/rest/v1/rpc/manage_customer_dashboard`;
 
     const response = await fetch(rpcUrl, {
@@ -2214,7 +2214,7 @@ function initTrackOrderModal() {
 
       // 2. Query server RPC to verify and retrieve fresh status
       const supabaseBase = ONBOARDING_CONFIG.supabaseUrl 
-        || (ONBOARDING_CONFIG.dashboardEndpoint ? ONBOARDING_CONFIG.dashboardEndpoint.split('/functions/')[0] : 'https://skpcxbdrmsnwmggjodkz.supabase.co');
+        || (ONBOARDING_CONFIG.dashboardEndpoint ? ONBOARDING_CONFIG.dashboardEndpoint.split('/functions/')[0] : '');
       const rpcUrl = `${supabaseBase}/rest/v1/rpc/manage_customer_dashboard`;
 
       let serverVerified = false;

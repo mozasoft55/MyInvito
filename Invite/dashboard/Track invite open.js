@@ -16,7 +16,7 @@ export function trackInviteOpen(code) {
     sessionStorage.setItem(marker, '1');
   } catch (e) { /* storage blocked: still track, just not de-duplicated */ }
 
-  const base = (ONBOARDING_CONFIG.supabaseUrl || 'https://skpcxbdrmsnwmggjodkz.supabase.co').replace(/\/+$/, '');
+  const base = String(ONBOARDING_CONFIG.supabaseUrl || '').replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
   fetch(base + '/rest/v1/rpc/track_invite_open', {
     method: 'POST',
     headers: {

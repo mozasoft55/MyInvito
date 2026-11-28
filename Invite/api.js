@@ -231,7 +231,8 @@ async function supabaseRequest(path, { method = 'GET', body, signal } = {}) {
   }
 
   try {
-    const response = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/${path}`, {
+    const base = String(SUPABASE_CONFIG.url || '').replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
+    const response = await fetch(`${base}/rest/v1/${path}`, {
       method,
       cache: 'no-store',
       signal: controller.signal,

@@ -9,8 +9,8 @@ import { formatINR } from '../onboarding-core.js';
  * - Kill-Switch: activates/deactivates live guest card URLs.
  */
 
-const SUPABASE_URL = ONBOARDING_CONFIG.supabaseUrl
-  || (ONBOARDING_CONFIG.verifyPaymentEndpoint ? ONBOARDING_CONFIG.verifyPaymentEndpoint.split('/functions/')[0] : 'https://skpcxbdrmsnwmggjodkz.supabase.co');
+const SUPABASE_URL = String(ONBOARDING_CONFIG.supabaseUrl || '').replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '')
+  || (ONBOARDING_CONFIG.verifyPaymentEndpoint ? ONBOARDING_CONFIG.verifyPaymentEndpoint.split('/functions/')[0] : '');
 const IDLE_MS = 15 * 60 * 1000;
 const MAX_PASSWORD_TRIES = 5;
 const MAX_CODE_TRIES = 5;

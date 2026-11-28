@@ -282,7 +282,7 @@ function closeDialog(dialog) {
 /* ───────────── network ───────────── */
 
 function supabaseBase() {
-  return (ONBOARDING_CONFIG.supabaseUrl || 'https://skpcxbdrmsnwmggjodkz.supabase.co').replace(/\/+$/, '');
+  return String(ONBOARDING_CONFIG.supabaseUrl || '').replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
 }
 
 async function callRpc(name, body) {
