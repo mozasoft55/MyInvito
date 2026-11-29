@@ -547,4 +547,324 @@ button,input,select{font:inherit}
   margin-top: 16px;
 }
 
+/* ───────── 4-card overview row & invoice modal ───────── */
+.event-date-underline {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: #eeddcc;
+}
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0 14px;
+}
+.overview-card {
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #fffdf9;
+  border: 1px solid #e5dbcd;
+  box-shadow: 0 2px 8px rgba(50, 18, 28, 0.04);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 98px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.overview-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(50, 18, 28, 0.08);
+}
+.overview-label {
+  color: #817374;
+  font: 700 10px Arial, sans-serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.overview-val-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.overview-val-text {
+  color: #4c2030;
+  font: 600 20px/1.2 "Playfair Display", Georgia, serif;
+  overflow-wrap: anywhere;
+}
+.copy-ref-btn {
+  background: none;
+  border: 1px solid #e0d4c3;
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 2px 6px;
+  font-size: 13px;
+  color: #6e1429;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.copy-ref-btn:hover {
+  background: #f5ece0;
+  border-color: #c79b51;
+}
+.overview-sub {
+  font: 500 12.5px Arial, sans-serif;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.badge-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font: 700 12px Arial, sans-serif;
+  white-space: nowrap;
+}
+.badge-confirmed {
+  background: #e4f5ec;
+  color: #1e6d3d;
+  border: 1px solid #c2e6d2;
+}
+.badge-expiry-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font: 600 11px Arial, sans-serif;
+  background: #fdf3dc;
+  color: #8c6014;
+  border: 1px solid #eed6a6;
+}
+.overview-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 4px 6px;
+  border-top: 1px solid #e6dcce;
+  margin-top: 6px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.overview-footer-left {
+  font: 500 15px "Playfair Display", Georgia, serif;
+  color: #3d1b28;
+}
+.paid-status-tag {
+  color: #1e6d3d;
+  font-weight: 600;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+}
+.view-invoice-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--wine);
+  font: 600 13px Arial, sans-serif;
+  text-decoration: underline;
+  padding: 4px 0;
+  transition: color 0.2s;
+}
+.view-invoice-link-btn:hover {
+  color: #9c2435;
+}
+.invoice-page-icon {
+  font-size: 14px;
+}
+
+/* Modal styles */
+.invoice-modal {
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  border: 1.5px solid #6e1429;
+  border-radius: 14px;
+  background: #fffaf1;
+  padding: 0;
+  box-shadow: 0 25px 60px rgba(20, 7, 10, 0.45);
+}
+.invoice-modal::backdrop {
+  background: rgba(26, 8, 14, 0.72);
+  backdrop-filter: blur(4px);
+}
+.invoice-modal-box {
+  padding: 24px 28px;
+  display: grid;
+  gap: 20px;
+}
+.invoice-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e9ded0;
+  padding-bottom: 12px;
+}
+.invoice-modal-title {
+  margin: 0;
+  font: 600 22px "Playfair Display", Georgia, serif;
+  color: #4a1523;
+}
+.invoice-modal-close {
+  background: none;
+  border: 1px solid #decbb4;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #5a2835;
+  transition: all 0.2s;
+}
+.invoice-modal-close:hover {
+  background: #f4e9da;
+  border-color: #6e1429;
+}
+.invoice-modal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 20px;
+  align-items: start;
+}
+.invoice-col-left {
+  background: #fbf6ee;
+  border: 1px solid #eadfcb;
+  border-radius: 10px;
+  padding: 18px 20px;
+  display: grid;
+  gap: 14px;
+}
+.inv-label {
+  font: 700 10.5px Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #84736b;
+  display: block;
+  margin-bottom: 2px;
+}
+.inv-val-prominent {
+  font: 700 20px "Playfair Display", Georgia, serif;
+  color: #441321;
+}
+.inv-val-text {
+  font: 600 15px "Playfair Display", Georgia, serif;
+  color: #34262a;
+}
+.invoice-col-right {
+  display: grid;
+  gap: 10px;
+  padding: 6px 4px;
+}
+.inv-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 500 14px Arial, sans-serif;
+  color: #47353b;
+}
+.inv-line-name {
+  color: #554449;
+}
+.inv-line-amount {
+  font-weight: 600;
+  color: #34262a;
+}
+.text-danger {
+  color: #b52238;
+  font-weight: 600;
+}
+.inv-hr {
+  border: none;
+  border-top: 1px dashed #d8cbb8;
+  margin: 4px 0;
+}
+.inv-line-total {
+  font-size: 16px;
+  color: #3a121e;
+  border-top: 1px solid #e0d4c1;
+  border-bottom: 1px solid #e0d4c1;
+  padding: 8px 0;
+}
+.font-bold {
+  font-weight: 700;
+}
+.inv-date-sub {
+  display: block;
+  font: 11px Arial, sans-serif;
+  color: #8c7d75;
+  margin-top: 1px;
+}
+.inv-balance-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.invoice-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #e9ded0;
+  padding-top: 16px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.button-gold-solid {
+  background: #c79b51;
+  color: #200810;
+  font: 600 13px Arial, sans-serif;
+  border: 1px solid #b78a40;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.button-gold-solid:hover {
+  background: #b5883d;
+}
+
+@media (max-width: 860px) {
+  .overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .invoice-modal-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 480px) {
+  .overview-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #invoice-modal, #invoice-modal * {
+    visibility: visible;
+  }
+  #invoice-modal {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    border: none;
+    box-shadow: none;
+    background: #fff;
+  }
+  .invoice-modal-close, .invoice-modal-footer {
+    display: none !important;
+  }
+}
+
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}

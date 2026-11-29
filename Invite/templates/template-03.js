@@ -2539,26 +2539,30 @@ export function mount(root, { guest, wedding, events } = {}) {
 
   // 8. Navigation Bar Smooth Scrolling (DATES, STORY, EVENTS, VENUE)
   if (typeof root.querySelectorAll === 'function' && sc) {
+    const scrollToTarget = (targetEl) => {
+      if (!targetEl) return;
+      if (typeof targetEl.scrollIntoView === 'function') {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      if (sc && typeof sc.scrollTo === 'function') {
+        sc.scrollTo({ top: targetEl.offsetTop, behavior: 'smooth' });
+      }
+    };
+
     root.querySelectorAll('[data-nav]').forEach(btn => {
       const target = btn.getAttribute('data-nav');
       btn.addEventListener('click', (e) => {
         if (e && e.preventDefault) e.preventDefault();
-        if (target === 'dates') {
-          const p3 = root.querySelector('#p3');
-          if (p3) p3.scrollIntoView({ behavior: 'smooth' });
+        if (target === 'dates' || target === 'date' || target === 'events' || target === 'programme') {
+          // Date / Events click points directly to Wedding Programme / Events section (#p4)
+          const pProg = root.querySelector('#p4') || root.querySelector('#p3');
+          scrollToTarget(pProg);
         } else if (target === 'story' || target === 'couple') {
           const p2 = root.querySelector('#p2');
-          if (p2) p2.scrollIntoView({ behavior: 'smooth' });
-        } else if (target === 'events' || target === 'programme') {
-          const p4 = root.querySelector('#p4') || root.querySelector('#p5');
-          if (p4) p4.scrollIntoView({ behavior: 'smooth' });
+          scrollToTarget(p2);
         } else if (target === 'venue') {
           const p5 = root.querySelector('#p5') || root.querySelector('#p6');
-          if (p5) p5.scrollIntoView({ behavior: 'smooth' });
-        } else if (target === 'date') {
-          // If legacy data-nav="date", smoothly scroll to Programme / Events (#p4)
-          const pProg = root.querySelector('#p4') || root.querySelector('#p3');
-          if (pProg) pProg.scrollIntoView({ behavior: 'smooth' });
+          scrollToTarget(p5);
         }
       });
     });

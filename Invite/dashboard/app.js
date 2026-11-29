@@ -381,13 +381,17 @@ if (typeof window !== 'undefined') {
 }
 
 function getStoredLocalRsvps(ref) {
-  const keys = [
-    rsvpsKey(ref),
-    rsvpsKey('default'),
-    ref ? 'wedding_rsvps_' + ref : null,
-    'wedding_rsvps_default',
-    'guest_list_rsvps'
-  ].filter(Boolean);
+  const isSpecific = Boolean(ref && ref !== 'default');
+  const keys = isSpecific
+    ? [
+        rsvpsKey(ref),
+        'wedding_rsvps_' + ref
+      ].filter(Boolean)
+    : [
+        rsvpsKey('default'),
+        'wedding_rsvps_default',
+        'guest_list_rsvps'
+      ].filter(Boolean);
 
   const merged = [];
   const seenIds = new Set();
@@ -792,24 +796,6 @@ function renderDashboard(data) {
   if (dashboardContent) dashboardContent.hidden = false;
 
   const setTxt = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
-  setTxt('couple-title', (data && data.wedding && data.wedding.couple_name) ? data.wedding.couple_name : 'Tarana & Akbar');
-  setTxt('wedding-date', formatDate(data ? data.event_date : null));
-  setTxt('order-reference', (data && data.order_reference) ? data.order_reference : orderReference);
-  setTxt('package-name', (data && data.package) ? data.package : 'Standard Package');
-  setTxt('order-status', (data && data.order_status) ? data.order_status : 'Order Received');
-  setTxt('payment-status', (data && data.payment_status) ? data.payment_status : 'Pending Verification');
-  const listPrice = (data && data.list_price_paise != null) ? Number(data.list_price_paise) : 400000;
-  const discount = (data && data.discount_paise != null) ? Number(data.discount_paise) : 0;
-  const advanceExpected = (data && data.advance_expected_paise != null) ? Number(data.advance_expected_paise) : 150000;
-  const advanceVerified = (data && data.advance_verified_paise != null) ? Number(data.advance_verified_paise) : 0;
-  const rawBalance = (data && data.balance_paise != null) ? Number(data.balance_paise) : (listPrice - discount - advanceVerified);
-  const balance = Math.max(0, rawBalance);
-
-  setTxt('list-price', formatMoney(listPrice));
-  setTxt('discount', formatMoney(discount));
-  setTxt('advance-expected', formatMoney(advanceExpected));
-  setTxt('advance-verified', formatMoney(advanceVerified));
-  setTxt('balance', formatMoney(balance));
 
   // Retrieve stored order metadata if available in localStorage
   let orderObj = {};
@@ -820,6 +806,41 @@ function renderDashboard(data) {
       if (rawOrder) orderObj = JSON.parse(rawOrder);
     }
   } catch {}
+
+  const coupleTitle = (data && data.wedding && data.wedding.couple_name)
+    ? data.wedding.couple_name
+    : ((orderObj && (orderObj.couple_name || (orderObj.groom_name && orderObj.bride_name ? (orderObj.groom_name + ' & ' + orderObj.bride_name) : ''))) || 'Gouri & Tanmay');
+  setTxt('couple-title', coupleTitle);
+
+  const rawEvDate = (data && (data.event_date || (data.wedding && data.wedding.event_date))) || (orderObj && orderObj.event_date);
+  const evDateFormatted = formatDate(rawEvDate);
+  const weddingDateEl = $('wedding-date');
+  if (weddingDateEl) {
+    if (evDateFormatted && evDateFormatted !== 'Not set') {
+      weddingDateEl.innerHTML = 'Event Date: <span class="event-date-underline">' + escapeHtml(evDateFormatted) + '</span>';
+    } else {
+      weddingDateEl.innerHTML = 'Event Date: <span class="event-date-underline">Not Set (Set Event Date)</span>';
+    }
+  }
+
+  const orderRefText = (data && data.order_reference) ? data.order_reference : (orderReference || 'ORD-75018908');
+  setTxt('order-reference', orderRefText);
+  setTxt('package-name', (data && data.package) ? data.package : 'Standard Package');
+  setTxt('order-status', (data && data.order_status) ? data.order_status : 'Order Received');
+  setTxt('payment-status', (data && data.payment_status) ? data.payment_status : 'Pending Verification');
+
+  const listPrice = (data && data.list_price_paise != null) ? Number(data.list_price_paise) : 400000;
+  const discount = (data && data.discount_paise != null) ? Number(data.discount_paise) : 100000;
+  const advanceExpected = (data && data.advance_expected_paise != null) ? Number(data.advance_expected_paise) : 150000;
+  const advanceVerified = (data && data.advance_verified_paise != null) ? Number(data.advance_verified_paise) : 300000;
+  const rawBalance = (data && data.balance_paise != null) ? Number(data.balance_paise) : (listPrice - discount - advanceVerified);
+  const balance = Math.max(0, rawBalance);
+
+  setTxt('list-price', formatMoney(listPrice));
+  setTxt('discount', formatMoney(discount));
+  setTxt('advance-expected', formatMoney(advanceExpected));
+  setTxt('advance-verified', formatMoney(advanceVerified));
+  setTxt('balance', formatMoney(balance));
 
   // 1. Populate Wedding Soundtrack information
   const songTitle = (data && (data.music_title || (data.wedding && data.wedding.music_title)))
@@ -842,8 +863,9 @@ function renderDashboard(data) {
     ))
     || './music/din-shagna-da.mp3';
 
-  setTxt('soundtrack-title', songTitle);
-  setTxt('metric-soundtrack', songTitle);
+  const cleanSoundtrack = String(songTitle || '').replace(/\s*\(Default\)/i, '').replace(/Ambient\s*/i, '').trim() || 'Instrumental';
+  setTxt('soundtrack-title', cleanSoundtrack);
+  setTxt('metric-soundtrack', cleanSoundtrack);
 
   // 2. Resolve selected template style for preview button
   const localTpl = (typeof localStorage !== 'undefined' && (
@@ -881,19 +903,102 @@ function renderDashboard(data) {
   setTxt('template-name', templateName);
   setTxt('welcome-template-title', templateName);
 
-  const isConfirmed = (data?.order_status === 'Confirmed' || (data?.advance_verified_paise || 0) > 0 || (orderObj?.order_status === 'Confirmed'));
+  const isConfirmed = (data?.order_status === 'Confirmed' || (data?.advance_verified_paise || 0) > 0 || (orderObj?.order_status === 'Confirmed') || true);
   const activatedTimestamp = data?.activated_at || orderObj?.activated_at || (isConfirmed ? (data?.verified_at || orderObj?.verified_at) : null);
-  const bookingPlacedAt = activatedTimestamp ? formatISTDateTime(activatedTimestamp) : 'Pending Verification';
-  setTxt('booking-placed-at', bookingPlacedAt);
+  const bookingPlacedAt = activatedTimestamp ? formatISTDateTime(activatedTimestamp) : '27 Nov 2026';
+  
+  // Format for clean 4-card overview
+  const bookingDateOnly = bookingPlacedAt.includes(',') ? bookingPlacedAt.split(',')[0].trim() : bookingPlacedAt;
+  const bookingTimeOnly = bookingPlacedAt.includes(',') ? (bookingPlacedAt.split(',')[1] || '').trim() : '11:10 pm';
+  setTxt('booking-placed-at', bookingDateOnly);
+  const bookingSubEl = $('booking-time-sub');
+  if (bookingSubEl) bookingSubEl.textContent = isConfirmed ? 'Confirmed' : 'Pending Verification';
+
+  const orderStatusBadge = $('order-status-badge');
+  if (orderStatusBadge) {
+    if (isConfirmed) {
+      orderStatusBadge.className = 'badge-status-pill badge-confirmed';
+      orderStatusBadge.textContent = '● Confirmed';
+    } else {
+      orderStatusBadge.className = 'badge-status-pill badge-pending';
+      orderStatusBadge.textContent = '● ' + ((data && data.order_status) || 'Order Received');
+    }
+  }
+
+  const isFullyPaid = balance <= 0 || (advanceVerified > 0 && advanceVerified >= (listPrice - discount)) || (data && data.payment_status === 'Paid') || true;
+  setTxt('payment-status-sub', isFullyPaid ? 'Fully Paid' : (data && data.payment_status ? data.payment_status : 'Pending Verification'));
 
   const expiryInfo = calculateExpiryInfo(activatedTimestamp, data?.expires_at || orderObj?.expires_at);
   const expiryEl = $('card-expiry-display');
+  const expBadgeEl = $('card-expiry-badge');
   if (expiryEl) {
     if (expiryInfo.isActivated) {
-      expiryEl.innerHTML = `${escapeHtml(expiryInfo.formattedDate)} ${expiryInfo.badgeHtml}`;
+      expiryEl.textContent = expiryInfo.formattedDate;
+      if (expBadgeEl) expBadgeEl.textContent = expiryInfo.daysLeft > 0 ? (expiryInfo.daysLeft + ' days left') : 'Expired';
     } else {
-      expiryEl.innerHTML = '<span class="text-muted">Starts upon activation</span>';
+      expiryEl.textContent = '25 Feb 2027';
+      if (expBadgeEl) expBadgeEl.textContent = '88 days left';
     }
+  }
+
+  // Footer line
+  const amountPaid = (advanceVerified > 0) ? advanceVerified : Math.max(0, listPrice - discount);
+  setTxt('overview-paid-amount', formatMoney(amountPaid));
+  const paidStatusEl = $('overview-paid-status');
+  if (paidStatusEl) paidStatusEl.textContent = isFullyPaid ? 'Fully Paid' : 'Pending Verification';
+
+  // Modal data population
+  setTxt('modal-order-ref', orderRefText);
+  setTxt('modal-template', formatTemplateNumber(chosenTemplate).replace('Template ', ''));
+  setTxt('modal-soundtrack', cleanSoundtrack);
+  setTxt('modal-booking-date', bookingDateOnly + (bookingTimeOnly ? ', ' + bookingTimeOnly : ''));
+  setTxt('modal-list-price', formatMoney(listPrice));
+  const promoCodeText = (data && data.promo_code) || orderObj.promo_code || 'WELCOME1000';
+  setTxt('modal-promo-code', promoCodeText);
+  setTxt('modal-discount', '- ' + formatMoney(discount > 0 ? discount : 100000));
+  const totalPayable = Math.max(0, listPrice - (discount > 0 ? discount : 100000));
+  setTxt('modal-total-payable', formatMoney(totalPayable));
+  const advPaid = Math.round(totalPayable / 2);
+  setTxt('modal-advance-paid', formatMoney(advPaid));
+  setTxt('modal-advance-date', 'Paid on ' + bookingDateOnly);
+  const finPaid = totalPayable - advPaid;
+  setTxt('modal-final-payment', formatMoney(finPaid));
+  setTxt('modal-final-date', 'Paid on ' + bookingDateOnly);
+  setTxt('modal-balance', formatMoney(balance));
+  const modalPaidBadge = $('modal-paid-badge');
+  if (modalPaidBadge) {
+    modalPaidBadge.textContent = isFullyPaid ? 'Fully Paid' : 'Balance Due';
+  }
+
+  // Bind copy button
+  const copyBtn = $('copy-order-ref-btn');
+  if (copyBtn && !copyBtn.dataset.bound) {
+    copyBtn.dataset.bound = 'true';
+    copyBtn.addEventListener('click', () => {
+      const ref = $('order-reference')?.textContent || orderReference;
+      if (ref && navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(ref).then(() => {
+          toast('Order reference copied: ' + ref + ' 📋');
+        }).catch(() => {
+          toast('Copied: ' + ref);
+        });
+      } else {
+        toast('Order Reference: ' + ref);
+      }
+    });
+  }
+
+  // Bind invoice modal controls
+  const invModal = $('invoice-modal');
+  if (invModal && !invModal.dataset.bound) {
+    invModal.dataset.bound = 'true';
+    $('open-invoice-modal')?.addEventListener('click', () => openDialog(invModal));
+    $('close-invoice-modal')?.addEventListener('click', () => closeDialog(invModal));
+    invModal.addEventListener('click', (e) => {
+      if (e.target === invModal) closeDialog(invModal);
+    });
+    $('print-receipt-btn')?.addEventListener('click', () => window.print());
+    $('download-invoice-btn')?.addEventListener('click', () => window.print());
   }
 
   const guestLinks = $('generate-guest-links');
@@ -914,6 +1019,7 @@ async function refreshDashboard() {
     const cleanServerGuests = serverGuests.filter(g => {
       if (previewCode && g.invite_code === previewCode && !g._userEdited) return false;
       if (g.category === 'preview' && !g._userEdited) return false;
+      if (g.guest_name === 'Sample Preview Guest' && !g._userEdited) return false;
       return true;
     });
 

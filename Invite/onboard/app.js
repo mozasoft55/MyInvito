@@ -1800,6 +1800,9 @@ form.addEventListener('submit', async event => {
     try {
       localStorage.setItem('customer-dashboard-order', currentOrderReference);
       localStorage.setItem('customer-dashboard-token', currentDashboardToken);
+      localStorage.setItem('customer-dashboard-guests-' + currentOrderReference, JSON.stringify([]));
+      localStorage.setItem('customer-dashboard-rsvps-' + currentOrderReference, JSON.stringify([]));
+      localStorage.setItem('wedding_rsvps_' + currentOrderReference, JSON.stringify([]));
       localStorage.setItem('primeecard_last_order', JSON.stringify(orderMetadata));
       localStorage.setItem('primeecard_order_' + currentOrderReference, JSON.stringify(orderMetadata));
       safeStorageSet(localStorage, 'wedding_bride_parents_' + currentOrderReference, rawFormData.bride_parents || rawFormData.bride_father || '');

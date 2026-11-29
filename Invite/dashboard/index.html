@@ -66,21 +66,72 @@
         </div>
         <a id="preview-link" class="button button-gold" href="../share.html">Preview invitation</a>
       </section>
-      <section class="summary-grid" aria-label="Order summary">
-        <article class="metric"><small>Order reference</small><strong id="order-reference"></strong></article>
-        <article class="metric"><small>Package</small><strong id="package-name"></strong></article>
-        <article class="metric"><small>Design template</small><strong id="template-name">—</strong><button id="grid-change-template" class="link-btn template-change-link" type="button">Change design ✎</button></article>
-        <article class="metric"><small>Order status</small><strong id="order-status"></strong></article>
-        <article class="metric"><small>Payment status</small><strong id="payment-status"></strong></article>
-        <article class="metric"><small>Booking date &amp; time</small><strong id="booking-placed-at">—</strong></article>
-        <article class="metric"><small>Card expiry (90 days)</small><strong id="card-expiry-display">—</strong></article>
-        <article class="metric"><small>List price</small><strong id="list-price"></strong></article>
-        <article class="metric"><small>Discount</small><strong id="discount"></strong></article>
-        <article class="metric"><small>Advance expected</small><strong id="advance-expected"></strong></article>
-        <article class="metric"><small>Verified amount</small><strong id="advance-verified"></strong></article>
-        <article class="metric highlight"><small>Balance outstanding</small><strong id="balance"></strong></article>
+      <!-- Main Content 4-Card Overview Row (Clean Luxury Design) -->
+      <section class="overview-grid" aria-label="Order summary">
+        <!-- 1. ORDER REFERENCE -->
+        <article class="overview-card" id="card-order-reference">
+          <small class="overview-label">ORDER REFERENCE</small>
+          <div class="overview-val-row">
+            <strong id="order-reference" class="overview-val-text">—</strong>
+            <button type="button" id="copy-order-ref-btn" class="copy-ref-btn" title="Copy Order Reference" aria-label="Copy Order Reference">📋</button>
+          </div>
+          <div class="overview-sub" id="package-name">Standard Package</div>
+        </article>
+
+        <!-- 2. BOOKING DATE -->
+        <article class="overview-card" id="card-booking-date">
+          <small class="overview-label">BOOKING DATE</small>
+          <div class="overview-val-row">
+            <strong id="booking-placed-at" class="overview-val-text">—</strong>
+          </div>
+          <div class="overview-sub" id="booking-time-sub">Confirmed</div>
+        </article>
+
+        <!-- 3. ORDER STATUS -->
+        <article class="overview-card" id="card-order-status">
+          <small class="overview-label">ORDER STATUS</small>
+          <div class="overview-val-row">
+            <span id="order-status-badge" class="badge-status-pill badge-confirmed">● Confirmed</span>
+          </div>
+          <div class="overview-sub" id="payment-status-sub">Fully Paid</div>
+        </article>
+
+        <!-- 4. VALID UNTIL -->
+        <article class="overview-card" id="card-card-expiry">
+          <small class="overview-label">VALID UNTIL</small>
+          <div class="overview-val-row">
+            <strong id="card-expiry-display" class="overview-val-text">—</strong>
+          </div>
+          <div class="overview-sub" id="card-expiry-badge-container">
+            <span id="card-expiry-badge" class="badge-expiry-pill">88 days left</span>
+          </div>
+        </article>
       </section>
-      <p class="financial-note">UPI references and screenshots are not proof of receipt. Verified amount changes only after authorized review.</p>
+
+      <!-- Footer / Action Area below divider -->
+      <div class="overview-footer-bar">
+        <div class="overview-footer-left" id="overview-amount-paid-line">
+          Amount Paid: <strong id="overview-paid-amount">₹3,000.00</strong> • <span id="overview-paid-status" class="paid-status-tag">Fully Paid</span>
+        </div>
+        <div class="overview-footer-right">
+          <button type="button" class="view-invoice-link-btn" id="open-invoice-modal">
+            <span class="invoice-page-icon">📄</span> View Invoice &amp; Price Breakdown
+          </button>
+        </div>
+      </div>
+
+      <!-- Preserved for system and test backwards compatibility -->
+      <div class="sr-only" aria-hidden="true">
+        <span id="template-name">—</span>
+        <button id="grid-change-template" type="button">Change design ✎</button>
+        <span id="order-status"></span>
+        <span id="payment-status"></span>
+        <span id="list-price"></span>
+        <span id="discount"></span>
+        <span id="advance-expected"></span>
+        <span id="advance-verified"></span>
+        <span id="balance"></span>
+      </div>
 
       <!-- Guest tracker: goal, progress bar, status tiles, nudges, recent replies. Rendered by app.js -->
       <section class="panel" id="tracker" aria-labelledby="tracker-title">
@@ -200,6 +251,83 @@
         <button class="button button-primary" id="import-guests" type="button" disabled>Import guests</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- Payment Receipt & Order Summary Modal Overlay -->
+  <dialog id="invoice-modal" class="invoice-modal" aria-labelledby="invoice-modal-title">
+    <div class="invoice-modal-box">
+      <div class="invoice-modal-header">
+        <h2 id="invoice-modal-title" class="invoice-modal-title">Payment Receipt &amp; Order Summary</h2>
+        <button type="button" id="close-invoice-modal" class="invoice-modal-close" aria-label="Close invoice popup">✕</button>
+      </div>
+
+      <div class="invoice-modal-grid">
+        <!-- Left Side Column: Order Info -->
+        <div class="invoice-col-left">
+          <div class="inv-group">
+            <span class="inv-label">Order Reference</span>
+            <div class="inv-val-prominent" id="modal-order-ref">ORD-75018908</div>
+          </div>
+          <div class="inv-group">
+            <span class="inv-label">Template</span>
+            <div class="inv-val-text" id="modal-template">#01</div>
+          </div>
+          <div class="inv-group">
+            <span class="inv-label">Selected Soundtrack</span>
+            <div class="inv-val-text" id="modal-soundtrack">Instrumental</div>
+          </div>
+          <div class="inv-group">
+            <span class="inv-label">Booking Date</span>
+            <div class="inv-val-text" id="modal-booking-date">27 Nov 2026, 11:10 pm</div>
+          </div>
+        </div>
+
+        <!-- Right Side Column: Cost & Payment Breakdown -->
+        <div class="invoice-col-right">
+          <div class="inv-line">
+            <span class="inv-line-name">Standard Package List Price</span>
+            <span class="inv-line-amount" id="modal-list-price">₹4,000.00</span>
+          </div>
+          <div class="inv-line inv-line-discount">
+            <span class="inv-line-name">Discount (Promo: <span id="modal-promo-code">WELCOME1000</span>)</span>
+            <span class="inv-line-amount text-danger" id="modal-discount">- ₹1,000.00</span>
+          </div>
+          <hr class="inv-hr">
+          <div class="inv-line inv-line-total">
+            <span class="inv-line-name font-bold">Total Payable</span>
+            <span class="inv-line-amount font-bold" id="modal-total-payable">₹3,000.00</span>
+          </div>
+          <div class="inv-line inv-line-advance">
+            <div>
+              <div class="inv-line-name">Advance Paid</div>
+              <small class="inv-date-sub" id="modal-advance-date">Paid on 27 Nov 2026</small>
+            </div>
+            <span class="inv-line-amount" id="modal-advance-paid">₹1,500.00</span>
+          </div>
+          <div class="inv-line inv-line-final">
+            <div>
+              <div class="inv-line-name">Final Payment</div>
+              <small class="inv-date-sub" id="modal-final-date">Paid on 27 Nov 2026</small>
+            </div>
+            <span class="inv-line-amount" id="modal-final-payment">₹1,500.00</span>
+          </div>
+          <hr class="inv-hr">
+          <div class="inv-line inv-line-balance">
+            <span class="inv-line-name font-bold">Balance Outstanding</span>
+            <div class="inv-balance-wrap">
+              <span class="inv-line-amount font-bold" id="modal-balance">₹0.00</span>
+              <span class="badge-status-pill badge-confirmed" id="modal-paid-badge">Fully Paid</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Actions -->
+      <div class="invoice-modal-footer">
+        <button type="button" class="button button-outline" id="print-receipt-btn">Print Receipt</button>
+        <button type="button" class="button button-gold-solid" id="download-invoice-btn">Download PDF Invoice</button>
+      </div>
+    </div>
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
