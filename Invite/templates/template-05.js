@@ -2,8 +2,8 @@
  * Template-05: Pari & Param Royal Emerald & Gold Wedding Invitation
  * Faithfully matches original Pari & Param design with exact front page layout,
  * 3D split-envelope opening animation, centered wax seal, jhumar movement & lighting,
- * scratch-to-reveal date, countdown, calendar, redesigned large event cards with photos,
- * and floating bottom navigation dock — fully mobile optimized and under 200 KB.
+ * scratch-to-reveal date with guaranteed countdown & calendar unblurring,
+ * non-overlapping couple typography, and 100% full-screen mobile HD optimization under 200 KB.
  */
 
 function escapeHtml(str) {
@@ -128,6 +128,9 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   font-family: 'Cormorant Garamond', Georgia, serif;
   color: var(--ink);
   position: relative;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 .stage {
   position: relative;
@@ -140,7 +143,7 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 }
 
 /* ============================================================
-   FRONT PAGE COVER & 3D SPLIT ENVELOPE (Matches Pari & Param exactly)
+   FRONT PAGE COVER & 3D SPLIT ENVELOPE
    ============================================================ */
 #cv {
   position: absolute;
@@ -186,8 +189,8 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 }
 .ct {
   position: absolute;
-  left: 12cqw;
-  right: 12cqw;
+  left: 10cqw;
+  right: 10cqw;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -199,17 +202,20 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   letter-spacing: 0.22em;
   color: var(--ink);
 }
+
+/* COUPLE TYPOGRAPHY - Sized and spaced to avoid any overlap */
 .cn {
-  font: 15cqw 'Great Vibes', cursive;
+  font: 400 clamp(22px, 10.5cqw, 38px)/1.05 'Great Vibes', cursive;
   color: var(--deep);
-  line-height: 1;
-  text-shadow: 0 0.3cqw 0 rgba(255, 255, 255, 0.45);
+  text-shadow: 0 0.25cqw 0 rgba(255, 255, 255, 0.45);
   white-space: nowrap;
+  max-width: 90%;
+  overflow: visible;
 }
 .amp {
-  font: 8cqw 'Great Vibes', cursive;
+  font: 400 clamp(16px, 5.5cqw, 22px)/0.85 'Great Vibes', cursive;
   color: #b8862b;
-  line-height: 0.9;
+  margin: -0.3cqw 0;
 }
 .pa {
   font: 700 4.4cqw 'Cormorant Garamond', serif;
@@ -292,9 +298,9 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 }
 .sl-txt {
   display: block;
-  font: 700 9cqw/1 'Great Vibes', cursive;
+  font: 700 8.8cqw/1 'Great Vibes', cursive;
   color: var(--deep);
-  transform: translateY(-0.2cqw);
+  transform: translateY(-0.15cqw);
   pointer-events: none;
   text-shadow: 0 0.2cqw 0.4cqw rgba(217, 169, 63, 0.3);
 }
@@ -333,7 +339,7 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 }
 
 /* ============================================================
-   JHUMAR / CHANDELIER MOVEMENT & LIGHTING (Gentle, elegant, life-like)
+   JHUMAR / CHANDELIER MOVEMENT & LIGHTING
    ============================================================ */
 .t05-jhumar-lantern {
   position: absolute;
@@ -549,7 +555,9 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   line-height: 1.15;
 }
 
-/* PAGE 2: SCRATCH CARD & MUHURAT */
+/* ============================================================
+   PAGE 2: SCRATCH CARD & MUHURAT - GUARANTEED UNBLUR & REVEAL
+   ============================================================ */
 .sc {
   position: relative;
   width: 62cqw;
@@ -562,6 +570,7 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   place-items: center;
   overflow: hidden;
   flex: none;
+  cursor: pointer;
 }
 .sc canvas {
   position: absolute;
@@ -569,12 +578,12 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   width: 100%;
   height: 100%;
   touch-action: none;
-  transition: opacity 1s;
+  transition: opacity 0.8s ease;
   cursor: grab;
 }
 .sc.rv canvas {
-  opacity: 0;
-  pointer-events: none;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 .dt b {
   display: block;
@@ -592,20 +601,26 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   color: #3d2a06;
   font-style: normal;
 }
+
+/* Locked section - starts blurred, unlocks after scratch */
 .lk {
   filter: blur(1.2cqw);
-  opacity: 0.5;
-  transition: all 1.4s;
+  opacity: 0.45;
+  transition: filter 0.8s ease, opacity 0.8s ease;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2cqw;
   width: 100%;
 }
-.rvd .lk {
-  filter: none;
-  opacity: 1;
+.lk.rvd,
+.rvd .lk,
+.in.rvd .lk,
+.rvd {
+  filter: none !important;
+  opacity: 1 !important;
 }
+
 .cd {
   display: flex;
   gap: 2.2cqw;
@@ -683,8 +698,8 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   display: flex;
   align-items: center;
   gap: 3.5cqw;
-  padding: 2.2cqw 3cqw;
-  background: linear-gradient(90deg, rgba(255, 248, 225, 0.85), rgba(255, 255, 255, 0.96));
+  padding: 2cqw 2.8cqw;
+  background: linear-gradient(90deg, rgba(255, 248, 225, 0.88), rgba(255, 255, 255, 0.97));
   border-radius: 2.4cqw;
   border: 1px solid rgba(217, 169, 63, 0.55);
   box-shadow: 0 1.2cqw 3cqw rgba(0, 0, 0, 0.12);
@@ -693,8 +708,8 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 }
 .t05-event-photo-wrap {
   flex-shrink: 0;
-  width: clamp(54px, 15cqw, 78px);
-  height: clamp(54px, 15cqw, 78px);
+  width: clamp(52px, 15cqw, 76px);
+  height: clamp(52px, 15cqw, 76px);
   border-radius: 50%;
   padding: 0.6cqw;
   background: conic-gradient(from var(--a), #b8862b, #fff0b0, #b8862b, #8a5f12, #f6dc8a, #b8862b);
@@ -715,7 +730,7 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.5cqw;
+  gap: 0.4cqw;
 }
 .t05-event-details b {
   display: block;
@@ -815,14 +830,50 @@ body:has(.royal-dock-wrap) .t05-dock,
   line-height: 1;
 }
 
-@media (max-width: 480px) {
+/* ============================================================
+   MOBILE OPTIMIZATION (100% Full Screen & Crisp HD Scaling)
+   ============================================================ */
+@media (max-width: 680px) {
+  .stage {
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-width: 100vw !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  .pg {
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+  }
+  .in {
+    top: max(20cqw, 64px) !important;
+    bottom: max(22cqw, 80px) !important;
+    left: 10cqw !important;
+    right: 10cqw !important;
+  }
+  .t05-event-card {
+    padding: 10px 12px !important;
+    gap: 12px !important;
+  }
   .t05-dock {
-    padding: 6px 12px;
-    gap: 6px;
+    padding: 6px 12px !important;
+    gap: 6px !important;
+    bottom: max(14px, env(safe-area-inset-bottom, 14px)) !important;
   }
   .t05-dock-btn {
-    padding: 3px 6px;
-    font-size: 8.5px;
+    padding: 3px 6px !important;
+    font-size: 8.5px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .stage {
+    width: 100vw !important;
+    height: 100dvh !important;
+  }
+  .t05-event-card {
+    padding: 8px 10px !important;
   }
 }
 </style>
@@ -890,7 +941,7 @@ one beautiful beginning.</div>
           <div class="t2">The Sacred Wedding Date</div>
           <div class="sm" style="width: 62cqw;">Scratch below to reveal our sacred wedding date, followed by live countdown &amp; calendar</div>
 
-          <div class="sc" id="t05-sc">
+          <div class="sc" id="t05-sc" title="Scratch or tap to reveal">
             <div class="dt">
               <span>${escapeHtml(dayOfWeek)}</span>
               <b>${escapeHtml(dayNum)}</b>
@@ -994,8 +1045,8 @@ one beautiful beginning.</div>
       <!-- Top Flap -->
       <div class="h t">
         <div class="full">
-          <div class="ct" style="top: 27cqw; height: 38cqw; justify-content: center; gap: 1cqw;">
-            <div class="k" style="font-size: 3cqw;">THE WEDDING OF</div>
+          <div class="ct" style="top: 20cqw; height: 42cqw; justify-content: center; gap: 0.3cqw;">
+            <div class="k" style="font-size: 3cqw; margin-bottom: 0.2cqw;">THE WEDDING OF</div>
             <div class="cn" id="c1">${escapeHtml(brideName)}</div>
             <div class="amp">&amp;</div>
             <div class="cn" id="c2">${escapeHtml(groomName)}</div>
@@ -1095,17 +1146,30 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
   const dock = root.querySelector('#t05-dock');
   const fx = root.querySelector('#fx');
 
-  // Text fitting to prevent clipping
+  // Text fitting to prevent clipping & overlaps
   function fit() {
     root.querySelectorAll('.nm, .cn, #gn').forEach(e => {
       e.style.fontSize = '';
       let s = parseFloat(window.getComputedStyle(e).fontSize);
-      const mw = e.parentElement ? e.parentElement.clientWidth : 300;
-      while (e.scrollWidth > mw && s > 10) {
+      const mw = e.parentElement ? e.parentElement.clientWidth * 0.9 : 280;
+      while (e.scrollWidth > mw && s > 12) {
         s -= 1;
         e.style.fontSize = s + 'px';
       }
     });
+
+    // Clearance check: Ensure groom name does not overlap the medallion/seam
+    const c2 = root.querySelector('#c2');
+    const sl = root.querySelector('#sl');
+    if (c2 && sl) {
+      let s = parseFloat(window.getComputedStyle(c2).fontSize);
+      let iterations = 0;
+      while (iterations < 10 && c2.getBoundingClientRect().bottom >= (sl.getBoundingClientRect().top - 4) && s > 14) {
+        s -= 1.5;
+        c2.style.fontSize = s + 'px';
+        iterations++;
+      }
+    }
   }
 
   // 1. Golden Particles Engine
@@ -1160,13 +1224,18 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
       const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4 * dpr);
       g.addColorStop(0, `rgba(255, 235, 160, ${p.l})`);
       g.addColorStop(1, 'rgba(255, 190, 70, 0)');
-      c.fillStyle = g;
-      c.beginPath();
-      c.arc(p.x, p.y, p.r * 4 * dpr, 0, Math.PI * 2);
-      c.fill();
+      ctxFill(p, g);
     });
 
     animId = requestAnimationFrame(lp);
+  }
+
+  function ctxFill(p, g) {
+    const dpr = window.devicePixelRatio || 1;
+    c.fillStyle = g;
+    c.beginPath();
+    c.arc(p.x, p.y, p.r * 4 * dpr, 0, Math.PI * 2);
+    c.fill();
   }
   lp();
 
@@ -1199,11 +1268,25 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
     sealBtn.onclick = open;
   }
 
-  // 3. Scratch Card to reveal sacred date
+  // 3. Scratch Card to reveal sacred date & guaranteed unblur
   const sc = root.querySelector('#t05-sc');
   const cvScratch = root.querySelector('#t05-cv-scratch');
   const m = root.querySelector('#t05-lk');
   let sx, dn = 0, rvl = 0;
+
+  function revealSacredDate() {
+    if (rvl) return;
+    rvl = 1;
+    if (sc) sc.classList.add('rv');
+    if (m) {
+      m.classList.add('rvd');
+      m.style.setProperty('filter', 'none', 'important');
+      m.style.setProperty('opacity', '1', 'important');
+    }
+    const inEl = sc ? sc.closest('.in') : null;
+    if (inEl) inEl.classList.add('rvd');
+    burst(65);
+  }
 
   function si() {
     if (!sc || !cvScratch) return;
@@ -1236,14 +1319,15 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
 
     sx.globalCompositeOperation = 'destination-out';
     sx.beginPath();
-    sx.arc(clientX - r.left, clientY - r.top, r.width * 0.06, 0, Math.PI * 2);
+    sx.arc(clientX - r.left, clientY - r.top, r.width * 0.065, 0, Math.PI * 2);
     sx.fill();
     chk();
   }
 
   let ct = 0;
   function chk() {
-    if (++ct % 6 !== 0 || !sx || !cvScratch) return;
+    if (rvl || !sx || !cvScratch) return;
+    if (++ct % 4 !== 0) return;
     try {
       const d = sx.getImageData(0, 0, cvScratch.width, cvScratch.height).data;
       let cCount = 0, nCount = 0;
@@ -1251,11 +1335,8 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
         nCount++;
         if (!d[i]) cCount++;
       }
-      if (cCount / nCount > 0.4) {
-        rvl = 1;
-        if (sc) sc.classList.add('rv');
-        if (m) m.classList.add('rvd');
-        burst(60);
+      if (cCount / nCount > 0.25) {
+        revealSacredDate();
       }
     } catch (_) {}
   }
@@ -1268,6 +1349,13 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
     };
     cvScratch.onpointermove = sw;
     cvScratch.onpointerup = () => { dn = 0; };
+  }
+
+  // Direct tap / click on scratch box to reveal easily on mobile
+  if (sc) {
+    sc.addEventListener('click', () => {
+      revealSacredDate();
+    });
   }
 
   // 4. Live Countdown Ticker
@@ -1304,7 +1392,7 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
         e.target.classList.add('vis');
       }
     });
-  }, { root: scroller, threshold: 0.35 });
+  }, { root: scroller, threshold: 0.3 });
   [p2, p3, p4].forEach(x => { if (x) io.observe(x); });
 
   // 6. 3D Tilt Effect on Desktop
