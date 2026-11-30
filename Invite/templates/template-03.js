@@ -584,13 +584,13 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
 
 .ph {
   position: relative;
-  width: clamp(52px, 17.5cqw, 82px);
-  height: clamp(52px, 17.5cqw, 82px);
+  width: clamp(86px, 23cqw, 126px);
+  height: clamp(86px, 23cqw, 126px);
   border-radius: 50%;
   box-shadow: 0 1.2cqw 2.8cqw rgba(70, 40, 5, .45);
   opacity: 0;
   transform: scale(.4) rotate(-90deg);
-  margin-bottom: .6cqw;
+  margin-bottom: 1.2cqw;
   flex-shrink: 0;
 }
 .go .ph {
@@ -629,42 +629,42 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
 }
 
 .role-lbl {
-  font: 700 clamp(9px, 2.2cqw, 12px)/1 Cinzel, serif;
-  letter-spacing: .2em;
+  font: 700 clamp(11px, 2.6cqw, 14px)/1 Cinzel, serif;
+  letter-spacing: .22em;
   color: #8c5d19;
   text-transform: uppercase;
-  margin-bottom: .15cqw;
+  margin-bottom: .3cqw;
 }
 .nm {
-  font: 400 clamp(18px, 6.2cqw, 26px)/1.15 'Great Vibes', cursive;
+  font: 400 clamp(28px, 7.8cqw, 42px)/1.15 'Great Vibes', cursive;
   color: #3d0714;
   white-space: nowrap;
   max-width: 100%;
   filter: drop-shadow(0 .2cqw .25cqw rgba(140, 93, 25, 0.5));
-  margin-bottom: .15cqw;
+  margin-bottom: .3cqw;
 }
 .t {
   text-align: center;
   line-height: 1.25;
 }
 .rel {
-  font: 700 clamp(8.5px, 2cqw, 11px)/1 Cinzel, serif;
+  font: 700 clamp(10px, 2.2cqw, 13px)/1 Cinzel, serif;
   letter-spacing: .12em;
   color: #6b3e14;
   text-transform: lowercase;
-  margin-bottom: .1cqw;
+  margin-bottom: .2cqw;
 }
 .fa {
-  font: 700 clamp(11.5px, 3.2cqw, 15px)/1.2 'Cormorant Garamond', serif;
+  font: 700 clamp(14px, 3.6cqw, 18px)/1.25 'Cormorant Garamond', serif;
   color: #2b1204;
   max-width: 100%;
   overflow-wrap: anywhere;
-  margin-bottom: .15cqw;
+  margin-bottom: .25cqw;
   display: block;
   visibility: visible;
 }
 .ad {
-  font: 600 clamp(10.5px, 2.6cqw, 13px)/1.2 'Cormorant Garamond', serif;
+  font: 600 clamp(12.5px, 3cqw, 16px)/1.25 'Cormorant Garamond', serif;
   color: #4a1c0d;
   max-width: 100%;
   overflow-wrap: anywhere;
@@ -673,22 +673,22 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
 }
 
 .p2-quote {
-  margin-top: 1.2cqw;
+  margin-top: 1.5cqw;
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 90%;
-  padding-top: .8cqw;
+  width: 92%;
+  padding-top: 1cqw;
   border-top: 1px solid rgba(140, 93, 25, 0.45);
 }
 .p2-ornament {
-  font-size: 2.8cqw;
+  font-size: 3.2cqw;
   color: #8c5d19;
   line-height: 1;
-  margin-bottom: .3cqw;
+  margin-bottom: .4cqw;
 }
 .p2-quote-text {
-  font: 600 italic clamp(11px, 2.8cqw, 14px)/1.25 'Cormorant Garamond', serif;
+  font: 600 italic clamp(13.5px, 3.4cqw, 17px)/1.35 'Cormorant Garamond', serif;
   color: #4a1c0d;
   text-align: center;
 }
@@ -1272,115 +1272,77 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
 }
 
 /* ==========================================================================
-   FLOATING BUTTON NAVIGATION BAR
-   Hidden on Page 1 (closed envelope), reveals smoothly after opening
-   5 Core Action Items matching Reference Design: DATES, STORY, EVENTS, VENUE, MUSIC
+   FLOATING BUTTON NAVIGATION BAR (Legacy helper: suppressed in favor of main dock)
    ========================================================================== */
 .bottom-nav-bar {
-  position: absolute;
-  bottom: 2.5cqw;
-  left: 50%;
-  transform: translateX(-50%) translateY(20px);
-  background: rgba(255, 252, 246, 0.96);
-  -webkit-backdrop-filter: blur(12px) saturate(1.2);
-  backdrop-filter: blur(12px) saturate(1.2);
-  border-radius: 50px;
-  border: 1px solid rgba(214, 168, 60, 0.7);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.2);
-  display: flex;
-  align-items: center;
-  gap: 3.2cqw;
-  padding: 1.4cqw 3.8cqw;
-  z-index: 25;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .6s ease, transform .6s cubic-bezier(.16, 1, .3, 1);
-}
-.go .bottom-nav-bar {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateX(-50%) translateY(0);
-}
-.bnav-btn {
-  background: none;
-  border: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: .3cqw;
-  color: #4a0e17;
-  text-decoration: none;
-  cursor: pointer;
-  padding: 0;
-  transition: transform .15s ease;
-}
-.bnav-btn:active {
-  transform: scale(0.92);
-}
-.bnav-icon {
-  font-size: 3.4cqw;
-  line-height: 1;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.15));
-}
-.bnav-label {
-  font: 700 2cqw/1 Cinzel, serif;
-  letter-spacing: .08em;
-  color: #4a0e17;
-  text-transform: uppercase;
-  margin-top: .15cqw;
+  display: none !important;
 }
 
 @media (max-width: 680px) {
   .bottom-nav-bar {
-    bottom: max(14px, env(safe-area-inset-bottom, 14px));
-    padding: 8px 14px;
-    gap: 13px;
-  }
-  .bnav-icon {
-    font-size: 16px;
-  }
-  .bnav-label {
-    font-size: 9.5px;
+    display: none !important;
   }
   .card {
-    left: 3.5% !important;
-    right: 3.5% !important;
-    top: 2% !important;
-    bottom: 9.5% !important;
-    padding: 8px 10px !important;
-    justify-content: space-evenly !important;
+    left: 4% !important;
+    right: 4% !important;
+    top: 2.5% !important;
+    bottom: max(78px, env(safe-area-inset-bottom, 78px)) !important;
+    padding: 16px 14px 14px !important;
+    justify-content: space-between !important;
+  }
+  .wo {
+    font-size: 14px !important;
+    letter-spacing: .25em !important;
+  }
+  .orn {
+    margin: 6px 0 10px !important;
+    width: 65% !important;
+  }
+  .pair {
+    grid-template-columns: 1fr 34px 1fr !important;
+    gap: 4px !important;
+    width: 100% !important;
+  }
+  .amp {
+    font-size: 38px !important;
+    padding-top: 32px !important;
   }
   .ph {
-    width: 58px !important;
-    height: 58px !important;
-    margin-bottom: 3px !important;
+    width: 96px !important;
+    height: 96px !important;
+    margin-bottom: 7px !important;
+    box-shadow: 0 4px 14px rgba(70, 40, 5, .35) !important;
   }
   .role-lbl {
-    font-size: 10px !important;
-    margin-bottom: 2px !important;
+    font-size: 12px !important;
+    margin-bottom: 3px !important;
+    letter-spacing: .2em !important;
   }
   .nm {
-    font-size: 20px !important;
-    margin-bottom: 2px !important;
+    font-size: 32px !important;
+    margin-bottom: 4px !important;
+    line-height: 1.15 !important;
   }
   .rel {
-    font-size: 9px !important;
-    margin-bottom: 1px !important;
+    font-size: 10.5px !important;
+    margin-bottom: 2px !important;
   }
   .fa {
-    font-size: 13px !important;
-    line-height: 1.2 !important;
-    margin-bottom: 2px !important;
+    font-size: 15px !important;
+    line-height: 1.25 !important;
+    margin-bottom: 3px !important;
     color: #2b1204 !important;
     display: block !important;
     visibility: visible !important;
+    font-weight: 700 !important;
   }
   .ad {
-    font-size: 11px !important;
-    line-height: 1.2 !important;
+    font-size: 13px !important;
+    line-height: 1.25 !important;
     color: #4a1c0d !important;
     display: block !important;
     visibility: visible !important;
+    font-weight: 600 !important;
   }
   .p2-header {
     margin-bottom: 4px !important;
@@ -1395,11 +1357,18 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
     font-size: 10px !important;
   }
   .p2-quote {
-    padding-top: 4px !important;
-    margin-top: 4px !important;
+    padding-top: 10px !important;
+    margin-top: 10px !important;
+    width: 94% !important;
+    border-top: 1px solid rgba(140, 93, 25, 0.4) !important;
+  }
+  .p2-ornament {
+    font-size: 16px !important;
+    margin-bottom: 3px !important;
   }
   .p2-quote-text {
-    font-size: 11px !important;
+    font-size: 14.5px !important;
+    line-height: 1.35 !important;
   }
   .cal-combined-card {
     max-height: 80cqh !important;
@@ -2094,30 +2063,6 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
         </div>
       </section>
     </div>
-
-    <!-- Floating Navigation Bar (Only visible after opening, matches Image 8) -->
-    <nav class="bottom-nav-bar" id="t03-bottom-nav" aria-label="Invitation navigation">
-      <button type="button" class="bnav-btn" data-nav="dates">
-        <span class="bnav-icon">📅</span>
-        <span class="bnav-label">DATES</span>
-      </button>
-      <button type="button" class="bnav-btn" data-nav="story">
-        <span class="bnav-icon">💌</span>
-        <span class="bnav-label">STORY</span>
-      </button>
-      <button type="button" class="bnav-btn" data-nav="events">
-        <span class="bnav-icon">✨</span>
-        <span class="bnav-label">EVENTS</span>
-      </button>
-      <button type="button" class="bnav-btn" data-nav="venue">
-        <span class="bnav-icon">📍</span>
-        <span class="bnav-label">VENUE</span>
-      </button>
-      <button type="button" class="bnav-btn" id="t03-nav-music">
-        <span class="bnav-icon" id="t03-music-icon">🎵</span>
-        <span class="bnav-label" id="t03-music-label">MUSIC</span>
-      </button>
-    </nav>
 
     <!-- Entrance Wax-Seal Envelope Intro Animation (wedding-invite-v2.html) -->
     <div id="intro">

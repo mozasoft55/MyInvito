@@ -32,6 +32,7 @@ test('Defect 1: Newly created orders have strictly isolated guests and RSVPs wit
 
 test('Defect 2: Floating Bottom Navigation Bar dates click smoothly scrolls to Wedding Programme / Events section (#p4)', () => {
   const t03Code = fs.readFileSync('templates/template-03.js', 'utf8');
+  const indexHtml = fs.readFileSync('index.html', 'utf8');
 
   // Verify data-nav="dates" and data-nav="date" target Wedding Programme #p4
   assert.ok(
@@ -45,6 +46,52 @@ test('Defect 2: Floating Bottom Navigation Bar dates click smoothly scrolls to W
   assert.ok(
     t03Code.includes("scrollToTarget(pProg)"),
     'template-03.js must smoothly scroll to Wedding Programme target'
+  );
+
+  // Verify index.html floating dock scrollToDates includes #p4 and scrolls #scroller
+  assert.ok(
+    indexHtml.includes("'#p4'"),
+    'index.html scrollToDates must include #p4 for Template-03 Wedding Programme'
+  );
+  assert.ok(
+    indexHtml.includes("scroller.scrollTo({ top: el.offsetTop, behavior: 'smooth' });"),
+    'index.html scrollToDates must scroll internal #scroller'
+  );
+
+  // Verify duplicate floating nav bar is removed from Template-03 to prevent stacking behind main dock
+  assert.ok(
+    !t03Code.includes('<nav class="bottom-nav-bar" id="t03-bottom-nav"'),
+    'template-03.js must NOT output duplicate bottom-nav-bar HTML markup'
+  );
+  assert.ok(
+    t03Code.includes('.bottom-nav-bar {\n  display: none !important;\n}'),
+    'template-03.js must suppress .bottom-nav-bar with display: none !important'
+  );
+});
+
+test('Template-03 Page 2: Bride and Groom photos and typography are enlarged and mobile-optimized', () => {
+  const t03Code = fs.readFileSync('templates/template-03.js', 'utf8');
+
+  // Verify mobile photo size is 96px (enlarged from 58px)
+  assert.ok(
+    t03Code.includes('width: 96px !important;'),
+    'template-03.js mobile .ph width must be 96px'
+  );
+  assert.ok(
+    t03Code.includes('height: 96px !important;'),
+    'template-03.js mobile .ph height must be 96px'
+  );
+
+  // Verify mobile couple name size is 32px (enlarged from 20px)
+  assert.ok(
+    t03Code.includes('font-size: 32px !important;'),
+    'template-03.js mobile .nm font-size must be 32px'
+  );
+
+  // Verify card has bottom clearance above main floating dock
+  assert.ok(
+    t03Code.includes('bottom: max(78px, env(safe-area-inset-bottom, 78px)) !important;'),
+    'template-03.js card must have clearance above floating dock'
   );
 });
 

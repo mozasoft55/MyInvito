@@ -1968,6 +1968,7 @@
           return;
         }
         const targets = [
+          '#p4',
           '#dates-section',
           '.t04-events-sec',
           '[data-screen="3"]',
@@ -1984,6 +1985,10 @@
         }
         if (el) {
           el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const scroller = document.querySelector('#scroller');
+          if (scroller && typeof scroller.scrollTo === 'function') {
+            scroller.scrollTo({ top: el.offsetTop, behavior: 'smooth' });
+          }
           el.classList.remove('spotlight-ring');
           void el.offsetWidth;
           el.classList.add('spotlight-ring');
@@ -1996,6 +2001,7 @@
           window.__template02Go(3);
         }
         const targets = [
+          '#p5',
           '#map-section',
           '.t04-venue-showcase',
           '.t9-venue-photo',
@@ -2010,6 +2016,10 @@
         }
         if (el) {
           el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const scroller = document.querySelector('#scroller');
+          if (scroller && typeof scroller.scrollTo === 'function') {
+            scroller.scrollTo({ top: el.offsetTop, behavior: 'smooth' });
+          }
           el.classList.remove('spotlight-ring');
           void el.offsetWidth;
           el.classList.add('spotlight-ring');
