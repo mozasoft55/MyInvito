@@ -232,7 +232,7 @@ test('Template-05 Redesign: Pari & Param Royal Emerald & Gold Theme, Wax Seal Ce
 
   assert.ok(html.includes('Pari'), 'Must render bride name');
   assert.ok(html.includes('Param'), 'Must render groom name');
-  assert.ok(html.includes('P &amp; P'), 'Must render seal initials');
+  assert.ok(html.includes('PP') || html.includes('P &amp; P'), 'Must render seal initials');
   assert.ok(html.includes('Dinner served after auspicious vows'), 'Must render event comment');
   assert.ok(html.includes('t05-jhumar-lantern'), 'Must render animated jhumar lanterns');
   assert.ok(html.includes('t05-dock'), 'Must render floating button navigation dock');

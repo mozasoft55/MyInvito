@@ -1,8 +1,9 @@
 /**
- * Template-05: Royal Emerald & Gold Wax-Seal Palace Wedding Invitation
- * Redesigned with authentic heritage luxury, split-envelope entrance, animated jhumars,
- * scratch-to-reveal muhurat, live countdown, calendar, redesigned large event cards with photos,
- * floating bottom navigation dock, and 100% mobile optimization under 200 KB.
+ * Template-05: Pari & Param Royal Emerald & Gold Wedding Invitation
+ * Faithfully matches original Pari & Param design with exact front page layout,
+ * 3D split-envelope opening animation, centered wax seal, jhumar movement & lighting,
+ * scratch-to-reveal date, countdown, calendar, redesigned large event cards with photos,
+ * and floating bottom navigation dock — fully mobile optimized and under 200 KB.
  */
 
 function escapeHtml(str) {
@@ -72,10 +73,9 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   const venuePhoto = wedding.venue_photo || wedding.venue_image || wedding.banquet_photo || '';
   const mapUrl = wedding.map_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venueName} ${venueAddress}`)}`;
 
-  // Wax seal monogram initials
+  // Wax seal initials (e.g. PP)
   const bInitial = (brideName.trim()[0] || 'P').toUpperCase();
   const gInitial = (groomName.trim()[0] || 'P').toUpperCase();
-  const sealMonogram = `${bInitial} &amp; ${gInitial}`;
 
   // Normalized events list
   const normalizedEvents = (Array.isArray(events) && events.length ? events : [
@@ -101,44 +101,38 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 
   return `
 <style>
-@property --a { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
-
 :root {
-  --t05-gold: #d9a93f;
-  --t05-gold-bright: #fff0b0;
-  --t05-gold-rich: #c9972f;
-  --t05-deep: #0e3b26;
-  --t05-deep-rich: #06180f;
-  --t05-ink: #5b3d08;
-  --t05-cover-bg: url('assets/template-05-cover.webp');
-  --t05-page-bg: url('assets/template-05-page.webp');
+  --f1: url('assets/template-05-cover.webp');
+  --f2: url('assets/template-05-page.webp');
+  --gold: #d9a93f;
+  --lt: #fff3bf;
+  --deep: #0e3b26;
+  --ink: #6b4a0e;
   color-scheme: dark;
 }
+@property --a { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
 
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
-  padding: 0;
   -webkit-tap-highlight-color: transparent;
 }
-
-.t05-root {
+.t05-wrap {
   width: 100%;
   min-height: 100dvh;
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   background: #03100a;
   overflow: hidden;
   font-family: 'Cormorant Garamond', Georgia, serif;
-  color: var(--t05-ink);
+  color: var(--ink);
   position: relative;
 }
-
-.t05-stage {
+.stage {
   position: relative;
-  width: min(100vw, 540px);
-  height: 100dvh;
+  width: min(100vw, 66.667dvh);
+  height: min(100dvh, 150vw);
   container-type: size;
   overflow: hidden;
   background: #06180f;
@@ -146,32 +140,224 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 }
 
 /* ============================================================
-   JHUMAR / CHANDELIER MOVEMENT & LIGHTING ANIMATIONS
+   FRONT PAGE COVER & 3D SPLIT ENVELOPE (Matches Pari & Param exactly)
+   ============================================================ */
+#cv {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  perspective: 140cqw;
+  opacity: 1;
+  transition: opacity 1s;
+}
+.h {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  will-change: transform;
+  transition: transform 2.3s cubic-bezier(0.7, 0, 0.2, 1) 0.45s;
+}
+.h.t {
+  top: 0;
+  height: 74.7cqw;
+  transform-origin: 50% 0;
+}
+.h.b {
+  bottom: 0;
+  height: 75.3cqw;
+  transform-origin: 50% 100%;
+}
+.full {
+  position: absolute;
+  left: 0;
+  width: 100cqw;
+  height: 150cqw;
+  background: var(--f1) center/100% 100% no-repeat;
+}
+.h.b .full {
+  top: -74.7cqw;
+}
+.o .h.t {
+  transform: translateY(-102%) rotateX(38deg);
+}
+.o .h.b {
+  transform: translateY(102%) rotateX(-38deg);
+}
+.ct {
+  position: absolute;
+  left: 12cqw;
+  right: 12cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+.k {
+  font: 600 3cqw Cinzel, serif;
+  letter-spacing: 0.22em;
+  color: var(--ink);
+}
+.cn {
+  font: 15cqw 'Great Vibes', cursive;
+  color: var(--deep);
+  line-height: 1;
+  text-shadow: 0 0.3cqw 0 rgba(255, 255, 255, 0.45);
+  white-space: nowrap;
+}
+.amp {
+  font: 8cqw 'Great Vibes', cursive;
+  color: #b8862b;
+  line-height: 0.9;
+}
+.pa {
+  font: 700 4.4cqw 'Cormorant Garamond', serif;
+  color: #2b1c04;
+}
+.sm {
+  font: italic 500 3.6cqw 'Cormorant Garamond', serif;
+  color: #3d2a06;
+}
+.seam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 74.7cqw;
+  height: 0.7cqw;
+  z-index: 22;
+  pointer-events: none;
+  transform: translateY(-50%);
+  background: linear-gradient(90deg, transparent, #fff7d0 20%, #fff7d0 80%, transparent);
+  box-shadow: 0 0 5cqw 1.5cqw rgba(255, 205, 90, 0.85);
+  opacity: 0.75;
+}
+.seam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 25%;
+  background: #fff;
+  filter: blur(0.5cqw);
+  animation: sl 2.4s linear infinite;
+}
+.o .seam {
+  animation: fl 2.8s 0.2s forwards;
+}
+@keyframes fl {
+  30% { transform: translateY(-50%) scaleY(1); opacity: 1; }
+  100% { transform: translateY(-50%) scaleY(60); opacity: 0; }
+}
+
+/* WAX SEAL BUTTON - Text Centered & Refined Size */
+#sl {
+  position: absolute;
+  z-index: 25;
+  left: 50%;
+  top: 74.7cqw;
+  width: 19cqw;
+  height: 19cqw;
+  margin: -9.5cqw 0 0 -9.5cqw;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(#fffaf0, #f3e3b5);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  animation: bt 2.4s infinite;
+  transition: opacity 0.6s, transform 0.6s;
+  font-size: 0;
+  line-height: 0;
+  color: transparent;
+}
+#sl::before {
+  content: "";
+  position: absolute;
+  inset: -1.2cqw;
+  border-radius: 50%;
+  background: conic-gradient(from var(--a), transparent 0 65%, #fff6c0);
+  -webkit-mask: radial-gradient(circle, transparent 66%, #000 68%);
+  mask: radial-gradient(circle, transparent 66%, #000 68%);
+  animation: rot 2.2s linear infinite;
+}
+.t05-seal-monogram {
+  display: block;
+  font: 700 clamp(13px, 4.8cqw, 20px)/1 Cinzel, Georgia, serif;
+  letter-spacing: 0.12em;
+  text-indent: 0.12em;
+  color: var(--deep);
+  pointer-events: none;
+}
+.sl-txt {
+  display: block;
+  font: 700 9cqw/1 'Great Vibes', cursive;
+  color: var(--deep);
+  transform: translateY(-0.2cqw);
+  pointer-events: none;
+  text-shadow: 0 0.2cqw 0.4cqw rgba(217, 169, 63, 0.3);
+}
+@keyframes bt {
+  50% { box-shadow: 0 0 0 2.5cqw rgba(255, 210, 100, 0.18), 0 0 6cqw rgba(255, 200, 80, 0.8); }
+}
+.o #sl {
+  opacity: 0;
+  transform: scale(1.5);
+  pointer-events: none;
+}
+#fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 30;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7cqw;
+  text-align: center;
+  z-index: 5;
+  font: 4cqw Cinzel, serif;
+  color: var(--gold);
+  animation: hb 1.6s infinite;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+@keyframes hb {
+  50% { transform: translateY(1.2cqw); }
+}
+
+/* ============================================================
+   JHUMAR / CHANDELIER MOVEMENT & LIGHTING (Gentle, elegant, life-like)
    ============================================================ */
 .t05-jhumar-lantern {
   position: absolute;
   pointer-events: none;
-  z-index: 12;
+  z-index: 21;
   transform-origin: top center;
-  filter: drop-shadow(0 2px 8px rgba(0,0,0,0.45));
 }
 .t05-jhumar-lantern.left-top {
-  left: 8.7cqw;
+  left: 8.5cqw;
   top: 31cqw;
   animation: jhumarSwayL 5.5s ease-in-out infinite alternate;
 }
 .t05-jhumar-lantern.left-bot {
-  left: 4.2cqw;
+  left: 4cqw;
   top: 68cqw;
   animation: jhumarSwayL 6.2s ease-in-out infinite alternate;
 }
 .t05-jhumar-lantern.right-top {
-  right: 8.7cqw;
+  right: 8.5cqw;
   top: 31cqw;
   animation: jhumarSwayR 5.2s ease-in-out infinite alternate;
 }
 .t05-jhumar-lantern.right-bot {
-  right: 4.2cqw;
+  right: 4cqw;
   top: 68cqw;
   animation: jhumarSwayR 6.5s ease-in-out infinite alternate;
 }
@@ -182,589 +368,338 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   animation: jhumarBreath 4.8s ease-in-out infinite alternate;
 }
 
-/* Golden warm pulsating light aura */
 .t05-jhumar-light {
-  width: 9cqw;
-  height: 9cqw;
+  width: 7.5cqw;
+  height: 7.5cqw;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 245, 170, 0.95) 0%, rgba(255, 195, 60, 0.65) 40%, rgba(217, 169, 63, 0.25) 65%, transparent 75%);
+  background: radial-gradient(circle, rgba(255, 245, 170, 0.95) 0%, rgba(255, 195, 60, 0.65) 40%, rgba(217, 169, 63, 0.2) 65%, transparent 75%);
   mix-blend-mode: screen;
   animation: jhumarFlicker 3s ease-in-out infinite alternate;
-  filter: drop-shadow(0 0 1.8cqw rgba(255, 215, 100, 0.85));
+  filter: drop-shadow(0 0 1.5cqw rgba(255, 215, 100, 0.85));
 }
-.t05-jhumar-lantern.left-bot .t05-jhumar-light {
-  animation-delay: 0.8s;
-}
-.t05-jhumar-lantern.right-top .t05-jhumar-light {
-  animation-delay: 1.5s;
-}
-.t05-jhumar-lantern.right-bot .t05-jhumar-light {
-  animation-delay: 2.2s;
-}
-.t05-jhumar-lantern.center-top .t05-jhumar-light {
-  width: 14cqw;
-  height: 14cqw;
-  animation-delay: 0.4s;
-}
+.t05-jhumar-lantern.left-bot .t05-jhumar-light { animation-delay: 0.8s; }
+.t05-jhumar-lantern.right-top .t05-jhumar-light { animation-delay: 1.5s; }
+.t05-jhumar-lantern.right-bot .t05-jhumar-light { animation-delay: 2.2s; }
+.t05-jhumar-lantern.center-top .t05-jhumar-light { width: 12cqw; height: 12cqw; animation-delay: 0.4s; }
 
 @keyframes jhumarSwayL {
-  0% { transform: rotate(-2.4deg); }
-  50% { transform: rotate(1.8deg); }
-  100% { transform: rotate(-2.4deg); }
+  0% { transform: rotate(-2deg); }
+  50% { transform: rotate(1.6deg); }
+  100% { transform: rotate(-2deg); }
 }
 @keyframes jhumarSwayR {
-  0% { transform: rotate(2.2deg); }
-  50% { transform: rotate(-2deg); }
-  100% { transform: rotate(2.2deg); }
+  0% { transform: rotate(1.8deg); }
+  50% { transform: rotate(-1.7deg); }
+  100% { transform: rotate(1.8deg); }
 }
 @keyframes jhumarBreath {
-  0% { transform: translateX(-50%) scale(0.96); opacity: 0.85; }
-  100% { transform: translateX(-50%) scale(1.04); opacity: 1; }
+  0% { transform: translateX(-50%) scale(0.97); opacity: 0.88; }
+  100% { transform: translateX(-50%) scale(1.03); opacity: 1; }
 }
 @keyframes jhumarFlicker {
-  0% { opacity: 0.72; transform: scale(0.92); }
-  35% { opacity: 0.95; transform: scale(1.08); }
-  60% { opacity: 0.78; transform: scale(0.96); }
-  85% { opacity: 1; transform: scale(1.14); }
-  100% { opacity: 0.72; transform: scale(0.92); }
+  0% { opacity: 0.7; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 0.7; transform: scale(0.92); }
 }
 
 /* ============================================================
-   ENVELOPE COVER & WAX SEAL (Screen 0)
+   INNER SCROLL CONTAINER & INVITATION PAGES
    ============================================================ */
-#t05-cv {
-  position: absolute;
-  inset: 0;
-  z-index: 50;
-  overflow: hidden;
-  transition: opacity 1.2s ease, visibility 1.2s ease;
-}
-#t05-cv.opened {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.t05-h {
-  position: absolute;
-  left: 0;
-  right: 0;
-  overflow: hidden;
-  transition: transform 1.8s cubic-bezier(0.77, 0, 0.175, 1);
-  will-change: transform;
-}
-.t05-h.top-flap {
-  top: 0;
-  height: 50%;
-  transform-origin: top center;
-  box-shadow: 0 4px 25px rgba(0,0,0,0.65);
-}
-.t05-h.bot-flap {
-  bottom: 0;
-  height: 50%;
-  transform-origin: bottom center;
-}
-#t05-cv.opened .t05-h.top-flap {
-  transform: translateY(-102%) scaleY(0.95);
-}
-#t05-cv.opened .t05-h.bot-flap {
-  transform: translateY(102%) scaleY(0.95);
-}
-
-.t05-full-bg {
-  position: absolute;
-  left: 0;
-  width: 100cqw;
-  height: 150cqw;
-  background: var(--t05-cover-bg) center/100% 100% no-repeat;
-}
-.t05-h.bot-flap .t05-full-bg {
-  top: -75cqw;
-}
-
-.t05-cover-content {
-  position: absolute;
-  left: 10cqw;
-  right: 10cqw;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-.t05-h.top-flap .t05-cover-content {
-  top: 25cqw;
-  height: 42cqw;
-  justify-content: center;
-  gap: 1.2cqw;
-}
-.t05-h.bot-flap .t05-cover-content {
-  top: 20cqw;
-  gap: 1.6cqw;
-}
-
-.t05-seam {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 3px;
-  background: linear-gradient(90deg, transparent, rgba(217,169,63,0.8) 20%, #fff 50%, rgba(217,169,63,0.8) 80%, transparent);
-  box-shadow: 0 0 10px rgba(255,215,100,0.8);
-  z-index: 55;
-  transform: translateY(-50%);
-  transition: opacity 0.5s ease;
-}
-#t05-cv.opened .t05-seam {
-  opacity: 0;
-}
-
-/* WAX SEAL BUTTON - TEXT CENTERED & SMALL IN SIZE */
-#t05-sl {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 21cqw;
-  height: 21cqw;
-  max-width: 110px;
-  max-height: 110px;
-  border-radius: 50%;
-  border: none;
-  cursor: pointer;
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  font-size: 0;
-  line-height: 0;
-  color: transparent;
-  background: radial-gradient(circle at 35% 35%, #e8a838 0%, #b87214 45%, #683b04 90%);
-  box-shadow:
-    inset 0 0 0 2px rgba(255, 230, 150, 0.6),
-    inset 0 0 12px rgba(0, 0, 0, 0.5),
-    0 4px 18px rgba(0, 0, 0, 0.65),
-    0 0 28px rgba(217, 169, 63, 0.6);
-  transition: transform 0.35s ease, box-shadow 0.35s ease;
-  animation: waxPulse 2.6s ease-in-out infinite;
-}
-.t05-seal-monogram {
-  display: block;
-  color: var(--t05-gold-bright);
-  font: 700 clamp(13px, 4.8cqw, 20px)/1 Cinzel, Georgia, serif;
-  letter-spacing: 0.12em;
-  text-indent: 0.12em;
-  pointer-events: none;
-}
-#t05-sl:hover, #t05-sl:focus-visible {
-  transform: translate(-50%, -50%) scale(1.08);
-  box-shadow:
-    inset 0 0 0 2.5px rgba(255, 240, 180, 0.8),
-    inset 0 0 14px rgba(0, 0, 0, 0.6),
-    0 6px 24px rgba(0, 0, 0, 0.8),
-    0 0 40px rgba(255, 215, 100, 0.95);
-}
-@keyframes waxPulse {
-  0%, 100% {
-    box-shadow:
-      inset 0 0 0 2px rgba(255, 230, 150, 0.6),
-      0 4px 18px rgba(0, 0, 0, 0.65),
-      0 0 24px rgba(217, 169, 63, 0.5);
-  }
-  50% {
-    box-shadow:
-      inset 0 0 0 2px rgba(255, 245, 190, 0.8),
-      0 6px 24px rgba(0, 0, 0, 0.75),
-      0 0 38px rgba(255, 220, 110, 0.9);
-  }
-}
-
-/* Particles Canvas */
-#t05-fx {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 52;
-}
-
-/* ============================================================
-   INNER SCROLL CONTAINER & PAGES
-   ============================================================ */
-.t05-scroll {
+.scroll {
   position: absolute;
   inset: 0;
   overflow-y: hidden;
   scroll-snap-type: y mandatory;
   scrollbar-width: none;
-  -ms-overflow-style: none;
-  scroll-behavior: smooth;
 }
-.t05-scroll::-webkit-scrollbar {
+.scroll::-webkit-scrollbar {
   display: none;
 }
-.t05-scroll.unlocked {
+.scroll.on {
   overflow-y: auto;
 }
-
-.t05-page {
-  min-height: 100%;
+.pg {
+  height: 100%;
   position: relative;
   scroll-snap-align: start;
   scroll-snap-stop: always;
-  background: var(--t05-page-bg) center/100% 100% no-repeat;
+  background: var(--f2) center/100% 100% no-repeat;
   overflow: hidden;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 16cqw 10cqw 20cqw;
 }
-.t05-page::after {
+.pg::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
   mix-blend-mode: screen;
-  background: linear-gradient(110deg, transparent 42%, rgba(255, 236, 170, 0.28) 50%, transparent 58%);
+  background: linear-gradient(110deg, transparent 42%, rgba(255, 236, 170, 0.3) 50%, transparent 58%);
   transform: translateX(-100%);
-  animation: pageShimmer 7s ease-in-out infinite;
+  animation: sh 7s ease-in-out infinite;
 }
-@keyframes pageShimmer {
+@keyframes sh {
   0%, 50% { transform: translateX(-100%); }
   100% { transform: translateX(100%); }
 }
-
-.t05-inner {
-  width: 100%;
+.in {
+  position: absolute;
+  left: 14cqw;
+  right: 14cqw;
+  top: 23cqw;
+  bottom: 21cqw;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   text-align: center;
-  gap: 1.8cqw;
-  z-index: 10;
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 0.25s ease-out;
+  transition: transform 0.25s;
 }
-.t05-inner > * {
+.in > * {
   opacity: 0;
-  transform: translateY(4cqw);
-  transition: opacity 0.9s cubic-bezier(0.2, 0.9, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.9, 0.2, 1);
+  transform: translateY(5cqw) translateZ(0);
 }
-.t05-page.revealed .t05-inner > * {
+.vis .in > * {
   opacity: 1;
   transform: none;
+  transition: opacity 1s, transform 1.1s cubic-bezier(0.2, 0.9, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 0.14s);
 }
 
-/* TYPOGRAPHY & MOTIFS */
-.t05-k {
-  font: 700 clamp(11px, 2.9cqw, 14px)/1.2 Cinzel, Georgia, serif;
-  letter-spacing: 0.24em;
-  color: var(--t05-ink);
-  text-transform: uppercase;
-}
-.t05-t2 {
-  font: 700 clamp(18px, 4.8cqw, 24px)/1.2 Cinzel, Georgia, serif;
+.t2 {
+  font: 600 4.6cqw Cinzel, serif;
   letter-spacing: 0.12em;
-  color: var(--t05-deep);
+  color: var(--deep);
 }
-.t05-fam {
-  font: italic 500 clamp(14px, 4.2cqw, 20px)/1.3 'Cormorant Garamond', Georgia, serif;
-  color: var(--t05-ink);
+.fam {
+  font: italic 500 4.2cqw 'Cormorant Garamond';
+  color: var(--ink);
 }
-.t05-sm {
-  font: italic 500 clamp(12px, 3.5cqw, 16px)/1.35 'Cormorant Garamond', Georgia, serif;
-  color: #3d2a06;
-}
-.t05-dv {
-  width: 70cqw;
-  max-width: 360px;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--t05-gold), transparent);
+.dv {
+  width: 58cqw;
+  height: 0.4cqw;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
   position: relative;
   overflow: hidden;
   flex: none;
-  margin: 0.6cqw 0;
 }
-.t05-dv::after {
+.dv::after {
   content: "";
   position: absolute;
   inset: 0;
-  width: 30%;
+  width: 28%;
   background: linear-gradient(90deg, transparent, #fff, transparent);
-  animation: dividerShine 3s ease-in-out infinite;
+  animation: sl 2.8s ease-in-out infinite;
 }
-@keyframes dividerShine {
+@keyframes sl {
   from { transform: translateX(-120%); }
-  to { transform: translateX(450%); }
+  to { transform: translateX(420%); }
 }
-
-.t05-orn {
-  font-size: clamp(16px, 4.6cqw, 24px);
-  color: var(--t05-gold);
-  text-shadow: 0 0 10px rgba(255,200,80,0.8);
-  line-height: 1;
+.orn {
+  font-size: 5cqw;
+  color: var(--gold);
+  text-shadow: 0 0 3cqw rgba(255, 200, 80, 0.8);
 }
-
-/* PAGE 1: COUPLE & PARENTS */
-.t05-couple-row {
+.cp {
   display: flex;
   width: 100%;
-  justify-content: space-around;
-  align-items: flex-start;
-  gap: 2cqw;
-  margin: 1.2cqw 0;
+  justify-content: space-between;
 }
-.t05-person-col {
-  width: 44cqw;
+.col {
+  width: 34cqw;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.8cqw;
+  gap: 1cqw;
 }
-
-.t05-ring {
+.rg {
   border-radius: 50%;
   padding: 0.9cqw;
   background: conic-gradient(from var(--a), #b8862b, #fff0b0, #b8862b, #8a5f12, #f6dc8a, #b8862b);
-  animation: ringRotate 6s linear infinite;
-  box-shadow: 0 2cqw 4cqw rgba(0,0,0,0.35), 0 0 3cqw rgba(255,200,80,0.45);
+  animation: rot 6s linear infinite;
+  box-shadow: 0 2cqw 4cqw rgba(0, 0, 0, 0.35), 0 0 4cqw rgba(255, 200, 80, 0.4);
   flex: none;
 }
-@keyframes ringRotate {
+@keyframes rot {
   to { --a: 360deg; }
 }
-
-.t05-photo {
-  width: clamp(74px, 22cqw, 106px);
-  height: clamp(74px, 22cqw, 106px);
+.ph {
+  width: 25cqw;
+  height: 25cqw;
   border-radius: 50%;
-  background: #f3e3b5 center/cover no-repeat;
+  background: #f3e3b5 center/cover;
   display: grid;
   place-items: center;
-  font: 700 clamp(28px, 9cqw, 42px)/1 'Great Vibes', cursive;
-  color: var(--t05-deep);
-  border: 2px solid rgba(255,245,210,0.8);
+  font: 700 10cqw 'Great Vibes';
+  color: var(--deep);
 }
-.t05-name {
-  font: 400 clamp(24px, 7.8cqw, 36px)/1.15 'Great Vibes', cursive;
-  color: var(--t05-deep);
+.nm {
+  font: 9cqw 'Great Vibes';
+  color: var(--deep);
   white-space: nowrap;
-  max-width: 100%;
-  filter: drop-shadow(0 1px 2px rgba(217, 169, 63, 0.45));
+  line-height: 1.1;
+  margin-top: 1cqw;
 }
-.t05-role-lbl {
-  font: 700 clamp(10px, 2.5cqw, 13px)/1 Cinzel, Georgia, serif;
+.lb {
+  font: 600 2.6cqw Cinzel, serif;
   letter-spacing: 0.2em;
-  color: #8c5d19;
-  text-transform: uppercase;
 }
-.t05-parents {
-  font: 700 clamp(13px, 3.8cqw, 17px)/1.25 'Cormorant Garamond', Georgia, serif;
-  color: #2b1204;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-.t05-address {
-  font: 600 clamp(11.5px, 3.1cqw, 14.5px)/1.25 'Cormorant Garamond', Georgia, serif;
-  color: #4a1c0d;
-  max-width: 100%;
-  overflow-wrap: anywhere;
+.ad {
+  font: 500 3.3cqw 'Cormorant Garamond';
+  color: #3d2a06;
+  line-height: 1.15;
 }
 
-/* PAGE 2: AUSPICIOUS DATE & SCRATCH CARD */
-.t05-sc-box {
+/* PAGE 2: SCRATCH CARD & MUHURAT */
+.sc {
   position: relative;
-  width: 72cqw;
-  max-width: 380px;
-  height: 25cqw;
-  max-height: 130px;
-  border-radius: 2.2cqw;
+  width: 62cqw;
+  height: 22cqw;
+  border-radius: 2cqw;
   background: linear-gradient(#fffaf0, #f6e6bb);
-  border: 1.5px solid var(--t05-gold);
-  box-shadow: 0 1.5cqw 4cqw rgba(0,0,0,0.25);
+  border: 0.5cqw solid var(--gold);
+  box-shadow: 0 1.5cqw 4cqw rgba(0, 0, 0, 0.25);
   display: grid;
   place-items: center;
   overflow: hidden;
   flex: none;
-  margin: 1.2cqw 0;
 }
-.t05-sc-box canvas {
+.sc canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   touch-action: none;
-  transition: opacity 1s ease;
+  transition: opacity 1s;
   cursor: grab;
 }
-.t05-sc-box.revealed canvas {
+.sc.rv canvas {
   opacity: 0;
   pointer-events: none;
 }
-.t05-date-info {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.3cqw;
-}
-.t05-date-info b {
+.dt b {
   display: block;
-  font: 700 clamp(28px, 9.5cqw, 46px)/1 Cinzel, Georgia, serif;
-  color: var(--t05-deep);
+  font: 600 11cqw Cinzel, serif;
+  color: var(--deep);
+  line-height: 1;
 }
-.t05-date-info span {
-  font: 700 clamp(11px, 3cqw, 14px)/1 Cinzel, Georgia, serif;
+.dt span {
+  font: 600 3.2cqw Cinzel, serif;
   letter-spacing: 0.18em;
-  color: var(--t05-ink);
 }
-.t05-date-info i {
+.dt i {
   display: block;
-  font-style: normal;
-  font: 600 clamp(12px, 3.4cqw, 16px)/1.2 'Cormorant Garamond', Georgia, serif;
+  font-size: 3.6cqw;
   color: #3d2a06;
+  font-style: normal;
 }
-
-.t05-locked-section {
-  filter: blur(1cqw);
-  opacity: 0.45;
-  transition: all 1.2s ease;
+.lk {
+  filter: blur(1.2cqw);
+  opacity: 0.5;
+  transition: all 1.4s;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.6cqw;
+  gap: 2cqw;
   width: 100%;
 }
-.t05-locked-section.revealed {
+.rvd .lk {
   filter: none;
   opacity: 1;
 }
-
-/* Countdown */
-.t05-cd-row {
+.cd {
   display: flex;
-  justify-content: center;
   gap: 2.2cqw;
 }
-.t05-cd-card {
-  width: 14.5cqw;
-  max-width: 72px;
+.cd div {
+  width: 14cqw;
   padding: 1.4cqw 0;
   border-radius: 1.6cqw;
   background: linear-gradient(160deg, #14573a, #07241a);
-  border: 1px solid var(--t05-gold);
-  color: var(--t05-gold-bright);
-  box-shadow: 0 1cqw 2cqw rgba(0,0,0,0.3);
-  text-align: center;
+  border: 0.35cqw solid var(--gold);
+  color: var(--lt);
+  box-shadow: 0 1cqw 2cqw rgba(0, 0, 0, 0.3);
 }
-.t05-cd-card b {
+.cd b {
   display: block;
-  font: 700 clamp(16px, 4.8cqw, 24px)/1.1 Cinzel, Georgia, serif;
+  font: 600 5.4cqw Cinzel, serif;
 }
-.t05-cd-card span {
-  font: 600 clamp(9px, 2.2cqw, 11px)/1 Cinzel, Georgia, serif;
-  letter-spacing: 0.14em;
+.cd span {
+  font: 2.2cqw Cinzel, serif;
+  letter-spacing: 0.15em;
   color: #e8c878;
 }
-
-/* Calendar */
-.t05-cal {
-  width: 68cqw;
-  max-width: 340px;
+.cal {
+  width: 58cqw;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  font: 600 clamp(11px, 2.8cqw, 14px) 'Cormorant Garamond', Georgia, serif;
+  font: 600 2.6cqw 'Cormorant Garamond';
   color: #2b1c04;
-  text-align: center;
 }
-.t05-cal .cal-month {
+.cal .h {
   grid-column: 1 / 8;
-  font: 700 clamp(12px, 3.2cqw, 15px)/1.3 Cinzel, Georgia, serif;
-  letter-spacing: 0.16em;
-  color: var(--t05-deep);
+  font: 600 3.2cqw Cinzel, serif;
+  letter-spacing: 0.15em;
+  color: var(--deep);
   margin-bottom: 0.6cqw;
 }
-.t05-cal span {
-  height: clamp(18px, 4cqw, 24px);
+.cal span {
+  height: 3.9cqw;
   display: grid;
   place-items: center;
 }
-.t05-cal .cal-active {
+.cal .on {
   background: radial-gradient(#ffe9a0, #d9a93f);
   border-radius: 50%;
   color: #2b1204;
   font-weight: 700;
-  box-shadow: 0 0 2cqw rgba(255, 190, 60, 0.9);
-  animation: calGlow 2s ease-in-out infinite;
+  box-shadow: 0 0 3cqw rgba(255, 190, 60, 0.9);
+  animation: pu 1.8s infinite;
 }
-@keyframes calGlow {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.1); }
+@keyframes pu {
+  50% { transform: scale(1.18); }
 }
-
-.t05-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.8cqw;
-  padding: 1.8cqw 5cqw;
-  background: linear-gradient(135deg, #d9a93f, #9a6d18);
-  border: 1px solid var(--t05-gold-bright);
-  border-radius: 5cqw;
-  color: #231201;
-  font: 700 clamp(11px, 2.8cqw, 14px)/1 Cinzel, Georgia, serif;
-  letter-spacing: 0.18em;
+.btn {
+  display: inline-block;
+  padding: 2cqw 7cqw;
+  border-radius: 9cqw;
+  font: 600 3cqw Cinzel, serif;
+  letter-spacing: 0.15em;
+  color: var(--lt);
   text-decoration: none;
+  background: linear-gradient(160deg, #14573a, #07241a);
+  border: 0.4cqw solid var(--gold);
+  box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, 0.35), inset 0 0 2cqw rgba(255, 210, 100, 0.3);
   cursor: pointer;
-  box-shadow: 0 1.2cqw 3cqw rgba(0,0,0,0.3);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  margin-top: 0.8cqw;
+  transition: transform 0.25s ease;
 }
-.t05-btn:hover {
+.btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 1.8cqw 4cqw rgba(217, 169, 63, 0.5);
 }
 
 /* ============================================================
-   PAGE 3: WEDDING PROGRAMME - REDESIGNED LARGE CARDS WITH IMAGES
+   PAGE 3: WEDDING PROGRAMME - REDESIGNED WITH LARGE EVENT IMAGES
    ============================================================ */
-.t05-events-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2.2cqw;
-  width: 100%;
-  max-width: 440px;
-  margin: 1cqw 0;
-}
-
 .t05-event-card {
   display: flex;
   align-items: center;
-  gap: 3.2cqw;
-  padding: 2.2cqw 3.2cqw;
-  background: linear-gradient(90deg, rgba(255, 248, 225, 0.82), rgba(255, 255, 255, 0.96));
+  gap: 3.5cqw;
+  padding: 2.2cqw 3cqw;
+  background: linear-gradient(90deg, rgba(255, 248, 225, 0.85), rgba(255, 255, 255, 0.96));
   border-radius: 2.4cqw;
   border: 1px solid rgba(217, 169, 63, 0.55);
-  box-shadow: 0 1.2cqw 3cqw rgba(0,0,0,0.12), inset 0 0 12px rgba(255,245,210,0.5);
+  box-shadow: 0 1.2cqw 3cqw rgba(0, 0, 0, 0.12);
   text-align: left;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  width: 100%;
 }
-.t05-event-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 2cqw 4cqw rgba(0,0,0,0.18), inset 0 0 16px rgba(255,245,210,0.7);
-}
-
-/* Large Event Photo */
 .t05-event-photo-wrap {
   flex-shrink: 0;
-  width: clamp(58px, 16cqw, 82px);
-  height: clamp(58px, 16cqw, 82px);
+  width: clamp(54px, 15cqw, 78px);
+  height: clamp(54px, 15cqw, 78px);
   border-radius: 50%;
-  padding: 0.7cqw;
+  padding: 0.6cqw;
   background: conic-gradient(from var(--a), #b8862b, #fff0b0, #b8862b, #8a5f12, #f6dc8a, #b8862b);
-  animation: ringRotate 6s linear infinite;
-  box-shadow: 0 1.5cqw 3cqw rgba(0,0,0,0.25);
+  animation: rot 6s linear infinite;
+  box-shadow: 0 1.5cqw 3cqw rgba(0, 0, 0, 0.25);
 }
 .t05-event-img {
   width: 100%;
@@ -773,64 +708,56 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
-  border: 1.5px solid rgba(255,255,255,0.85);
-  display: grid;
-  place-items: center;
-  font: 700 clamp(16px, 4.5cqw, 24px) 'Great Vibes', cursive;
-  color: var(--t05-deep);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
   background-color: #f3e3b5;
 }
-
 .t05-event-details {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.6cqw;
+  gap: 0.5cqw;
 }
-.t05-event-title {
-  font: 700 clamp(15px, 4.2cqw, 20px)/1.2 Cinzel, Georgia, serif;
-  color: var(--t05-deep);
-  letter-spacing: 0.06em;
+.t05-event-details b {
+  display: block;
+  font: 600 clamp(15px, 4.2cqw, 20px)/1.2 Cinzel, serif;
+  color: var(--deep);
+  letter-spacing: 0.05em;
 }
-.t05-event-time {
-  font: 600 clamp(12px, 3.4cqw, 15px)/1.25 'Cormorant Garamond', Georgia, serif;
+.t05-event-details span {
+  font: 600 clamp(12px, 3.4cqw, 15px)/1.25 'Cormorant Garamond', serif;
   color: #3d2a06;
-  display: flex;
-  align-items: center;
-  gap: 1.2cqw;
-}
-.t05-event-venue {
-  font: 600 clamp(11.5px, 3.2cqw, 14.5px)/1.25 'Cormorant Garamond', Georgia, serif;
-  color: #6b4a0e;
 }
 .t05-event-comment {
-  font: italic 500 clamp(11px, 3cqw, 14px)/1.25 'Cormorant Garamond', Georgia, serif;
+  font: italic 500 clamp(11px, 3cqw, 14px)/1.25 'Cormorant Garamond', serif;
   color: #4a1c0d;
-  padding-top: 0.4cqw;
-  border-top: 1px dashed rgba(217, 169, 63, 0.45);
+  padding-top: 0.3cqw;
+  border-top: 1px dashed rgba(217, 169, 63, 0.4);
 }
 
-/* PAGE 4: THE BANQUET & VENUE */
-.t05-banquet-img-box {
-  width: 72cqw;
-  max-width: 380px;
-  height: 28cqw;
-  max-height: 150px;
-  border-radius: 2.2cqw;
-  background: #f3e3b5 center/cover no-repeat;
-  border: 1.5px solid var(--t05-gold);
-  box-shadow: 0 1.5cqw 4cqw rgba(0,0,0,0.3);
+/* PAGE 4: BANQUET & SIGNATURE */
+.bq {
+  width: 50cqw;
+  height: 36cqw;
+  padding: 0.9cqw;
+  border-radius: 25cqw 25cqw 2cqw 2cqw;
+  background: conic-gradient(from var(--a), #b8862b, #fff0b0, #b8862b, #8a5f12, #f6dc8a, #b8862b);
+  animation: rot 6s linear infinite;
+  box-shadow: 0 2cqw 4cqw rgba(0, 0, 0, 0.35);
+}
+.bq div {
+  width: 100%;
+  height: 100%;
+  border-radius: 24cqw 24cqw 1.4cqw 1.4cqw;
+  background: linear-gradient(160deg, #14573a, #07241a) center/cover;
   display: grid;
   place-items: center;
-  font-size: clamp(28px, 8cqw, 42px);
-  color: var(--t05-gold);
-  overflow: hidden;
-  margin: 1cqw 0;
+  color: var(--gold);
+  font-size: 9cqw;
 }
-.t05-signature {
-  font: 400 clamp(26px, 8cqw, 38px)/1.2 'Great Vibes', cursive;
-  color: var(--t05-deep);
-  filter: drop-shadow(0 1px 2px rgba(217, 169, 63, 0.45));
+.sg {
+  font: 11cqw 'Great Vibes';
+  color: var(--deep);
+  line-height: 1;
 }
 
 /* ============================================================
@@ -849,7 +776,7 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   background: rgba(14, 59, 38, 0.94);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--t05-gold);
+  border: 1px solid var(--gold);
   border-radius: 40px;
   box-shadow: 0 6px 25px rgba(0, 0, 0, 0.55), 0 0 15px rgba(217, 169, 63, 0.35);
   transition: opacity 0.4s ease, transform 0.4s ease;
@@ -859,14 +786,11 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   pointer-events: none;
   transform: translate(-50%, 20px);
 }
-
-/* Suppress internal dock when host royal-dock-wrap is present */
 body:has(.royal-dock-wrap) .t05-dock,
 .royal-dock-wrap ~ * .t05-dock,
 .royal-dock-wrap ~ .t05-dock {
   display: none !important;
 }
-
 .t05-dock-btn {
   background: none;
   border: none;
@@ -875,8 +799,8 @@ body:has(.royal-dock-wrap) .t05-dock,
   align-items: center;
   gap: 3px;
   cursor: pointer;
-  color: var(--t05-gold-bright);
-  font: 700 9px/1 Cinzel, Georgia, serif;
+  color: var(--lt);
+  font: 700 9px/1 Cinzel, serif;
   letter-spacing: 0.12em;
   padding: 4px 8px;
   border-radius: 8px;
@@ -891,27 +815,7 @@ body:has(.royal-dock-wrap) .t05-dock,
   line-height: 1;
 }
 
-/* Accessibility utility */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  border: 0;
-}
-
-/* Mobile responsive adjustments */
 @media (max-width: 480px) {
-  .t05-page {
-    padding: 14cqw 7cqw 24cqw;
-  }
-  .t05-event-card {
-    padding: 10px 12px;
-    gap: 12px;
-  }
   .t05-dock {
     padding: 6px 12px;
     gap: 6px;
@@ -923,12 +827,164 @@ body:has(.royal-dock-wrap) .t05-dock,
 }
 </style>
 
-<div class="t05-root" id="t05-root">
-  <div class="t05-stage" id="t05-stage">
+<div class="t05-wrap" id="t05-root">
+  <div class="stage" id="st">
 
-    <!-- Screen 0: Envelope Cover with Animated Jhumars & Gold Wax Seal -->
-    <div id="t05-cv" class="t05-screen cover-screen" data-screen="0">
-      <!-- Hanging Jhumars on Left, Right & Top Center -->
+    <!-- Scroll Container for Invitation Pages -->
+    <div class="scroll" id="scroller">
+
+      <!-- Screen 1: The Couple & Parents -->
+      <section class="t05-screen pg" data-screen="1" id="p1">
+        <div class="t05-jhumar-lantern left-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
+        <div class="t05-jhumar-lantern right-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
+        <div class="t05-jhumar-lantern center-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
+
+        <div class="in">
+          <div class="k">TWO HEARTS · ONE DESTINY</div>
+          <div class="fam">Together with their Families</div>
+          <div class="dv"></div>
+          <div class="sm">The Journey of Love &amp; Togetherness</div>
+
+          <div class="cp">
+            <!-- Bride -->
+            <div class="col">
+              <div class="rg">
+                <div class="ph" style="${bridePhoto ? `background-image: url('${escapeHtml(bridePhoto)}'); color: transparent;` : ''}">
+                  ${bridePhoto ? '' : escapeHtml(brideName[0] || 'P')}
+                </div>
+              </div>
+              <div class="nm">${escapeHtml(brideName)}</div>
+              <div class="lb">D/O</div>
+              <div class="pa">${escapeHtml(brideParents || 'Loving Family')}</div>
+              <div class="ad">${escapeHtml(brideAddress || '')}</div>
+            </div>
+
+            <!-- Groom -->
+            <div class="col">
+              <div class="rg">
+                <div class="ph" style="${groomPhoto ? `background-image: url('${escapeHtml(groomPhoto)}'); color: transparent;` : ''}">
+                  ${groomPhoto ? '' : escapeHtml(groomName[0] || 'P')}
+                </div>
+              </div>
+              <div class="nm">${escapeHtml(groomName)}</div>
+              <div class="lb">S/O</div>
+              <div class="pa">${escapeHtml(groomParents || 'Loving Family')}</div>
+              <div class="ad">${escapeHtml(groomAddress || '')}</div>
+            </div>
+          </div>
+
+          <div class="dv"></div>
+          <div class="orn">❖</div>
+          <div class="fam" style="white-space: pre-line;">Two hearts, two families,
+one beautiful beginning.</div>
+        </div>
+      </section>
+
+      <!-- Screen 2: Save the Date, Scratch Reveal, Countdown & Calendar -->
+      <section class="t05-screen pg" data-screen="2" id="p2">
+        <div class="t05-jhumar-lantern left-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
+        <div class="t05-jhumar-lantern right-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
+
+        <div class="in">
+          <div class="k">AUSPICIOUS WEDDING MUHURAT</div>
+          <div class="t2">The Sacred Wedding Date</div>
+          <div class="sm" style="width: 62cqw;">Scratch below to reveal our sacred wedding date, followed by live countdown &amp; calendar</div>
+
+          <div class="sc" id="t05-sc">
+            <div class="dt">
+              <span>${escapeHtml(dayOfWeek)}</span>
+              <b>${escapeHtml(dayNum)}</b>
+              <span>${escapeHtml(monthYear)}</span>
+              <i>${escapeHtml(timeFormatted)}</i>
+            </div>
+            <canvas id="t05-cv-scratch"></canvas>
+          </div>
+
+          <div class="lk" id="t05-lk">
+            <div class="cd">
+              <div><b id="cd-days">00</b><span>DAYS</span></div>
+              <div><b id="cd-hours">00</b><span>HOURS</span></div>
+              <div><b id="cd-mins">00</b><span>MINS</span></div>
+              <div><b id="cd-secs">00</b><span>SECS</span></div>
+            </div>
+
+            <div class="cal">
+              <div class="h">${escapeHtml(monthYear)}</div>
+              <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+              ${generateCalendarDays(dateObj)}
+            </div>
+
+            <a class="btn" target="_blank" rel="noopener"
+               href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`${brideName} & ${groomName} Wedding`)}&dates=${formatGoogleCalendarDates(dateObj)}&location=${encodeURIComponent(venueName + ', ' + venueAddress)}">
+              SAVE THE DATE
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 3: Wedding Programme - Redesigned with large event images -->
+      <section class="t05-screen pg" data-screen="3" id="p3">
+        <div class="t05-jhumar-lantern left-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
+        <div class="t05-jhumar-lantern right-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
+
+        <div class="in">
+          <div class="k">WEDDING PROGRAMME</div>
+          <div class="dv"></div>
+
+          <div class="tl" style="display: flex; flex-direction: column; gap: 2.2cqw; width: 100%;">
+            ${normalizedEvents.map(ev => `
+              <div class="t05-event-card">
+                <div class="t05-event-photo-wrap">
+                  <div class="t05-event-img" style="background-image: url('${escapeHtml(ev.photo)}');"></div>
+                </div>
+                <div class="t05-event-details">
+                  <b>${escapeHtml(ev.name)}</b>
+                  <span>🗓 ${escapeHtml(ev.timing)}</span>
+                  ${ev.venue ? `<span style="color: #6b4a0e;">📍 ${escapeHtml(ev.venue)}</span>` : ''}
+                  ${ev.comment ? `<div class="t05-event-comment">“${escapeHtml(ev.comment)}”</div>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="dv"></div>
+        </div>
+      </section>
+
+      <!-- Screen 4: The Banquet & Family -->
+      <section class="t05-screen pg" data-screen="4" id="p4" data-step="4">
+        <div class="t05-jhumar-lantern left-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
+        <div class="t05-jhumar-lantern right-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
+
+        <div class="in">
+          <div class="k">THE BANQUET</div>
+          <div class="dv"></div>
+
+          <div class="bq">
+            <div style="${venuePhoto ? `background-image: url('${escapeHtml(venuePhoto)}');` : ''}">
+              ${venuePhoto ? '' : '✦'}
+            </div>
+          </div>
+
+          <div class="t2" style="font-size: 4.4cqw;">${escapeHtml(venueName)}</div>
+          <div class="sm">${escapeHtml(venueAddress)}</div>
+
+          <a class="btn" target="_blank" rel="noopener" href="${escapeHtml(mapUrl)}">VIEW LOCATION</a>
+
+          <div class="dv"></div>
+          <div class="fam">With love, affection, and best wishes,</div>
+          <div class="sg" style="font-size: 8cqw;">The ${escapeHtml(brideName)} &amp; ${escapeHtml(groomName)} Families</div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Scroll Hint Arrow -->
+    <div class="hint" id="hn" style="opacity: 0;">⌄</div>
+
+    <!-- Screen 0: FRONT COVER - EXACT ORIGINAL PARI & PARAM ENVELOPE -->
+    <div id="cv" class="t05-screen cover-screen" data-screen="0">
+      <!-- Living Jhumar Candlelight & Sway -->
       <div class="t05-jhumar-lantern left-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
       <div class="t05-jhumar-lantern left-bot" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
       <div class="t05-jhumar-lantern right-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
@@ -936,195 +992,40 @@ body:has(.royal-dock-wrap) .t05-dock,
       <div class="t05-jhumar-lantern center-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
 
       <!-- Top Flap -->
-      <div class="t05-h top-flap">
-        <div class="t05-full-bg">
-          <div class="t05-cover-content">
-            <div class="t05-k">THE WEDDING OF</div>
-            <div class="t05-name">${escapeHtml(brideName)}</div>
-            <div class="t05-orn" style="font-size: 4cqw;">&amp;</div>
-            <div class="t05-name">${escapeHtml(groomName)}</div>
+      <div class="h t">
+        <div class="full">
+          <div class="ct" style="top: 27cqw; height: 38cqw; justify-content: center; gap: 1cqw;">
+            <div class="k" style="font-size: 3cqw;">THE WEDDING OF</div>
+            <div class="cn" id="c1">${escapeHtml(brideName)}</div>
+            <div class="amp">&amp;</div>
+            <div class="cn" id="c2">${escapeHtml(groomName)}</div>
           </div>
         </div>
       </div>
 
       <!-- Bottom Flap -->
-      <div class="t05-h bot-flap">
-        <div class="t05-full-bg">
-          <div class="t05-cover-content">
-            <div class="t05-k">CORDIALLY INVITED</div>
-            <div class="t05-name" style="font-size: clamp(20px, 6.5cqw, 32px); color: #2b1204;">${escapeHtml(guestName)}</div>
-            <div class="t05-sm">${escapeHtml(personsLabel)}</div>
-            <div class="t05-k" style="margin-top: 4cqw; font-size: clamp(10px, 2.6cqw, 13px); color: var(--t05-deep);">TAP THE SEAL TO OPEN</div>
+      <div class="h b">
+        <div class="full">
+          <div class="ct" style="top: 97cqw; gap: 1.6cqw;">
+            <div class="k">CORDIALLY INVITED</div>
+            <div class="pa" id="gn" style="font-size: 8cqw; white-space: nowrap; color: #2b1204;">${escapeHtml(guestName)}</div>
+            <div class="sm" id="pp">${escapeHtml(personsLabel)}</div>
+            <div class="k" style="margin-top: 7cqw; font-size: 2.6cqw; color: var(--deep);">TAP THE SEAL TO OPEN</div>
           </div>
         </div>
       </div>
 
-      <div class="t05-seam"></div>
+      <!-- Glowing Center Seam -->
+      <div class="seam"></div>
 
-      <!-- Wax Seal Button with Monogram Initials centered and small in size -->
-      <button id="t05-sl" type="button" aria-label="Open invitation" data-next>Begin Invitation<span class="t05-seal-monogram">${sealMonogram}</span></button>
-
-      <!-- Golden Particle Canvas -->
-      <canvas id="t05-fx"></canvas>
+      <!-- Wax Seal Button with Monogram Initials Centered & Small -->
+      <button id="sl" type="button" aria-label="Open invitation" data-next>Begin Invitation<span class="t05-seal-monogram sl-txt">${bInitial}${gInitial}</span></button>
     </div>
 
-    <!-- Scroller Container for Inner Pages -->
-    <div class="t05-scroll" id="scroller">
+    <!-- Golden Particles Canvas -->
+    <canvas id="fx"></canvas>
 
-      <!-- Screen 1: The Couple & Parents -->
-      <section class="t05-screen t05-page" data-screen="1" id="p1">
-        <!-- Living Jhumar Lights -->
-        <div class="t05-jhumar-lantern left-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
-        <div class="t05-jhumar-lantern right-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
-        <div class="t05-jhumar-lantern center-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
-
-        <div class="t05-inner">
-          <div class="t05-k">TWO HEARTS · ONE DESTINY</div>
-          <div class="t05-fam">Together with their Families</div>
-          <div class="t05-dv"></div>
-          <div class="t05-sm">The Journey of Love &amp; Togetherness</div>
-
-          <div class="t05-couple-row">
-            <!-- Bride Column -->
-            <div class="t05-person-col">
-              <div class="t05-ring">
-                <div class="t05-photo" style="${bridePhoto ? `background-image: url('${escapeHtml(bridePhoto)}'); color: transparent;` : ''}">
-                  ${bridePhoto ? '' : escapeHtml(brideName[0] || 'B')}
-                </div>
-              </div>
-              <div class="t05-name">${escapeHtml(brideName)}</div>
-              <div class="t05-role-lbl">D/O</div>
-              <div class="t05-parents">${escapeHtml(brideParents || 'Loving Family')}</div>
-              <div class="t05-address">${escapeHtml(brideAddress || '')}</div>
-            </div>
-
-            <!-- Groom Column -->
-            <div class="t05-person-col">
-              <div class="t05-ring">
-                <div class="t05-photo" style="${groomPhoto ? `background-image: url('${escapeHtml(groomPhoto)}'); color: transparent;` : ''}">
-                  ${groomPhoto ? '' : escapeHtml(groomName[0] || 'G')}
-                </div>
-              </div>
-              <div class="t05-name">${escapeHtml(groomName)}</div>
-              <div class="t05-role-lbl">S/O</div>
-              <div class="t05-parents">${escapeHtml(groomParents || 'Loving Family')}</div>
-              <div class="t05-address">${escapeHtml(groomAddress || '')}</div>
-            </div>
-          </div>
-
-          <div class="t05-dv"></div>
-          <div class="t05-orn">❖</div>
-          <div class="t05-fam" style="white-space: pre-line;">Two hearts, two families,
-one beautiful beginning.</div>
-        </div>
-      </section>
-
-      <!-- Screen 2: Save the Date, Scratch Reveal, Countdown & Calendar -->
-      <section class="t05-screen t05-page" data-screen="2" id="p2">
-        <div class="t05-jhumar-lantern left-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
-        <div class="t05-jhumar-lantern right-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
-
-        <div class="t05-inner">
-          <div class="t05-k">AUSPICIOUS WEDDING MUHURAT</div>
-          <div class="t05-t2">The Sacred Wedding Date</div>
-          <div class="t05-sm" style="max-width: 320px;">Scratch below to reveal our sacred wedding date, followed by live countdown &amp; calendar</div>
-
-          <!-- Scratch Card -->
-          <div class="t05-sc-box" id="t05-sc-box">
-            <div class="t05-date-info">
-              <span>${escapeHtml(dayOfWeek)}</span>
-              <b>${escapeHtml(dayNum)}</b>
-              <span>${escapeHtml(monthYear)}</span>
-              <i>${escapeHtml(timeFormatted)}</i>
-            </div>
-            <canvas id="t05-sc-canvas"></canvas>
-          </div>
-
-          <!-- Locked section revealed after scratching -->
-          <div class="t05-locked-section" id="t05-locked">
-            <!-- Countdown -->
-            <div class="t05-cd-row" id="t05-countdown">
-              <div class="t05-cd-card"><b id="t05-cd-days">00</b><span>DAYS</span></div>
-              <div class="t05-cd-card"><b id="t05-cd-hours">00</b><span>HOURS</span></div>
-              <div class="t05-cd-card"><b id="t05-cd-mins">00</b><span>MINS</span></div>
-              <div class="t05-cd-card"><b id="t05-cd-secs">00</b><span>SECS</span></div>
-            </div>
-
-            <!-- Calendar -->
-            <div class="t05-cal" id="t05-calendar">
-              <div class="cal-month">${escapeHtml(monthYear)}</div>
-              <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
-              ${generateCalendarDays(dateObj)}
-            </div>
-
-            <!-- Add to Google Calendar -->
-            <a class="t05-btn" target="_blank" rel="noopener"
-               href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`${brideName} & ${groomName} Wedding`)}&dates=${formatGoogleCalendarDates(dateObj)}&location=${encodeURIComponent(venueName + ', ' + venueAddress)}">
-              ✦ SAVE THE DATE ✦
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <!-- Screen 3: Wedding Programme - Redesigned with large event images -->
-      <section class="t05-screen t05-page" data-screen="3" id="p3">
-        <div class="t05-jhumar-lantern left-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
-        <div class="t05-jhumar-lantern right-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
-
-        <div class="t05-inner">
-          <div class="t05-k">WEDDING PROGRAMME</div>
-          <div class="t05-fam">Sacred Ceremonies &amp; Celebrations</div>
-          <div class="t05-dv"></div>
-
-          <div class="t05-events-list">
-            ${normalizedEvents.map(ev => `
-              <div class="t05-event-card">
-                <div class="t05-event-photo-wrap">
-                  <div class="t05-event-img" style="background-image: url('${escapeHtml(ev.photo)}');"></div>
-                </div>
-                <div class="t05-event-details">
-                  <div class="t05-event-title">${escapeHtml(ev.name)}</div>
-                  <div class="t05-event-time">🗓 ${escapeHtml(ev.timing)}</div>
-                  ${ev.venue ? `<div class="t05-event-venue">📍 ${escapeHtml(ev.venue)}</div>` : ''}
-                  ${ev.comment ? `<div class="t05-event-comment">“${escapeHtml(ev.comment)}”</div>` : ''}
-                </div>
-              </div>
-            `).join('')}
-          </div>
-
-          <div class="t05-dv"></div>
-        </div>
-      </section>
-
-      <!-- Screen 4: The Banquet & Family -->
-      <section class="t05-screen t05-page" data-screen="4" id="p4" data-step="4">
-        <div class="t05-jhumar-lantern left-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
-        <div class="t05-jhumar-lantern right-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
-
-        <div class="t05-inner">
-          <div class="t05-k">THE BANQUET</div>
-          <div class="t05-dv"></div>
-
-          <div class="t05-banquet-img-box" style="${venuePhoto ? `background-image: url('${escapeHtml(venuePhoto)}'); color: transparent;` : ''}">
-            ${venuePhoto ? '' : '✦ 🏰 ✦'}
-          </div>
-
-          <div class="t05-t2" style="font-size: clamp(16px, 4.4cqw, 22px);">${escapeHtml(venueName)}</div>
-          <div class="t05-sm">${escapeHtml(venueAddress)}</div>
-
-          <a class="t05-btn" target="_blank" rel="noopener" href="${escapeHtml(mapUrl)}">
-            📍 VIEW LOCATION
-          </a>
-
-          <div class="t05-dv"></div>
-          <div class="t05-fam">With love, affection, and best wishes,</div>
-          <div class="t05-signature">The ${escapeHtml(brideName)} &amp; ${escapeHtml(groomName)} Families</div>
-        </div>
-      </section>
-
-    </div>
-
-    <!-- Floating Button Navigation Dock (Visible when opened & outside host dock) -->
+    <!-- Floating Navigation Dock (Harmonized with host dock) -->
     <nav class="t05-dock dock-hidden" id="t05-dock" aria-label="Invitation navigation">
       <button type="button" class="t05-dock-btn" data-nav="dates" data-prev aria-label="Go to Dates">
         <span class="t05-dock-icon">📅</span>
@@ -1169,7 +1070,7 @@ function generateCalendarDays(targetDate) {
     html += '<span></span>';
   }
   for (let d = 1; d <= daysInMonth; d++) {
-    html += `<span class="${d === targetDay ? 'cal-active' : ''}">${d}</span>`;
+    html += `<span class="${d === targetDay ? 'on' : ''}">${d}</span>`;
   }
   return html;
 }
@@ -1186,221 +1087,237 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
   const root = container ? container.querySelector('#t05-root') || container : document.getElementById('t05-root');
   if (!root) return;
 
-  const stage = root.querySelector('#t05-stage');
+  const st = root.querySelector('#st');
   const scroller = root.querySelector('#scroller');
-  const cover = root.querySelector('#t05-cv');
-  const sealBtn = root.querySelector('#t05-sl');
+  const cvr = root.querySelector('#cv');
+  const sealBtn = root.querySelector('#sl');
+  const hn = root.querySelector('#hn');
   const dock = root.querySelector('#t05-dock');
-  const fx = root.querySelector('#t05-fx');
+  const fx = root.querySelector('#fx');
+
+  // Text fitting to prevent clipping
+  function fit() {
+    root.querySelectorAll('.nm, .cn, #gn').forEach(e => {
+      e.style.fontSize = '';
+      let s = parseFloat(window.getComputedStyle(e).fontSize);
+      const mw = e.parentElement ? e.parentElement.clientWidth : 300;
+      while (e.scrollWidth > mw && s > 10) {
+        s -= 1;
+        e.style.fontSize = s + 'px';
+      }
+    });
+  }
 
   // 1. Golden Particles Engine
-  let particles = [];
+  let P = [];
   let animId = null;
-  const ctx = fx ? fx.getContext('2d') : null;
+  const c = fx ? fx.getContext('2d') : null;
 
-  function resizeFx() {
-    if (!fx || !stage) return;
+  function rs() {
+    if (!fx || !st) return;
     const dpr = window.devicePixelRatio || 1;
-    fx.width = stage.clientWidth * dpr;
-    fx.height = stage.clientHeight * dpr;
+    fx.width = st.clientWidth * dpr;
+    fx.height = st.clientHeight * dpr;
   }
-  resizeFx();
-  window.addEventListener('resize', resizeFx);
+  rs();
+  window.addEventListener('resize', rs);
 
-  function spawnParticle(x, y, isBurst = false) {
+  function sp(x, y, v = false) {
     if (!fx) return;
-    particles.push({
+    P.push({
       x,
       y,
-      r: Math.random() * 2.5 + 0.6,
-      vx: (Math.random() - 0.5) * (isBurst ? 4.5 : 0.4),
-      vy: -Math.random() * (isBurst ? 4.5 : 0.8) - 0.2,
-      life: 1,
-      decay: Math.random() * 0.005 + 0.003
+      r: Math.random() * 2.6 + 0.6,
+      vx: (Math.random() - 0.5) * (v ? 3 : 0.3),
+      vy: -Math.random() * (v ? 3 : 0.6) - 0.2,
+      l: 1,
+      d: Math.random() * 0.004 + 0.003
     });
   }
 
-  function burst(count = 70) {
+  function burst(n) {
     if (!fx) return;
-    for (let i = 0; i < count; i++) {
-      spawnParticle(Math.random() * fx.width, fx.height * (0.45 + Math.random() * 0.15), true);
+    for (let i = 0; i < n; i++) {
+      sp(Math.random() * fx.width, fx.height * (0.45 + Math.random() * 0.1), true);
     }
   }
 
-  function loopParticles() {
-    if (!ctx || !fx) return;
+  function lp() {
+    if (!c || !fx) return;
     const dpr = window.devicePixelRatio || 1;
-    ctx.clearRect(0, 0, fx.width, fx.height);
+    c.clearRect(0, 0, fx.width, fx.height);
 
-    if (particles.length < 40 && Math.random() < 0.3) {
-      spawnParticle(Math.random() * fx.width, fx.height + 5);
+    if (P.length < 45 && Math.random() < 0.3) {
+      sp(Math.random() * fx.width, fx.height + 5);
     }
 
-    particles = particles.filter(p => p.life > 0 && p.y > -10);
-    particles.forEach(p => {
+    P = P.filter(p => p.l > 0 && p.y > -10);
+    P.forEach(p => {
       p.x += p.vx + Math.sin(p.y / 40) * 0.3;
       p.y += p.vy * dpr;
-      p.life -= p.decay;
+      p.l -= p.d;
 
-      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4 * dpr);
-      g.addColorStop(0, `rgba(255, 235, 160, ${p.life})`);
+      const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4 * dpr);
+      g.addColorStop(0, `rgba(255, 235, 160, ${p.l})`);
       g.addColorStop(1, 'rgba(255, 190, 70, 0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r * 4 * dpr, 0, Math.PI * 2);
-      ctx.fill();
+      c.fillStyle = g;
+      c.beginPath();
+      c.arc(p.x, p.y, p.r * 4 * dpr, 0, Math.PI * 2);
+      c.fill();
     });
 
-    animId = requestAnimationFrame(loopParticles);
+    animId = requestAnimationFrame(lp);
   }
-  loopParticles();
+  lp();
 
-  // 2. Open Invitation Wax Seal Handler
-  let isOpened = false;
-  function openEnvelope() {
-    if (isOpened || !cover) return;
-    isOpened = true;
-    cover.classList.add('opened');
+  // 2. Open Invitation (Exact Pari & Param 3D split animation)
+  let opened = 0;
+  function open() {
+    if (opened || !cvr) return;
+    opened = 1;
+    cvr.classList.add('o');
     burst(90);
 
     setTimeout(() => {
       const p1 = root.querySelector('#p1');
-      if (p1) p1.classList.add('revealed');
-    }, 900);
+      if (p1) p1.classList.add('vis');
+    }, 1100);
+
+    setTimeout(() => burst(50), 1500);
 
     setTimeout(() => {
-      burst(60);
-    }, 1400);
-
-    setTimeout(() => {
-      if (scroller) scroller.classList.add('unlocked');
+      cvr.style.display = 'none';
+      if (scroller) scroller.classList.add('on');
+      if (hn) hn.style.opacity = '1';
       if (dock) dock.classList.remove('dock-hidden');
-      initScratchCard();
-    }, 2200);
+      fit();
+      si();
+    }, 3300);
   }
 
   if (sealBtn) {
-    sealBtn.addEventListener('click', openEnvelope);
+    sealBtn.onclick = open;
   }
 
-  // 3. Scratch to Reveal Sacred Wedding Date
-  const scBox = root.querySelector('#t05-sc-box');
-  const scCanvas = root.querySelector('#t05-sc-canvas');
-  const lockedSec = root.querySelector('#t05-locked');
-  let scratchInited = false;
+  // 3. Scratch Card to reveal sacred date
+  const sc = root.querySelector('#t05-sc');
+  const cvScratch = root.querySelector('#t05-cv-scratch');
+  const m = root.querySelector('#t05-lk');
+  let sx, dn = 0, rvl = 0;
 
-  function initScratchCard() {
-    if (scratchInited || !scCanvas || !scBox) return;
-    scratchInited = true;
+  function si() {
+    if (!sc || !cvScratch) return;
+    const r = sc.getBoundingClientRect();
+    const d = window.devicePixelRatio || 1;
+    cvScratch.width = r.width * d;
+    cvScratch.height = r.height * d;
+    sx = cvScratch.getContext('2d');
+    if (!sx) return;
+    sx.scale(d, d);
 
-    const r = scBox.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    scCanvas.width = r.width * dpr;
-    scCanvas.height = r.height * dpr;
+    const w = r.width, hh = r.height;
+    const g = sx.createLinearGradient(0, 0, w, hh);
+    ['#b8862b', '#fff0b0', '#c9972f', '#f6dc8a', '#9a6d18'].forEach((col, idx) => g.addColorStop(idx / 4, col));
+    sx.fillStyle = g;
+    sx.fillRect(0, 0, w, hh);
 
-    const sCtx = scCanvas.getContext('2d');
-    if (!sCtx) return;
-    sCtx.scale(dpr, dpr);
+    sx.fillStyle = '#5b3d08';
+    sx.font = `600 ${w * 0.06}px Cinzel, serif`;
+    sx.textAlign = 'center';
+    sx.textBaseline = 'middle';
+    sx.fillText('✦ SCRATCH HERE ✦', w / 2, hh / 2);
+  }
 
-    const w = r.width;
-    const h = r.height;
-    const g = sCtx.createLinearGradient(0, 0, w, h);
-    ['#b8862b', '#fff0b0', '#c9972f', '#f6dc8a', '#9a6d18'].forEach((c, idx) => g.addColorStop(idx / 4, c));
-    sCtx.fillStyle = g;
-    sCtx.fillRect(0, 0, w, h);
+  function sw(e) {
+    if (!dn || rvl || !sx || !cvScratch) return;
+    const r = cvScratch.getBoundingClientRect();
+    const clientX = e.clientX || (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
+    const clientY = e.clientY || (e.touches && e.touches[0] ? e.touches[0].clientY : 0);
 
-    sCtx.fillStyle = '#5b3d08';
-    sCtx.font = `700 ${Math.round(w * 0.055)}px Cinzel, serif`;
-    sCtx.textAlign = 'center';
-    sCtx.textBaseline = 'middle';
-    sCtx.fillText('✦ SCRATCH HERE ✦', w / 2, h / 2);
+    sx.globalCompositeOperation = 'destination-out';
+    sx.beginPath();
+    sx.arc(clientX - r.left, clientY - r.top, r.width * 0.06, 0, Math.PI * 2);
+    sx.fill();
+    chk();
+  }
 
-    let isScratching = false;
-    let isRevealed = false;
-    let scratchCount = 0;
-
-    function scratch(e) {
-      if (!isScratching || isRevealed) return;
-      const rect = scCanvas.getBoundingClientRect();
-      const clientX = e.clientX || (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
-      const clientY = e.clientY || (e.touches && e.touches[0] ? e.touches[0].clientY : 0);
-
-      sCtx.globalCompositeOperation = 'destination-out';
-      sCtx.beginPath();
-      sCtx.arc(clientX - rect.left, clientY - rect.top, rect.width * 0.075, 0, Math.PI * 2);
-      sCtx.fill();
-
-      if (++scratchCount % 5 === 0) {
-        checkReveal();
+  let ct = 0;
+  function chk() {
+    if (++ct % 6 !== 0 || !sx || !cvScratch) return;
+    try {
+      const d = sx.getImageData(0, 0, cvScratch.width, cvScratch.height).data;
+      let cCount = 0, nCount = 0;
+      for (let i = 3; i < d.length; i += 160) {
+        nCount++;
+        if (!d[i]) cCount++;
       }
-    }
+      if (cCount / nCount > 0.4) {
+        rvl = 1;
+        if (sc) sc.classList.add('rv');
+        if (m) m.classList.add('rvd');
+        burst(60);
+      }
+    } catch (_) {}
+  }
 
-    function checkReveal() {
-      if (isRevealed) return;
-      try {
-        const imgData = sCtx.getImageData(0, 0, scCanvas.width, scCanvas.height).data;
-        let cleared = 0;
-        let total = 0;
-        for (let i = 3; i < imgData.length; i += 160) {
-          total++;
-          if (!imgData[i]) cleared++;
-        }
-        if (cleared / total > 0.38) {
-          isRevealed = true;
-          scBox.classList.add('revealed');
-          if (lockedSec) lockedSec.classList.add('revealed');
-          burst(75);
-        }
-      } catch (_) {}
-    }
-
-    scCanvas.addEventListener('pointerdown', e => {
-      isScratching = true;
-      try { scCanvas.setPointerCapture(e.pointerId); } catch (_) {}
-      scratch(e);
-    });
-    scCanvas.addEventListener('pointermove', scratch);
-    scCanvas.addEventListener('pointerup', () => { isScratching = false; });
+  if (cvScratch) {
+    cvScratch.onpointerdown = e => {
+      dn = 1;
+      try { cvScratch.setPointerCapture(e.pointerId); } catch (_) {}
+      sw(e);
+    };
+    cvScratch.onpointermove = sw;
+    cvScratch.onpointerup = () => { dn = 0; };
   }
 
   // 4. Live Countdown Ticker
-  const targetTime = new Date(wedding.event_date || wedding.date || '2027-02-20T19:00:00').getTime();
-  const daysEl = root.querySelector('#t05-cd-days');
-  const hoursEl = root.querySelector('#t05-cd-hours');
-  const minsEl = root.querySelector('#t05-cd-mins');
-  const secsEl = root.querySelector('#t05-cd-secs');
+  const targetT = new Date(wedding.event_date || wedding.date || '2027-02-20T19:00:00').getTime();
+  const cDays = root.querySelector('#cd-days');
+  const cHours = root.querySelector('#cd-hours');
+  const cMins = root.querySelector('#cd-mins');
+  const cSecs = root.querySelector('#cd-secs');
 
-  function updateCountdown() {
-    const now = Date.now();
-    let diff = Math.max(0, Math.floor((targetTime - now) / 1000));
-    const d = Math.floor(diff / 86400);
-    diff %= 86400;
-    const hr = Math.floor(diff / 3600);
-    diff %= 3600;
-    const m = Math.floor(diff / 60);
-    const s = diff % 60;
-
-    const pad = n => String(n).padStart(2, '0');
-    if (daysEl) daysEl.textContent = pad(d);
-    if (hoursEl) hoursEl.textContent = pad(hr);
-    if (minsEl) minsEl.textContent = pad(m);
-    if (secsEl) secsEl.textContent = pad(s);
+  function tick() {
+    let s = Math.max(0, Math.floor((targetT - Date.now()) / 1000));
+    const z = x => String(x).padStart(2, '0');
+    if (cDays) cDays.textContent = z(Math.floor(s / 86400));
+    if (cHours) cHours.textContent = z(Math.floor((s % 86400) / 3600));
+    if (cMins) cMins.textContent = z(Math.floor((s % 3600) / 60));
+    if (cSecs) cSecs.textContent = z(s % 60);
   }
-  updateCountdown();
-  const cdInterval = setInterval(updateCountdown, 1000);
+  tick();
+  const tickInterval = setInterval(tick, 1000);
 
-  // 5. Scroll Observer for inner pages
-  const pages = root.querySelectorAll('.t05-page');
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('revealed');
+  // 5. Scroll Visibility & Intersection Observer
+  if (scroller) {
+    scroller.onscroll = () => {
+      if (hn) hn.style.opacity = scroller.scrollTop < scroller.clientHeight * 0.2 ? '1' : '0';
+    };
+  }
+
+  const p2 = root.querySelector('#p2');
+  const p3 = root.querySelector('#p3');
+  const p4 = root.querySelector('#p4');
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => {
+      if (e.isIntersecting && opened) {
+        e.target.classList.add('vis');
       }
     });
-  }, { threshold: 0.35 });
-  pages.forEach(p => observer.observe(p));
+  }, { root: scroller, threshold: 0.35 });
+  [p2, p3, p4].forEach(x => { if (x) io.observe(x); });
 
-  // 6. Navigation Dock Smooth Scroll
+  // 6. 3D Tilt Effect on Desktop
+  if (st) {
+    st.onpointermove = e => {
+      if (e.pointerType === 'touch') return;
+      const r = st.getBoundingClientRect();
+      st.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 8}deg`);
+      st.style.setProperty('--rx', `${(-((e.clientY - r.top) / r.height - 0.5)) * 6}deg`);
+    };
+  }
+
+  // 7. Navigation Dock Smooth Scrolling
   function scrollToTarget(el) {
     if (!el || !scroller) return;
     scroller.scrollTo({ top: el.offsetTop, behavior: 'smooth' });
@@ -1410,13 +1327,13 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
     btn.addEventListener('click', () => {
       const targetKey = btn.getAttribute('data-nav');
       if (targetKey === 'dates') {
-        scrollToTarget(root.querySelector('#p2'));
+        scrollToTarget(p2);
       } else if (targetKey === 'couple') {
         scrollToTarget(root.querySelector('#p1'));
       } else if (targetKey === 'events') {
-        scrollToTarget(root.querySelector('#p3'));
+        scrollToTarget(p3);
       } else if (targetKey === 'venue') {
-        scrollToTarget(root.querySelector('#p4'));
+        scrollToTarget(p4);
       }
     });
   });
@@ -1428,7 +1345,7 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
     });
   }
 
-  // 7. Music Toggle Integration
+  // 8. Music Toggle
   const dockMusic = root.querySelector('#t05-dock-music');
   if (dockMusic) {
     dockMusic.addEventListener('click', () => {
@@ -1441,23 +1358,19 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
     });
   }
 
-  // 8. Dynamic 3D Stage Tilt
-  if (stage) {
-    stage.addEventListener('pointermove', e => {
-      if (e.pointerType === 'touch') return;
-      const rect = stage.getBoundingClientRect();
-      const xRatio = (e.clientX - rect.left) / rect.width - 0.5;
-      const yRatio = (e.clientY - rect.top) / rect.height - 0.5;
-      stage.style.setProperty('--ry', `${xRatio * 7}deg`);
-      stage.style.setProperty('--rx', `${-yRatio * 5}deg`);
-    });
+  // 9. Initial Text Fit
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => { fit(); si(); });
+  } else {
+    setTimeout(() => { fit(); si(); }, 200);
   }
+  window.addEventListener('resize', () => { fit(); si(); });
 
   // Cleanup helper on unmount
   return () => {
     if (animId) cancelAnimationFrame(animId);
-    clearInterval(cdInterval);
-    observer.disconnect();
-    window.removeEventListener('resize', resizeFx);
+    clearInterval(tickInterval);
+    io.disconnect();
+    window.removeEventListener('resize', rs);
   };
 }
