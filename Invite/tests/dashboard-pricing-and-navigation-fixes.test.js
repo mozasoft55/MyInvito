@@ -145,3 +145,96 @@ test('Defect 3: Simplified 4-Card Dashboard Overview, Footer Area, and Payment R
   assert.ok(dashApp.includes("closeDialog(invModal)"), 'dashboard/app.js must close invoice modal');
   assert.ok(dashApp.includes("modal-total-payable"), 'dashboard/app.js must populate modal-total-payable');
 });
+
+test('Template-05 Redesign: Pari & Param Royal Emerald & Gold Theme, Wax Seal Centering, Jhumar Animation, Programme Redesign & Floating Dock', async () => {
+  const t05Code = fs.readFileSync('templates/template-05.js', 'utf8');
+  const t05Stats = fs.statSync('templates/template-05.js');
+
+  // 1. File size must be strictly under 200 KB (currently ~46 KB)
+  assert.ok(
+    t05Stats.size < 200 * 1024,
+    `template-05.js file size must be under 200 KB, but was ${t05Stats.size} bytes`
+  );
+
+  // 2. Wax seal monogram text centered and small in size
+  assert.ok(
+    t05Code.includes('.t05-seal-monogram'),
+    'template-05.js must include .t05-seal-monogram for centered small text'
+  );
+  assert.ok(
+    t05Code.includes('clamp(13px, 4.8cqw, 20px)'),
+    'template-05.js wax seal monogram must use clamp for small, elegant font sizing'
+  );
+
+  // 3. Jhumar animation: movement and lighting
+  assert.ok(
+    t05Code.includes('jhumarSwayL') && t05Code.includes('jhumarSwayR'),
+    'template-05.js must include jhumar pendulum sway movement keyframes'
+  );
+  assert.ok(
+    t05Code.includes('.t05-jhumar-light') && t05Code.includes('jhumarFlicker'),
+    'template-05.js must include jhumar pulsating/flickering warm lighting aura'
+  );
+
+  // 4. Wedding Programme redesign: large cards with event images, timing, venue, comments
+  assert.ok(
+    t05Code.includes('.t05-event-card'),
+    'template-05.js must define .t05-event-card layout'
+  );
+  assert.ok(
+    t05Code.includes('.t05-event-photo-wrap') && t05Code.includes('.t05-event-img'),
+    'template-05.js must display event photo artwork'
+  );
+  assert.ok(
+    t05Code.includes('.t05-event-comment'),
+    'template-05.js must render event comment/note'
+  );
+
+  // 5. Floating button navigation dock
+  assert.ok(
+    t05Code.includes('class="t05-dock'),
+    'template-05.js must include floating navigation dock'
+  );
+  assert.ok(
+    t05Code.includes('data-nav="dates"') && t05Code.includes('data-nav="events"') && t05Code.includes('data-nav="venue"'),
+    'template-05.js floating dock must navigate to dates, events, and venue'
+  );
+
+  // 6. 100% Mobile Optimized
+  assert.ok(
+    t05Code.includes('@media (max-width: 480px)'),
+    'template-05.js must include mobile media query optimizations'
+  );
+  assert.ok(
+    t05Code.includes('container-type: size'),
+    'template-05.js must use responsive container queries'
+  );
+
+  // 7. Verify dynamic rendering with test data
+  const module = await import('../templates/template-05.js');
+  const html = module.default({
+    guest: { name: 'Pooja Roy', persons: 2, with_family: false },
+    wedding: {
+      bride_name: 'Pari',
+      groom_name: 'Param',
+      bride_parents: 'Mrs. & Mr. Kalam',
+      groom_parents: 'Mrs. & Mr. Abdul',
+      bride_address: 'Kolkata, West Bengal',
+      groom_address: 'Howrah, West Bengal',
+      event_date: '2027-02-20T19:00:00',
+      venue_name: 'Royal Palace Banquet',
+      venue_address: 'Park Street, Kolkata'
+    },
+    events: [
+      { name: 'Mehndi', date: '2027-02-18', time: '5:00 PM', venue: 'Lawn', note: 'Dinner served after auspicious vows' }
+    ]
+  });
+
+  assert.ok(html.includes('Pari'), 'Must render bride name');
+  assert.ok(html.includes('Param'), 'Must render groom name');
+  assert.ok(html.includes('P &amp; P'), 'Must render seal initials');
+  assert.ok(html.includes('Dinner served after auspicious vows'), 'Must render event comment');
+  assert.ok(html.includes('t05-jhumar-lantern'), 'Must render animated jhumar lanterns');
+  assert.ok(html.includes('t05-dock'), 'Must render floating button navigation dock');
+});
+
