@@ -22,11 +22,18 @@ function cleanText(value, maxLength) {
 function cleanPhoto(value) {
   if (typeof value !== 'string') return '';
   const trimmed = value.trim();
-  if (!trimmed) return '';
-  if (trimmed.startsWith('data:image/') || trimmed.startsWith('https://') || trimmed.startsWith('http://') || trimmed.startsWith('./') || trimmed.startsWith('/') || trimmed.startsWith('blob:')) {
+  if (!trimmed || trimmed.startsWith('blob:')) return '';
+  if (trimmed.startsWith('data:image/') || trimmed.startsWith('https://') || trimmed.startsWith('http://') || trimmed.startsWith('./') || trimmed.startsWith('/')) {
     return trimmed.slice(0, 2097152);
   }
   return trimmed.slice(0, 4000);
+}
+
+function cleanAudioUrl(value) {
+  if (typeof value !== 'string') return '';
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.startsWith('blob:')) return '';
+  return cleanText(trimmed, 500000);
 }
 
 function isValidIsoDate(value) {
@@ -89,7 +96,7 @@ export function normalizeWeddingRecord(record) {
 
   const resolvedVenue = cleanText(record.venue || record.venue_name || record.banquet_name || record.hall_name || '', 180);
   const resolvedAddress = cleanText(record.address || record.venue_address || record.location || '', 500);
-  const resolvedMusicUrl = cleanText(record.music_url || record.audio_url || record.music_link || record.soundtrack_url || '', 500000);
+  const resolvedMusicUrl = cleanAudioUrl(record.music_url || record.audio_url || record.music_link || record.soundtrack_url || '');
   const resolvedMusicTitle = cleanText(record.music_title || record.audio_title || '', 200);
   const resolvedMusicId = cleanText(record.music_id || '', 100);
 
@@ -521,6 +528,97 @@ async function findGuestByCodeFromRest(code, signal) {
   return Array.isArray(rows) && rows.length ? rows[0] : null;
 }
 
+function mapWeddingDetailsRow(d = {}, w = {}) {
+  const brideParents = d.bride_parents || d.bride_father || w.bride_parents || w.bride_father || '';
+  const groomParents = d.groom_parents || d.groom_father || w.groom_parents || w.groom_father || '';
+  return {
+    time: d.ceremony_time ? String(d.ceremony_time).slice(0, 5) : (w.time || ''),
+    bride_full: d.bride_full || w.bride_full || '',
+    groom_full: d.groom_full || w.groom_full || '',
+    bride_parents: brideParents,
+    groom_parents: groomParents,
+    bride_father: brideParents,
+    groom_father: groomParents,
+    bride_address: d.bride_address || w.bride_address || '',
+    groom_address: d.groom_address || w.groom_address || '',
+    host_name: d.host_name || w.host_name || '',
+    host_address: d.host_address || w.host_address || '',
+    ceremony_title: d.ceremony_title || w.ceremony_title || '',
+    invocation: d.invocation || w.invocation || '',
+    message: d.message || w.message || '',
+    venue_title: d.venue_title || w.venue_title || '',
+    venue: d.venue || w.venue || '',
+    venue_name: d.venue || w.venue_name || w.venue || '',
+    banquet_name: d.venue || w.banquet_name || w.venue || '',
+    address: d.address || w.address || '',
+    venue_address: d.address || w.venue_address || w.address || '',
+    map_url: d.map_url || w.map_url || '',
+    compliments: d.compliments || w.compliments || '',
+    footer_text: d.footer_text || w.footer_text || '',
+    frame_image: d.frame_image || w.frame_image || '',
+    groom_photo: d.image1 || w.groom_photo || '',
+    groom_photo_url: d.image1 || w.groom_photo_url || '',
+    bride_photo: d.image2 || w.bride_photo || '',
+    bride_photo_url: d.image2 || w.bride_photo_url || '',
+    couple_photo: d.image3 || w.couple_photo || '',
+    couple_photo_url: d.image3 || w.couple_photo_url || '',
+    venue_photo: d.image4 || w.venue_photo || '',
+    venue_photo_url: d.image4 || w.venue_photo_url || '',
+    banquet_photo: d.image4 || w.banquet_photo || '',
+    image1: d.image1 || w.image1 || '',
+    image2: d.image2 || w.image2 || '',
+    image3: d.image3 || w.image3 || '',
+    image4: d.image4 || w.image4 || '',
+    image5: d.image5 || w.image5 || '',
+    landing_background: d.image5 || w.landing_background || '',
+    page_background: d.image5 || w.page_background || '',
+    slug: d.slug || w.slug || '',
+    share_message: d.share_message || w.share_message || '',
+    music_url: d.music_url || w.music_url || '',
+    music_title: d.share_message || w.music_title || 'Wedding Music'
+  };
+}
+
+async function hydrateWeddingDetailsFromRest(rawWedding, signal) {
+  if (!rawWedding || !rawWedding.id) return rawWedding;
+  const looksLikeBareWeddingsTableRow = (
+    Object.prototype.hasOwnProperty.call(rawWedding, 'template_style') &&
+    (
+      Object.prototype.hasOwnProperty.call(rawWedding, 'updated_at') ||
+      Object.prototype.hasOwnProperty.call(rawWedding, 'source_id')
+    ) &&
+    rawWedding.venue === undefined &&
+    rawWedding.venue_title === undefined &&
+    rawWedding.image1 === undefined &&
+    rawWedding.image2 === undefined &&
+    rawWedding.groom_photo === undefined &&
+    rawWedding.bride_photo === undefined &&
+    rawWedding.venue_photo === undefined &&
+    rawWedding.music_url === undefined
+  );
+  if (!looksLikeBareWeddingsTableRow) return rawWedding;
+
+  try {
+    const detailRows = await supabaseRequest(
+      `wedding_details?wedding_id=eq.${encodeURIComponent(rawWedding.id)}&select=*&limit=1`,
+      { method: 'GET', signal }
+    );
+    const d = Array.isArray(detailRows) && detailRows.length ? detailRows[0] : null;
+    if (!d) return rawWedding;
+    const mapped = mapWeddingDetailsRow(d, rawWedding);
+    const merged = { ...mapped, ...rawWedding };
+    for (const [key, val] of Object.entries(mapped)) {
+      if ((merged[key] === undefined || merged[key] === null || merged[key] === '') && val) {
+        merged[key] = val;
+      }
+    }
+    return merged;
+  } catch (err) {
+    if (err && (err.isCallerAbort || (signal && signal.aborted))) throw err;
+    return rawWedding;
+  }
+}
+
 async function assembleWeddingPayloadFromRest(weddingId, signal) {
   const wid = String(weddingId || '').trim();
   if (!wid) return null;
@@ -559,9 +657,6 @@ async function assembleWeddingPayloadFromRest(weddingId, signal) {
     note: e.note || ''
   }));
 
-  const brideParents = d.bride_parents || d.bride_father || w.bride_parents || w.bride_father || '';
-  const groomParents = d.groom_parents || d.groom_father || w.groom_parents || w.groom_father || '';
-
   return {
     wedding: {
       id: w.id,
@@ -570,7 +665,6 @@ async function assembleWeddingPayloadFromRest(weddingId, signal) {
       groom_name: w.groom_name,
       event_date: w.event_date,
       date: w.event_date,
-      time: d.ceremony_time ? String(d.ceremony_time).slice(0, 5) : '',
       template_style: w.template_style,
       template_id: w.template_style,
       theme_name: w.theme_name,
@@ -584,49 +678,7 @@ async function assembleWeddingPayloadFromRest(weddingId, signal) {
         paper_bottom: t.paper_bottom_color || '#f2dfbf',
         text: t.text_color || '#3b1a1f'
       },
-      bride_full: d.bride_full || '',
-      groom_full: d.groom_full || '',
-      bride_parents: brideParents,
-      groom_parents: groomParents,
-      bride_father: brideParents,
-      groom_father: groomParents,
-      bride_address: d.bride_address || w.bride_address || '',
-      groom_address: d.groom_address || w.groom_address || '',
-      host_name: d.host_name || '',
-      host_address: d.host_address || '',
-      ceremony_title: d.ceremony_title || '',
-      invocation: d.invocation || '',
-      message: d.message || '',
-      venue_title: d.venue_title || '',
-      venue: d.venue || '',
-      venue_name: d.venue || '',
-      banquet_name: d.venue || '',
-      address: d.address || '',
-      venue_address: d.address || '',
-      map_url: d.map_url || '',
-      compliments: d.compliments || '',
-      footer_text: d.footer_text || '',
-      frame_image: d.frame_image || '',
-      groom_photo: d.image1 || '',
-      groom_photo_url: d.image1 || '',
-      bride_photo: d.image2 || '',
-      bride_photo_url: d.image2 || '',
-      couple_photo: d.image3 || '',
-      couple_photo_url: d.image3 || '',
-      venue_photo: d.image4 || '',
-      venue_photo_url: d.image4 || '',
-      banquet_photo: d.image4 || '',
-      image1: d.image1 || '',
-      image2: d.image2 || '',
-      image3: d.image3 || '',
-      image4: d.image4 || '',
-      image5: d.image5 || '',
-      landing_background: d.image5 || '',
-      page_background: d.image5 || '',
-      slug: d.slug || '',
-      share_message: d.share_message || '',
-      music_url: d.music_url || '',
-      music_title: d.share_message || 'Wedding Music',
+      ...mapWeddingDetailsRow(d, w),
       rsvp_contacts: contactLines,
       rsvp_number: primaryContact ? cleanText(primaryContact.phone, 40) : ''
     },
@@ -843,6 +895,10 @@ export function fetchInvitationByCode(inviteCode, { signal, skipCache = false } 
       if (!data || !data.guest || !data.wedding) {
         const localMatch = findLocalInvitation(code);
         if (localMatch) return localMatch;
+      }
+
+      if (data && data.wedding) {
+        data.wedding = await hydrateWeddingDetailsFromRest(data.wedding, signal);
       }
 
       // Check if local dashboard has an edited/updated record for this guest code

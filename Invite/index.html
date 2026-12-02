@@ -1428,6 +1428,7 @@
       function normalizeSongUrl(url) {
         if (!url) return '';
         const s = String(url).trim();
+        if (!s || s.startsWith('blob:')) return '';
         if (s.startsWith('data:') || s.startsWith('http://') || s.startsWith('https://')) return s;
         if (s.startsWith('./music/')) return s;
         if (s.startsWith('../music/')) return './music/' + s.slice(9);
@@ -1482,14 +1483,15 @@
 
         isMusicPlaying = true;
         try {
-          // Priority: Order-scoped choice -> wedding.music_url from DB -> fallback to invitation.mp3
+          // Priority: DB/resolved wedding.music_url -> order-scoped choice -> (preview-only global fallback) -> default
+          const resolvedMusic = normalizeSongUrl(currentWedding.music_url || currentWedding.audio_url || '');
           const orderScopedChoice = (typeof localStorage !== 'undefined' && currentWedding.order_reference)
-            ? localStorage.getItem('wedding_music_url_' + currentWedding.order_reference)
-            : null;
-          let musicSrc = (orderScopedChoice && orderScopedChoice !== 'none')
-            ? orderScopedChoice
-            : (currentWedding.music_url || currentWedding.audio_url || (typeof localStorage !== 'undefined' ? localStorage.getItem('wedding-music-url') : null) || './invitation.mp3');
-          musicSrc = normalizeSongUrl(musicSrc);
+            ? normalizeSongUrl(localStorage.getItem('wedding_music_url_' + currentWedding.order_reference))
+            : '';
+          let musicSrc = (resolvedMusic && resolvedMusic !== 'none')
+            ? resolvedMusic
+            : ((orderScopedChoice && orderScopedChoice !== 'none') ? orderScopedChoice : './invitation.mp3');
+          musicSrc = normalizeSongUrl(musicSrc) || './invitation.mp3';
 
           if (!bgAudio) {
             bgAudio = new Audio(musicSrc);
@@ -2521,12 +2523,16 @@
         let orderMetadata = null;
         if (orderRef && typeof localStorage !== 'undefined') {
           try {
-            orderMetadata = JSON.parse(localStorage.getItem('primeecard_order_' + orderRef) || '{}');
+            const rawOrder = localStorage.getItem('primeecard_order_' + orderRef);
+            if (rawOrder) orderMetadata = JSON.parse(rawOrder);
           } catch (_) {}
         }
-        if (!orderMetadata && typeof localStorage !== 'undefined') {
+        if (!orderMetadata && isPreviewMode && typeof localStorage !== 'undefined') {
           try {
-            orderMetadata = JSON.parse(localStorage.getItem('primeecard_last_order') || '{}');
+            const lastOrd = JSON.parse(localStorage.getItem('primeecard_last_order') || '{}');
+            if (lastOrd && (!orderRef || lastOrd.reference === orderRef || lastOrd.order_reference === orderRef)) {
+              orderMetadata = lastOrd;
+            }
           } catch (_) {}
         }
 
@@ -2635,6 +2641,7 @@
         function normalizeMusicUrl(url) {
           if (!url) return '';
           const s = String(url).trim();
+          if (!s || s.startsWith('blob:')) return '';
           if (s.startsWith('data:') || s.startsWith('http://') || s.startsWith('https://')) return s;
           if (s.startsWith('./music/')) return s;
           if (s.startsWith('../music/')) return './music/' + s.slice(9);
@@ -2658,23 +2665,28 @@
           return s;
         }
 
-        const scopedMusicChoice = (orderRef ? getStored('wedding_music_url_' + orderRef) : null)
+        const dbMusicChoice = normalizeMusicUrl(wedding.music_url || wedding.audio_url || '');
+        const scopedMusicChoice = normalizeMusicUrl(
+          (orderRef ? getStored('wedding_music_url_' + orderRef) : null)
           || (orderMetadata?.music_url)
-          || (wedding.order_reference ? getStored('wedding_music_url_' + wedding.order_reference) : null);
+          || (wedding.order_reference ? getStored('wedding_music_url_' + wedding.order_reference) : null)
+        );
         const scopedMusicTitle = (orderRef ? getStored('wedding_music_title_' + orderRef) : null)
           || (orderMetadata?.music_title)
           || (wedding.order_reference ? getStored('wedding_music_title_' + wedding.order_reference) : null);
-        const globalMusicChoice = getStored('wedding-music-url');
+        const globalMusicChoice = normalizeMusicUrl(getStored('wedding-music-url'));
         const globalMusicTitle = getStored('wedding-music-title');
 
-        if (scopedMusicChoice && scopedMusicChoice !== 'none') {
-          wedding.music_url = normalizeMusicUrl(scopedMusicChoice);
-        } else if (wedding.music_url && wedding.music_url !== 'none') {
-          wedding.music_url = normalizeMusicUrl(wedding.music_url);
-        } else if (orderMetadata?.music_url && orderMetadata.music_url !== 'none') {
+        if (dbMusicChoice === 'none' || wedding.music_disabled) {
+          wedding.music_url = 'none';
+        } else if (dbMusicChoice) {
+          wedding.music_url = dbMusicChoice;
+        } else if (scopedMusicChoice && scopedMusicChoice !== 'none') {
+          wedding.music_url = scopedMusicChoice;
+        } else if (orderMetadata?.music_url && orderMetadata.music_url !== 'none' && !String(orderMetadata.music_url).startsWith('blob:')) {
           wedding.music_url = normalizeMusicUrl(orderMetadata.music_url);
         } else if (globalMusicChoice && globalMusicChoice !== 'none' && isPreviewMode) {
-          wedding.music_url = normalizeMusicUrl(globalMusicChoice);
+          wedding.music_url = globalMusicChoice;
         } else {
           wedding.music_url = './music/din-shagna-da.mp3';
         }

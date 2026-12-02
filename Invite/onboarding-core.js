@@ -125,6 +125,10 @@ export function buildUpiUri({ vpa, merchantName, amountPaise, orderReference }) 
 export function validateOnboarding(input) {
   const errors = {};
   const text = (key, maximum) => String(input[key] ?? '').trim().slice(0, maximum);
+  const nonBlobText = (key, maximum) => {
+    const val = text(key, maximum);
+    return val.startsWith('blob:') ? '' : val;
+  };
   const required = (key, label, maximum) => {
     const value = text(key, maximum);
     if (!value) errors[key] = `${label} is required.`;
@@ -212,17 +216,17 @@ export function validateOnboarding(input) {
     venue: text('venue', 180),
     address: text('address', 500),
     map_url: mapUrl,
-    groom_photo: text('groom_photo', 500000),
-    bride_photo: text('bride_photo', 500000),
-    couple_photo: text('couple_photo', 500000),
-    venue_photo: text('venue_photo', 500000),
-    landing_background: text('landing_background', 500000) || text('landingBackground', 500000),
-    landingBackground: text('landing_background', 500000) || text('landingBackground', 500000),
-    page_background: text('page_background', 500000) || text('pageBackground', 500000),
-    pageBackground: text('page_background', 500000) || text('pageBackground', 500000),
+    groom_photo: nonBlobText('groom_photo', 500000),
+    bride_photo: nonBlobText('bride_photo', 500000),
+    couple_photo: nonBlobText('couple_photo', 500000),
+    venue_photo: nonBlobText('venue_photo', 500000),
+    landing_background: nonBlobText('landing_background', 500000) || nonBlobText('landingBackground', 500000),
+    landingBackground: nonBlobText('landing_background', 500000) || nonBlobText('landingBackground', 500000),
+    page_background: nonBlobText('page_background', 500000) || nonBlobText('pageBackground', 500000),
+    pageBackground: nonBlobText('page_background', 500000) || nonBlobText('pageBackground', 500000),
     music_id: text('music_id', 100),
     music_title: text('music_title', 200),
-    music_url: text('music_url', 500000),
+    music_url: nonBlobText('music_url', 500000),
     template_style: template,
     theme_name: required('theme_name', 'Theme', 60),
     package_code: required('package_code', 'Package', 40),

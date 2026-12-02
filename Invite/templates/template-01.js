@@ -19,7 +19,6 @@ const safeImg = u => {
   const s = clean(u);
   if (!s) return '';
   if (/^https?:\/\/[^\s'"<>]+$/i.test(s)) return s;
-  if (/^blob:[^\s'"<>]+$/i.test(s)) return s;
   if (/^\.?\/?assets\/[^\s'"<>]+$/i.test(s)) return s;
   if (/^[a-z0-9_-]+\.(jpg|jpeg|png|webp|svg)$/i.test(s)) return `./assets/${s}`;
   if (s.startsWith('data:image/') && s.includes(';base64,')) {
@@ -253,10 +252,10 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
 
   const tPText = guestBadge;
 
-  // Events / Programme List
+  // Events / Programme List (decoupled from main Celebration Venue)
   const defaultEvents = [
-    { event_name: 'Mehendi & Sangeet', event_date: rawDate || '2026-11-20', event_time: '17:00', venue: primaryVenueTitle, note: 'An evening of joyful music, henna, and celebratory melodies.' },
-    { event_name: 'Wedding Ceremony', event_date: rawDate || '2026-11-20', event_time: rawTime || '19:30', venue: primaryVenueTitle, note: 'Auspicious wedding vows and royal banquet dinner.' }
+    { event_name: 'Mehendi & Sangeet', event_date: rawDate || '2026-11-20', event_time: '17:00', note: 'An evening of joyful music, henna, and celebratory melodies.' },
+    { event_name: 'Wedding Ceremony', event_date: rawDate || '2026-11-20', event_time: rawTime || '19:30', note: 'Auspicious wedding vows and royal banquet dinner.' }
   ];
   const eventList = (Array.isArray(events) && events.length) ? events : defaultEvents;
 
@@ -268,8 +267,10 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
 
   // Music URL
   const defaultMusic = './music/din-shagna-da.mp3';
-  const rawMusic = clean(w.music_url || w.audio_url || '');
-  const musicUrl = rawMusic ? safeAudioUrl(rawMusic) : defaultMusic;
+  const rawMusic = clean(w.music_url || w.audio_url || w.music_link || w.soundtrack_url || '');
+  const musicUrl = (rawMusic === 'none' || w.music_disabled)
+    ? 'none'
+    : (rawMusic ? (safeAudioUrl(rawMusic) || defaultMusic) : defaultMusic);
 
   return `
 <!-- Template 01: Royal Wax-Seal Envelope Invitation Suite -->
@@ -1338,8 +1339,13 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
               const eName = clean(e.event_name) || clean(e.name) || clean(e.title) || `Ceremony ${idx + 1}`;
               const eDateStr = formatEventDate(e.event_date || rawDate);
               const eTimeStr = formatTime(e.event_time || rawTime);
-              const eVenue = clean(e.venue) || clean(e.venue_title) || primaryVenueTitle;
-              const eNote = clean(e.note) || clean(e.comment) || clean(e.description) || venueComment;
+              const rawEventVenue = clean(e.event_venue) || clean(e.ceremony_venue) || clean(e.venue) || clean(e.venue_title);
+              const mainVenueTokens = [primaryVenueTitle, hallName, rawVenue, secondaryAddress]
+                .filter(Boolean)
+                .map(v => v.toLowerCase());
+              const isBanquetFallback = !rawEventVenue || mainVenueTokens.some(v => v === rawEventVenue.toLowerCase());
+              const eVenue = isBanquetFallback ? '' : rawEventVenue;
+              const eNote = clean(e.note) || clean(e.comment) || clean(e.description) || '';
               const evImg = getEventPhoto(e, idx);
               return `
               <div class="prog-item">
@@ -1686,7 +1692,10 @@ export function mount(root, { guest, wedding, events } = {}) {
     try {
       const isMuted = typeof sessionStorage !== 'undefined' && sessionStorage.getItem('guest_music_muted') === 'true';
       const hostEl = (typeof root.querySelector === 'function' ? root.querySelector('.t01-wrapper') : null) || root;
-      const targetMusic = (hostEl && hostEl.dataset ? hostEl.dataset.music : '') || musicUrl || './music/din-shagna-da.mp3';
+      let targetMusic = clean((hostEl && hostEl.dataset ? hostEl.dataset.music : '') || musicUrl || './music/din-shagna-da.mp3');
+      if (targetMusic.startsWith('../music/')) targetMusic = './music/' + targetMusic.slice(9);
+      else if (targetMusic.startsWith('/music/')) targetMusic = '.' + targetMusic;
+      else if (targetMusic.startsWith('music/')) targetMusic = './' + targetMusic;
       if (!isMuted && targetMusic && targetMusic !== 'none') {
         const isGlobalPlaying = typeof window !== 'undefined' && typeof window.__isWeddingMusicPlaying === 'function' && window.__isWeddingMusicPlaying();
         if (!isGlobalPlaying && !t01Audio) {

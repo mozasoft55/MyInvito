@@ -201,8 +201,10 @@ async function uploadPhotoToSupabase(file, prefix = 'photo') {
     return photoUploader.state[prefix].uploadedUrl;
   }
 
-  const supabaseBase = ONBOARDING_CONFIG.supabaseUrl 
-    || (ONBOARDING_CONFIG.onboardingEndpoint ? ONBOARDING_CONFIG.onboardingEndpoint.split('/functions/')[0] : '');
+  const supabaseBase = String(
+    ONBOARDING_CONFIG.supabaseUrl
+    || (ONBOARDING_CONFIG.onboardingEndpoint ? ONBOARDING_CONFIG.onboardingEndpoint.split('/functions/')[0] : '')
+  ).replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
   const bucket = 'wedding-photos';
   const cleanName = `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}.webp`;
   const uploadUrl = `${supabaseBase}/storage/v1/object/${bucket}/${cleanName}`;
@@ -222,6 +224,7 @@ async function uploadPhotoToSupabase(file, prefix = 'photo') {
       const publicUrl = `${supabaseBase}/storage/v1/object/public/${bucket}/${cleanName}`;
       if (photoUploader?.state?.[prefix]) {
         photoUploader.state[prefix].uploadedUrl = publicUrl;
+        photoUploader.state[prefix].dataUrl = publicUrl;
       }
       return publicUrl;
     }
@@ -230,12 +233,57 @@ async function uploadPhotoToSupabase(file, prefix = 'photo') {
   }
 
   // Fallback: Convert compressed WebP blob to Base64 data URL (<250KB)
-  if (typeof file === 'string') return file;
+  if (typeof file === 'string') return file.startsWith('blob:') ? '' : file;
   return new Promise(resolve => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result || '');
     reader.onerror = () => resolve('');
     reader.readAsDataURL(file);
+  });
+}
+
+async function uploadAudioToSupabase(blobOrFile, prefix = 'custom-song') {
+  if (!blobOrFile) return '';
+  if (typeof blobOrFile === 'string') {
+    return blobOrFile.startsWith('blob:') ? '' : blobOrFile;
+  }
+
+  const supabaseBase = String(
+    ONBOARDING_CONFIG.supabaseUrl
+    || (ONBOARDING_CONFIG.onboardingEndpoint ? ONBOARDING_CONFIG.onboardingEndpoint.split('/functions/')[0] : '')
+  ).replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
+  const bucket = 'wedding-music';
+  const ext = blobOrFile.type && blobOrFile.type.includes('wav') ? 'wav' : 'mp3';
+  const cleanName = `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}.${ext}`;
+  const uploadUrl = `${supabaseBase}/storage/v1/object/${bucket}/${cleanName}`;
+
+  try {
+    const res = await fetch(uploadUrl, {
+      method: 'POST',
+      headers: {
+        'apikey': ONBOARDING_CONFIG.publishableKey,
+        'Authorization': `Bearer ${ONBOARDING_CONFIG.publishableKey}`,
+        'Content-Type': blobOrFile.type || 'audio/mpeg',
+        'x-upsert': 'true'
+      },
+      body: blobOrFile
+    });
+    if (res.ok) {
+      return `${supabaseBase}/storage/v1/object/public/${bucket}/${cleanName}`;
+    }
+  } catch (err) {
+    console.warn('[Onboard] Supabase audio storage upload failed, using compressed data URL fallback:', err);
+  }
+
+  return new Promise(resolve => {
+    try {
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === 'string' && !reader.result.startsWith('blob:') ? reader.result : '');
+      reader.onerror = () => resolve('');
+      reader.readAsDataURL(blobOrFile);
+    } catch (_) {
+      resolve('');
+    }
   });
 }
 
@@ -539,42 +587,28 @@ function initMusicPicker() {
     saveBtn.onclick = async () => {
       stopMpAudio();
       if (mpSelId === 'upload' && mpUpload) {
-        let finalSrc = mpUpload.url;
+        let finalSrc = '';
         saveBtn.disabled = true;
-        setMpMsg('Saving your song…');
+        setMpMsg('Uploading & saving your song…');
 
-        // Attempt server upload
         try {
-          const fd = new FormData();
-          fd.append('song', mpUpload.blob, 'song.mp3');
-          const res = await fetch(MP_UPLOAD_ENDPOINT, { method: 'POST', body: fd });
-          if (res.ok) {
-            const data = await res.json();
-            if (data.url) finalSrc = data.url;
-          } else {
-            finalSrc = await new Promise(r => {
-              const reader = new FileReader();
-              reader.onload = () => r(reader.result);
-              reader.readAsDataURL(mpUpload.blob);
-            });
-          }
+          finalSrc = await uploadAudioToSupabase(mpUpload.blob, 'custom-song');
         } catch (_) {
-          try {
-            finalSrc = await new Promise(r => {
-              const reader = new FileReader();
-              reader.onload = () => r(reader.result);
-              reader.readAsDataURL(mpUpload.blob);
-            });
-          } catch (e) {
-            finalSrc = mpUpload.url;
-          }
+          finalSrc = '';
+        }
+
+        if (!finalSrc || finalSrc.startsWith('blob:')) {
+          setMpMsg('Could not save audio file cleanly. Please try a smaller MP3.', true);
+          saveBtn.disabled = false;
+          return;
         }
 
         selectedMusic = {
           id: 'custom-upload',
           title: mpUpload.track.title,
-          sub: 'Custom uploaded song',
+          sub: finalSrc.startsWith('http') ? 'Custom uploaded song (Cloud)' : 'Custom uploaded song',
           src: finalSrc,
+          blob: finalSrc.startsWith('http') ? null : mpUpload.blob,
           type: 'upload'
         };
       } else {
@@ -1671,10 +1705,10 @@ form.addEventListener('submit', async event => {
     let venuePhoto = '';
 
     if (photoUploader) {
-      const groomFile = photoUploader.getFile('groom');
-      const brideFile = photoUploader.getFile('bride');
-      const coupleFile = photoUploader.getFile('couple');
-      const venueFile = photoUploader.getFile('venue');
+      const groomFile = photoUploader.getFile('groom') || photoUploader.getResult('groom')?.blob;
+      const brideFile = photoUploader.getFile('bride') || photoUploader.getResult('bride')?.blob;
+      const coupleFile = photoUploader.getFile('couple') || photoUploader.getResult('couple')?.blob;
+      const venueFile = photoUploader.getFile('venue') || photoUploader.getResult('venue')?.blob;
 
       if (groomFile) {
         groomPhoto = await uploadPhotoToSupabase(groomFile, 'groom');
@@ -1690,17 +1724,40 @@ form.addEventListener('submit', async event => {
       }
     }
 
-    // Reliable fallback: use compressed WebP data URL if direct upload returned empty or was skipped
-    groomPhoto = groomPhoto || photoUploader?.getResult('groom')?.dataUrl || sessionStorage.getItem('onboard_session_groom_photo') || '';
-    bridePhoto = bridePhoto || photoUploader?.getResult('bride')?.dataUrl || sessionStorage.getItem('onboard_session_bride_photo') || '';
-    couplePhoto = couplePhoto || photoUploader?.getResult('couple')?.dataUrl || sessionStorage.getItem('onboard_session_couple_photo') || '';
-    venuePhoto = venuePhoto || photoUploader?.getResult('venue')?.dataUrl || sessionStorage.getItem('onboard_session_venue_photo') || '';
+    // Reliable fallback: use compressed WebP data/HTTPS URL (never dead blob: URLs)
+    const sanitizeMediaUrl = val => (typeof val === 'string' && !val.trim().startsWith('blob:')) ? val.trim() : '';
+    groomPhoto = sanitizeMediaUrl(groomPhoto || photoUploader?.getResult('groom')?.uploadedUrl || photoUploader?.getResult('groom')?.dataUrl || sessionStorage.getItem('onboard_session_groom_photo') || '');
+    bridePhoto = sanitizeMediaUrl(bridePhoto || photoUploader?.getResult('bride')?.uploadedUrl || photoUploader?.getResult('bride')?.dataUrl || sessionStorage.getItem('onboard_session_bride_photo') || '');
+    couplePhoto = sanitizeMediaUrl(couplePhoto || photoUploader?.getResult('couple')?.uploadedUrl || photoUploader?.getResult('couple')?.dataUrl || sessionStorage.getItem('onboard_session_couple_photo') || '');
+    venuePhoto = sanitizeMediaUrl(venuePhoto || photoUploader?.getResult('venue')?.uploadedUrl || photoUploader?.getResult('venue')?.dataUrl || sessionStorage.getItem('onboard_session_venue_photo') || '');
+
+    // Ensure custom uploaded audio is persisted to Supabase Storage (or safe data URL, never blob:)
+    if (selectedMusic && selectedMusic.type === 'upload' && (selectedMusic.blob || String(selectedMusic.src || '').startsWith('blob:'))) {
+      const uploadedAudioUrl = await uploadAudioToSupabase(selectedMusic.blob || (mpUpload && mpUpload.blob), 'custom-song');
+      if (uploadedAudioUrl && !uploadedAudioUrl.startsWith('blob:')) {
+        selectedMusic.src = uploadedAudioUrl;
+        selectedMusic.blob = null;
+        try {
+          localStorage.setItem('wedding-music-url', uploadedAudioUrl);
+          sessionStorage.setItem('wedding-music-url', uploadedAudioUrl);
+        } catch (_) {}
+      } else if (String(selectedMusic.src || '').startsWith('blob:')) {
+        selectedMusic.src = '';
+      }
+    }
 
     const rawFormData = Object.fromEntries(new FormData(form).entries());
     if (groomPhoto) rawFormData.groom_photo = groomPhoto;
     if (bridePhoto) rawFormData.bride_photo = bridePhoto;
     if (couplePhoto) rawFormData.couple_photo = couplePhoto;
     if (venuePhoto) rawFormData.venue_photo = venuePhoto;
+    if (selectedMusic && selectedMusic.src && !String(selectedMusic.src).startsWith('blob:')) {
+      rawFormData.music_url = selectedMusic.src;
+      rawFormData.music_title = selectedMusic.title || '';
+      rawFormData.music_id = selectedMusic.id || '';
+    } else if (String(rawFormData.music_url || '').startsWith('blob:')) {
+      rawFormData.music_url = '';
+    }
     const landingBg = rawFormData.landing_background || document.getElementById('t15-front-data')?.value || sessionStorage.getItem('onboard_session_template-15_front') || '';
     const pageBg = rawFormData.page_background || document.getElementById('t15-page-data')?.value || sessionStorage.getItem('onboard_session_template-15_page') || '';
     if (landingBg) rawFormData.landing_background = landingBg;
