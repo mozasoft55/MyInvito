@@ -5,15 +5,19 @@ import {
   normalizePhone10,
   OrderSecurityShield,
   matchOrderCredentials,
+  normalizeOrderReference,
+  classifyRpcFailure,
   DEFAULT_STYLES
 } from '../onboarding-core.js';
 import { computeStats, STATUS_ORDER, classifyResponse } from './rsvp-stats.js';
 
 const params = new URLSearchParams(location.search);
-let orderReference = params.get('order')
+let orderReference = String(
+  params.get('order')
   || sessionStorage.getItem('customer-dashboard-order')
   || localStorage.getItem('customer-dashboard-order')
-  || '';
+  || ''
+).trim();
 
 let dashboardToken = params.get('token')
   || sessionStorage.getItem('customer-dashboard-token')
@@ -221,7 +225,7 @@ function waNumber(phone) {
   return digits.length >= 10 ? digits : '';
 }
 
-function showError(message) {
+function showError(message, options = {}) {
   if (loading) loading.hidden = true;
   if (dashboardContent) dashboardContent.hidden = true;
   if (errorState) errorState.hidden = false;
@@ -232,12 +236,14 @@ function showError(message) {
   const linkForm = $('dashboard-link-form');
   const helper = errorState ? errorState.querySelector('.helper') : null;
   const retryBtn = $('error-retry-button');
+  const refInput = $('dash-ref-input');
 
   if (orderReference) {
-    if (heading) heading.textContent = 'Dashboard Notice';
+    if (heading) heading.textContent = options.isNotFound ? 'Order not found' : 'Dashboard Notice';
     if (linkForm) linkForm.hidden = true;
     if (helper) helper.hidden = true;
     if (retryBtn) retryBtn.hidden = false;
+    if (refInput && !refInput.value) refInput.value = normalizeOrderReference(orderReference);
   } else {
     if (heading) heading.textContent = 'Open your private dashboard';
     if (linkForm) linkForm.hidden = false;
@@ -297,13 +303,34 @@ async function callRpc(name, body) {
     cache: 'no-store'
   });
   const result = await response.json().catch(() => null);
-  if (!response.ok || !result || result.success === false) {
-    throw new Error((result && (result.error || result.message)) || 'Request failed.');
+  const errInfo = classifyRpcFailure({
+    status: response.status,
+    code: result && result.code,
+    message: result && (result.error || result.message),
+    success: result ? result.success : false
+  });
+  if (!response.ok || errInfo.isError) {
+    const err = new Error(errInfo.message || 'Request failed.');
+    err.status = response.status;
+    err.code = errInfo.code;
+    err.details = (result && result.details) || null;
+    err.isTerminal = errInfo.isTerminal;
+    err.isNotFound = errInfo.isNotFound;
+    throw err;
   }
   return result;
 }
 
 async function dashboardRequest(action, extra = {}) {
+  const normalizedRef = normalizeOrderReference(orderReference);
+  if (!normalizedRef) {
+    const err = new Error('Order reference is required.');
+    err.code = '22023';
+    err.status = 400;
+    err.isTerminal = true;
+    throw err;
+  }
+
   // 1. Edge Function check (Safely disabled: /customer-dashboard Edge Function replaced by direct SQL RPC manage_customer_dashboard to prevent CORS 404)
   const hasRealToken = dashboardToken && dashboardToken !== 'demo-token' && dashboardToken.length >= 32;
   const isEdgeFunctionActive = false;
@@ -332,18 +359,34 @@ async function dashboardRequest(action, extra = {}) {
 
   // 2. Direct SQL RPC manage_customer_dashboard (fast, secure, bypasses Edge Function CORS 404s)
   const result = await callRpc('manage_customer_dashboard', {
-    p_order_reference: orderReference,
+    p_order_reference: normalizedRef,
     p_action: action,
     p_extra: extra
   });
   return result.dashboard ?? result;
 }
 
-// Goal + link-open tracking live behind their own RPCs (see guest-tracking.sql).
-// If those are not installed yet the dashboard still works; tracking is simply empty.
+function getTrackingRpcDisabledKey() {
+  return 'primeecard_tracking_rpc_unavailable_' + supabaseBase();
+}
+
+// Goal + link-open tracking live behind their own RPCs (see guest-tracking.sql / migration 20261203).
+// Only invoked after manage_customer_dashboard confirms the order exists; if missing (PGRST202/404), skips future retries in this session.
 async function loadTracking() {
-  try { return await callRpc('get_guest_tracking', { p_order_reference: orderReference }); }
-  catch (error) { console.warn('Guest tracking unavailable:', error.message); return null; }
+  const normalizedRef = normalizeOrderReference(orderReference);
+  if (!normalizedRef) return null;
+  try {
+    if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem(getTrackingRpcDisabledKey()) === '1') {
+      return null;
+    }
+    return await callRpc('get_guest_tracking', { p_order_reference: normalizedRef });
+  } catch (error) {
+    if (error && (error.code === 'PGRST202' || error.status === 404)) {
+      try { sessionStorage.setItem(getTrackingRpcDisabledKey(), '1'); } catch (_) {}
+    }
+    console.warn('Guest tracking unavailable:', error.message);
+    return null;
+  }
 }
 
 /* ───────────── local persistence (kept from the original dashboard) ───────────── */
@@ -1010,9 +1053,27 @@ function renderDashboard(data) {
 
 /* ───────────── loading ───────────── */
 
+let activeRefreshPromise = null;
+
 async function refreshDashboard() {
-  try {
-    const [data, tracking] = await Promise.all([dashboardRequest('load'), loadTracking()]);
+  if (activeRefreshPromise) return activeRefreshPromise;
+
+  const normalizedRef = normalizeOrderReference(orderReference);
+  if (!normalizedRef) {
+    showError('Enter your Order Reference ID and registered mobile number to open your private dashboard.');
+    return;
+  }
+
+  activeRefreshPromise = (async () => {
+    try {
+      // Sequential load: confirm order exists before querying guest tracking RPC
+      const data = await dashboardRequest('load');
+      const hasEmbeddedTracking = (
+        data &&
+        data.target_guest_count !== undefined &&
+        data.target_guest_count !== null
+      );
+      const tracking = hasEmbeddedTracking ? null : await loadTracking();
 
     const serverGuests = Array.isArray(data.guests) ? data.guests : [];
     const previewCode = data.preview_guest_code;
@@ -1068,6 +1129,16 @@ async function refreshDashboard() {
     }
 
     opens = {};
+    for (const g of cleanServerGuests) {
+      if (g && g.invite_code && ((Number(g.open_count) || 0) > 0 || g.first_opened_at || g.last_opened_at)) {
+        opens[g.invite_code] = {
+          invite_code: g.invite_code,
+          first_opened_at: g.first_opened_at || null,
+          last_opened_at: g.last_opened_at || null,
+          open_count: Number(g.open_count) || 0
+        };
+      }
+    }
     for (const item of (tracking && Array.isArray(tracking.opens)) ? tracking.opens : []) {
       if (item && item.invite_code) opens[item.invite_code] = item;
     }
@@ -1135,13 +1206,26 @@ async function refreshDashboard() {
     if (local && local.synced === false && local.value > 0) syncGoal(local.value, { silent: true });
   } catch (err) {
     console.error('Dashboard load error:', err);
-    showError(err.message || 'Failed to load dashboard.');
+    if (err && err.isNotFound) {
+      showError(
+        `Order "${normalizeOrderReference(orderReference)}" was not found (${err.code || err.status || 'P0002'}). Please verify your Order Reference ID or sign in below.`,
+        { isNotFound: true }
+      );
+    } else {
+      showError((err && err.message) || 'Failed to load dashboard.');
+    }
+  } finally {
+    activeRefreshPromise = null;
   }
+  })();
+  return activeRefreshPromise;
 }
 
 async function syncGoal(value, { silent = false } = {}) {
+  const normalizedRef = normalizeOrderReference(orderReference);
+  if (!normalizedRef) return false;
   try {
-    await callRpc('set_guest_goal', { p_order_reference: orderReference, p_target: value });
+    await callRpc('set_guest_goal', { p_order_reference: normalizedRef, p_target: value });
     writeLocalGoal(orderReference, value, true);
     return true;
   } catch (error) {
@@ -1731,10 +1815,16 @@ $('refresh-guests-btn')?.addEventListener('click', async event => {
   }
 });
 
-$('error-retry-button')?.addEventListener('click', async () => {
+$('error-retry-button')?.addEventListener('click', async event => {
+  const btn = event.currentTarget;
+  if (btn) btn.disabled = true;
   if (loading) loading.hidden = false;
   if (errorState) errorState.hidden = true;
-  await refreshDashboard();
+  try {
+    await refreshDashboard();
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 });
 
 $('dashboard-auth-form')?.addEventListener('submit', async event => {
@@ -1759,7 +1849,7 @@ $('dashboard-auth-form')?.addEventListener('submit', async event => {
     return;
   }
 
-  const candidateRef = (refInput ? refInput.value : '').trim();
+  const candidateRef = normalizeOrderReference(refInput ? refInput.value : '');
   const rawPhone = (phoneInput ? phoneInput.value : '').trim();
   const candidatePhone = normalizePhone10(rawPhone);
 
@@ -1876,7 +1966,7 @@ $('dashboard-link-form')?.addEventListener('submit', event => {
 
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (event) => {
-    if (event.key && (event.key.includes('rsvps') || event.key.includes('guests') || event.key.includes('template'))) {
+    if (dashboard && event.key && (event.key.includes('rsvps') || event.key.includes('guests') || event.key.includes('template'))) {
       refreshDashboard().catch(() => {});
     }
   });

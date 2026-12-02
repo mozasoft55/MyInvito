@@ -518,3 +518,64 @@ export function matchOrderCredentials(orderRecord, candidateRef, candidatePhone)
 
   return candidatePhones.some(p => Boolean(p) && normalizePhone10(p) === inputPhone);
 }
+
+/**
+ * Normalizes an order reference string (trim + uppercase) before sending RPC requests.
+ */
+export function normalizeOrderReference(value) {
+  return String(value || '').trim().toUpperCase();
+}
+
+/**
+ * Classifies Supabase / PostgREST RPC failures into terminal (do-not-retry) vs transient.
+ */
+export function classifyRpcFailure({ status = 0, code = '', message = '', success = true } = {}) {
+  const numStatus = Number(status) || 0;
+  const cleanCode = String(code || '').trim().toUpperCase();
+  const cleanMsg = String(message || '').trim();
+  const isError = (numStatus >= 400 || numStatus === 0 && cleanMsg !== '' && success === false) || success === false || Boolean(cleanCode);
+
+  if (!isError && (numStatus === 0 || (numStatus >= 200 && numStatus < 300))) {
+    return { isError: false, isTerminal: false, isNotFound: false, isAuthError: false, code: cleanCode, status: numStatus, message: cleanMsg };
+  }
+
+  const isNotFound = (
+    cleanCode === 'P0002' ||
+    numStatus === 404 ||
+    /order\s+not\s+found/i.test(cleanMsg)
+  );
+  const isAuthError = (
+    numStatus === 401 ||
+    numStatus === 403 ||
+    cleanCode === '42501' ||
+    /unauthorized|permission\s+denied|jwt|invalid\s+api\s+key/i.test(cleanMsg)
+  );
+  const isSchemaOrParamError = (
+    cleanCode === 'PGRST202' ||
+    cleanCode === '22023' ||
+    cleanCode === '22P02' ||
+    numStatus === 400 ||
+    numStatus === 422 ||
+    /order\s+reference\s+is\s+required/i.test(cleanMsg) ||
+    /could\s+not\s+find\s+the\s+function/i.test(cleanMsg)
+  );
+  const isTerminal = isNotFound || isAuthError || isSchemaOrParamError || (success === false && numStatus >= 200 && numStatus < 300);
+
+  return {
+    isError: true,
+    isTerminal,
+    isNotFound,
+    isAuthError,
+    code: cleanCode,
+    status: numStatus,
+    message: cleanMsg || (numStatus ? `Request failed (${numStatus})` : 'Request failed.')
+  };
+}
+
+/**
+ * Computes bounded exponential backoff delay (ms) for transient polling retries.
+ */
+export function computePollRetryDelayMs(failureCount, baseMs = 4000, maxMs = 30000) {
+  const step = Math.max(0, (Number(failureCount) || 1) - 1);
+  return Math.min(maxMs, baseMs * Math.pow(2, step));
+}
