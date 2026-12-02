@@ -208,6 +208,38 @@ function assertSupabaseConfig() {
   }
 }
 
+const MISSING_RPC_TTL_MS = 10 * 60 * 1000;
+const missingRpcMemoryCache = new Map();
+
+function isRpcKnownMissing(rpcName) {
+  if (typeof window === 'undefined') return false;
+  const key = `${SUPABASE_CONFIG.url || ''}::${rpcName}`;
+  const memTs = missingRpcMemoryCache.get(key);
+  if (memTs && (Date.now() - memTs < MISSING_RPC_TTL_MS)) return true;
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      const raw = sessionStorage.getItem('primeecard_missing_rpc_' + key);
+      if (raw && (Date.now() - Number(raw) < MISSING_RPC_TTL_MS)) {
+        missingRpcMemoryCache.set(key, Number(raw));
+        return true;
+      }
+    }
+  } catch (_) {}
+  return false;
+}
+
+function markRpcMissing(rpcName) {
+  if (typeof window === 'undefined') return;
+  const key = `${SUPABASE_CONFIG.url || ''}::${rpcName}`;
+  const now = Date.now();
+  missingRpcMemoryCache.set(key, now);
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.setItem('primeecard_missing_rpc_' + key, String(now));
+    }
+  } catch (_) {}
+}
+
 function isMissingRpcError(error) {
   if (!error) return false;
   return error.isMissingRpc === true
@@ -714,32 +746,36 @@ export function fetchInvitationByCode(inviteCode, { signal, skipCache = false } 
       }
 
       let data;
-      try {
-        data = await supabaseRequest('rpc/lookup_invitation', {
-          method: 'POST',
-          body: { p_invite_code: code },
-          signal
-        });
-      } catch (err) {
-        // Explicit caller cancellation MUST NEVER be retried
-        if (err.isCallerAbort || (signal && signal.aborted)) {
-          throw err;
-        }
+      if (isRpcKnownMissing('lookup_invitation')) {
+        data = await lookupInvitationViaRestFallback(code, signal);
+      } else {
+        try {
+          data = await supabaseRequest('rpc/lookup_invitation', {
+            method: 'POST',
+            body: { p_invite_code: code },
+            signal
+          });
+        } catch (err) {
+          // Explicit caller cancellation MUST NEVER be retried
+          if (err.isCallerAbort || (signal && signal.aborted)) {
+            throw err;
+          }
 
-        // If the backend RPC is not yet in PostgREST schema cache (e.g. fresh Dev/Staging DB),
-        // fall back cleanly to querying the REST tables directly.
-        if (isMissingRpcError(err)) {
-          try {
-            data = await lookupInvitationViaRestFallback(code, signal);
-          } catch (fallbackErr) {
-            if (fallbackErr.isCallerAbort || (signal && signal.aborted)) {
+          // If the backend RPC is not yet in PostgREST schema cache (e.g. fresh Dev/Staging DB),
+          // fall back cleanly to querying the REST tables directly.
+          if (isMissingRpcError(err)) {
+            markRpcMissing('lookup_invitation');
+            try {
+              data = await lookupInvitationViaRestFallback(code, signal);
+            } catch (fallbackErr) {
+              if (fallbackErr.isCallerAbort || (signal && signal.aborted)) {
+                throw fallbackErr;
+              }
+              const localMatch = findLocalInvitation(code);
+              if (localMatch) return localMatch;
               throw fallbackErr;
             }
-            const localMatch = findLocalInvitation(code);
-            if (localMatch) return localMatch;
-            throw fallbackErr;
-          }
-        } else {
+          } else {
           // Automatic 1-time retry strictly for bounded transient failures (application timeout, HTTP 408, network drop, or 5xx server errors).
           // HTTP 4xx client errors (400, 401, 403, 404), invalid invitations, or caller aborts are NEVER retried.
           const isClientError = typeof err.status === 'number' && err.status >= 400 && err.status < 500 && err.status !== 408;
@@ -800,6 +836,7 @@ export function fetchInvitationByCode(inviteCode, { signal, skipCache = false } 
             if (localMatch) return localMatch;
             throw err;
           }
+        }
         }
       }
 
@@ -868,14 +905,19 @@ export async function fetchWeddingById(id) {
   const weddingId = String(id || '').trim();
   if (!weddingId || weddingId.length > 120) throw new Error('A wedding ID is required.');
   let data;
-  try {
-    data = await supabaseRequest('rpc/lookup_wedding', {
-      method: 'POST',
-      body: { p_wedding_id: weddingId }
-    });
-  } catch (err) {
-    if (!isMissingRpcError(err)) throw err;
+  if (isRpcKnownMissing('lookup_wedding')) {
     data = await assembleWeddingPayloadFromRest(weddingId);
+  } else {
+    try {
+      data = await supabaseRequest('rpc/lookup_wedding', {
+        method: 'POST',
+        body: { p_wedding_id: weddingId }
+      });
+    } catch (err) {
+      if (!isMissingRpcError(err)) throw err;
+      markRpcMissing('lookup_wedding');
+      data = await assembleWeddingPayloadFromRest(weddingId);
+    }
   }
   return normalizeWeddingPayload(data);
 }
@@ -906,24 +948,34 @@ export async function submitRsvp({ inviteCode, response, attendees, wishesMessag
   const wishes = cleanText(wishesMessage, 1000);
 
   let result;
-  try {
-    result = await supabaseRequest('rpc/submit_invitation_rsvp', {
-      method: 'POST',
-      body: {
-        p_invite_code: code,
-        p_status: normalizedResponse,
-        p_attending_count: attendingCount,
-        p_wishes_message: wishes
-      }
-    });
-  } catch (err) {
-    if (!isMissingRpcError(err)) throw err;
+  if (isRpcKnownMissing('submit_invitation_rsvp')) {
     result = await submitRsvpViaRestFallback({
       code,
       normalizedResponse,
       attendingCount,
       wishes
     });
+  } else {
+    try {
+      result = await supabaseRequest('rpc/submit_invitation_rsvp', {
+        method: 'POST',
+        body: {
+          p_invite_code: code,
+          p_status: normalizedResponse,
+          p_attending_count: attendingCount,
+          p_wishes_message: wishes
+        }
+      });
+    } catch (err) {
+      if (!isMissingRpcError(err)) throw err;
+      markRpcMissing('submit_invitation_rsvp');
+      result = await submitRsvpViaRestFallback({
+        code,
+        normalizedResponse,
+        attendingCount,
+        wishes
+      });
+    }
   }
   if (!result || result.success !== true) throw new Error('Your RSVP could not be saved.');
   invitationMemoryCache.delete(code.toUpperCase());
