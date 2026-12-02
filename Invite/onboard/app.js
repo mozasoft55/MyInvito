@@ -287,6 +287,45 @@ async function uploadAudioToSupabase(blobOrFile, prefix = 'custom-song') {
   });
 }
 
+async function syncOrderMediaToDatabase(supabaseBase, orderRef, accessToken, media = {}) {
+  const normalizedRef = normalizeOrderReference(orderRef);
+  if (!normalizedRef || !supabaseBase) return false;
+
+  const clean = val => (typeof val === 'string' && val.trim() && !val.trim().startsWith('blob:')) ? val.trim() : '';
+  const payload = {
+    groom_photo: clean(media.groom_photo),
+    bride_photo: clean(media.bride_photo),
+    couple_photo: clean(media.couple_photo),
+    venue_photo: clean(media.venue_photo),
+    landing_background: clean(media.landing_background || media.page_background),
+    music_url: clean(media.music_url),
+    music_title: clean(media.music_title)
+  };
+  if (!Object.values(payload).some(Boolean)) return false;
+
+  const base = String(supabaseBase).replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
+  try {
+    const res = await fetch(`${base}/rest/v1/rpc/save_order_media`, {
+      method: 'POST',
+      headers: {
+        'apikey': ONBOARDING_CONFIG.publishableKey,
+        'Authorization': `Bearer ${ONBOARDING_CONFIG.publishableKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        p_order_reference: normalizedRef,
+        p_media: payload,
+        p_access_token: String(accessToken || '')
+      }),
+      cache: 'no-store'
+    });
+    return res.ok;
+  } catch (err) {
+    console.warn('[Onboard] save_order_media RPC notice:', err?.message || err);
+    return false;
+  }
+}
+
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 }[character]));
@@ -1798,8 +1837,20 @@ form.addEventListener('submit', async event => {
     const successView = document.getElementById('success-view');
     successView.hidden = false;
 
-    currentOrderReference = result.order_reference || result.request_reference || 'REF-' + Date.now();
+    currentOrderReference = normalizeOrderReference(result.order_reference || result.request_reference || 'REF-' + Date.now());
     currentDashboardToken = result.dashboard_token || 'demo-token';
+
+    if (!cashRequestMode) {
+      await syncOrderMediaToDatabase(supabaseBase, currentOrderReference, currentDashboardToken, {
+        groom_photo: groomPhoto,
+        bride_photo: bridePhoto,
+        couple_photo: couplePhoto,
+        venue_photo: venuePhoto,
+        landing_background: landingBg || pageBg || '',
+        music_url: rawFormData.music_url || '',
+        music_title: rawFormData.music_title || ''
+      });
+    }
 
     document.getElementById('success-order').textContent = currentOrderReference;
     document.getElementById('success-message').textContent = cashRequestMode
@@ -2273,6 +2324,27 @@ function resumeOrderView(savedOrder) {
   }
 
   applyPaymentStatusState(savedOrder.payment_status || 'Pending Verification', 0, savedOrder.order_status || '');
+
+  // Ensure any local photos/music from this browser are persisted to Postgres wedding_details once
+  try {
+    const syncKey = 'primeecard_media_synced_' + normalizeOrderReference(currentOrderReference);
+    if (!sessionStorage.getItem(syncKey)) {
+      const base = String(ONBOARDING_CONFIG.supabaseUrl || '').replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
+      syncOrderMediaToDatabase(base, currentOrderReference, currentDashboardToken, {
+        groom_photo: savedOrder.groom_photo || localStorage.getItem('wedding_groom_photo_' + currentOrderReference) || '',
+        bride_photo: savedOrder.bride_photo || localStorage.getItem('wedding_bride_photo_' + currentOrderReference) || '',
+        couple_photo: savedOrder.couple_photo || savedOrder.hero_image || localStorage.getItem('wedding_couple_photo_' + currentOrderReference) || '',
+        venue_photo: savedOrder.venue_photo || savedOrder.venue_image || localStorage.getItem('wedding_venue_photo_' + currentOrderReference) || '',
+        landing_background: savedOrder.landing_background || savedOrder.page_background || localStorage.getItem('wedding_landing_background_' + currentOrderReference) || '',
+        music_url: savedOrder.music_url || localStorage.getItem('wedding_music_url_' + currentOrderReference) || '',
+        music_title: savedOrder.music_title || localStorage.getItem('wedding_music_title_' + currentOrderReference) || ''
+      }).then(ok => {
+        if (ok) {
+          try { sessionStorage.setItem(syncKey, '1'); } catch (_) {}
+        }
+      }).catch(() => {});
+    }
+  } catch (_) {}
 
   // Run one immediate check; it will automatically schedule controlled polling only if pending verification
   stopPaymentStatusPolling();

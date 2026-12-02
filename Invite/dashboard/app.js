@@ -1055,6 +1055,52 @@ function renderDashboard(data) {
 
 let activeRefreshPromise = null;
 
+async function syncCachedMediaIfMissingOnServer(data) {
+  const normalizedRef = normalizeOrderReference(orderReference);
+  if (!normalizedRef || typeof localStorage === 'undefined') return;
+  const syncKey = 'primeecard_media_synced_' + normalizedRef;
+  try {
+    if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem(syncKey) === '1') return;
+  } catch (_) {}
+
+  let cachedOrder = {};
+  try {
+    const raw = localStorage.getItem('primeecard_order_' + normalizedRef) || localStorage.getItem('primeecard_order_' + orderReference);
+    if (raw) cachedOrder = JSON.parse(raw) || {};
+  } catch (_) {}
+
+  const w = (data && data.wedding) || {};
+  const cleanUrl = v => (typeof v === 'string' && v.trim() && !v.trim().startsWith('blob:')) ? v.trim() : '';
+  const groom = !w.groom_photo && !w.image1 ? cleanUrl(cachedOrder.groom_photo || localStorage.getItem('wedding_groom_photo_' + normalizedRef)) : '';
+  const bride = !w.bride_photo && !w.image2 ? cleanUrl(cachedOrder.bride_photo || localStorage.getItem('wedding_bride_photo_' + normalizedRef)) : '';
+  const couple = !w.couple_photo && !w.image3 ? cleanUrl(cachedOrder.couple_photo || cachedOrder.hero_image || localStorage.getItem('wedding_couple_photo_' + normalizedRef)) : '';
+  const venue = !w.venue_photo && !w.image4 ? cleanUrl(cachedOrder.venue_photo || cachedOrder.venue_image || localStorage.getItem('wedding_venue_photo_' + normalizedRef)) : '';
+  const bg = !w.landing_background && !w.image5 ? cleanUrl(cachedOrder.landing_background || cachedOrder.page_background || localStorage.getItem('wedding_landing_background_' + normalizedRef)) : '';
+  const music = !(data && data.music_url) && !w.music_url ? cleanUrl(cachedOrder.music_url || localStorage.getItem('wedding_music_url_' + normalizedRef)) : '';
+  const musicTitle = cleanUrl(cachedOrder.music_title || localStorage.getItem('wedding_music_title_' + normalizedRef));
+
+  if (!groom && !bride && !couple && !venue && !bg && !music) return;
+
+  try {
+    await callRpc('save_order_media', {
+      p_order_reference: normalizedRef,
+      p_media: {
+        groom_photo: groom,
+        bride_photo: bride,
+        couple_photo: couple,
+        venue_photo: venue,
+        landing_background: bg,
+        music_url: music,
+        music_title: musicTitle
+      },
+      p_access_token: dashboardToken || ''
+    });
+    if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(syncKey, '1');
+  } catch (_) {
+    // Non-fatal: save_order_media RPC may not be installed on older DB environments yet
+  }
+}
+
 async function refreshDashboard() {
   if (activeRefreshPromise) return activeRefreshPromise;
 
@@ -1068,6 +1114,7 @@ async function refreshDashboard() {
     try {
       // Sequential load: confirm order exists before querying guest tracking RPC
       const data = await dashboardRequest('load');
+      syncCachedMediaIfMissingOnServer(data).catch(() => {});
       const hasEmbeddedTracking = (
         data &&
         data.target_guest_count !== undefined &&

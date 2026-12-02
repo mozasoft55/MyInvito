@@ -174,4 +174,20 @@ test('Media Hygiene: dead blob: URLs are stripped across onboarding-core, api, o
   const indexCode = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   assert.match(indexCode, /if \(!s \|\| s\.startsWith\('blob:'\)\) return ''/, 'index.html audio normalizers must reject stale blob URLs');
   assert.match(indexCode, /if \(dbMusicChoice === 'none' \|\| wedding\.music_disabled\)[\s\S]{0,160}else if \(dbMusicChoice\)/, 'index.html must prioritize DB music_url over local fallbacks');
+
+  assert.match(onboardCode, /async function syncOrderMediaToDatabase/);
+  assert.match(onboardCode, /rpc\/save_order_media/);
+
+  const dashCode = fs.readFileSync(path.join(rootDir, 'dashboard/app.js'), 'utf8');
+  assert.match(dashCode, /syncCachedMediaIfMissingOnServer/);
+  assert.match(dashCode, /save_order_media/);
+
+  const sql = fs.readFileSync(
+    path.join(rootDir, 'supabase/migrations/20261203_media_storage_and_lookup_hydration.sql'),
+    'utf8'
+  );
+  assert.match(sql, /create or replace function public\.save_order_media\(/);
+  assert.match(sql, /jsonb_build_object\([\s\S]*\)\s*\|\|\s*jsonb_build_object\(/);
+  assert.match(sql, /Anon update wedding-photos/);
+  assert.match(sql, /Anon update wedding-music/);
 });
