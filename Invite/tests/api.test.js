@@ -242,3 +242,157 @@ test('fetchInvitationByCode aborts immediately if caller cancels during the 400m
   assert.equal(fetchCallCount, 1, 'Second network request must NEVER start when caller aborts during backoff');
   assert.ok(elapsed < 350, `Backoff should terminate early upon abort (elapsed: ${elapsed}ms)`);
 });
+
+test('fetchInvitationByCode falls back to REST tables on PGRST202 missing RPC error', async t => {
+  const originalFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = originalFetch; });
+
+  globalThis.fetch = async (url, options = {}) => {
+    const u = new URL(url);
+    if (u.pathname === '/rest/v1/rpc/lookup_invitation') {
+      return new Response(JSON.stringify({
+        code: 'PGRST202',
+        details: 'Searched for the function public.lookup_invitation with parameter p_invite_code...',
+        hint: null,
+        message: 'Could not find the function public.lookup_invitation(p_invite_code) in the schema cache'
+      }), { status: 404 });
+    }
+    if (u.pathname === '/rest/v1/guests') {
+      assert.ok(u.searchParams.get('invite_code').includes('INV-DEV-05'));
+      return Response.json([{
+        id: 'g-dev-1',
+        wedding_id: 'w-dev-05',
+        invite_code: 'INV-DEV-05',
+        guest_name: 'Riya Sen',
+        family_members: 2,
+        category: 'Person',
+        with_family: false
+      }]);
+    }
+    if (u.pathname === '/rest/v1/weddings') {
+      return Response.json([{
+        id: 'w-dev-05',
+        couple_name: 'Pari & Param',
+        bride_name: 'Pari',
+        groom_name: 'Param',
+        event_date: '2027-02-20',
+        template_style: 'template-05',
+        theme_name: 'emerald',
+        theme_color: '#0F4D3A'
+      }]);
+    }
+    if (u.pathname === '/rest/v1/wedding_details') {
+      return Response.json([{
+        wedding_id: 'w-dev-05',
+        ceremony_time: '19:30',
+        venue: 'Royal Palace Banquet',
+        address: 'Park Street, Kolkata',
+        bride_parents: 'Mr. Kalam',
+        groom_parents: 'Mr. Abdul'
+      }]);
+    }
+    if (u.pathname === '/rest/v1/events') {
+      return Response.json([{
+        event_name: 'Mehndi',
+        event_date: '2027-02-18',
+        event_time: '17:00',
+        note: 'Garden Lawn'
+      }]);
+    }
+    if (u.pathname === '/rest/v1/rsvp_contacts') {
+      return Response.json([{
+        contact_name: 'Host',
+        phone: '+919999999999',
+        is_primary: true
+      }]);
+    }
+    if (u.pathname === '/rest/v1/themes') {
+      return Response.json([{
+        theme_name: 'emerald',
+        primary_color: '#0F4D3A',
+        primary_dark_color: '#06281E',
+        accent_color: '#C9A24A',
+        paper_top_color: '#F7FBF4',
+        paper_bottom_color: '#DFEAD6',
+        text_color: '#12332A'
+      }]);
+    }
+    throw new Error('Unexpected fetch URL: ' + url);
+  };
+
+  const result = await fetchInvitationByCode('INV-DEV-05', { skipCache: true });
+  assert.equal(result.guest.name, 'Riya Sen');
+  assert.equal(result.guest.persons, 2);
+  assert.equal(result.wedding.template_id, 'template-05');
+  assert.equal(result.wedding.bride_name, 'Pari');
+  assert.equal(result.wedding.groom_name, 'Param');
+  assert.equal(result.wedding.venue, 'Royal Palace Banquet');
+  assert.equal(result.wedding.time, '7:30 PM');
+  assert.equal(result.wedding.rsvp_number, '+919999999999');
+  assert.equal(result.events[0].event_name, 'Mehndi');
+  assert.equal(result.events[0].event_time, '5:00 PM');
+  assert.equal(result.events[0].note, 'Garden Lawn');
+});
+
+test('fetchWeddingById and submitRsvp fall back to REST tables on PGRST202 missing RPC error', async t => {
+  const originalFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = originalFetch; });
+
+  const rsvpCalls = [];
+  globalThis.fetch = async (url, options = {}) => {
+    const u = new URL(url);
+    if (u.pathname === '/rest/v1/rpc/lookup_wedding' || u.pathname === '/rest/v1/rpc/submit_invitation_rsvp') {
+      return new Response(JSON.stringify({
+        code: 'PGRST202',
+        message: 'Could not find the function in the schema cache'
+      }), { status: 404 });
+    }
+    if (u.pathname === '/rest/v1/weddings') {
+      return Response.json([{
+        id: 'w-dev-05',
+        couple_name: 'Pari & Param',
+        event_date: '2027-02-20',
+        template_style: 'template-05'
+      }]);
+    }
+    if (u.pathname === '/rest/v1/wedding_details') return Response.json([{}]);
+    if (u.pathname === '/rest/v1/events') return Response.json([]);
+    if (u.pathname === '/rest/v1/rsvp_contacts') return Response.json([]);
+    if (u.pathname === '/rest/v1/guests') {
+      if ((options.method || 'GET') === 'PATCH') {
+        return new Response('', { status: 204 });
+      }
+      return Response.json([{
+        id: 'g-dev-1',
+        wedding_id: 'w-dev-05',
+        invite_code: 'INV-DEV-05',
+        family_members: 3
+      }]);
+    }
+    if (u.pathname === '/rest/v1/rsvps') {
+      rsvpCalls.push({ method: options.method || 'GET', body: options.body ? JSON.parse(options.body) : null });
+      if ((options.method || 'GET') === 'GET') {
+        return Response.json([]);
+      }
+      return new Response('', { status: 201 });
+    }
+    throw new Error('Unexpected fetch URL: ' + url);
+  };
+
+  const weddingRes = await fetchWeddingById('w-dev-05');
+  assert.equal(weddingRes.wedding.template_id, 'template-05');
+  assert.equal(weddingRes.wedding.bride_name, 'Pari');
+
+  const rsvpRes = await submitRsvp({
+    inviteCode: 'INV-DEV-05',
+    response: 'attending',
+    attendees: 2,
+    wishesMessage: 'Warm wishes!',
+    capacity: 3
+  });
+  assert.equal(rsvpRes.success, true);
+  assert.equal(rsvpCalls.length, 2);
+  assert.equal(rsvpCalls[1].method, 'POST');
+  assert.equal(rsvpCalls[1].body.attending_count, 2);
+  assert.equal(rsvpCalls[1].body.wishes_message, 'Warm wishes!');
+});

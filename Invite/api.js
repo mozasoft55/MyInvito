@@ -208,7 +208,14 @@ function assertSupabaseConfig() {
   }
 }
 
-async function supabaseRequest(path, { method = 'GET', body, signal } = {}) {
+function isMissingRpcError(error) {
+  if (!error) return false;
+  return error.isMissingRpc === true
+    || error.code === 'PGRST202'
+    || (error.status === 404 && /Could not find the function/i.test(error.message || ''));
+}
+
+async function supabaseRequest(path, { method = 'GET', body, signal, headers: extraHeaders } = {}) {
   assertSupabaseConfig();
   if (signal?.aborted) {
     const cancelErr = new Error('Request cancelled by caller.');
@@ -239,20 +246,28 @@ async function supabaseRequest(path, { method = 'GET', body, signal } = {}) {
       headers: {
         apikey: SUPABASE_CONFIG.anonKey,
         Authorization: `Bearer ${SUPABASE_CONFIG.anonKey}`,
-        ...(body ? { 'Content-Type': 'application/json' } : {})
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+        ...(extraHeaders || {})
       },
       ...(body ? { body: JSON.stringify(body) } : {})
     });
     if (!response.ok) {
       let message = `Supabase returned HTTP ${response.status}.`;
+      let errorCode = '';
       try {
         const error = await response.json();
-        if (error.message) message = error.message;
+        if (error?.message) message = error.message;
+        if (error?.code) errorCode = String(error.code);
       } catch {
         // Preserve the HTTP status when the service response is not JSON.
       }
       const httpErr = new Error(message);
       httpErr.status = response.status;
+      if (errorCode) httpErr.code = errorCode;
+      httpErr.isMissingRpc = response.status === 404 && (
+        errorCode === 'PGRST202' ||
+        /Could not find the function/i.test(message)
+      );
       throw httpErr;
     }
     const responseText = await response.text();
@@ -463,6 +478,203 @@ function findLocalInvitation(code) {
   return null;
 }
 
+async function findGuestByCodeFromRest(code, signal) {
+  const trimmed = String(code || '').trim();
+  if (!trimmed) return null;
+  const filterOp = /[%_*]/.test(trimmed) ? 'eq' : 'ilike';
+  const rows = await supabaseRequest(
+    `guests?invite_code=${filterOp}.${encodeURIComponent(trimmed)}&select=*&limit=1`,
+    { method: 'GET', signal }
+  );
+  return Array.isArray(rows) && rows.length ? rows[0] : null;
+}
+
+async function assembleWeddingPayloadFromRest(weddingId, signal) {
+  const wid = String(weddingId || '').trim();
+  if (!wid) return null;
+
+  const [weddingRows, detailRows, eventRows, contactRows] = await Promise.all([
+    supabaseRequest(`weddings?id=eq.${encodeURIComponent(wid)}&select=*&limit=1`, { method: 'GET', signal }),
+    supabaseRequest(`wedding_details?wedding_id=eq.${encodeURIComponent(wid)}&select=*&limit=1`, { method: 'GET', signal }).catch(() => []),
+    supabaseRequest(`events?wedding_id=eq.${encodeURIComponent(wid)}&select=*&order=sort_order.asc`, { method: 'GET', signal }).catch(() => []),
+    supabaseRequest(`rsvp_contacts?wedding_id=eq.${encodeURIComponent(wid)}&select=*&order=sort_order.asc`, { method: 'GET', signal }).catch(() => [])
+  ]);
+
+  const w = Array.isArray(weddingRows) && weddingRows.length ? weddingRows[0] : null;
+  if (!w) return null;
+
+  const d = Array.isArray(detailRows) && detailRows.length ? detailRows[0] : {};
+  let t = {};
+  if (w.theme_name) {
+    const themeRows = await supabaseRequest(
+      `themes?theme_name=eq.${encodeURIComponent(w.theme_name)}&select=*&limit=1`,
+      { method: 'GET', signal }
+    ).catch(() => []);
+    if (Array.isArray(themeRows) && themeRows.length) t = themeRows[0];
+  }
+
+  const contacts = Array.isArray(contactRows) ? contactRows : [];
+  const contactLines = contacts
+    .map(c => [cleanText(c.contact_name, 100), cleanText(c.phone, 40)].filter(Boolean).join(': '))
+    .filter(Boolean)
+    .join('\n');
+  const primaryContact = contacts.find(c => c.is_primary) || contacts[0] || null;
+
+  const formattedEvents = (Array.isArray(eventRows) ? eventRows : []).map(e => ({
+    event_name: e.event_name || '',
+    event_date: e.event_date || '',
+    event_time: e.event_time ? String(e.event_time).slice(0, 5) : '',
+    note: e.note || ''
+  }));
+
+  const brideParents = d.bride_parents || d.bride_father || w.bride_parents || w.bride_father || '';
+  const groomParents = d.groom_parents || d.groom_father || w.groom_parents || w.groom_father || '';
+
+  return {
+    wedding: {
+      id: w.id,
+      couple_name: w.couple_name,
+      bride_name: w.bride_name,
+      groom_name: w.groom_name,
+      event_date: w.event_date,
+      date: w.event_date,
+      time: d.ceremony_time ? String(d.ceremony_time).slice(0, 5) : '',
+      template_style: w.template_style,
+      template_id: w.template_style,
+      theme_name: w.theme_name,
+      theme: w.theme_name,
+      theme_color: w.theme_color || t.primary_color || '',
+      theme_colors: {
+        primary: w.theme_color || t.primary_color || '#7a1426',
+        primary_dark: t.primary_dark_color || '#3f0713',
+        accent: t.accent_color || '#b98a2f',
+        paper_top: t.paper_top_color || '#fffdf8',
+        paper_bottom: t.paper_bottom_color || '#f2dfbf',
+        text: t.text_color || '#3b1a1f'
+      },
+      bride_full: d.bride_full || '',
+      groom_full: d.groom_full || '',
+      bride_parents: brideParents,
+      groom_parents: groomParents,
+      bride_father: brideParents,
+      groom_father: groomParents,
+      bride_address: d.bride_address || w.bride_address || '',
+      groom_address: d.groom_address || w.groom_address || '',
+      host_name: d.host_name || '',
+      host_address: d.host_address || '',
+      ceremony_title: d.ceremony_title || '',
+      invocation: d.invocation || '',
+      message: d.message || '',
+      venue_title: d.venue_title || '',
+      venue: d.venue || '',
+      venue_name: d.venue || '',
+      banquet_name: d.venue || '',
+      address: d.address || '',
+      venue_address: d.address || '',
+      map_url: d.map_url || '',
+      compliments: d.compliments || '',
+      footer_text: d.footer_text || '',
+      frame_image: d.frame_image || '',
+      groom_photo: d.image1 || '',
+      groom_photo_url: d.image1 || '',
+      bride_photo: d.image2 || '',
+      bride_photo_url: d.image2 || '',
+      couple_photo: d.image3 || '',
+      couple_photo_url: d.image3 || '',
+      venue_photo: d.image4 || '',
+      venue_photo_url: d.image4 || '',
+      banquet_photo: d.image4 || '',
+      image1: d.image1 || '',
+      image2: d.image2 || '',
+      image3: d.image3 || '',
+      image4: d.image4 || '',
+      image5: d.image5 || '',
+      landing_background: d.image5 || '',
+      page_background: d.image5 || '',
+      slug: d.slug || '',
+      share_message: d.share_message || '',
+      music_url: d.music_url || '',
+      music_title: d.share_message || 'Wedding Music',
+      rsvp_contacts: contactLines,
+      rsvp_number: primaryContact ? cleanText(primaryContact.phone, 40) : ''
+    },
+    events: formattedEvents
+  };
+}
+
+async function lookupInvitationViaRestFallback(code, signal) {
+  const g = await findGuestByCodeFromRest(code, signal);
+  if (!g || !g.wedding_id) return null;
+  const payload = await assembleWeddingPayloadFromRest(g.wedding_id, signal);
+  if (!payload || !payload.wedding) return null;
+  return {
+    guest: {
+      id: g.id,
+      wedding_id: g.wedding_id,
+      invite_code: g.invite_code,
+      guest_name: g.guest_name,
+      family_members: g.family_members,
+      phone: g.phone,
+      category: g.category,
+      city_address: g.city_address,
+      with_family: g.with_family,
+      is_deleted: g.is_deleted,
+      status: g.status
+    },
+    wedding: payload.wedding,
+    events: payload.events
+  };
+}
+
+async function submitRsvpViaRestFallback({ code, normalizedResponse, attendingCount, wishes }) {
+  const guestRow = await findGuestByCodeFromRest(code);
+  if (!guestRow || !guestRow.wedding_id) {
+    throw new Error('Invitation code was not found.');
+  }
+
+  const existing = await supabaseRequest(
+    `rsvps?wedding_id=eq.${encodeURIComponent(guestRow.wedding_id)}&invite_code=eq.${encodeURIComponent(guestRow.invite_code)}&select=id&limit=1`,
+    { method: 'GET' }
+  ).catch(() => []);
+
+  const nowIso = new Date().toISOString();
+  if (Array.isArray(existing) && existing.length && existing[0].id) {
+    await supabaseRequest(`rsvps?id=eq.${encodeURIComponent(existing[0].id)}`, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=minimal' },
+      body: {
+        status: normalizedResponse,
+        attending_count: attendingCount,
+        wishes_message: wishes,
+        submitted_at: nowIso,
+        updated_at: nowIso
+      }
+    });
+  } else {
+    await supabaseRequest('rsvps', {
+      method: 'POST',
+      headers: { Prefer: 'return=minimal' },
+      body: {
+        wedding_id: guestRow.wedding_id,
+        invite_code: guestRow.invite_code,
+        status: normalizedResponse,
+        attending_count: attendingCount,
+        wishes_message: wishes
+      }
+    });
+  }
+
+  if (guestRow.id) {
+    await supabaseRequest(`guests?id=eq.${encodeURIComponent(guestRow.id)}`, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=minimal' },
+      body: { rsvp_status_manual: normalizedResponse }
+    }).catch(() => {});
+  }
+
+  return { success: true, message: 'Your RSVP has been saved.' };
+}
+
 export function fetchInvitationByCode(inviteCode, { signal, skipCache = false } = {}) {
   const code = String(inviteCode || '').trim();
   if (!code || code.length > 120) {
@@ -514,65 +726,80 @@ export function fetchInvitationByCode(inviteCode, { signal, skipCache = false } 
           throw err;
         }
 
-        // Automatic 1-time retry strictly for bounded transient failures (application timeout, HTTP 408, network drop, or 5xx server errors).
-        // HTTP 4xx client errors (400, 401, 403, 404), invalid invitations, or caller aborts are NEVER retried.
-        const isClientError = typeof err.status === 'number' && err.status >= 400 && err.status < 500 && err.status !== 408;
-        const isTransient = !isClientError && (
-          err.name === 'TimeoutError' ||
-          err.isTimeout === true ||
-          err.status === 408 ||
-          (typeof err.status === 'number' && err.status >= 500 && err.status <= 599) ||
-          /network|failed to fetch|fetch failed|connection/i.test(err.message || '')
-        );
-
-        if (isTransient) {
+        // If the backend RPC is not yet in PostgREST schema cache (e.g. fresh Dev/Staging DB),
+        // fall back cleanly to querying the REST tables directly.
+        if (isMissingRpcError(err)) {
           try {
-            if (signal?.aborted) {
-              const cancelErr = new Error('Request cancelled by caller.');
-              cancelErr.name = 'AbortError';
-              cancelErr.isCallerAbort = true;
-              throw cancelErr;
-            }
-
-            // Await 400ms backoff, cancellable immediately if caller aborts during backoff
-            await new Promise((resolve, reject) => {
-              const timer = setTimeout(resolve, 400);
-              if (signal) {
-                const onAbort = () => {
-                  clearTimeout(timer);
-                  const cancelErr = new Error('Request cancelled by caller.');
-                  cancelErr.name = 'AbortError';
-                  cancelErr.isCallerAbort = true;
-                  reject(cancelErr);
-                };
-                signal.addEventListener('abort', onAbort, { once: true });
-              }
-            });
-
-            if (signal?.aborted) {
-              const cancelErr = new Error('Request cancelled by caller.');
-              cancelErr.name = 'AbortError';
-              cancelErr.isCallerAbort = true;
-              throw cancelErr;
-            }
-
-            data = await supabaseRequest('rpc/lookup_invitation', {
-              method: 'POST',
-              body: { p_invite_code: code },
-              signal
-            });
-          } catch (retryErr) {
-            if (retryErr.isCallerAbort || (signal && signal.aborted)) {
-              throw retryErr;
+            data = await lookupInvitationViaRestFallback(code, signal);
+          } catch (fallbackErr) {
+            if (fallbackErr.isCallerAbort || (signal && signal.aborted)) {
+              throw fallbackErr;
             }
             const localMatch = findLocalInvitation(code);
             if (localMatch) return localMatch;
-            throw retryErr;
+            throw fallbackErr;
           }
         } else {
-          const localMatch = findLocalInvitation(code);
-          if (localMatch) return localMatch;
-          throw err;
+          // Automatic 1-time retry strictly for bounded transient failures (application timeout, HTTP 408, network drop, or 5xx server errors).
+          // HTTP 4xx client errors (400, 401, 403, 404), invalid invitations, or caller aborts are NEVER retried.
+          const isClientError = typeof err.status === 'number' && err.status >= 400 && err.status < 500 && err.status !== 408;
+          const isTransient = !isClientError && (
+            err.name === 'TimeoutError' ||
+            err.isTimeout === true ||
+            err.status === 408 ||
+            (typeof err.status === 'number' && err.status >= 500 && err.status <= 599) ||
+            /network|failed to fetch|fetch failed|connection/i.test(err.message || '')
+          );
+
+          if (isTransient) {
+            try {
+              if (signal?.aborted) {
+                const cancelErr = new Error('Request cancelled by caller.');
+                cancelErr.name = 'AbortError';
+                cancelErr.isCallerAbort = true;
+                throw cancelErr;
+              }
+
+              // Await 400ms backoff, cancellable immediately if caller aborts during backoff
+              await new Promise((resolve, reject) => {
+                const timer = setTimeout(resolve, 400);
+                if (signal) {
+                  const onAbort = () => {
+                    clearTimeout(timer);
+                    const cancelErr = new Error('Request cancelled by caller.');
+                    cancelErr.name = 'AbortError';
+                    cancelErr.isCallerAbort = true;
+                    reject(cancelErr);
+                  };
+                  signal.addEventListener('abort', onAbort, { once: true });
+                }
+              });
+
+              if (signal?.aborted) {
+                const cancelErr = new Error('Request cancelled by caller.');
+                cancelErr.name = 'AbortError';
+                cancelErr.isCallerAbort = true;
+                throw cancelErr;
+              }
+
+              data = await supabaseRequest('rpc/lookup_invitation', {
+                method: 'POST',
+                body: { p_invite_code: code },
+                signal
+              });
+            } catch (retryErr) {
+              if (retryErr.isCallerAbort || (signal && signal.aborted)) {
+                throw retryErr;
+              }
+              const localMatch = findLocalInvitation(code);
+              if (localMatch) return localMatch;
+              throw retryErr;
+            }
+          } else {
+            const localMatch = findLocalInvitation(code);
+            if (localMatch) return localMatch;
+            throw err;
+          }
         }
       }
 
@@ -640,10 +867,16 @@ export function fetchInvitationByCode(inviteCode, { signal, skipCache = false } 
 export async function fetchWeddingById(id) {
   const weddingId = String(id || '').trim();
   if (!weddingId || weddingId.length > 120) throw new Error('A wedding ID is required.');
-  const data = await supabaseRequest('rpc/lookup_wedding', {
-    method: 'POST',
-    body: { p_wedding_id: weddingId }
-  });
+  let data;
+  try {
+    data = await supabaseRequest('rpc/lookup_wedding', {
+      method: 'POST',
+      body: { p_wedding_id: weddingId }
+    });
+  } catch (err) {
+    if (!isMissingRpcError(err)) throw err;
+    data = await assembleWeddingPayloadFromRest(weddingId);
+  }
   return normalizeWeddingPayload(data);
 }
 
@@ -669,15 +902,29 @@ export async function submitRsvp({ inviteCode, response, attendees, wishesMessag
     return { success: true, offline: true, message: 'Preview RSVP recorded locally.' };
   }
 
-  const result = await supabaseRequest('rpc/submit_invitation_rsvp', {
-    method: 'POST',
-    body: {
-      p_invite_code: code,
-      p_status: normalizedResponse,
-      p_attending_count: normalizedResponse === 'attending' ? count : 0,
-      p_wishes_message: cleanText(wishesMessage, 1000)
-    }
-  });
+  const attendingCount = normalizedResponse === 'attending' ? count : 0;
+  const wishes = cleanText(wishesMessage, 1000);
+
+  let result;
+  try {
+    result = await supabaseRequest('rpc/submit_invitation_rsvp', {
+      method: 'POST',
+      body: {
+        p_invite_code: code,
+        p_status: normalizedResponse,
+        p_attending_count: attendingCount,
+        p_wishes_message: wishes
+      }
+    });
+  } catch (err) {
+    if (!isMissingRpcError(err)) throw err;
+    result = await submitRsvpViaRestFallback({
+      code,
+      normalizedResponse,
+      attendingCount,
+      wishes
+    });
+  }
   if (!result || result.success !== true) throw new Error('Your RSVP could not be saved.');
   invitationMemoryCache.delete(code.toUpperCase());
   return result;
