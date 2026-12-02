@@ -236,5 +236,34 @@ test('Template-05 Redesign: Pari & Param Royal Emerald & Gold Theme, Wax Seal Ce
   assert.ok(html.includes('Dinner served after auspicious vows'), 'Must render event comment');
   assert.ok(html.includes('t05-jhumar-lantern'), 'Must render animated jhumar lanterns');
   assert.ok(html.includes('t05-dock'), 'Must render floating button navigation dock');
+
+  // 8. Verify Mobile & Desktop visual parity + guaranteed bride, groom, hall photo rendering
+  assert.ok(
+    t05Code.includes('height: 49.8cqh;') && t05Code.includes('height: 50.2cqh;') && t05Code.includes('height: 100cqh;'),
+    'template-05.js cover flaps must use container height units so mobile and desktop align without a gap'
+  );
+  assert.ok(
+    html.includes('class="t05-photo-img"') && html.includes('./assets/template-06-bride.webp') && html.includes('./assets/template-06-groom.webp'),
+    'template-05.js must render fallback bride and groom portrait images when custom photos are empty'
+  );
+  assert.ok(
+    html.includes('class="t05-banquet-img"') && html.includes('./assets/template-06-shubho-bibaho.webp'),
+    'template-05.js must render fallback banquet hall image when custom venue photo is empty'
+  );
+
+  const customHtml = module.default({
+    guest: { name: 'Rahim', persons: 1 },
+    wedding: {
+      bride_name: 'Jamela',
+      groom_name: 'Jalim',
+      image1: 'https://cdn.example.com/custom-groom.webp',
+      image2: 'https://cdn.example.com/custom-bride.webp',
+      image4: 'https://cdn.example.com/custom-hall.webp'
+    },
+    events: []
+  });
+  assert.ok(customHtml.includes('https://cdn.example.com/custom-bride.webp'), 'Must bind image2 alias to bride portrait');
+  assert.ok(customHtml.includes('https://cdn.example.com/custom-groom.webp'), 'Must bind image1 alias to groom portrait');
+  assert.ok(customHtml.includes('https://cdn.example.com/custom-hall.webp'), 'Must bind image4 alias to banquet hall photo');
 });
 

@@ -36,22 +36,75 @@ function getEventArtwork(eventName = '') {
   return 'assets/template-06-shubho-bibaho.webp';
 }
 
+function cleanField(val) {
+  return val == null ? '' : String(val).trim();
+}
+
+function safeImg(val) {
+  const s = cleanField(val);
+  if (!s || /^javascript:/i.test(s)) return '';
+  if (/^(https?:|data:image\/|blob:|\.\/|\/|assets\/)/i.test(s)) return s;
+  return '';
+}
+
+function getStoredPhoto(key) {
+  try {
+    if (typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function') {
+      return safeImg(localStorage.getItem(key) || '');
+    }
+  } catch (_) {}
+  return '';
+}
+
 export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}) {
-  const brideName = wedding.bride_name || 'Pari';
-  const groomName = wedding.groom_name || 'Param';
-  const brideParents = wedding.bride_parents || wedding.bride_father || '';
-  const groomParents = wedding.groom_parents || wedding.groom_father || '';
-  const brideAddress = wedding.bride_address || wedding.address || '';
-  const groomAddress = wedding.groom_address || wedding.address || '';
-  const bridePhoto = wedding.bride_photo || wedding.bride_photo_url || '';
-  const groomPhoto = wedding.groom_photo || wedding.groom_photo_url || '';
+  const w = wedding || {};
+  const orderRef = cleanField(w.order_reference) || cleanField(w.ref) || '';
+  const isT05Match = !w.template_id || w.template_id === 'template-05' || w.template_id === '05';
+
+  const brideName = w.bride_name || 'Pari';
+  const groomName = w.groom_name || 'Param';
+  const brideParents = w.bride_parents || w.bride_father || '';
+  const groomParents = w.groom_parents || w.groom_father || '';
+  const brideAddress = w.bride_address || w.address || '';
+  const groomAddress = w.groom_address || w.address || '';
+
+  const customBridePhoto = safeImg(
+    w.bride_photo
+    || w.bride_photo_url
+    || w.bride_image
+    || w.photo_bride
+    || w.image2
+    || (isT05Match && orderRef ? getStoredPhoto(`wedding_bride_photo_${orderRef}`) : '')
+  );
+  const customGroomPhoto = safeImg(
+    w.groom_photo
+    || w.groom_photo_url
+    || w.groom_image
+    || w.photo_groom
+    || w.image1
+    || (isT05Match && orderRef ? getStoredPhoto(`wedding_groom_photo_${orderRef}`) : '')
+  );
+  const customVenuePhoto = safeImg(
+    w.venue_photo
+    || w.venue_photo_url
+    || w.venue_image
+    || w.banquet_photo
+    || w.banquet_image
+    || w.photo_venue
+    || w.image4
+    || (isT05Match && orderRef ? getStoredPhoto(`wedding_venue_photo_${orderRef}`) : '')
+  );
+
+  const bridePhoto = customBridePhoto || './assets/template-06-bride.webp';
+  const groomPhoto = customGroomPhoto || './assets/template-06-groom.webp';
+  const venuePhoto = customVenuePhoto || './assets/template-06-shubho-bibaho.webp';
 
   const guestName = guest.name || 'Honoured Guest';
   const isFamily = Boolean(guest.with_family || /family/i.test(guestName) || /family/i.test(guest.category || ''));
   const guestCount = Number(guest.persons || guest.family_members || 2);
   const personsLabel = isFamily ? 'With Family' : `${guestCount} ${guestCount === 1 ? 'Person' : 'Persons'}`;
 
-  const eventDateStr = wedding.event_date || wedding.date || '2027-02-20T19:00:00';
+  const eventDateStr = w.event_date || w.date || '2027-02-20T19:00:00';
   let dateObj = new Date(eventDateStr);
   if (isNaN(dateObj.getTime())) {
     dateObj = new Date('2027-02-20T19:00:00');
@@ -66,12 +119,11 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   const dayOfWeek = daysOfWeek[dateObj.getDay()];
   const dayNum = String(dateObj.getDate()).padStart(2, '0');
   const monthYear = `${monthNames[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
-  const timeFormatted = wedding.time || dateObj.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const timeFormatted = w.time || dateObj.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
-  const venueName = wedding.venue_name || wedding.venue || wedding.banquet_name || 'Royal Palace Banquet';
-  const venueAddress = wedding.venue_address || wedding.address || 'Park Street, Kolkata';
-  const venuePhoto = wedding.venue_photo || wedding.venue_image || wedding.banquet_photo || '';
-  const mapUrl = wedding.map_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venueName} ${venueAddress}`)}`;
+  const venueName = w.venue_title || w.venue_name || w.venue || w.banquet_name || 'Royal Palace Banquet';
+  const venueAddress = w.venue_address || w.address || 'Park Street, Kolkata';
+  const mapUrl = w.map_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venueName} ${venueAddress}`)}`;
 
   // Wax seal initials (e.g. PP)
   const bInitial = (brideName.trim()[0] || 'P').toUpperCase();
@@ -163,23 +215,26 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 }
 .h.t {
   top: 0;
-  height: 74.7cqw;
+  height: 49.8cqh;
   transform-origin: 50% 0;
 }
 .h.b {
   bottom: 0;
-  height: 75.3cqw;
+  height: 50.2cqh;
   transform-origin: 50% 100%;
 }
 .full {
   position: absolute;
   left: 0;
   width: 100cqw;
-  height: 150cqw;
+  height: 100cqh;
   background: var(--f1) center/100% 100% no-repeat;
 }
+.h.t .full {
+  top: 0;
+}
 .h.b .full {
-  top: -74.7cqw;
+  top: -49.8cqh;
 }
 .o .h.t {
   transform: translateY(-102%) rotateX(38deg);
@@ -198,38 +253,38 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   pointer-events: none;
 }
 .k {
-  font: 600 3cqw Cinzel, serif;
+  font: 600 min(3cqw, 2.2cqh) Cinzel, serif;
   letter-spacing: 0.22em;
   color: var(--ink);
 }
 
-/* COUPLE TYPOGRAPHY - Sized and spaced to avoid any overlap */
+/* COUPLE TYPOGRAPHY - Sized and spaced cleanly across Desktop & Mobile */
 .cn {
-  font: 400 clamp(22px, 10.5cqw, 38px)/1.05 'Great Vibes', cursive;
+  font: 400 clamp(24px, min(11.5cqw, 7.6cqh), 46px)/1.05 'Great Vibes', cursive;
   color: var(--deep);
   text-shadow: 0 0.25cqw 0 rgba(255, 255, 255, 0.45);
   white-space: nowrap;
-  max-width: 90%;
+  max-width: 92%;
   overflow: visible;
 }
 .amp {
-  font: 400 clamp(16px, 5.5cqw, 22px)/0.85 'Great Vibes', cursive;
+  font: 400 clamp(16px, min(6cqw, 4cqh), 24px)/0.85 'Great Vibes', cursive;
   color: #b8862b;
-  margin: -0.3cqw 0;
+  margin: -0.2cqh 0;
 }
 .pa {
-  font: 700 4.4cqw 'Cormorant Garamond', serif;
+  font: 700 clamp(14px, min(4.4cqw, 3cqh), 20px) 'Cormorant Garamond', serif;
   color: #2b1c04;
 }
 .sm {
-  font: italic 500 3.6cqw 'Cormorant Garamond', serif;
+  font: italic 500 clamp(12.5px, min(3.6cqw, 2.5cqh), 17px) 'Cormorant Garamond', serif;
   color: #3d2a06;
 }
 .seam {
   position: absolute;
   left: 0;
   right: 0;
-  top: 74.7cqw;
+  top: 49.8cqh;
   height: 0.7cqw;
   z-index: 22;
   pointer-events: none;
@@ -255,15 +310,16 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   100% { transform: translateY(-50%) scaleY(60); opacity: 0; }
 }
 
-/* WAX SEAL BUTTON - Text Centered & Refined Size */
+/* WAX SEAL BUTTON - Centered inside medallion across Desktop & Mobile */
 #sl {
   position: absolute;
   z-index: 25;
   left: 50%;
-  top: 74.7cqw;
-  width: 19cqw;
-  height: 19cqw;
-  margin: -9.5cqw 0 0 -9.5cqw;
+  top: 49.8cqh;
+  width: min(17.5cqw, 12.2cqh);
+  height: min(17.5cqw, 12.2cqh);
+  margin: 0;
+  transform: translate(-50%, -50%);
   border: 0;
   border-radius: 50%;
   background: radial-gradient(#fffaf0, #f3e3b5);
@@ -281,7 +337,7 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 #sl::before {
   content: "";
   position: absolute;
-  inset: -1.2cqw;
+  inset: -1.1cqw;
   border-radius: 50%;
   background: conic-gradient(from var(--a), transparent 0 65%, #fff6c0);
   -webkit-mask: radial-gradient(circle, transparent 66%, #000 68%);
@@ -298,9 +354,9 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 }
 .sl-txt {
   display: block;
-  font: 700 8.8cqw/1 'Great Vibes', cursive;
+  font: 600 clamp(15px, min(6.6cqw, 4.4cqh), 26px)/1 'Great Vibes', cursive;
   color: var(--deep);
-  transform: translateY(-0.15cqw);
+  transform: translateY(-0.1cqw);
   pointer-events: none;
   text-shadow: 0 0.2cqw 0.4cqw rgba(217, 169, 63, 0.3);
 }
@@ -309,7 +365,7 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 }
 .o #sl {
   opacity: 0;
-  transform: scale(1.5);
+  transform: translate(-50%, -50%) scale(1.5);
   pointer-events: none;
 }
 #fx {
@@ -325,7 +381,7 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 7cqw;
+  bottom: 7cqh;
   text-align: center;
   z-index: 5;
   font: 4cqw Cinzel, serif;
@@ -339,73 +395,76 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 }
 
 /* ============================================================
-   JHUMAR / CHANDELIER MOVEMENT & LIGHTING
+   JHUMAR / CHANDELIER MOVEMENT & LIGHTING (Aligned directly on lanterns)
    ============================================================ */
 .t05-jhumar-lantern {
   position: absolute;
   pointer-events: none;
   z-index: 21;
-  transform-origin: top center;
+  transform: translate(-50%, -50%);
 }
 .t05-jhumar-lantern.left-top {
-  left: 8.5cqw;
-  top: 31cqw;
-  animation: jhumarSwayL 5.5s ease-in-out infinite alternate;
+  left: 9.1cqw;
+  top: 12.2cqh;
 }
 .t05-jhumar-lantern.left-bot {
-  left: 4cqw;
-  top: 68cqw;
-  animation: jhumarSwayL 6.2s ease-in-out infinite alternate;
+  left: 4.2cqw;
+  top: 25.5cqh;
 }
 .t05-jhumar-lantern.right-top {
-  right: 8.5cqw;
-  top: 31cqw;
-  animation: jhumarSwayR 5.2s ease-in-out infinite alternate;
+  left: 90.9cqw;
+  top: 12.2cqh;
 }
 .t05-jhumar-lantern.right-bot {
-  right: 4cqw;
-  top: 68cqw;
-  animation: jhumarSwayR 6.5s ease-in-out infinite alternate;
+  left: 95.8cqw;
+  top: 25.5cqh;
 }
 .t05-jhumar-lantern.center-top {
-  left: 50%;
-  top: 15cqw;
-  transform: translateX(-50%);
-  animation: jhumarBreath 4.8s ease-in-out infinite alternate;
+  left: 50cqw;
+  top: 4.2cqh;
 }
 
 .t05-jhumar-light {
-  width: 7.5cqw;
-  height: 7.5cqw;
+  width: 6.5cqw;
+  height: 6.5cqw;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 245, 170, 0.95) 0%, rgba(255, 195, 60, 0.65) 40%, rgba(217, 169, 63, 0.2) 65%, transparent 75%);
+  background: radial-gradient(circle, rgba(255, 245, 170, 0.92) 0%, rgba(255, 195, 60, 0.58) 42%, rgba(217, 169, 63, 0.16) 68%, transparent 78%);
   mix-blend-mode: screen;
-  animation: jhumarFlicker 3s ease-in-out infinite alternate;
-  filter: drop-shadow(0 0 1.5cqw rgba(255, 215, 100, 0.85));
+  transform-origin: top center;
+  animation: jhumarSwayL 5.5s ease-in-out infinite alternate, jhumarFlicker 3s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 1.4cqw rgba(255, 215, 100, 0.85));
 }
-.t05-jhumar-lantern.left-bot .t05-jhumar-light { animation-delay: 0.8s; }
+.t05-jhumar-lantern.right-top .t05-jhumar-light,
+.t05-jhumar-lantern.right-bot .t05-jhumar-light {
+  animation: jhumarSwayR 5.2s ease-in-out infinite alternate, jhumarFlicker 3s ease-in-out infinite alternate;
+}
+.t05-jhumar-lantern.left-bot .t05-jhumar-light { animation-delay: 0.8s; width: 7.5cqw; height: 7.5cqw; }
 .t05-jhumar-lantern.right-top .t05-jhumar-light { animation-delay: 1.5s; }
-.t05-jhumar-lantern.right-bot .t05-jhumar-light { animation-delay: 2.2s; }
-.t05-jhumar-lantern.center-top .t05-jhumar-light { width: 12cqw; height: 12cqw; animation-delay: 0.4s; }
+.t05-jhumar-lantern.right-bot .t05-jhumar-light { animation-delay: 2.2s; width: 7.5cqw; height: 7.5cqw; }
+.t05-jhumar-lantern.center-top .t05-jhumar-light {
+  width: 9cqw;
+  height: 9cqw;
+  animation: jhumarBreath 4.8s ease-in-out infinite alternate, jhumarFlicker 3.4s ease-in-out infinite alternate;
+}
 
 @keyframes jhumarSwayL {
-  0% { transform: rotate(-2deg); }
-  50% { transform: rotate(1.6deg); }
-  100% { transform: rotate(-2deg); }
+  0% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2deg); }
+  100% { transform: rotate(-2.5deg); }
 }
 @keyframes jhumarSwayR {
-  0% { transform: rotate(1.8deg); }
-  50% { transform: rotate(-1.7deg); }
-  100% { transform: rotate(1.8deg); }
+  0% { transform: rotate(2.2deg); }
+  50% { transform: rotate(-2.2deg); }
+  100% { transform: rotate(2.2deg); }
 }
 @keyframes jhumarBreath {
-  0% { transform: translateX(-50%) scale(0.97); opacity: 0.88; }
-  100% { transform: translateX(-50%) scale(1.03); opacity: 1; }
+  0% { transform: scale(0.94); opacity: 0.84; }
+  100% { transform: scale(1.06); opacity: 1; }
 }
 @keyframes jhumarFlicker {
-  0% { opacity: 0.7; transform: scale(0.92); }
-  50% { opacity: 1; transform: scale(1.1); }
-  100% { opacity: 0.7; transform: scale(0.92); }
+  0% { opacity: 0.68; }
+  50% { opacity: 1; }
+  100% { opacity: 0.68; }
 }
 
 /* ============================================================
@@ -448,10 +507,10 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 }
 .in {
   position: absolute;
-  left: 14cqw;
-  right: 14cqw;
-  top: 23cqw;
-  bottom: 21cqw;
+  left: 12cqw;
+  right: 12cqw;
+  top: 14.5cqh;
+  bottom: max(13.5cqh, 78px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -462,27 +521,28 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 }
 .in > * {
   opacity: 0;
-  transform: translateY(5cqw) translateZ(0);
+  transform: translateY(3cqh) translateZ(0);
 }
 .vis .in > * {
   opacity: 1;
   transform: none;
-  transition: opacity 1s, transform 1.1s cubic-bezier(0.2, 0.9, 0.2, 1);
-  transition-delay: calc(var(--i, 0) * 0.14s);
+  transition: opacity 0.85s, transform 0.95s cubic-bezier(0.2, 0.9, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 0.1s);
 }
 
 .t2 {
-  font: 600 4.6cqw Cinzel, serif;
+  font: 600 clamp(16px, min(4.6cqw, 3.1cqh), 24px)/1.2 Cinzel, serif;
   letter-spacing: 0.12em;
   color: var(--deep);
 }
 .fam {
-  font: italic 500 4.2cqw 'Cormorant Garamond';
+  font: italic 500 clamp(14px, min(4.2cqw, 2.8cqh), 20px)/1.25 'Cormorant Garamond';
   color: var(--ink);
 }
 .dv {
   width: 58cqw;
-  height: 0.4cqw;
+  height: 0.35cqh;
+  min-height: 1.5px;
   background: linear-gradient(90deg, transparent, var(--gold), transparent);
   position: relative;
   overflow: hidden;
@@ -501,7 +561,7 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   to { transform: translateX(420%); }
 }
 .orn {
-  font-size: 5cqw;
+  font-size: clamp(16px, 4.5cqw, 24px);
   color: var(--gold);
   text-shadow: 0 0 3cqw rgba(255, 200, 80, 0.8);
 }
@@ -509,13 +569,14 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   display: flex;
   width: 100%;
   justify-content: space-between;
+  gap: 2cqw;
 }
 .col {
-  width: 34cqw;
+  width: 48%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1cqw;
+  gap: 0.7cqh;
 }
 .rg {
   border-radius: 50%;
@@ -529,30 +590,38 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   to { --a: 360deg; }
 }
 .ph {
-  width: 25cqw;
-  height: 25cqw;
+  width: clamp(82px, min(25cqw, 16.5cqh), 116px);
+  height: clamp(82px, min(25cqw, 16.5cqh), 116px);
   border-radius: 50%;
-  background: #f3e3b5 center/cover;
+  background: #f3e3b5 center/cover no-repeat;
+  overflow: hidden;
   display: grid;
   place-items: center;
   font: 700 10cqw 'Great Vibes';
   color: var(--deep);
 }
+.t05-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  border-radius: 50%;
+}
 .nm {
-  font: 9cqw 'Great Vibes';
+  font: 400 clamp(24px, min(8.8cqw, 5.8cqh), 38px)/1.1 'Great Vibes';
   color: var(--deep);
   white-space: nowrap;
   line-height: 1.1;
-  margin-top: 1cqw;
+  margin-top: 0.5cqh;
 }
 .lb {
-  font: 600 2.6cqw Cinzel, serif;
+  font: 600 clamp(10px, 2.6cqw, 13px) Cinzel, serif;
   letter-spacing: 0.2em;
 }
 .ad {
-  font: 500 3.3cqw 'Cormorant Garamond';
+  font: 500 clamp(12px, 3.3cqw, 16px)/1.2 'Cormorant Garamond';
   color: #3d2a06;
-  line-height: 1.15;
 }
 
 /* ============================================================
@@ -720,11 +789,15 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
+  overflow: hidden;
   border: 1.5px solid rgba(255, 255, 255, 0.85);
   background-color: #f3e3b5;
+}
+.t05-event-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 .t05-event-details {
   flex: 1;
@@ -751,28 +824,34 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 
 /* PAGE 4: BANQUET & SIGNATURE */
 .bq {
-  width: 50cqw;
-  height: 36cqw;
+  width: clamp(200px, 56cqw, 280px);
+  height: clamp(140px, 38cqw, 195px);
   padding: 0.9cqw;
   border-radius: 25cqw 25cqw 2cqw 2cqw;
   background: conic-gradient(from var(--a), #b8862b, #fff0b0, #b8862b, #8a5f12, #f6dc8a, #b8862b);
   animation: rot 6s linear infinite;
   box-shadow: 0 2cqw 4cqw rgba(0, 0, 0, 0.35);
+  flex: none;
 }
-.bq div {
+.bq-inner {
   width: 100%;
   height: 100%;
   border-radius: 24cqw 24cqw 1.4cqw 1.4cqw;
-  background: linear-gradient(160deg, #14573a, #07241a) center/cover;
-  display: grid;
-  place-items: center;
-  color: var(--gold);
-  font-size: 9cqw;
+  background: linear-gradient(160deg, #14573a, #07241a);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.t05-banquet-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 .sg {
-  font: 11cqw 'Great Vibes';
+  font: clamp(24px, min(9.5cqw, 6cqh), 38px)/1.1 'Great Vibes', cursive;
   color: var(--deep);
-  line-height: 1;
 }
 
 /* ============================================================
@@ -831,7 +910,7 @@ body:has(.royal-dock-wrap) .t05-dock,
 }
 
 /* ============================================================
-   MOBILE OPTIMIZATION (100% Full Screen & Crisp HD Scaling)
+   MOBILE OPTIMIZATION (Exact visual parity with Desktop, 100% Full Screen HD)
    ============================================================ */
 @media (max-width: 680px) {
   .stage {
@@ -847,10 +926,10 @@ body:has(.royal-dock-wrap) .t05-dock,
     min-height: 100dvh !important;
   }
   .in {
-    top: max(20cqw, 64px) !important;
-    bottom: max(22cqw, 80px) !important;
-    left: 10cqw !important;
-    right: 10cqw !important;
+    top: max(14.5cqh, 58px) !important;
+    bottom: max(13.5cqh, 78px) !important;
+    left: 11cqw !important;
+    right: 11cqw !important;
   }
   .t05-event-card {
     padding: 10px 12px !important;
@@ -900,8 +979,8 @@ body:has(.royal-dock-wrap) .t05-dock,
             <!-- Bride -->
             <div class="col">
               <div class="rg">
-                <div class="ph" style="${bridePhoto ? `background-image: url('${escapeHtml(bridePhoto)}'); color: transparent;` : ''}">
-                  ${bridePhoto ? '' : escapeHtml(brideName[0] || 'P')}
+                <div class="ph">
+                  <img class="t05-photo-img" src="${escapeHtml(bridePhoto)}" alt="${escapeHtml(brideName)}" loading="eager" decoding="async" onerror="this.onerror=null;this.src='./assets/template-06-bride.webp';" />
                 </div>
               </div>
               <div class="nm">${escapeHtml(brideName)}</div>
@@ -913,8 +992,8 @@ body:has(.royal-dock-wrap) .t05-dock,
             <!-- Groom -->
             <div class="col">
               <div class="rg">
-                <div class="ph" style="${groomPhoto ? `background-image: url('${escapeHtml(groomPhoto)}'); color: transparent;` : ''}">
-                  ${groomPhoto ? '' : escapeHtml(groomName[0] || 'P')}
+                <div class="ph">
+                  <img class="t05-photo-img" src="${escapeHtml(groomPhoto)}" alt="${escapeHtml(groomName)}" loading="eager" decoding="async" onerror="this.onerror=null;this.src='./assets/template-06-groom.webp';" />
                 </div>
               </div>
               <div class="nm">${escapeHtml(groomName)}</div>
@@ -932,14 +1011,14 @@ one beautiful beginning.</div>
       </section>
 
       <!-- Screen 2: Save the Date, Scratch Reveal, Countdown & Calendar -->
-      <section class="t05-screen pg" data-screen="2" id="p2">
+      <section class="t05-screen pg dates-section" data-screen="2" id="dates-section">
         <div class="t05-jhumar-lantern left-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
         <div class="t05-jhumar-lantern right-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
 
         <div class="in">
           <div class="k">AUSPICIOUS WEDDING MUHURAT</div>
           <div class="t2">The Sacred Wedding Date</div>
-          <div class="sm" style="width: 62cqw;">Scratch below to reveal our sacred wedding date, followed by live countdown &amp; calendar</div>
+          <div class="sm" style="max-width: 72cqw;">Scratch below to reveal our sacred wedding date, followed by live countdown &amp; calendar</div>
 
           <div class="sc" id="t05-sc" title="Scratch or tap to reveal">
             <div class="dt">
@@ -974,7 +1053,7 @@ one beautiful beginning.</div>
       </section>
 
       <!-- Screen 3: Wedding Programme - Redesigned with large event images -->
-      <section class="t05-screen pg" data-screen="3" id="p3">
+      <section class="t05-screen pg events-section" data-screen="3" id="t05-events">
         <div class="t05-jhumar-lantern left-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
         <div class="t05-jhumar-lantern right-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
 
@@ -982,11 +1061,13 @@ one beautiful beginning.</div>
           <div class="k">WEDDING PROGRAMME</div>
           <div class="dv"></div>
 
-          <div class="tl" style="display: flex; flex-direction: column; gap: 2.2cqw; width: 100%;">
+          <div class="tl" style="display: flex; flex-direction: column; gap: 1.8cqh; width: 100%;">
             ${normalizedEvents.map(ev => `
               <div class="t05-event-card">
                 <div class="t05-event-photo-wrap">
-                  <div class="t05-event-img" style="background-image: url('${escapeHtml(ev.photo)}');"></div>
+                  <div class="t05-event-img">
+                    <img src="${escapeHtml(ev.photo)}" alt="${escapeHtml(ev.name)}" loading="eager" decoding="async" onerror="this.onerror=null;this.src='assets/template-06-shubho-bibaho.webp';" />
+                  </div>
                 </div>
                 <div class="t05-event-details">
                   <b>${escapeHtml(ev.name)}</b>
@@ -1003,7 +1084,7 @@ one beautiful beginning.</div>
       </section>
 
       <!-- Screen 4: The Banquet & Family -->
-      <section class="t05-screen pg" data-screen="4" id="p4" data-step="4">
+      <section class="t05-screen pg" data-screen="4" id="map-section" data-step="4">
         <div class="t05-jhumar-lantern left-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
         <div class="t05-jhumar-lantern right-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
 
@@ -1012,19 +1093,19 @@ one beautiful beginning.</div>
           <div class="dv"></div>
 
           <div class="bq">
-            <div style="${venuePhoto ? `background-image: url('${escapeHtml(venuePhoto)}');` : ''}">
-              ${venuePhoto ? '' : '✦'}
+            <div class="bq-inner">
+              <img class="t05-banquet-img" src="${escapeHtml(venuePhoto)}" alt="${escapeHtml(venueName)}" loading="eager" decoding="async" onerror="this.onerror=null;this.src='./assets/template-06-shubho-bibaho.webp';" />
             </div>
           </div>
 
-          <div class="t2" style="font-size: 4.4cqw;">${escapeHtml(venueName)}</div>
+          <div class="t2">${escapeHtml(venueName)}</div>
           <div class="sm">${escapeHtml(venueAddress)}</div>
 
           <a class="btn" target="_blank" rel="noopener" href="${escapeHtml(mapUrl)}">VIEW LOCATION</a>
 
           <div class="dv"></div>
           <div class="fam">With love, affection, and best wishes,</div>
-          <div class="sg" style="font-size: 8cqw;">The ${escapeHtml(brideName)} &amp; ${escapeHtml(groomName)} Families</div>
+          <div class="sg">The ${escapeHtml(brideName)} &amp; ${escapeHtml(groomName)} Families</div>
         </div>
       </section>
 
@@ -1033,7 +1114,7 @@ one beautiful beginning.</div>
     <!-- Scroll Hint Arrow -->
     <div class="hint" id="hn" style="opacity: 0;">⌄</div>
 
-    <!-- Screen 0: FRONT COVER - EXACT ORIGINAL PARI & PARAM ENVELOPE -->
+    <!-- Screen 0: FRONT COVER - EXACT PARI & PARAM ENVELOPE ON BOTH DESKTOP & MOBILE -->
     <div id="cv" class="t05-screen cover-screen" data-screen="0">
       <!-- Living Jhumar Candlelight & Sway -->
       <div class="t05-jhumar-lantern left-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
@@ -1045,8 +1126,8 @@ one beautiful beginning.</div>
       <!-- Top Flap -->
       <div class="h t">
         <div class="full">
-          <div class="ct" style="top: 20cqw; height: 42cqw; justify-content: center; gap: 0.3cqw;">
-            <div class="k" style="font-size: 3cqw; margin-bottom: 0.2cqw;">THE WEDDING OF</div>
+          <div class="ct" style="top: 13.5cqh; height: 26.5cqh; justify-content: center; gap: 0.35cqh;">
+            <div class="k" style="margin-bottom: 0.3cqh;">THE WEDDING OF</div>
             <div class="cn" id="c1">${escapeHtml(brideName)}</div>
             <div class="amp">&amp;</div>
             <div class="cn" id="c2">${escapeHtml(groomName)}</div>
@@ -1057,11 +1138,11 @@ one beautiful beginning.</div>
       <!-- Bottom Flap -->
       <div class="h b">
         <div class="full">
-          <div class="ct" style="top: 97cqw; gap: 1.6cqw;">
+          <div class="ct" style="top: 63.5cqh; gap: 1.2cqh;">
             <div class="k">CORDIALLY INVITED</div>
-            <div class="pa" id="gn" style="font-size: 8cqw; white-space: nowrap; color: #2b1204;">${escapeHtml(guestName)}</div>
+            <div class="pa" id="gn" style="font-size: clamp(20px, min(7.6cqw, 4.8cqh), 32px); white-space: nowrap; color: #2b1204;">${escapeHtml(guestName)}</div>
             <div class="sm" id="pp">${escapeHtml(personsLabel)}</div>
-            <div class="k" style="margin-top: 7cqw; font-size: 2.6cqw; color: var(--deep);">TAP THE SEAL TO OPEN</div>
+            <div class="k" style="margin-top: 3.5cqh; font-size: clamp(10px, min(2.6cqw, 1.8cqh), 13px); color: var(--deep);">TAP THE SEAL TO OPEN</div>
           </div>
         </div>
       </div>
@@ -1252,7 +1333,10 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
       if (p1) p1.classList.add('vis');
     }, 1100);
 
-    setTimeout(() => burst(50), 1500);
+    setTimeout(() => {
+      burst(50);
+      root.querySelectorAll('.pg').forEach(el => el.classList.add('vis'));
+    }, 1500);
 
     setTimeout(() => {
       cvr.style.display = 'none';
@@ -1383,16 +1467,16 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
     };
   }
 
-  const p2 = root.querySelector('#p2');
-  const p3 = root.querySelector('#p3');
-  const p4 = root.querySelector('#p4');
+  const p2 = root.querySelector('#dates-section');
+  const p3 = root.querySelector('#t05-events');
+  const p4 = root.querySelector('#map-section');
   const io = new IntersectionObserver(es => {
     es.forEach(e => {
-      if (e.isIntersecting && opened) {
+      if (e.isIntersecting) {
         e.target.classList.add('vis');
       }
     });
-  }, { root: scroller, threshold: 0.3 });
+  }, { root: scroller, threshold: 0.08 });
   [p2, p3, p4].forEach(x => { if (x) io.observe(x); });
 
   // 6. 3D Tilt Effect on Desktop
@@ -1408,6 +1492,7 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
   // 7. Navigation Dock Smooth Scrolling
   function scrollToTarget(el) {
     if (!el || !scroller) return;
+    el.classList.add('vis');
     scroller.scrollTo({ top: el.offsetTop, behavior: 'smooth' });
   }
 
