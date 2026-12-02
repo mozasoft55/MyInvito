@@ -50,7 +50,6 @@ export function isLiveProductionHost(hostname) {
     host.endsWith('.invalid') ||
     host.endsWith('.localhost') ||
     host.endsWith('.pages.dev') ||
-    host.endsWith('.workers.dev') ||
     host.includes('staging') ||
     host.includes('dev.') ||
     host.startsWith('dev-') ||
@@ -58,6 +57,19 @@ export function isLiveProductionHost(hostname) {
     host.includes('preview') ||
     host.includes('sandbox')
   ) {
+    return false;
+  }
+
+  // Dedicated Live Production Cloudflare Workers hostnames
+  if (
+    host === 'myinvito.eweddinghubs.workers.dev' ||
+    host === 'primeecard.eweddinghubs.workers.dev' ||
+    host === 'eweddinghubs.eweddinghubs.workers.dev'
+  ) {
+    return true;
+  }
+
+  if (host.endsWith('.workers.dev')) {
     return false;
   }
 

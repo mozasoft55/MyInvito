@@ -285,6 +285,15 @@ $('view-password').addEventListener('submit', async event => {
   button.disabled = false;
 
   if (error) {
+    const errCode = String(error.code || '').toLowerCase();
+    const errMsg = String(error.message || '');
+    if (errCode === 'email_not_confirmed' || /email not confirmed/i.test(errMsg)) {
+      return setMsg(
+        'login-message',
+        'Your email is not confirmed yet in Supabase. Confirm the user in Supabase Dashboard (Authentication -> Users) and try again.'
+      );
+    }
+
     passwordFails += 1;
     setStoredInt('wedding-admin-pwd-fails', passwordFails);
     if (passwordFails >= MAX_PASSWORD_TRIES || error.status === 429) {
@@ -294,7 +303,9 @@ $('view-password').addEventListener('submit', async event => {
       setStoredInt('wedding-admin-pwd-fails', 0);
       return setMsg('login-message', 'Too many attempts. Please wait a minute and try again.');
     }
-    return setMsg('login-message', 'Incorrect email or password.');
+
+    const isInvalidCreds = errCode === 'invalid_credentials' || /invalid login credentials/i.test(errMsg);
+    return setMsg('login-message', isInvalidCreds ? 'Incorrect email or password.' : (errMsg || 'Sign-in failed.'));
   }
   passwordFails = 0;
   setStoredInt('wedding-admin-pwd-fails', 0);

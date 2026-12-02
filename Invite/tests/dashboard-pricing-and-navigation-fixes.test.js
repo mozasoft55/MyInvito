@@ -64,7 +64,7 @@ test('Defect 2: Floating Bottom Navigation Bar dates click smoothly scrolls to W
     'template-03.js must NOT output duplicate bottom-nav-bar HTML markup'
   );
   assert.ok(
-    t03Code.includes('.bottom-nav-bar {\n  display: none !important;\n}'),
+    /\.bottom-nav-bar\s*\{\s*display:\s*none\s*!important;\s*\}/.test(t03Code),
     'template-03.js must suppress .bottom-nav-bar with display: none !important'
   );
 });

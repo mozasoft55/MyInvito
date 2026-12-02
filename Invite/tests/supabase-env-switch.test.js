@@ -27,10 +27,13 @@ test('isLiveProductionHost rejects localhost, IPs, and local domains', () => {
   assert.equal(isLiveProductionHost('test.localhost'), false);
 });
 
-test('isLiveProductionHost rejects Cloudflare Pages and Workers preview domains', () => {
+test('isLiveProductionHost rejects Cloudflare Pages and generic Workers preview domains, while allowing dedicated Prod Workers', () => {
   assert.equal(isLiveProductionHost('mcard.pages.dev'), false);
   assert.equal(isLiveProductionHost('dev-preview.pages.dev'), false);
   assert.equal(isLiveProductionHost('wedding.workers.dev'), false);
+  assert.equal(isLiveProductionHost('dev-myinvito.eweddinghubs.workers.dev'), false);
+  assert.equal(isLiveProductionHost('staging-myinvito.eweddinghubs.workers.dev'), false);
+  assert.equal(isLiveProductionHost('myinvito.eweddinghubs.workers.dev'), true);
 });
 
 test('isLiveProductionHost rejects staging, dev, and preview subdomains', () => {
@@ -129,8 +132,27 @@ test('ONBOARDING_CONFIG dynamically reflects active environment and endpoint URL
     assert.equal(ONBOARDING_CONFIG.publishableKey, 'sb_publishable_Xxud3zisWKsCjZhcKvemzw_IfuzV28Q');
     assert.equal(ONBOARDING_CONFIG.onboardingEndpoint, 'https://skpcxbdrmsnwmggjodkz.supabase.co/functions/v1/onboarding');
     assert.equal(ONBOARDING_CONFIG.verifyPaymentEndpoint, 'https://skpcxbdrmsnwmggjodkz.supabase.co/functions/v1/verify-payment');
+
+    // Dedicated Production Workers domain
+    globalThis.window = { location: { hostname: 'myinvito.eweddinghubs.workers.dev' } };
+    assert.equal(ONBOARDING_CONFIG.supabaseUrl, 'https://skpcxbdrmsnwmggjodkz.supabase.co');
+    assert.equal(ONBOARDING_CONFIG.publishableKey, 'sb_publishable_Xxud3zisWKsCjZhcKvemzw_IfuzV28Q');
+
+    // Dev Workers domain
+    globalThis.window = { location: { hostname: 'dev-myinvito.eweddinghubs.workers.dev' } };
+    assert.equal(ONBOARDING_CONFIG.supabaseUrl, 'https://whaxbjpbpkdunsacfcms.supabase.co');
+    assert.equal(ONBOARDING_CONFIG.publishableKey, 'sb_publishable_YHK5nLK9443G4tehEYLvsQ_7pKrynFS');
   } finally {
     globalThis.window = originalWindow;
     SUPABASE_CONFIG.resetOverrides();
   }
+});
+
+test('admin/app.js surfaces explicit email_not_confirmed guidance instead of masking every 400 error', async () => {
+  const fs = await import('node:fs');
+  const adminJs = fs.readFileSync(new URL('../admin/app.js', import.meta.url), 'utf8');
+  assert.ok(
+    adminJs.includes('email_not_confirmed') && adminJs.includes('not confirmed yet'),
+    'admin/app.js must surface unconfirmed email errors clearly instead of showing Incorrect email or password'
+  );
 });
