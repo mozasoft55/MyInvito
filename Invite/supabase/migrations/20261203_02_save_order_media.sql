@@ -35,10 +35,17 @@ begin
     raise exception using errcode = '22023', message = 'Order reference is required.';
   end if;
 
-  select to_jsonb(o) into v_o
-  from public.onboarding_orders o
-  where upper(btrim(o.order_reference)) = v_ref
+  select to_jsonb(c) into v_o
+  from public.customers c
+  where upper(btrim(c.customer_id)) = v_ref
   limit 1;
+
+  if v_o is null then
+    select to_jsonb(o) into v_o
+    from public.onboarding_orders o
+    where upper(btrim(o.order_reference)) = v_ref
+    limit 1;
+  end if;
 
   if v_o is null then
     raise exception using errcode = 'P0002', message = 'Order not found.';

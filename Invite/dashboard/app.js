@@ -492,8 +492,15 @@ function writeLocalGoal(ref, value, synced) {
 function resolveGoal(data, tracking) {
   const local = readLocalGoal(orderReference);
   if (local && local.value > 0 && local.synced === false) return local.value; // saved here, server not reached yet
-  const candidates = [tracking && tracking.target_guest_count, data && data.target_guest_count,
-    data && data.wedding && data.wedding.target_guest_count, local && local.value];
+  const candidates = [
+    tracking && tracking.target_guest_count,
+    tracking && tracking.guest_goal,
+    data && data.guest_goal,
+    data && data.target_guest_count,
+    data && data.wedding && data.wedding.guest_goal,
+    data && data.wedding && data.wedding.target_guest_count,
+    local && local.value
+  ];
   for (const c of candidates) {
     const n = Math.floor(Number(c));
     if (Number.isFinite(n) && n > 0) return n;
@@ -1189,20 +1196,6 @@ async function refreshDashboard() {
     for (const item of (tracking && Array.isArray(tracking.opens)) ? tracking.opens : []) {
       if (item && item.invite_code) opens[item.invite_code] = item;
     }
-    // Also include local open markers if guest opened link locally
-    try {
-      if (typeof localStorage !== 'undefined') {
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (k && k.startsWith('invite-open-')) {
-            const code = k.replace('invite-open-', '');
-            if (code && !opens[code]) {
-              opens[code] = { open_count: 1, first_opened_at: new Date().toISOString() };
-            }
-          }
-        }
-      }
-    } catch (_) {}
 
     goal = resolveGoal(data, tracking);
 

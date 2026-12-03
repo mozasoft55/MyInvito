@@ -77,6 +77,8 @@ test('dashboard/app.js: aligns request reference, guards empty order, loads trac
   );
   assert.match(dashCode, /getTrackingRpcDisabledKey/, 'Must avoid repeating known 404/PGRST202 get_guest_tracking failures');
   assert.match(dashCode, /for \(const g of cleanServerGuests\)/, 'Must populate open tracking counts from manage_customer_dashboard guests payload');
+  assert.match(dashCode, /data && data\.guest_goal/, 'resolveGoal must hydrate guest_goal from manage_customer_dashboard load payload');
+  assert.ok(!dashCode.includes("startsWith('invite-open-')"), 'Dashboard must not fabricate Opened status from localStorage invite-open-* keys');
   assert.match(dashCode, /if \(err && err\.isNotFound\)/, 'Must distinguish P0002 / Order not found explicitly in dashboard UI');
   assert.match(dashCode, /p_order_reference:\s*normalizedRef/, 'Must normalize order reference on dashboard RPCs');
 });

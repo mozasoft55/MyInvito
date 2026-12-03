@@ -210,6 +210,7 @@ test('Media Hygiene: dead blob: URLs are stripped across onboarding-core, api, o
     'utf8'
   );
   assert.match(standaloneSql, /create or replace function public\.save_order_media\(/);
+  assert.match(standaloneSql, /from public\.customers c[\s\S]*c\.customer_id/);
   assert.match(standaloneSql, /sha256\(convert_to\(v_token, 'UTF8'\)\)/);
   assert.ok(!standaloneSql.includes('function_dummy'), 'Standalone save_order_media SQL must be clean without dummy variables');
 });
