@@ -187,7 +187,7 @@ body{overflow:visible!important;margin:0;padding:0;overscroll-behavior:contain}
 @keyframes t10-sweep{0%,55%{left:-60%}100%{left:130%}}
 .t10-btn-ghost{background:rgba(10,10,34,.6)!important;border:1.5px solid var(--gold)!important;color:var(--gold2)!important}
 /* ===== golden gate ===== */
-.t10-gate{position:fixed;inset:0;width:100%;height:100%;height:100dvh;z-index:900;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity 1s ease}
+.t10-gate{position:fixed;inset:0;width:100%;height:100%;height:100dvh;z-index:900;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity 1s ease;cursor:pointer;touch-action:manipulation}
 .t10-gate.t10-gone{opacity:0;pointer-events:none}
 .t10-archwin{position:relative;width:min(78vw,400px);height:min(62vh,580px);margin-top:-2vh;border-radius:999px 999px 0 0;perspective:1700px;transform-origin:50% 62%;cursor:pointer;
   box-shadow:0 0 0 4px #f3c969,0 0 0 9px rgba(243,201,105,.25),0 0 70px 14px rgba(255,214,140,.4),0 0 0 200vmax #0a0a22;transition:transform 1.7s cubic-bezier(.75,0,.95,.35) .9s}
@@ -513,7 +513,7 @@ export default function render({ guest, wedding, events = [] } = {}) {
   <div class="t10-progress" aria-hidden="true"></div>
   <div class="t10-toast" role="status" aria-live="polite"></div>
 
-  <div class="t10-gate" role="dialog" aria-label="Wedding invitation entry">
+  <div class="t10-gate" role="dialog" tabindex="0" aria-label="Wedding invitation entry" data-open>
     <div class="t10-gtop"><div class="t10-gk">THE GATES OF JANNAT BAGH</div><p class="t10-gnames t10-gold">${first} &amp; ${second}</p></div>
     <div class="t10-archwin" data-open>
       <div class="t10-door l" aria-hidden="true"></div><div class="t10-door r" aria-hidden="true"></div><div class="t10-seam" aria-hidden="true"></div>
@@ -975,8 +975,12 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
     if (opened || !gate) return;
     opened = true;
     gate.classList.add('t10-open');
+    if (gate.style) gate.style.pointerEvents = 'none';
     host.classList.add('t10-open');
     flashEl?.classList.add('t10-on');
+    if (typeof win !== 'undefined' && typeof win.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
+      try { win.dispatchEvent(new CustomEvent('invitation-unveiled')); } catch {}
+    }
     if (audioEl.paused) audioEl.play().then(() => setMusic(true)).catch(() => {});
     later(() => { stage.callPari(win.innerWidth * .5, win.innerHeight * .34); stage.show(reduce ? 3 : 9); stage.lanterns(8); }, 1500);
     later(() => gate.classList.add('t10-gone'), 2700);
@@ -991,6 +995,13 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
     }, 3500);
   };
   $$('[data-open]').forEach(el => on(el, 'click', open));
+  on(gate, 'touchend', open, { passive: true });
+  on(gate, 'keydown', e => {
+    if (e && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault?.();
+      open();
+    }
+  });
 
   /* dock */
   const fuj = $('[data-fx="fuljhari"]');

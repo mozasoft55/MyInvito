@@ -248,7 +248,7 @@ const STYLE = `
 .t8-btn.t8-ghost{background:transparent;color:var(--gl);box-shadow:inset 0 0 0 1px var(--g);animation:none}
 .t8-btn.t8-ghost:hover{background:rgba(var(--g-rgb),.14)}
 /* gate */
-.t8-gate{position:fixed;inset:0;z-index:900;overflow:hidden;perspective:1600px;background:radial-gradient(circle at 50% 50%,#fff3c4 0,var(--g) 22%,var(--gd) 50%,var(--bg) 82%);transition:opacity .9s ease .1s}
+.t8-gate{position:fixed;inset:0;z-index:900;overflow:hidden;perspective:1600px;background:radial-gradient(circle at 50% 50%,#fff3c4 0,var(--g) 22%,var(--gd) 50%,var(--bg) 82%);transition:opacity .9s ease .1s;cursor:pointer;touch-action:manipulation}
 .t8-gate.t8-leaving{opacity:0;pointer-events:none}
 .t8-door{position:absolute;top:0;bottom:0;width:50.4%;z-index:1;overflow:hidden;background:repeating-linear-gradient(90deg,rgba(var(--g-rgb),.06) 0 1px,transparent 1px 22px),linear-gradient(180deg,var(--bg2),var(--bg));transition:transform 1.9s cubic-bezier(.65,0,.25,1);backface-visibility:hidden}
 .t8-door:before{content:"";position:absolute;inset:14px;border:1px solid rgba(var(--g-rgb),.75);pointer-events:none;z-index:2}
@@ -549,7 +549,7 @@ export default function render({ guest, wedding, events = [] } = {}) {
   ${DEFS}
   <div class="t8-progress" aria-hidden="true"></div>
 
-  <div class="t8-gate" role="dialog" aria-label="Wedding invitation gate">
+  <div class="t8-gate" role="dialog" tabindex="0" aria-label="Wedding invitation gate" data-open>
     <div class="t8-door t8-door-l" aria-hidden="true">${mandala}</div>
     <div class="t8-door t8-door-r" aria-hidden="true">${mandala}</div>
     <div class="t8-gate-ui">
@@ -862,12 +862,23 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
   let opened = false;
   const open = () => {
     if (opened) return; opened = true;
+    if (typeof win !== 'undefined') {
+      if (typeof win.__startWeddingMusic === 'function') {
+        try { win.__startWeddingMusic(true); } catch {}
+      }
+      if (typeof win.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
+        try { win.dispatchEvent(new CustomEvent('invitation-unveiled')); } catch {}
+      }
+    }
     if (seal) {
       const r = seal.getBoundingClientRect();
       seal.classList.add('t8-burst');
       burst(r.left + r.width / 2, r.top + r.height / 2, 110);
     }
-    if (gate) gate.classList.add('t8-open');
+    if (gate) {
+      gate.classList.add('t8-open');
+      gate.style.pointerEvents = 'none';
+    }
     later(() => burst(W / 2, H / 2, 80), 900);
     later(() => { if (hero) hero.classList.add('t8-intro'); }, 1500);
     later(() => {
@@ -882,8 +893,19 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
     }, 2650);
   };
   on(seal, 'click', open);
+  on(seal, 'touchend', open, { passive: true });
   on(note, 'click', open);
-  if (gate) on(gate, 'click', (e) => { if (!e.target.closest('button')) open(); });
+  on(note, 'touchend', open, { passive: true });
+  if (gate) {
+    on(gate, 'click', (e) => { if (!e?.target?.closest?.('button')) open(); });
+    on(gate, 'touchend', (e) => { if (!e?.target?.closest?.('button')) open(); }, { passive: true });
+    on(gate, 'keydown', (e) => {
+      if (e && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault?.();
+        open();
+      }
+    });
+  }
 
   $$('[data-goto]').forEach(a => on(a, 'click', e => {
     e.preventDefault();

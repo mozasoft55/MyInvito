@@ -933,6 +933,8 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   opacity: 0;
   transition: opacity .5s, transform 1.2s ease;
   will-change: opacity, transform;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 #intro.ready { opacity: 1; }
 #intro.out {
@@ -1305,7 +1307,7 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
     </div>
 
     <!-- Entrance Landing Screen with Exact Butterfly Animations -->
-    <div id="intro">
+    <div id="intro" role="button" tabindex="0" aria-label="Open invitation" data-open>
       <div class="tx" id="tW"><span>WELCOME</span></div>
       <div class="tx" id="tC"><span>A CELEBRATION OF LOVE</span></div>
       <div class="tx nmL" id="tG"><span>${esc(groomName)}</span></div>
@@ -1314,11 +1316,11 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
       <div class="tx" id="tI"><span>CORDIALLY INVITED</span></div>
       <div class="tx" id="tN"><span>${esc(guestDisplayName)}</span></div>
       <div class="tx" id="tP"><span>${esc(tPText)}</span></div>
-      <button id="pill" aria-label="Open"></button>
+      <button id="pill" aria-label="Open" data-open></button>
     </div>
 
     <canvas id="fx"></canvas>
-    <div class="bf" id="bf" role="button" aria-label="Open invitation"><i class="l"></i><i class="r"></i><i class="b"></i></div>
+    <div class="bf" id="bf" role="button" tabindex="0" aria-label="Open invitation" data-open><i class="l"></i><i class="r"></i><i class="b"></i></div>
   </main>
 </div>
 `;
@@ -1386,6 +1388,8 @@ export function mount(root, { guest, wedding, events } = {}) {
 
   // 2. Canvas Fairy Dust Particle Engine
   let P = [];
+  let spawn = () => {};
+  let setTrail = () => {};
   if (cv && st && typeof cv.getContext === 'function') {
     const cx = cv.getContext('2d');
     const rs = () => {
@@ -1401,8 +1405,8 @@ export function mount(root, { guest, wedding, events } = {}) {
       cleanups.push(() => window.removeEventListener('resize', rs));
     }
 
-    const spawn = (k, burst) => {
-      if (!bf || !st) return;
+    spawn = (k, burst) => {
+      if (!bf || !st || typeof st.getBoundingClientRect !== 'function' || typeof bf.getBoundingClientRect !== 'function') return;
       const s = st.getBoundingClientRect(), r = bf.getBoundingClientRect();
       const x = r.left - s.left + r.width / 2 + (Math.random() - .5) * r.width * .5;
       const y = r.top - s.top + r.height / 2 + (Math.random() - .5) * r.height * .4;
@@ -1422,6 +1426,7 @@ export function mount(root, { guest, wedding, events } = {}) {
     };
 
     let trail = false;
+    setTrail = (val) => { trail = Boolean(val); };
     let tLast = 0;
     const loop = (t) => {
       if (!cv || !cx || !st) return;
@@ -1451,87 +1456,116 @@ export function mount(root, { guest, wedding, events } = {}) {
       raf = requestAnimationFrame(loop);
     };
 
-    // 3. Butterfly Flight & Unveiling Sequence
-    const tf = (x, y, r, s) => `translate(${x}cqw, ${y}cqh) rotate(${r}deg) scale(${s})`;
-    let started = false;
+    if (typeof requestAnimationFrame === 'function') {
+      raf = requestAnimationFrame(loop);
+    }
+  }
 
-    const start = () => {
-      if (started) return;
-      started = true;
+  // 3. Butterfly Flight & Unveiling Sequence
+  const tf = (x, y, r, s) => `translate(${x}cqw, ${y}cqh) rotate(${r}deg) scale(${s})`;
+  let started = false;
 
-      // Synchronously trigger background soundtrack
-      if (typeof window !== 'undefined') {
-        if (typeof window.__startWeddingMusic === 'function') {
-          try { window.__startWeddingMusic(true); } catch (_) {}
-        }
-        try { window.dispatchEvent(new CustomEvent('invitation-unveiled')); } catch (_) {}
+  const start = () => {
+    if (started) return;
+    started = true;
+
+    // Synchronously trigger background soundtrack
+    if (typeof window !== 'undefined') {
+      if (typeof window.__startWeddingMusic === 'function') {
+        try { window.__startWeddingMusic(true); } catch (_) {}
       }
-
-      if (!bf || !intro) return;
-      bf.classList.add('fast');
-      spawn(40, true);
-
-      setTimeout(() => {
-        trail = true;
-        if (typeof bf.animate === 'function') {
-          bf.animate([
-            { transform: 'none', opacity: 1, offset: 0 },
-            { transform: tf(-3, -14, -5, 1.02), opacity: 1, offset: .2 },
-            { transform: tf(-20, -30, -16, .95), opacity: 1, offset: .45 },
-            { transform: tf(-34, -42, -26, .86), opacity: 1, offset: .68 },
-            { transform: tf(-52, -62, -30, .78), opacity: .9, offset: .88 },
-            { transform: tf(-65, -75, -28, .72), opacity: 0, offset: 1 }
-          ], { duration: 3400, easing: 'cubic-bezier(.42,.08,.36,1)', fill: 'forwards' });
-        }
-      }, 250);
-
-      setTimeout(() => intro.classList.add('out'), 2700);
-
-      setTimeout(() => {
-        if (typeof bf.getAnimations === 'function') {
-          bf.getAnimations().forEach(a => a.cancel());
-        }
-        bf.classList.add('dead');
-        if (typeof bf.animate === 'function') {
-          bf.animate([
-            { transform: tf(-65, -75, -28, .72), opacity: 0, offset: 0 },
-            { transform: tf(-55, -60, -26, .6), opacity: 1, offset: .12 },
-            { transform: tf(-44, -48, -14, .46), opacity: 1, offset: .45 },
-            { transform: tf(-38, -60, -6, .36), opacity: 1, offset: .78 },
-            { transform: tf(-35, -67, -12, .28), opacity: 1, offset: 1 }
-          ], { duration: 3000, easing: 'cubic-bezier(.3,.1,.25,1)', fill: 'forwards' });
-        }
-      }, 3650);
-
-      setTimeout(() => {
-        trail = false;
-        bf.classList.remove('fast');
-      }, 6300);
-
-      setTimeout(() => {
-        if (p2) p2.classList.add('show', 'on');
-      }, 5000);
-
-      setTimeout(() => {
-        if (intro) intro.remove();
-        if (sc) sc.classList.remove('lock');
-        bf.style.zIndex = '4';
-        if (p2) p2.appendChild(bf);
-        fitAll();
-      }, 7000);
-    };
-
-    const onStart = () => { start(); };
-    if (bf) {
-      bf.addEventListener('click', onStart);
-      bf.addEventListener('touchend', onStart, { passive: true });
-    }
-    if (pill) {
-      pill.addEventListener('click', onStart);
-      pill.addEventListener('touchend', onStart, { passive: true });
+      try { window.dispatchEvent(new CustomEvent('invitation-unveiled')); } catch (_) {}
     }
 
-    raf = requestAnimationFrame(loop);
+    if (intro && intro.style) intro.style.pointerEvents = 'none';
+    if (!bf || !intro) return;
+    bf.classList.add('fast');
+    spawn(40, true);
+
+    setTimeout(() => {
+      setTrail(true);
+      if (typeof bf.animate === 'function') {
+        bf.animate([
+          { transform: 'none', opacity: 1, offset: 0 },
+          { transform: tf(-3, -14, -5, 1.02), opacity: 1, offset: .2 },
+          { transform: tf(-20, -30, -16, .95), opacity: 1, offset: .45 },
+          { transform: tf(-34, -42, -26, .86), opacity: 1, offset: .68 },
+          { transform: tf(-52, -62, -30, .78), opacity: .9, offset: .88 },
+          { transform: tf(-65, -75, -28, .72), opacity: 0, offset: 1 }
+        ], { duration: 3400, easing: 'cubic-bezier(.42,.08,.36,1)', fill: 'forwards' });
+      }
+    }, 250);
+
+    setTimeout(() => intro.classList.add('out'), 2700);
+
+    setTimeout(() => {
+      if (typeof bf.getAnimations === 'function') {
+        bf.getAnimations().forEach(a => a.cancel());
+      }
+      bf.classList.add('dead');
+      if (typeof bf.animate === 'function') {
+        bf.animate([
+          { transform: tf(-65, -75, -28, .72), opacity: 0, offset: 0 },
+          { transform: tf(-55, -60, -26, .6), opacity: 1, offset: .12 },
+          { transform: tf(-44, -48, -14, .46), opacity: 1, offset: .45 },
+          { transform: tf(-38, -60, -6, .36), opacity: 1, offset: .78 },
+          { transform: tf(-35, -67, -12, .28), opacity: 1, offset: 1 }
+        ], { duration: 3000, easing: 'cubic-bezier(.3,.1,.25,1)', fill: 'forwards' });
+      }
+    }, 3650);
+
+    setTimeout(() => {
+      setTrail(false);
+      bf.classList.remove('fast');
+    }, 6300);
+
+    setTimeout(() => {
+      if (p2) p2.classList.add('show', 'on');
+    }, 5000);
+
+    setTimeout(() => {
+      if (intro) intro.remove();
+      if (sc) sc.classList.remove('lock');
+      bf.style.zIndex = '4';
+      if (p2) p2.appendChild(bf);
+      fitAll();
+    }, 7000);
+  };
+
+  const onStart = () => { start(); };
+  const onStartKeydown = (e) => {
+    if (e && (e.key === 'Enter' || e.key === ' ')) {
+      if (typeof e.preventDefault === 'function') e.preventDefault();
+      start();
+    }
+  };
+  if (intro) {
+    intro.addEventListener('click', onStart);
+    intro.addEventListener('touchend', onStart, { passive: true });
+    intro.addEventListener('keydown', onStartKeydown);
+    cleanups.push(() => {
+      intro.removeEventListener('click', onStart);
+      intro.removeEventListener('touchend', onStart);
+      intro.removeEventListener('keydown', onStartKeydown);
+    });
+  }
+  if (bf) {
+    bf.addEventListener('click', onStart);
+    bf.addEventListener('touchend', onStart, { passive: true });
+    bf.addEventListener('keydown', onStartKeydown);
+    cleanups.push(() => {
+      bf.removeEventListener('click', onStart);
+      bf.removeEventListener('touchend', onStart);
+      bf.removeEventListener('keydown', onStartKeydown);
+    });
+  }
+  if (pill) {
+    pill.addEventListener('click', onStart);
+    pill.addEventListener('touchend', onStart, { passive: true });
+    cleanups.push(() => {
+      pill.removeEventListener('click', onStart);
+      pill.removeEventListener('touchend', onStart);
+    });
   }
 
   // Preload and show intro

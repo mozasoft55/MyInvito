@@ -337,6 +337,7 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
   opacity: 0;
   perspective: 120cqw;
   transition: opacity 0.6s ease;
+  cursor: pointer;
   touch-action: none;
 }
 .t14-intro.ready {
@@ -1301,7 +1302,7 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
 
 <div id="t14-stage">
   <!-- Screen 0: 3D Palace Grand Door Intro -->
-  <div class="t14-intro" id="t14-intro">
+  <div class="t14-intro" id="t14-intro" role="button" tabindex="0" aria-label="Open invitation" data-open>
     <div class="t14-frame-wrap" id="t14-frame">
       ${LAMPS.map(([cx, cy, s], i) => `
         <div class="t14-glow" id="t14-glow-${i}" style="left: ${pctW(cx - s/2)}; top: ${pctH(cy - s/2)}; width: ${pctW(s)}; height: ${pctH(s)};"></div>
@@ -1821,6 +1822,7 @@ export function initTemplate14(container) {
   function startSequence() {
     if (busy || isDone) return;
     busy = true;
+    if (intro && intro.style) intro.style.pointerEvents = 'none';
 
     const win = typeof window !== 'undefined' ? window : null;
     if (win) {
@@ -1963,6 +1965,7 @@ export function initTemplate14(container) {
 
     if (intro) {
       intro.style.display = 'block';
+      intro.style.pointerEvents = 'auto';
       intro.classList.add('ready');
     }
     const win = typeof window !== 'undefined' ? window : null;
@@ -1976,9 +1979,25 @@ export function initTemplate14(container) {
     }
   }
 
-  if (carpetTap) carpetTap.addEventListener('click', startSequence);
-  if (openBtn) openBtn.addEventListener('click', startSequence);
-  if (skipBtn) skipBtn.addEventListener('click', skipIntro);
+  const onIntroClick = e => {
+    if (e?.target?.closest?.('#t14-skip-btn, .t14-skip-intro')) return;
+    startSequence();
+  };
+  const onIntroKeydown = e => {
+    if (e && (e.key === 'Enter' || e.key === ' ')) {
+      if (e.target?.closest?.('#t14-skip-btn, .t14-skip-intro')) return;
+      e.preventDefault?.();
+      startSequence();
+    }
+  };
+  if (intro) {
+    intro.addEventListener('click', onIntroClick);
+    intro.addEventListener('touchend', onIntroClick, { passive: true });
+    intro.addEventListener('keydown', onIntroKeydown);
+  }
+  if (carpetTap) carpetTap.addEventListener('click', e => { e?.stopPropagation?.(); startSequence(); });
+  if (openBtn) openBtn.addEventListener('click', e => { e?.stopPropagation?.(); startSequence(); });
+  if (skipBtn) skipBtn.addEventListener('click', e => { e?.stopPropagation?.(); skipIntro(); });
   if (bottomReplayBtn) bottomReplayBtn.addEventListener('click', replayAll);
 
   // Ready intro reveal

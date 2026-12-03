@@ -112,6 +112,7 @@ h2 {
 }
 /* P1 */
 .stage.locked{overflow:hidden !important;scroll-snap-type:none !important;touch-action:none !important}
+.stage.locked #p1{cursor:pointer;touch-action:manipulation}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
 #glow{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.8s ease;z-index:2}
 .curt{position:absolute;top:0;bottom:0;width:50.4%;z-index:4;opacity:var(--co,1);transition:transform 3.4s cubic-bezier(.55,.05,.25,1);background:repeating-linear-gradient(90deg,#3a0a16 0,#7a1a2e 4cqw,#4a1020 8cqw,#8a2238 11cqw,#3a0a16 14cqw);box-shadow:inset 0 0 8cqw #000a,0 0 6cqw #000a}
@@ -341,7 +342,7 @@ h2 {
 </head>
 <body>
 <main class="stage locked" id="stage">
-  <section id="p1">
+  <section id="p1" role="button" tabindex="0" aria-label="Open invitation" data-open>
     <div class="bg" id="b1"></div>
     <div id="glow"></div>
     <div class="curt cl"></div>
@@ -519,7 +520,8 @@ h2 {
     if (stage) stage.addEventListener(n, stop, { passive: false });
   });
   window.addEventListener("keydown", function(e) {
-    if (locked && e.target && e.target.id !== "open" && /^( |PageUp|PageDown|Home|End|ArrowUp|ArrowDown)$/.test(e.key)) {
+    var tid = e.target && e.target.id;
+    if (locked && tid !== "open" && tid !== "p1" && /^( |PageUp|PageDown|Home|End|ArrowUp|ArrowDown)$/.test(e.key)) {
       e.preventDefault();
     }
   }, true);
@@ -586,58 +588,77 @@ h2 {
   }
 
   var openBtn = el("open");
-  if (openBtn) {
-    openBtn.onclick = function() {
-      if (!locked || this.disabled) return;
-      this.disabled = true;
+  var opening = false;
+  function triggerOpen() {
+    if (!locked || opening || (openBtn && openBtn.disabled)) return;
+    opening = true;
+    if (openBtn) openBtn.disabled = true;
+    if (p1 && p1.removeAttribute) {
+      p1.removeAttribute("data-open");
+      p1.removeAttribute("tabindex");
+      p1.removeAttribute("role");
+      p1.removeAttribute("aria-label");
+    }
 
-      var g = el("glow");
-      if (g) {
-        g.style.background = (L.lamps && L.lamps.length)
-          ? L.lamps.map(function(a) { return "radial-gradient(circle at " + a[0] + "% " + a[1] + "%,rgba(255,190,90,.55),transparent 18%)"; }).join(",")
-          : "radial-gradient(circle at 50% 40%,rgba(255,200,110,.35),transparent 60%)";
-      }
+    var g = el("glow");
+    if (g) {
+      g.style.background = (L.lamps && L.lamps.length)
+        ? L.lamps.map(function(a) { return "radial-gradient(circle at " + a[0] + "% " + a[1] + "%,rgba(255,190,90,.55),transparent 18%)"; }).join(",")
+        : "radial-gradient(circle at 50% 40%,rgba(255,200,110,.35),transparent 60%)";
+    }
 
-      var gb = el("gb");
-      if (gb) gb.classList.add("out");
+    var gb = el("gb");
+    if (gb) gb.classList.add("out");
 
-      /* 600ms: lights ON */
+    /* 600ms: lights ON */
+    setTimeout(function() {
+      if (p1) p1.classList.add("lit");
+      if (g) g.style.opacity = "1";
+      if (fx) size(fx);
+      run = true;
+      loop();
+    }, 600);
+
+    /* 1500ms: curtains part */
+    setTimeout(function() {
+      if (p1) p1.classList.add("opened");
+    }, 1500);
+
+    /* Staggered bursts & patakas */
+    [1800, 2300, 2900, 3500, 4100, 4600].forEach(function(t, i) {
       setTimeout(function() {
-        if (p1) p1.classList.add("lit");
-        if (g) g.style.opacity = "1";
-        if (fx) size(fx);
-        run = true;
-        loop();
-      }, 600);
+        if (!fx) return;
+        i % 2 ? pataka() : burst(fx.width * (0.2 + Math.random() * 0.6), fx.height * (0.2 + Math.random() * 0.35), 60, [45, 350, 35][i % 3]);
+      }, t);
+    });
 
-      /* 1500ms: curtains part */
-      setTimeout(function() {
-        if (p1) p1.classList.add("opened");
-      }, 1500);
-
-      /* Staggered bursts & patakas */
-      [1800, 2300, 2900, 3500, 4100, 4600].forEach(function(t, i) {
-        setTimeout(function() {
-          if (!fx) return;
-          i % 2 ? pataka() : burst(fx.width * (0.2 + Math.random() * 0.6), fx.height * (0.2 + Math.random() * 0.35), 60, [45, 350, 35][i % 3]);
-        }, t);
+    /* 5400ms: UNLOCK ONLY NOW */
+    setTimeout(function() {
+      run = false;
+      locked = false;
+      if (stage) stage.classList.remove("locked");
+      ds.forEach(function(i) {
+        var elem = el(i);
+        if (elem) elem.inert = false;
       });
-
-      /* 5400ms: UNLOCK ONLY NOW */
-      setTimeout(function() {
-        run = false;
-        locked = false;
-        if (stage) stage.classList.remove("locked");
-        ds.forEach(function(i) {
-          var elem = el(i);
-          if (elem) elem.inert = false;
-        });
-        var p2 = el("p2");
-        if (p2 && p2.scrollIntoView) {
-          p2.scrollIntoView({ behavior: "smooth" });
-        }
-      }, 5400);
-    };
+      var p2 = el("p2");
+      if (p2 && p2.scrollIntoView) {
+        p2.scrollIntoView({ behavior: "smooth" });
+      }
+    }, 5400);
+  }
+  if (openBtn) {
+    openBtn.onclick = triggerOpen;
+  }
+  if (p1) {
+    p1.addEventListener("click", triggerOpen);
+    p1.addEventListener("touchend", triggerOpen, { passive: true });
+    p1.addEventListener("keydown", function(e) {
+      if (locked && e && (e.key === "Enter" || e.key === " ")) {
+        if (e.preventDefault) e.preventDefault();
+        triggerOpen();
+      }
+    });
   }
 
   function person(c, role, P, label) {

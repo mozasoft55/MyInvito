@@ -350,6 +350,7 @@ export default function renderTemplate12({ guest = {}, wedding = {}, events = []
   z-index: 50;
   opacity: 0;
   transition: opacity 0.7s ease;
+  cursor: pointer;
   touch-action: none;
 }
 .t12-intro.ready {
@@ -1544,7 +1545,7 @@ body:not(.invitation-unveiled) .royal-dock-wrap,
   </div>
 
   <!-- Screen 0 (1st Image): Royal Palace Gate Intro -->
-  <div class="t12-intro" id="t12-intro">
+  <div class="t12-intro" id="t12-intro" role="button" tabindex="0" aria-label="Open invitation" data-open>
     <div class="t12-scene" id="t12-scene">
       <div class="t12-frame-wrap" id="t12-frame-wrap">
         <div class="t12-layer" id="t12-frame"></div>
@@ -1896,6 +1897,7 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
     if (busy || isDone) return;
     busy = true;
     if (intro && intro.classList) intro.classList.add('t12-go');
+    if (intro && intro.style) intro.style.pointerEvents = 'none';
 
     const win = typeof window !== 'undefined' ? window : null;
     if (win) {
@@ -1988,7 +1990,10 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
     busy = false;
 
     if (intro) {
-      if (intro.style) intro.style.display = '';
+      if (intro.style) {
+        intro.style.display = '';
+        intro.style.pointerEvents = 'auto';
+      }
       intro.className = 't12-intro ready';
     }
     glows.forEach(g => { if (g && g.classList) g.classList.remove('on'); });
@@ -1998,9 +2003,25 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
     startIntro();
   }
 
-  if (openBtn) openBtn.addEventListener('click', startIntro);
-  if (hitTap) hitTap.addEventListener('click', startIntro);
-  if (skipBtn) skipBtn.addEventListener('click', skipIntro);
+  const onIntroClick = e => {
+    if (e?.target?.closest?.('#t12-skip-btn, .t12-skip-btn')) return;
+    startIntro();
+  };
+  const onIntroKeydown = e => {
+    if (e && (e.key === 'Enter' || e.key === ' ')) {
+      if (e.target?.closest?.('#t12-skip-btn, .t12-skip-btn')) return;
+      e.preventDefault?.();
+      startIntro();
+    }
+  };
+  if (intro) {
+    intro.addEventListener('click', onIntroClick);
+    intro.addEventListener('touchend', onIntroClick, { passive: true });
+    intro.addEventListener('keydown', onIntroKeydown);
+  }
+  if (openBtn) openBtn.addEventListener('click', e => { e?.stopPropagation?.(); startIntro(); });
+  if (hitTap) hitTap.addEventListener('click', e => { e?.stopPropagation?.(); startIntro(); });
+  if (skipBtn) skipBtn.addEventListener('click', e => { e?.stopPropagation?.(); skipIntro(); });
   if (suiteReplayBtn) suiteReplayBtn.addEventListener('click', replayIntro);
   if (bottomReplayBtn) bottomReplayBtn.addEventListener('click', replayIntro);
 

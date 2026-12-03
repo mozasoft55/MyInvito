@@ -262,7 +262,7 @@ export default function render({ guest, wedding: rawWedding, events = [] } = {})
 
   const dots = i => `<div class="dots" role="tablist" aria-label="Section navigation">${[0, 1, 2, 3, 4].map(k => `<button type="button" class="dot-btn ${k === i ? 'on' : ''}" data-next="${k}" role="tab" aria-selected="${k === i}" aria-label="Go to section ${k + 1}"></button>`).join('')}</div>`;
   const next = (to, label) => `<button class="btn" type="button" data-next="${to}"><span>${label}</span><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>`;
-  const P = (i, inner, btn, cls = '') => `<section class="sp${i ? '' : ' on'}" data-index="${i}">${dots(i)}<div class="bd ${cls}">${inner}</div>${btn}</section>`;
+  const P = (i, inner, btn, cls = '') => `<section class="sp${i ? '' : ' on'}" data-index="${i}"${i ? '' : ' tabindex="0" aria-label="Open invitation" data-open'}>${dots(i)}<div class="bd ${cls}">${inner}</div>${btn}</section>`;
 
   const evs = (evsList.length ? evsList : []).map(e => `
     <div class="ev">
@@ -285,7 +285,7 @@ export default function render({ guest, wedding: rawWedding, events = [] } = {})
  border-radius:min(44vw,190px) min(44vw,190px) 24px 24px;background:linear-gradient(180deg,var(--pt) 45%,var(--pb));border:3px solid #dfc384;
  box-shadow:0 20px 60px rgba(0,0,0,.75),0 0 30px rgba(185,138,47,.2),inset 0 0 30px rgba(212,175,55,.12);display:flex;flex-direction:column;align-items:center;text-align:center;
  padding:1.1em 1.5em 1.1em;visibility:hidden;opacity:0;transform:scale(.97) translateY(10px);transition:opacity .45s,transform .45s,visibility .45s}
-.sp.on{visibility:visible;opacity:1;transform:none;z-index:5}.sp.out{opacity:0;transform:scale(1.02) translateY(-8px)}
+.sp.on{visibility:visible;opacity:1;transform:none;z-index:5}.sp.out{opacity:0;transform:scale(1.02) translateY(-8px)}.sp[data-index="0"]{cursor:pointer}
 .sp:before{content:"";position:absolute;inset:6px;border:2px solid #b78a2f;border-radius:inherit;box-shadow:inset 0 0 0 4px #faf0dc,inset 0 0 0 6px #cfab55;pointer-events:none}
 .sp:after{content:"";position:absolute;inset:16px;border:1px dashed rgba(183,138,47,.45);border-radius:inherit;pointer-events:none}
 .bd{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;overflow-y:auto;scrollbar-width:none;padding-top:.4em}.bd::-webkit-scrollbar{display:none}
@@ -380,21 +380,42 @@ export function mount(root, { guest, wedding: rawWedding, events = [] } = {}) {
     window.__template02Go = go;
   }
 
-  const handleClick = e => {
-    const b = e.target.closest('[data-next]');
-    if (!b) return;
-    go(+b.dataset.next);
+  const startMusicOnce = () => {
     if (!played) {
       played = true;
       if (typeof window !== 'undefined' && typeof window.__startWeddingMusic === 'function') {
         window.__startWeddingMusic(true);
         if (ab) ab.classList.add('spin');
       } else if (au) {
-        au.play().then(() => ab.classList.add('spin')).catch(() => {});
+        au.play().then(() => ab && ab.classList.add('spin')).catch(() => {});
+      }
+      if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
+        try { window.dispatchEvent(new CustomEvent('invitation-unveiled')); } catch (_) {}
       }
     }
   };
+
+  const handleClick = e => {
+    const b = e?.target?.closest?.('[data-next]');
+    if (b) {
+      go(+b.dataset.next);
+      startMusicOnce();
+      return;
+    }
+    if (cur === 0 && e?.target?.closest?.('.sp[data-index="0"]') && !e?.target?.closest?.('button, a, input, select, textarea, [data-next]')) {
+      go(1);
+      startMusicOnce();
+    }
+  };
+  const handleKeydown = e => {
+    if (cur !== 0 || !e || (e.key !== 'Enter' && e.key !== ' ')) return;
+    if (!e.target?.closest?.('.sp[data-index="0"]') || e.target?.closest?.('button, a, input, select, textarea, [data-next]')) return;
+    if (typeof e.preventDefault === 'function') e.preventDefault();
+    go(1);
+    startMusicOnce();
+  };
   root.addEventListener('click', handleClick);
+  root.addEventListener('keydown', handleKeydown);
 
   // Touch Swipe Navigation for mobile
   let touchStartX = 0;
@@ -512,6 +533,7 @@ export function mount(root, { guest, wedding: rawWedding, events = [] } = {}) {
       try { au.pause(); } catch (_) {}
     }
     root.removeEventListener('click', handleClick);
+    root.removeEventListener('keydown', handleKeydown);
     root.removeEventListener('touchstart', handleTouchStart);
     root.removeEventListener('touchend', handleTouchEnd);
     if (typeof window !== 'undefined' && window.__template02Go === go) {

@@ -315,6 +315,8 @@ const STYLE = `
   overflow: hidden !important; background: #0c0205 !important;
   display: flex !important; align-items: center !important; justify-content: center !important;
   transition: opacity 0.8s ease, visibility 0.8s ease, background 0.6s ease;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 .t07-entry.t07-open {
   pointer-events: none !important;
@@ -1093,7 +1095,7 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
        Starting unlit with dark palace gates & starry sky.
        Double doors physically slide open to the sides upon tapping OPEN!
   ======================================================================== -->
-  <div id="t07LightsOffOverlay" class="t07-entry t07-unlit t07-lights-off" role="dialog" aria-label="Welcome Ceremony">
+  <div id="t07LightsOffOverlay" class="t07-entry t07-unlit t07-lights-off" role="dialog" tabindex="0" aria-label="Welcome Ceremony" data-open>
     
     <!-- Physical Double Sliding Palace Doors Portal (Left & Right halves) -->
     <div class="t07-doors-portal" aria-label="Open Palace Doors">
@@ -1722,8 +1724,18 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
   const overlayEl = byId('t07LightsOffOverlay');
   if (overlayEl) {
     addEvt(overlayEl, 'click', e => {
-      if (e.target.closest('#t07IgniteBtn, #t07LanternTrigger, #t07SkipBtn')) return;
+      if (e?.target?.closest?.('#t07IgniteBtn, #t07LanternTrigger, #t07SkipBtn')) return;
       openDoorsSlowly();
+    });
+    addEvt(overlayEl, 'touchend', e => {
+      if (e?.target?.closest?.('#t07IgniteBtn, #t07LanternTrigger, #t07SkipBtn')) return;
+      openDoorsSlowly();
+    }, { passive: true });
+    addEvt(overlayEl, 'keydown', e => {
+      if (e && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault?.();
+        openDoorsSlowly();
+      }
     });
   }
 

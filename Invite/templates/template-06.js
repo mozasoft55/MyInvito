@@ -524,7 +524,7 @@ const STYLE = `
 @keyframes t9-fall{0%{transform:translate3d(0,0,0) rotate(0);opacity:0}8%{opacity:.85}92%{opacity:.7}100%{transform:translate3d(var(--x,40px),108vh,0) rotate(560deg);opacity:0}}
 
 /* Curtains / Double Doors Entry Gate (First Page matching User Image 1 & Sample Image 2) */
-.t9-entry{position:fixed;inset:0;width:100%;height:100vh;height:100svh;z-index:900;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,#fffcf5 0%,#faecd6 70%,#f4dcba 100%);transition:background .6s ease}
+.t9-entry{position:fixed;inset:0;width:100%;height:100vh;height:100svh;z-index:900;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,#fffcf5 0%,#faecd6 70%,#f4dcba 100%);transition:background .6s ease;cursor:pointer;touch-action:manipulation}
 .t9-entry.t9-open{background:transparent!important;pointer-events:none!important}
 .t9-cur{position:absolute;top:0;bottom:0;width:50.1%;height:100%;overflow:hidden;transition:transform 1.6s cubic-bezier(.7,0,.2,1);will-change:transform;z-index:2}
 .t9-cur.t9-cl{left:0;border-right:1.5px solid rgba(201,162,74,.85);box-shadow:2px 0 16px rgba(40,10,15,.18)}
@@ -1165,7 +1165,7 @@ export default function render({ guest, wedding, events = [] } = {}) {
   <div class="t9-lang t9-lang-float" role="group" aria-label="Language" hidden><button type="button" data-setlang="en" aria-pressed="false">EN</button><button type="button" data-setlang="bn" aria-pressed="false">বাং</button></div>
 
   <!-- Royal Gate Entrance (First Page matching User Image 1 & Sample Image 2) -->
-  <div class="t9-entry" role="dialog" aria-label="Wedding invitation">
+  <div class="t9-entry" role="dialog" tabindex="0" aria-label="Wedding invitation" data-open>
     <!-- Royal Double Doors (Left and Right) that slide open to sides -->
     <div class="t9-cur t9-cl" aria-hidden="true">
       <div class="t9-door-panel t9-door-left">
@@ -1588,9 +1588,17 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
       }
     }, 1600);
   };
-  on(bindi, 'click', e => { e.stopPropagation(); open(); });
-  on(note, 'click', e => { e.stopPropagation(); open(); });
-  on(entry, 'click', e => { if (e.target.closest('.t9-lang')) return; open(); });
+  on(bindi, 'click', e => { e?.stopPropagation?.(); open(); });
+  on(note, 'click', e => { e?.stopPropagation?.(); open(); });
+  on(entry, 'click', e => { if (e?.target?.closest?.('.t9-lang')) return; open(); });
+  on(entry, 'touchend', e => { if (e?.target?.closest?.('.t9-lang')) return; open(); }, { passive: true });
+  on(entry, 'keydown', e => {
+    if (e && (e.key === 'Enter' || e.key === ' ')) {
+      if (e.target?.closest?.('.t9-lang')) return;
+      e.preventDefault?.();
+      open();
+    }
+  });
   on(entry, 'wheel', () => { if (!opened) open(); }, { passive: true });
   on(entry, 'touchmove', () => { if (!opened) open(); }, { passive: true });
   on(win, 'wheel', () => { if (!opened) open(); }, { passive: true });

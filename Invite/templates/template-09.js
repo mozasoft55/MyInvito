@@ -181,7 +181,7 @@ body{overflow:visible!important;margin:0;padding:0;overscroll-behavior:contain}
 .t9-btn-ghost{background:rgba(61,10,38,.7)!important;border:1.5px solid var(--rose)!important;color:var(--champ)!important;text-shadow:0 1px 4px rgba(0,0,0,.8)}
 .t9-btn-ghost:hover{background:rgba(232,185,160,.25)!important}
 /* ===== palace gate (3D doors) ===== */
-.t9-gate{position:fixed;inset:0;width:100%;height:100%;height:100dvh;z-index:900;perspective:1500px;background:radial-gradient(ellipse at 50% 50%,#5a1a46 0,#1a0a2a 55%,#07020d 100%);overflow:hidden;transition:opacity .9s ease}
+.t9-gate{position:fixed;inset:0;width:100%;height:100%;height:100dvh;z-index:900;perspective:1500px;background:radial-gradient(ellipse at 50% 50%,#5a1a46 0,#1a0a2a 55%,#07020d 100%);overflow:hidden;transition:opacity .9s ease;cursor:pointer;touch-action:manipulation}
 .t9-gate.t9-gone{opacity:0;pointer-events:none}
 .t9-door{position:absolute;top:0;bottom:0;width:50.2%;z-index:2;transition:transform 1.7s var(--ease);backface-visibility:hidden;
   background:radial-gradient(circle at 100% 50%,rgba(232,185,160,.16),transparent 55%),repeating-linear-gradient(45deg,rgba(232,185,160,.07) 0 1px,transparent 1px 22px),repeating-linear-gradient(-45deg,rgba(232,185,160,.07) 0 1px,transparent 1px 22px),linear-gradient(160deg,#4a1238,#220a30 70%,#12061c)}
@@ -525,7 +525,7 @@ export default function render({ guest, wedding, events = [] } = {}) {
 <div class="t9 t9-js t9-locked" style="${t09Vars}" data-when="${esc(String(targetTs ?? ''))}" data-wa="${esc(canRsvp ? wa : '')}" data-music="${esc(defaultMusic)}">
   <div class="t9-progress" aria-hidden="true"></div>
 
-  <div class="t9-gate" role="dialog" aria-label="Wedding invitation entry">
+  <div class="t9-gate" role="dialog" tabindex="0" aria-label="Wedding invitation entry" data-open>
     <div class="t9-lant" aria-hidden="true"></div>
     <div class="t9-door l" aria-hidden="true"></div>
     <div class="t9-door r" aria-hidden="true"></div>
@@ -753,7 +753,11 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
     if (opened || !gate) return;
     opened = true;
     gate.classList.add('t9-open');
+    if (gate.style) gate.style.pointerEvents = 'none';
     if (flash) flash.classList.add('t9-on');
+    if (typeof win !== 'undefined' && typeof win.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
+      try { win.dispatchEvent(new CustomEvent('invitation-unveiled')); } catch {}
+    }
     if (audioEl.paused) audioEl.play().then(() => setMusic(true)).catch(() => {});
     timers.push(setTimeout(() => gate.classList.add('t9-gone'), 900));
     timers.push(setTimeout(() => {
@@ -764,6 +768,14 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
       if (typeof win.scrollTo === 'function') win.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     }, 1800));
   };
+  on(gate, 'click', open);
+  on(gate, 'touchend', open, { passive: true });
+  on(gate, 'keydown', e => {
+    if (e && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault?.();
+      open();
+    }
+  });
   on($('[data-open]'), 'click', open);
   on($('.t9-gate-note'), 'click', open);
 

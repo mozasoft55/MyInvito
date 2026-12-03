@@ -260,6 +260,10 @@ h2.t15-h2 {
 #t15-p1 {
   background: #110408;
 }
+.t15-stage.locked #t15-p1, .stage.locked #t15-p1, .stage.locked #p1 {
+  cursor: pointer;
+  touch-action: manipulation;
+}
 #t15-glow, #glow {
   position: absolute;
   inset: 0;
@@ -684,7 +688,7 @@ h2.t15-h2 {
 
 <main class="t15-stage stage locked" id="t15-stage">
   <!-- PAGE 1: FRONT COVER BACKGROUND -->
-  <section class="t15-section" id="t15-p1">
+  <section class="t15-section" id="t15-p1" role="button" tabindex="0" aria-label="Open invitation" data-open>
     <div class="t15-bg bg" id="t15-b1" style="background-image: var(--t15-landing);"></div>
     <div id="t15-glow" class="glow"></div>
     <div class="t15-curt curt t15-cl cl"></div>
@@ -941,7 +945,8 @@ export function mount(root, options = {}) {
   });
 
   function onKeydown(e) {
-    if (locked && e.target && e.target.id !== 't15-open' && e.target.id !== 'open' && /^( |PageUp|PageDown|Home|End|ArrowUp|ArrowDown)$/.test(e.key)) {
+    const tid = e.target && e.target.id;
+    if (locked && tid !== 't15-open' && tid !== 'open' && tid !== 't15-p1' && tid !== 'p1' && /^( |PageUp|PageDown|Home|End|ArrowUp|ArrowDown)$/.test(e.key)) {
       e.preventDefault();
     }
   }
@@ -1013,76 +1018,97 @@ export function mount(root, options = {}) {
     if (fx) burst(fx.width * (0.2 + Math.random() * 0.6), fx.height * (0.25 + Math.random() * 0.3), 30, 30 + Math.random() * 30);
   }
 
-  // Open Button Handler
+  // Open Button & Full Cover Handler
   const openBtn = el('t15-open') || el('open');
-  if (openBtn) {
-    openBtn.onclick = function() {
-      if (!locked || this.disabled) return;
-      this.disabled = true;
+  let opening = false;
+  function triggerOpen() {
+    if (!locked || opening || (openBtn && openBtn.disabled)) return;
+    opening = true;
+    if (openBtn) openBtn.disabled = true;
+    if (p1 && typeof p1.removeAttribute === 'function') {
+      p1.removeAttribute('data-open');
+      p1.removeAttribute('tabindex');
+      p1.removeAttribute('role');
+      p1.removeAttribute('aria-label');
+    }
 
-      const win = typeof window !== 'undefined' ? window : null;
-      if (win) {
-        if (typeof win.__startWeddingMusic === 'function') {
-          try { win.__startWeddingMusic(true); } catch {}
-        }
-        if (typeof win.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
-          try { win.dispatchEvent(new CustomEvent('invitation-unveiled')); } catch {}
-        }
+    const win = typeof window !== 'undefined' ? window : null;
+    if (win) {
+      if (typeof win.__startWeddingMusic === 'function') {
+        try { win.__startWeddingMusic(true); } catch {}
       }
-
-      const g = el('t15-glow') || el('glow');
-      if (g) {
-        g.style.background = (L.lamps && L.lamps.length)
-          ? L.lamps.map(a => `radial-gradient(circle at ${a[0]}% ${a[1]}%,rgba(255,190,90,.55),transparent 18%)`).join(',')
-          : 'radial-gradient(circle at 50% 40%,rgba(255,200,110,.35),transparent 60%)';
+      if (typeof win.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
+        try { win.dispatchEvent(new CustomEvent('invitation-unveiled')); } catch {}
       }
+    }
 
-      const gb = el('t15-gb') || el('gb');
-      if (gb) gb.classList.add('out');
+    const g = el('t15-glow') || el('glow');
+    if (g) {
+      g.style.background = (L.lamps && L.lamps.length)
+        ? L.lamps.map(a => `radial-gradient(circle at ${a[0]}% ${a[1]}%,rgba(255,190,90,.55),transparent 18%)`).join(',')
+        : 'radial-gradient(circle at 50% 40%,rgba(255,200,110,.35),transparent 60%)';
+    }
 
-      /* 600ms: lights ON + particle loop starts */
+    const gb = el('t15-gb') || el('gb');
+    if (gb) gb.classList.add('out');
+
+    /* 600ms: lights ON + particle loop starts */
+    timeouts.push(setTimeout(() => {
+      if (p1) {
+        p1.classList.add('lit');
+        p1.classList.add('t15-lit');
+      }
+      if (g) g.style.opacity = '1';
+      if (fx) sizeCanvas(fx);
+      run = true;
+      loop();
+    }, 600));
+
+    /* 1500ms: curtains part */
+    timeouts.push(setTimeout(() => {
+      if (p1) {
+        p1.classList.add('opened');
+        p1.classList.add('t15-opened');
+      }
+    }, 1500));
+
+    /* Staggered bursts & patakas */
+    [1800, 2300, 2900, 3500, 4100, 4600].forEach((t, i) => {
       timeouts.push(setTimeout(() => {
-        if (p1) {
-          p1.classList.add('lit');
-          p1.classList.add('t15-lit');
-        }
-        if (g) g.style.opacity = '1';
-        if (fx) sizeCanvas(fx);
-        run = true;
-        loop();
-      }, 600));
+        if (!fx) return;
+        i % 2 ? pataka() : burst(fx.width * (0.2 + Math.random() * 0.6), fx.height * (0.2 + Math.random() * 0.35), 60, [45, 350, 35][i % 3]);
+      }, t));
+    });
 
-      /* 1500ms: curtains part */
-      timeouts.push(setTimeout(() => {
-        if (p1) {
-          p1.classList.add('opened');
-          p1.classList.add('t15-opened');
-        }
-      }, 1500));
-
-      /* Staggered bursts & patakas */
-      [1800, 2300, 2900, 3500, 4100, 4600].forEach((t, i) => {
-        timeouts.push(setTimeout(() => {
-          if (!fx) return;
-          i % 2 ? pataka() : burst(fx.width * (0.2 + Math.random() * 0.6), fx.height * (0.2 + Math.random() * 0.35), 60, [45, 350, 35][i % 3]);
-        }, t));
+    /* 5400ms: UNLOCK ONLY AFTER FULL ANIMATION FINISHES */
+    timeouts.push(setTimeout(() => {
+      run = false;
+      locked = false;
+      if (stage) stage.classList.remove('locked');
+      ds.forEach(i => {
+        const elem = el(i);
+        if (elem) elem.inert = false;
       });
+      const p2 = el('t15-p2') || el('p2');
+      if (p2 && p2.scrollIntoView) {
+        p2.scrollIntoView({ behavior: 'smooth' });
+      }
+    }, 5400));
+  }
 
-      /* 5400ms: UNLOCK ONLY AFTER FULL ANIMATION FINISHES */
-      timeouts.push(setTimeout(() => {
-        run = false;
-        locked = false;
-        if (stage) stage.classList.remove('locked');
-        ds.forEach(i => {
-          const elem = el(i);
-          if (elem) elem.inert = false;
-        });
-        const p2 = el('t15-p2') || el('p2');
-        if (p2 && p2.scrollIntoView) {
-          p2.scrollIntoView({ behavior: 'smooth' });
-        }
-      }, 5400));
-    };
+  const onP1Keydown = e => {
+    if (locked && e && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault?.();
+      triggerOpen();
+    }
+  };
+  if (openBtn) {
+    openBtn.onclick = triggerOpen;
+  }
+  if (p1) {
+    p1.addEventListener('click', triggerOpen);
+    p1.addEventListener('touchend', triggerOpen, { passive: true });
+    p1.addEventListener('keydown', onP1Keydown);
   }
 
   // Page 3: Scratch Canvas & Countdown
@@ -1314,6 +1340,11 @@ export function mount(root, options = {}) {
       if (stage) stage.removeEventListener(evt, stopScroll);
     });
     if (stage) stage.removeEventListener('scroll', onScroll);
+    if (p1) {
+      p1.removeEventListener('click', triggerOpen);
+      p1.removeEventListener('touchend', triggerOpen);
+      p1.removeEventListener('keydown', onP1Keydown);
+    }
     if (animId) cancelAnimationFrame(animId);
     if (petAnimId) cancelAnimationFrame(petAnimId);
     if (cdInterval) clearInterval(cdInterval);

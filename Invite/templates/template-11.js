@@ -1002,6 +1002,7 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
   position: absolute;
   inset: 0;
   z-index: 5;
+  cursor: pointer;
   touch-action: manipulation;
 }
 #t11-scene {
@@ -1446,7 +1447,7 @@ body:not(.invitation-unveiled) .royal-dock-wrap,
   <canvas id="t11-fx"></canvas>
 
   <!-- Act I: Ornate Nocturnal Palace Gate (Lights Off) -->
-  <div id="t11-intro" data-open-gate>
+  <div id="t11-intro" role="button" tabindex="0" aria-label="Open invitation" data-open data-open-gate>
     <div id="t11-scene">
       <div class="t11-layer" id="t11-fr"></div>
       <div class="t11-layer t11-PL" id="t11-pl"></div>
@@ -1659,6 +1660,7 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
   function go() {
     if (busy || isDone) return;
     busy = true;
+    if (intro && intro.style) intro.style.pointerEvents = 'none';
 
     try {
       if (typeof window.__startWeddingMusic === 'function') {
@@ -1743,6 +1745,7 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
     if (intro) {
       intro.style.display = '';
       intro.style.opacity = '1';
+      intro.style.pointerEvents = 'auto';
     }
     isDone = false;
     busy = false;
@@ -1750,10 +1753,25 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
     if (pages) pages.scrollTop = 0;
   }
 
-  if (intro) intro.addEventListener('click', go);
-  if (openBtn) openBtn.addEventListener('click', e => { e.stopPropagation(); go(); });
-  if (skipBtn) skipBtn.addEventListener('click', e => { e.stopPropagation(); skipIntro(); });
-  if (replayBtn) replayBtn.addEventListener('click', e => { e.stopPropagation(); replay(); });
+  const onIntroClick = e => {
+    if (e?.target?.closest?.('#t11-skip-btn, .t11-skip-btn')) return;
+    go();
+  };
+  const onIntroKeydown = e => {
+    if (e && (e.key === 'Enter' || e.key === ' ')) {
+      if (e.target?.closest?.('#t11-skip-btn, .t11-skip-btn')) return;
+      e.preventDefault?.();
+      go();
+    }
+  };
+  if (intro) {
+    intro.addEventListener('click', onIntroClick);
+    intro.addEventListener('touchend', onIntroClick, { passive: true });
+    intro.addEventListener('keydown', onIntroKeydown);
+  }
+  if (openBtn) openBtn.addEventListener('click', e => { e?.stopPropagation?.(); go(); });
+  if (skipBtn) skipBtn.addEventListener('click', e => { e?.stopPropagation?.(); skipIntro(); });
+  if (replayBtn) replayBtn.addEventListener('click', e => { e?.stopPropagation?.(); replay(); });
 
   // 6. Connect RSVP buttons to Global Royal RSVP Modal
   root.querySelectorAll('[data-trigger-rsvp]').forEach(btn => {

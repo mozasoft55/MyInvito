@@ -133,6 +133,10 @@
   overflow: hidden;
   transition: transform 0.8s var(--anim-ease-royal), box-shadow 0.8s ease;
 }
+.royal-envelope-wrapper:not(.is-open) .envelope-stage {
+  cursor: pointer;
+  touch-action: manipulation;
+}
 
 /* Envelope Top Triangular Flap */
 .envelope-flap {

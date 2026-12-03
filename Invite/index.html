@@ -1868,7 +1868,7 @@
           return;
         }
         const introCover = document.querySelector(
-          '#t07LightsOffOverlay:not(.t07-open), .t07-entry:not(.t07-open), .t07-lights-off:not(.is-lit), .t9-entry:not(.t9-open), .t04-cover:not(.t04-open), #intro:not(.out), .t7-entry:not(.t7-leaving), .t03-doors:not(.t03-open), .t8-cover:not(.t8-open), [data-screen="0"]:not(.is-hidden), #t11-intro:not([style*="display: none"]):not([style*="display:none"]), #t12-intro:not([style*="display: none"]):not([style*="display:none"]), #t13-intro:not([style*="display: none"]):not([style*="display:none"]), #t14-intro:not([style*="display: none"]):not([style*="display:none"])'
+          '#t07LightsOffOverlay:not(.t07-open), .t07-entry:not(.t07-open), .t07-lights-off:not(.is-lit), .t9-entry:not(.t9-open), .t8-gate:not(.t8-open), .t9-gate:not(.t9-open), .t10-gate:not(.t10-open), .t04-cover:not(.t04-open), #intro:not(.out), #cv:not(.o), .t7-entry:not(.t7-leaving), .t03-doors:not(.t03-open), .t8-cover:not(.t8-open), [data-screen="0"]:not(.is-hidden), #t11-intro:not([style*="display: none"]):not([style*="display:none"]), #t12-intro:not([style*="display: none"]):not([style*="display:none"]), #t13-intro:not([style*="display: none"]):not([style*="display:none"]), #t14-intro:not([style*="display: none"]):not([style*="display:none"]), .t15-stage.locked #t15-p1'
         );
         const isIntroActive = Boolean(introCover && introCover.offsetParent !== null);
         if (isIntroActive) {
@@ -1892,17 +1892,19 @@
       window.addEventListener('invitation-unveiled', unveilInvitation);
 
       const openTriggerSelector =
-        '.t9-bindi, .t9-entry, [data-open], [data-open-gate], .t04-wax-trigger, .t04-door-btn, .t03-seal, .t8-seal, .royal-envelope, ' +
-        '#t11-open-btn, .t11-obtn, .t11-hit, .t11-skip-btn, #t11-skip-btn, ' +
-        '#t12-open-btn, .t12-obtn, .t12-hit, .t12-skip-btn, #t12-skip-btn, ' +
-        '#t13-hit-open, #t13-open-btn, .t13-obtn, .t13-hit, .t13-tap, .t13-skip-btn, #t13-skip-btn, ' +
-        '#t14-hit-open, #t14-open-btn, #t14-carpet-tap, .t14-op, .t14-obtn, .t14-hit, .t14-skip-intro, .t14-skip-btn, #t14-skip-btn, ' +
-        '#t15-open, .t15-open-btn, .open-btn, ' +
+        '.t9-bindi, .t9-entry, .t9-gate, .t10-gate, .t8-gate, .t07-entry, #intro, #cv, [data-open], [data-open-gate], .t04-wax-trigger, .t04-door-btn, .t03-seal, .t8-seal, .royal-envelope, .royal-envelope-wrapper:not(.is-open) .envelope-stage, ' +
+        '#t11-intro, #t11-open-btn, .t11-obtn, .t11-hit, .t11-skip-btn, #t11-skip-btn, ' +
+        '#t12-intro, #t12-open-btn, .t12-obtn, .t12-hit, .t12-skip-btn, #t12-skip-btn, ' +
+        '#t13-intro, #t13-hit-open, #t13-open-btn, .t13-obtn, .t13-hit, .t13-tap, .t13-skip-btn, #t13-skip-btn, ' +
+        '#t14-intro, #t14-hit-open, #t14-open-btn, #t14-carpet-tap, .t14-op, .t14-obtn, .t14-hit, .t14-skip-intro, .t14-skip-btn, #t14-skip-btn, ' +
+        '.t15-stage.locked #t15-p1, #t15-open, .t15-open-btn, .open-btn, .sp[data-index="0"].on, ' +
         '.t7-obtn, #t7-open-btn, .t7-hit, ' +
         '#pill, #bf, .bf, [aria-label*="Open"], [aria-label*="open"], ' +
         '[id*="hit-open"], [id*="open-btn"], [id*="skip-btn"], [class*="skip-btn"]';
 
       const handleTriggerUnveil = e => {
+        if (!e || !e.target || typeof e.target.closest !== 'function') return;
+        if (e.target.closest('.t9-lang, [data-setlang]')) return;
         const trigger = e.target.closest(openTriggerSelector);
         if (trigger) {
           unveilInvitation();

@@ -1449,6 +1449,8 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   perspective: 150cqw;
   opacity: 0;
   transition: opacity .7s ease;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 #intro.rd { opacity: 1; }
 #dim {
@@ -2065,7 +2067,7 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
     </div>
 
     <!-- Entrance Wax-Seal Envelope Intro Animation (wedding-invite-v2.html) -->
-    <div id="intro">
+    <div id="intro" role="button" tabindex="0" aria-label="Open invitation" data-open>
       <div id="dim"></div><div id="spill"></div><div id="rays"></div>
       <div id="sway">
         <div id="tilt">
@@ -2417,6 +2419,9 @@ export function mount(root, { guest, wedding, events } = {}) {
     if (!st || !intro) return;
 
     playMusic();
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
+      try { window.dispatchEvent(new CustomEvent('invitation-unveiled')); } catch (_) {}
+    }
 
     const W = st.clientWidth || 360;
     const seamX = W * .4912, sealY = (st.clientHeight || 540) * .583;
@@ -2424,6 +2429,7 @@ export function mount(root, { guest, wedding, events } = {}) {
       tilt.style.setProperty('--rx', '0deg');
       tilt.style.setProperty('--ry', '0deg');
     }
+    if (intro) intro.style.pointerEvents = 'none';
     if (hs) hs.style.pointerEvents = 'none';
     if (hp) hp.style.pointerEvents = 'none';
     st.classList.add('opening');
@@ -2451,8 +2457,34 @@ export function mount(root, { guest, wedding, events } = {}) {
     });
   }
 
-  if (hs) hs.addEventListener('click', openEnvelope);
-  if (hp) hp.addEventListener('click', openEnvelope);
+  const onIntroKeydown = (e) => {
+    if (e && (e.key === 'Enter' || e.key === ' ')) {
+      if (typeof e.preventDefault === 'function') e.preventDefault();
+      openEnvelope();
+    }
+  };
+  if (intro) {
+    intro.addEventListener('click', openEnvelope);
+    intro.addEventListener('touchend', openEnvelope, { passive: true });
+    intro.addEventListener('keydown', onIntroKeydown);
+    cleanups.push(() => {
+      intro.removeEventListener('click', openEnvelope);
+      intro.removeEventListener('touchend', openEnvelope);
+      intro.removeEventListener('keydown', onIntroKeydown);
+    });
+  }
+  [hs, hp].forEach(el => {
+    if (el) {
+      el.addEventListener('click', openEnvelope);
+      el.addEventListener('touchend', openEnvelope, { passive: true });
+      el.addEventListener('keydown', onIntroKeydown);
+      cleanups.push(() => {
+        el.removeEventListener('click', openEnvelope);
+        el.removeEventListener('touchend', openEnvelope);
+        el.removeEventListener('keydown', onIntroKeydown);
+      });
+    }
+  });
 
   // 6. Pointer parallax on closed envelope
   if (st && tilt) {

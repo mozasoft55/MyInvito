@@ -323,6 +323,7 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
   z-index: 50;
   opacity: 0;
   transition: opacity 0.7s ease;
+  cursor: pointer;
   touch-action: none;
 }
 .t13-intro.ready {
@@ -1544,7 +1545,7 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
   </div>
 
   <!-- Act I (1st Image): 3D Palace Door Intro -->
-  <div class="t13-intro" id="t13-intro">
+  <div class="t13-intro" id="t13-intro" role="button" tabindex="0" aria-label="Open invitation" data-open>
     <div class="t13-scene">
       <div class="t13-frame-wrap" id="t13-frame-wrap">
         <div class="t13-layer t13-frame" id="t13-frame"></div>
@@ -1915,6 +1916,7 @@ export function initTemplate13(container) {
     if (busy || isDone) return;
     busy = true;
     if (intro && intro.classList) intro.classList.add('t13-go');
+    if (intro && intro.style) intro.style.pointerEvents = 'none';
 
     const win = typeof window !== 'undefined' ? window : null;
     if (win) {
@@ -2016,7 +2018,10 @@ export function initTemplate13(container) {
     busy = false;
 
     if (intro) {
-      if (intro.style) intro.style.display = '';
+      if (intro.style) {
+        intro.style.display = '';
+        intro.style.pointerEvents = 'auto';
+      }
       intro.className = 't13-intro ready';
     }
     glows.forEach(g => { if (g && g.classList) g.classList.remove('on'); });
@@ -2027,9 +2032,25 @@ export function initTemplate13(container) {
     startIntro();
   }
 
-  if (openBtn) openBtn.addEventListener('click', startIntro);
-  if (hitTap) hitTap.addEventListener('click', startIntro);
-  if (skipBtn) skipBtn.addEventListener('click', skipIntro);
+  const onIntroClick = e => {
+    if (e?.target?.closest?.('#t13-skip-btn, .t13-skip-btn')) return;
+    startIntro();
+  };
+  const onIntroKeydown = e => {
+    if (e && (e.key === 'Enter' || e.key === ' ')) {
+      if (e.target?.closest?.('#t13-skip-btn, .t13-skip-btn')) return;
+      e.preventDefault?.();
+      startIntro();
+    }
+  };
+  if (intro) {
+    intro.addEventListener('click', onIntroClick);
+    intro.addEventListener('touchend', onIntroClick, { passive: true });
+    intro.addEventListener('keydown', onIntroKeydown);
+  }
+  if (openBtn) openBtn.addEventListener('click', e => { e?.stopPropagation?.(); startIntro(); });
+  if (hitTap) hitTap.addEventListener('click', e => { e?.stopPropagation?.(); startIntro(); });
+  if (skipBtn) skipBtn.addEventListener('click', e => { e?.stopPropagation?.(); skipIntro(); });
   if (bottomReplayBtn) bottomReplayBtn.addEventListener('click', replayIntro);
 
   // Reveal intro on boot

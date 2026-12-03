@@ -1033,6 +1033,8 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
   perspective: 140cqw;
   opacity: 0;
   transition: opacity .6s ease;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 #intro.rd { opacity: 1; }
 #intro .ly { position: absolute; inset: 0; }
@@ -1402,7 +1404,7 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
     </div>
 
     <!-- Entrance Wax-Seal Envelope Intro Animation -->
-    <div id="intro">
+    <div id="intro" role="button" tabindex="0" aria-label="Open invitation" data-open>
       <div id="letter"></div>
       <div class="ly im" id="pocket">
         <div class="tw" id="pt1">CORDIALLY INVITED</div>
@@ -1715,6 +1717,7 @@ export function mount(root, { guest, wedding, events } = {}) {
     if (seal) seal.classList.add('go');
     if (halo) halo.classList.add('go');
     if (rim) rim.classList.add('go');
+    if (intro) intro.style.pointerEvents = 'none';
     if (hs) hs.style.pointerEvents = 'none';
     if (hp) hp.style.pointerEvents = 'none';
 
@@ -1783,16 +1786,43 @@ export function mount(root, { guest, wedding, events } = {}) {
     }
   });
 
+  const onIntroKeydown = (e) => {
+    if (e && (e.key === 'Enter' || e.key === ' ')) {
+      if (typeof e.preventDefault === 'function') e.preventDefault();
+      triggerOpen();
+    }
+  };
+
+  if (intro) {
+    intro.addEventListener('click', triggerOpen);
+    intro.addEventListener('touchend', triggerOpen, { passive: true });
+    intro.addEventListener('keydown', onIntroKeydown);
+    cleanups.push(() => {
+      intro.removeEventListener('click', triggerOpen);
+      intro.removeEventListener('touchend', triggerOpen);
+      intro.removeEventListener('keydown', onIntroKeydown);
+    });
+  }
+
   [hs, hp].forEach(btn => {
     if (btn) {
       btn.addEventListener('click', triggerOpen);
       btn.addEventListener('touchend', triggerOpen, { passive: true });
+      btn.addEventListener('keydown', onIntroKeydown);
+      cleanups.push(() => {
+        btn.removeEventListener('click', triggerOpen);
+        btn.removeEventListener('touchend', triggerOpen);
+        btn.removeEventListener('keydown', onIntroKeydown);
+      });
     }
   });
 
   if (typeof root.querySelectorAll === 'function') {
     root.querySelectorAll('[data-open]').forEach(el => {
-      if (el !== hs && el !== hp) el.addEventListener('click', triggerOpen);
+      if (el !== hs && el !== hp && el !== intro) {
+        el.addEventListener('click', triggerOpen);
+        cleanups.push(() => el.removeEventListener('click', triggerOpen));
+      }
     });
   }
 

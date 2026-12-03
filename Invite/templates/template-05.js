@@ -204,6 +204,8 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   perspective: 140cqw;
   opacity: 1;
   transition: opacity 1s;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 .h {
   position: absolute;
@@ -1115,7 +1117,7 @@ one beautiful beginning.</div>
     <div class="hint" id="hn" style="opacity: 0;">⌄</div>
 
     <!-- Screen 0: FRONT COVER - EXACT PARI & PARAM ENVELOPE ON BOTH DESKTOP & MOBILE -->
-    <div id="cv" class="t05-screen cover-screen" data-screen="0">
+    <div id="cv" class="t05-screen cover-screen" data-screen="0" role="button" tabindex="0" aria-label="Open invitation" data-open>
       <!-- Living Jhumar Candlelight & Sway -->
       <div class="t05-jhumar-lantern left-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
       <div class="t05-jhumar-lantern left-bot" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
@@ -1326,6 +1328,15 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
     if (opened || !cvr) return;
     opened = 1;
     cvr.classList.add('o');
+    if (cvr.style) cvr.style.pointerEvents = 'none';
+    if (typeof window !== 'undefined') {
+      if (typeof window.__startWeddingMusic === 'function') {
+        try { window.__startWeddingMusic(true); } catch (_) {}
+      }
+      if (typeof window.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
+        try { window.dispatchEvent(new CustomEvent('invitation-unveiled')); } catch (_) {}
+      }
+    }
     burst(90);
 
     setTimeout(() => {
@@ -1348,6 +1359,17 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
     }, 3300);
   }
 
+  const onCvrKeydown = (e) => {
+    if (e && (e.key === 'Enter' || e.key === ' ')) {
+      if (typeof e.preventDefault === 'function') e.preventDefault();
+      open();
+    }
+  };
+  if (cvr) {
+    cvr.addEventListener('click', open);
+    cvr.addEventListener('touchend', open, { passive: true });
+    cvr.addEventListener('keydown', onCvrKeydown);
+  }
   if (sealBtn) {
     sealBtn.onclick = open;
   }
@@ -1545,5 +1567,10 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
     clearInterval(tickInterval);
     io.disconnect();
     window.removeEventListener('resize', rs);
+    if (cvr) {
+      cvr.removeEventListener('click', open);
+      cvr.removeEventListener('touchend', open);
+      cvr.removeEventListener('keydown', onCvrKeydown);
+    }
   };
 }

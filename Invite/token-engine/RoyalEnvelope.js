@@ -36,6 +36,7 @@ export class RoyalEnvelope {
     this.onUnveil = onUnveil;
 
     this.wrapper = null;
+    this.stage = null;
     this.flap = null;
     this.sealBtn = null;
     this.replayPill = null;
@@ -60,6 +61,12 @@ export class RoyalEnvelope {
     // 2. Create envelope stage
     const stage = document.createElement('div');
     stage.className = 'envelope-stage';
+    if (!this.isOpen) {
+      stage.setAttribute('role', 'button');
+      stage.setAttribute('tabindex', '0');
+      stage.setAttribute('aria-label', 'Open wedding invitation envelope');
+      stage.setAttribute('data-open', '');
+    }
 
     // 3. Create top triangular envelope flap
     const flap = document.createElement('div');
@@ -102,11 +109,24 @@ export class RoyalEnvelope {
     wrapper.appendChild(replayWrap);
 
     this.wrapper = wrapper;
+    this.stage = stage;
     this.flap = flap;
     this.sealBtn = sealBtn;
     this.replayPill = replayPill;
 
     // Event listeners
+    const openFromCover = () => {
+      if (!this.isOpen) this.open();
+    };
+    stage.addEventListener('click', openFromCover);
+    stage.addEventListener('touchend', openFromCover, { passive: true });
+    stage.addEventListener('keydown', (e) => {
+      if (!this.isOpen && e && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault?.();
+        this.open();
+      }
+    });
+
     sealBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       this.open();
@@ -125,6 +145,13 @@ export class RoyalEnvelope {
   open() {
     if (this.isOpen) return;
     this.isOpen = true;
+
+    if (this.stage) {
+      this.stage.removeAttribute('role');
+      this.stage.removeAttribute('tabindex');
+      this.stage.removeAttribute('aria-label');
+      this.stage.removeAttribute('data-open');
+    }
 
     if (this.wrapper) {
       this.wrapper.classList.add('is-open');
@@ -148,6 +175,13 @@ export class RoyalEnvelope {
   close() {
     if (!this.isOpen) return;
     this.isOpen = false;
+
+    if (this.stage) {
+      this.stage.setAttribute('role', 'button');
+      this.stage.setAttribute('tabindex', '0');
+      this.stage.setAttribute('aria-label', 'Open wedding invitation envelope');
+      this.stage.setAttribute('data-open', '');
+    }
 
     if (this.wrapper) {
       this.wrapper.classList.remove('is-open');
