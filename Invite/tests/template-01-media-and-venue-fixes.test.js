@@ -79,9 +79,17 @@ test('Defect 02 & 03 (Template-01): custom uploaded DB audio and HTTPS photos re
   assert.ok(html.includes(customBrideUrl), 'Template-01 must render DB bride photo URL');
   assert.ok(html.includes(customGroomUrl), 'Template-01 must render DB groom photo URL');
   assert.ok(html.includes(customVenueUrl), 'Template-01 must render DB venue photo URL');
-  assert.ok(!html.includes('./assets/template-06-bride.webp'), 'Must not fall back to default bride illustration when DB photo exists');
-  assert.ok(!html.includes('./assets/template-06-groom.webp'), 'Must not fall back to default groom illustration when DB photo exists');
+  assert.ok(!html.includes('./assets/template-01-bride.png'), 'Must not fall back to default bride illustration when DB photo exists');
+  assert.ok(!html.includes('./assets/template-01-groom.png'), 'Must not fall back to default groom illustration when DB photo exists');
+  assert.ok(!html.includes('./assets/template-06-bride.webp'), 'Must not fall back to template-06 bride illustration');
   assert.ok(!html.includes('./music/din-shagna-da.mp3'), 'Must not fall back to default music when DB song exists');
+
+  // Empty DB media should use Template-01 own default bride/groom illustrations (not template-06)
+  const emptyHtml = renderT01({ guest: { name: 'Guest' }, wedding: { bride_name: 'A', groom_name: 'B' }, events: [] });
+  assert.ok(emptyHtml.includes('./assets/template-01-bride.png'), 'Template-01 empty DB fallback must use template-01-bride.png');
+  assert.ok(emptyHtml.includes('./assets/template-01-groom.png'), 'Template-01 empty DB fallback must use template-01-groom.png');
+  assert.ok(!emptyHtml.includes('./assets/template-06-bride.webp'), 'Template-01 empty DB fallback must NOT use template-06-bride.webp');
+  assert.ok(!emptyHtml.includes('./assets/template-06-groom.webp'), 'Template-01 empty DB fallback must NOT use template-06-groom.webp');
 });
 
 test('Defect 02 & 03 (api.js): lookup_invitation hydrates wedding_details from REST if RPC returned only bare weddings columns', async t => {
@@ -177,6 +185,12 @@ test('Media Hygiene: dead blob: URLs are stripped across onboarding-core, api, o
 
   assert.match(onboardCode, /async function syncOrderMediaToDatabase/);
   assert.match(onboardCode, /rpc\/save_order_media/);
+  assert.match(onboardCode, /Promise\.all\(\[/, 'Must upload customer photos in parallel');
+  assert.match(onboardCode, /if \(res\.ok\)\s*\{\s*return \{ ok: true[\s\S]{0,160}console\.error\('\[Onboard\] save_order_media failed'/, 'Must log explicit errors instead of silently ignoring save_order_media failures');
+  assert.match(onboardCode, /!mediaSyncResult\.skipped && !mediaSyncResult\.ok/, 'Must alert user when server media persistence fails');
+
+  const apiCode = fs.readFileSync(path.join(rootDir, 'api.js'), 'utf8');
+  assert.match(apiCode, /const isPreviewCode = inflightKey === 'PREVIEW' \|\| inflightKey\.startsWith\('PREVIEW-'\)/, 'Live invite lookups must use DB as single source of truth without localStorage media backfill');
 
   const dashCode = fs.readFileSync(path.join(rootDir, 'dashboard/app.js'), 'utf8');
   assert.match(dashCode, /syncCachedMediaIfMissingOnServer/);
@@ -190,4 +204,12 @@ test('Media Hygiene: dead blob: URLs are stripped across onboarding-core, api, o
   assert.match(sql, /jsonb_build_object\([\s\S]*\)\s*\|\|\s*jsonb_build_object\(/);
   assert.match(sql, /Anon update wedding-photos/);
   assert.match(sql, /Anon update wedding-music/);
+
+  const standaloneSql = fs.readFileSync(
+    path.join(rootDir, 'supabase/migrations/20261203_02_save_order_media.sql'),
+    'utf8'
+  );
+  assert.match(standaloneSql, /create or replace function public\.save_order_media\(/);
+  assert.match(standaloneSql, /sha256\(convert_to\(v_token, 'UTF8'\)\)/);
+  assert.ok(!standaloneSql.includes('function_dummy'), 'Standalone save_order_media SQL must be clean without dummy variables');
 });

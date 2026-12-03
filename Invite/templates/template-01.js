@@ -180,8 +180,8 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
   const customGroomPhoto = safeImg(w.groom_photo || w.groom_photo_url || w.groom_image || w.photo_groom || w.image1 || storedGroom || (orderRef ? getStoredPhoto(`wedding_groom_photo_${orderRef}`) : ''));
   const customVenuePhoto = safeImg(w.venue_photo || w.venue_photo_url || w.venue_image || w.banquet_photo || w.banquet_image || w.photo_venue || w.image4 || storedVenue || (orderRef ? getStoredPhoto(`wedding_venue_photo_${orderRef}`) : ''));
 
-  const bridePhoto = customBridePhoto || './assets/template-06-bride.webp';
-  const groomPhoto = customGroomPhoto || './assets/template-06-groom.webp';
+  const bridePhoto = customBridePhoto || './assets/template-01-bride.png';
+  const groomPhoto = customGroomPhoto || './assets/template-01-groom.png';
   const venuePhoto = customVenuePhoto || './assets/template-06-shubho-bibaho.webp';
 
   // Parents & Family Details

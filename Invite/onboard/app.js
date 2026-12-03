@@ -192,12 +192,14 @@ async function uploadPhotoToSupabase(file, prefix = 'photo') {
   if (!file) return '';
 
   // 1. If already a remote URL, return immediately (stops duplicate storage creation)
-  if (typeof file === 'string' && /^https?:\/\//i.test(file)) {
-    return file;
+  if (typeof file === 'string') {
+    const trimmed = file.trim();
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    return '';
   }
 
   // 2. Check if component already cached uploaded URL
-  if (photoUploader?.state?.[prefix]?.uploadedUrl) {
+  if (photoUploader?.state?.[prefix]?.uploadedUrl && /^https?:\/\//i.test(photoUploader.state[prefix].uploadedUrl)) {
     return photoUploader.state[prefix].uploadedUrl;
   }
 
@@ -209,43 +211,36 @@ async function uploadPhotoToSupabase(file, prefix = 'photo') {
   const cleanName = `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}.webp`;
   const uploadUrl = `${supabaseBase}/storage/v1/object/${bucket}/${cleanName}`;
 
-  try {
-    const res = await fetch(uploadUrl, {
-      method: 'POST',
-      headers: {
-        'apikey': ONBOARDING_CONFIG.publishableKey,
-        'Authorization': `Bearer ${ONBOARDING_CONFIG.publishableKey}`,
-        'Content-Type': 'image/webp',
-        'x-upsert': 'true'
-      },
-      body: file
-    });
-    if (res.ok) {
-      const publicUrl = `${supabaseBase}/storage/v1/object/public/${bucket}/${cleanName}`;
-      if (photoUploader?.state?.[prefix]) {
-        photoUploader.state[prefix].uploadedUrl = publicUrl;
-        photoUploader.state[prefix].dataUrl = publicUrl;
-      }
-      return publicUrl;
-    }
-  } catch (err) {
-    console.warn('[Onboard] Supabase direct storage upload failed, using persistent data URL:', err);
+  const res = await fetch(uploadUrl, {
+    method: 'POST',
+    headers: {
+      'apikey': ONBOARDING_CONFIG.publishableKey,
+      'Authorization': `Bearer ${ONBOARDING_CONFIG.publishableKey}`,
+      'Content-Type': 'image/webp',
+      'x-upsert': 'true'
+    },
+    body: file
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    throw new Error(`Could not upload ${prefix} photo to cloud storage (HTTP ${res.status}${errText ? ': ' + errText.slice(0, 120) : ''}). Please retry.`);
   }
 
-  // Fallback: Convert compressed WebP blob to Base64 data URL (<250KB)
-  if (typeof file === 'string') return file.startsWith('blob:') ? '' : file;
-  return new Promise(resolve => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result || '');
-    reader.onerror = () => resolve('');
-    reader.readAsDataURL(file);
-  });
+  const publicUrl = `${supabaseBase}/storage/v1/object/public/${bucket}/${cleanName}`;
+  if (photoUploader?.state?.[prefix]) {
+    photoUploader.state[prefix].uploadedUrl = publicUrl;
+    photoUploader.state[prefix].dataUrl = publicUrl;
+  }
+  return publicUrl;
 }
 
 async function uploadAudioToSupabase(blobOrFile, prefix = 'custom-song') {
   if (!blobOrFile) return '';
   if (typeof blobOrFile === 'string') {
-    return blobOrFile.startsWith('blob:') ? '' : blobOrFile;
+    const trimmed = blobOrFile.trim();
+    if (/^(https?:\/\/|\.\.\/music\/|\.\/music\/|\/music\/)/i.test(trimmed)) return trimmed;
+    return '';
   }
 
   const supabaseBase = String(
@@ -257,73 +252,98 @@ async function uploadAudioToSupabase(blobOrFile, prefix = 'custom-song') {
   const cleanName = `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}.${ext}`;
   const uploadUrl = `${supabaseBase}/storage/v1/object/${bucket}/${cleanName}`;
 
-  try {
-    const res = await fetch(uploadUrl, {
-      method: 'POST',
-      headers: {
-        'apikey': ONBOARDING_CONFIG.publishableKey,
-        'Authorization': `Bearer ${ONBOARDING_CONFIG.publishableKey}`,
-        'Content-Type': blobOrFile.type || 'audio/mpeg',
-        'x-upsert': 'true'
-      },
-      body: blobOrFile
-    });
-    if (res.ok) {
-      return `${supabaseBase}/storage/v1/object/public/${bucket}/${cleanName}`;
-    }
-  } catch (err) {
-    console.warn('[Onboard] Supabase audio storage upload failed, using compressed data URL fallback:', err);
+  const res = await fetch(uploadUrl, {
+    method: 'POST',
+    headers: {
+      'apikey': ONBOARDING_CONFIG.publishableKey,
+      'Authorization': `Bearer ${ONBOARDING_CONFIG.publishableKey}`,
+      'Content-Type': blobOrFile.type || 'audio/mpeg',
+      'x-upsert': 'true'
+    },
+    body: blobOrFile
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    throw new Error(`Could not upload custom song to cloud storage (HTTP ${res.status}${errText ? ': ' + errText.slice(0, 120) : ''}). Please retry.`);
   }
 
-  return new Promise(resolve => {
-    try {
-      const reader = new FileReader();
-      reader.onload = () => resolve(typeof reader.result === 'string' && !reader.result.startsWith('blob:') ? reader.result : '');
-      reader.onerror = () => resolve('');
-      reader.readAsDataURL(blobOrFile);
-    } catch (_) {
-      resolve('');
-    }
-  });
+  return `${supabaseBase}/storage/v1/object/public/${bucket}/${cleanName}`;
 }
 
 async function syncOrderMediaToDatabase(supabaseBase, orderRef, accessToken, media = {}) {
   const normalizedRef = normalizeOrderReference(orderRef);
-  if (!normalizedRef || !supabaseBase) return false;
+  if (!normalizedRef || !supabaseBase) {
+    return { ok: false, skipped: true, status: 0, error: 'Missing order reference or server URL.' };
+  }
 
-  const clean = val => (typeof val === 'string' && val.trim() && !val.trim().startsWith('blob:')) ? val.trim() : '';
-  const payload = {
-    groom_photo: clean(media.groom_photo),
-    bride_photo: clean(media.bride_photo),
-    couple_photo: clean(media.couple_photo),
-    venue_photo: clean(media.venue_photo),
-    landing_background: clean(media.landing_background || media.page_background),
-    music_url: clean(media.music_url),
-    music_title: clean(media.music_title)
+  const cleanImage = val => {
+    const s = typeof val === 'string' ? val.trim() : '';
+    return /^https?:\/\//i.test(s) ? s : '';
   };
-  if (!Object.values(payload).some(Boolean)) return false;
+  const cleanMusic = val => {
+    const s = typeof val === 'string' ? val.trim() : '';
+    return /^(https?:\/\/|\.\.\/music\/|\.\/music\/|\/music\/)/i.test(s) ? s : '';
+  };
+
+  const payload = {
+    groom_photo: cleanImage(media.groom_photo),
+    bride_photo: cleanImage(media.bride_photo),
+    couple_photo: cleanImage(media.couple_photo),
+    venue_photo: cleanImage(media.venue_photo),
+    landing_background: cleanImage(media.landing_background || media.page_background),
+    music_url: cleanMusic(media.music_url),
+    music_title: typeof media.music_title === 'string' ? media.music_title.trim() : ''
+  };
+  const hasAnyMedia = Boolean(
+    payload.groom_photo || payload.bride_photo || payload.couple_photo ||
+    payload.venue_photo || payload.landing_background || payload.music_url
+  );
+  if (!hasAnyMedia) return { ok: true, skipped: true };
 
   const base = String(supabaseBase).replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
-  try {
-    const res = await fetch(`${base}/rest/v1/rpc/save_order_media`, {
-      method: 'POST',
-      headers: {
-        'apikey': ONBOARDING_CONFIG.publishableKey,
-        'Authorization': `Bearer ${ONBOARDING_CONFIG.publishableKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        p_order_reference: normalizedRef,
-        p_media: payload,
-        p_access_token: String(accessToken || '')
-      }),
-      cache: 'no-store'
-    });
-    return res.ok;
-  } catch (err) {
-    console.warn('[Onboard] save_order_media RPC notice:', err?.message || err);
-    return false;
+  const body = JSON.stringify({
+    p_order_reference: normalizedRef,
+    p_media: payload,
+    p_access_token: String(accessToken || '')
+  });
+
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const res = await fetch(`${base}/rest/v1/rpc/save_order_media`, {
+        method: 'POST',
+        headers: {
+          'apikey': ONBOARDING_CONFIG.publishableKey,
+          'Authorization': `Bearer ${ONBOARDING_CONFIG.publishableKey}`,
+          'Content-Type': 'application/json'
+        },
+        body,
+        cache: 'no-store'
+      });
+      if (res.ok) {
+        return { ok: true, skipped: false, status: res.status };
+      }
+      const errText = await res.text().catch(() => '');
+      console.error('[Onboard] save_order_media failed', res.status, errText);
+      // Do not retry non-transient 4xx errors (e.g. 404 PGRST202 / 400 validation)
+      if (res.status >= 400 && res.status < 500 && res.status !== 408) {
+        return { ok: false, skipped: false, status: res.status, error: errText || `HTTP ${res.status}` };
+      }
+      if (attempt < 2) {
+        await new Promise(r => setTimeout(r, 400));
+        continue;
+      }
+      return { ok: false, skipped: false, status: res.status, error: errText || `HTTP ${res.status}` };
+    } catch (err) {
+      console.error('[Onboard] save_order_media network error:', err?.message || err);
+      if (attempt < 2) {
+        await new Promise(r => setTimeout(r, 400));
+        continue;
+      }
+      return { ok: false, skipped: false, status: 0, error: err?.message || 'Network error' };
+    }
   }
+  return { ok: false, skipped: false, status: 0, error: 'Media save failed.' };
 }
 
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
@@ -628,16 +648,19 @@ function initMusicPicker() {
       if (mpSelId === 'upload' && mpUpload) {
         let finalSrc = '';
         saveBtn.disabled = true;
-        setMpMsg('Uploading & saving your song…');
+        setMpMsg('Uploading your song to cloud storage…');
 
         try {
           finalSrc = await uploadAudioToSupabase(mpUpload.blob, 'custom-song');
-        } catch (_) {
-          finalSrc = '';
+        } catch (uploadErr) {
+          console.error('[Onboard] Audio cloud upload failed:', uploadErr);
+          setMpMsg(uploadErr?.message || 'Could not upload song to cloud storage. Please try again.', true);
+          saveBtn.disabled = false;
+          return;
         }
 
-        if (!finalSrc || finalSrc.startsWith('blob:')) {
-          setMpMsg('Could not save audio file cleanly. Please try a smaller MP3.', true);
+        if (!finalSrc || !/^https?:\/\//i.test(finalSrc)) {
+          setMpMsg('Could not upload song to cloud storage. Please try again.', true);
           saveBtn.disabled = false;
           return;
         }
@@ -645,9 +668,9 @@ function initMusicPicker() {
         selectedMusic = {
           id: 'custom-upload',
           title: mpUpload.track.title,
-          sub: finalSrc.startsWith('http') ? 'Custom uploaded song (Cloud)' : 'Custom uploaded song',
+          sub: 'Custom uploaded song (Cloud)',
           src: finalSrc,
-          blob: finalSrc.startsWith('http') ? null : mpUpload.blob,
+          blob: null,
           type: 'upload'
         };
       } else {
@@ -1749,39 +1772,37 @@ form.addEventListener('submit', async event => {
       const coupleFile = photoUploader.getFile('couple') || photoUploader.getResult('couple')?.blob;
       const venueFile = photoUploader.getFile('venue') || photoUploader.getResult('venue')?.blob;
 
-      if (groomFile) {
-        groomPhoto = await uploadPhotoToSupabase(groomFile, 'groom');
-      }
-      if (brideFile) {
-        bridePhoto = await uploadPhotoToSupabase(brideFile, 'bride');
-      }
-      if (coupleFile) {
-        couplePhoto = await uploadPhotoToSupabase(coupleFile, 'couple');
-      }
-      if (venueFile) {
-        venuePhoto = await uploadPhotoToSupabase(venueFile, 'venue');
-      }
+      [groomPhoto, bridePhoto, couplePhoto, venuePhoto] = await Promise.all([
+        groomFile ? uploadPhotoToSupabase(groomFile, 'groom') : Promise.resolve(''),
+        brideFile ? uploadPhotoToSupabase(brideFile, 'bride') : Promise.resolve(''),
+        coupleFile ? uploadPhotoToSupabase(coupleFile, 'couple') : Promise.resolve(''),
+        venueFile ? uploadPhotoToSupabase(venueFile, 'venue') : Promise.resolve('')
+      ]);
     }
 
-    // Reliable fallback: use compressed WebP data/HTTPS URL (never dead blob: URLs)
-    const sanitizeMediaUrl = val => (typeof val === 'string' && !val.trim().startsWith('blob:')) ? val.trim() : '';
-    groomPhoto = sanitizeMediaUrl(groomPhoto || photoUploader?.getResult('groom')?.uploadedUrl || photoUploader?.getResult('groom')?.dataUrl || sessionStorage.getItem('onboard_session_groom_photo') || '');
-    bridePhoto = sanitizeMediaUrl(bridePhoto || photoUploader?.getResult('bride')?.uploadedUrl || photoUploader?.getResult('bride')?.dataUrl || sessionStorage.getItem('onboard_session_bride_photo') || '');
-    couplePhoto = sanitizeMediaUrl(couplePhoto || photoUploader?.getResult('couple')?.uploadedUrl || photoUploader?.getResult('couple')?.dataUrl || sessionStorage.getItem('onboard_session_couple_photo') || '');
-    venuePhoto = sanitizeMediaUrl(venuePhoto || photoUploader?.getResult('venue')?.uploadedUrl || photoUploader?.getResult('venue')?.dataUrl || sessionStorage.getItem('onboard_session_venue_photo') || '');
+    // Use already-uploaded https:// URLs only (never blob: or oversized data: strings)
+    const sanitizeHttpsUrl = val => {
+      const s = typeof val === 'string' ? val.trim() : '';
+      return /^https?:\/\//i.test(s) ? s : '';
+    };
+    groomPhoto = sanitizeHttpsUrl(groomPhoto || photoUploader?.getResult('groom')?.uploadedUrl || photoUploader?.getResult('groom')?.dataUrl || sessionStorage.getItem('onboard_session_groom_photo') || '');
+    bridePhoto = sanitizeHttpsUrl(bridePhoto || photoUploader?.getResult('bride')?.uploadedUrl || photoUploader?.getResult('bride')?.dataUrl || sessionStorage.getItem('onboard_session_bride_photo') || '');
+    couplePhoto = sanitizeHttpsUrl(couplePhoto || photoUploader?.getResult('couple')?.uploadedUrl || photoUploader?.getResult('couple')?.dataUrl || sessionStorage.getItem('onboard_session_couple_photo') || '');
+    venuePhoto = sanitizeHttpsUrl(venuePhoto || photoUploader?.getResult('venue')?.uploadedUrl || photoUploader?.getResult('venue')?.dataUrl || sessionStorage.getItem('onboard_session_venue_photo') || '');
 
-    // Ensure custom uploaded audio is persisted to Supabase Storage (or safe data URL, never blob:)
-    if (selectedMusic && selectedMusic.type === 'upload' && (selectedMusic.blob || String(selectedMusic.src || '').startsWith('blob:'))) {
-      const uploadedAudioUrl = await uploadAudioToSupabase(selectedMusic.blob || (mpUpload && mpUpload.blob), 'custom-song');
-      if (uploadedAudioUrl && !uploadedAudioUrl.startsWith('blob:')) {
+    // Ensure custom uploaded audio is persisted to Supabase Storage (https://) before submit
+    if (selectedMusic && selectedMusic.type === 'upload' && (!/^https?:\/\//i.test(String(selectedMusic.src || '')))) {
+      const sourceBlob = selectedMusic.blob || (mpUpload && mpUpload.blob);
+      if (sourceBlob) {
+        const uploadedAudioUrl = await uploadAudioToSupabase(sourceBlob, 'custom-song');
         selectedMusic.src = uploadedAudioUrl;
         selectedMusic.blob = null;
         try {
           localStorage.setItem('wedding-music-url', uploadedAudioUrl);
           sessionStorage.setItem('wedding-music-url', uploadedAudioUrl);
         } catch (_) {}
-      } else if (String(selectedMusic.src || '').startsWith('blob:')) {
-        selectedMusic.src = '';
+      } else {
+        throw new Error('Your custom uploaded song could not be uploaded to cloud storage. Please re-select the MP3 before submitting.');
       }
     }
 
@@ -1840,8 +1861,9 @@ form.addEventListener('submit', async event => {
     currentOrderReference = normalizeOrderReference(result.order_reference || result.request_reference || 'REF-' + Date.now());
     currentDashboardToken = result.dashboard_token || 'demo-token';
 
+    let mediaSyncResult = { ok: true, skipped: true };
     if (!cashRequestMode) {
-      await syncOrderMediaToDatabase(supabaseBase, currentOrderReference, currentDashboardToken, {
+      mediaSyncResult = await syncOrderMediaToDatabase(supabaseBase, currentOrderReference, currentDashboardToken, {
         groom_photo: groomPhoto,
         bride_photo: bridePhoto,
         couple_photo: couplePhoto,
@@ -1853,9 +1875,17 @@ form.addEventListener('submit', async event => {
     }
 
     document.getElementById('success-order').textContent = currentOrderReference;
-    document.getElementById('success-message').textContent = cashRequestMode
+    const baseSuccessText = cashRequestMode
       ? 'Your cash/manual quote request has been saved. Our team will contact you shortly.'
-      : 'Your order has been created successfully! Your card is currently in Preview mode and will be activated once payment is confirmed.';
+      : (mediaSyncResult.skipped
+          ? 'Your order has been created successfully! Your card is currently in Preview mode and will be activated once payment is confirmed.'
+          : (mediaSyncResult.ok
+              ? 'Your order, uploaded photos, and music have been saved to the server ✓. Your card is in Preview mode until payment is confirmed.'
+              : 'Your order was created, but uploaded photos/music could not be saved on the server (' + (mediaSyncResult.status || 'error') + '). Please retry from the dashboard or support.'));
+    document.getElementById('success-message').textContent = baseSuccessText;
+    if (!cashRequestMode && !mediaSyncResult.skipped && !mediaSyncResult.ok) {
+      showError('Order created, but photos/music could not be saved on the server (save_order_media failed). Please verify DB migration & retry.');
+    }
 
     sessionStorage.setItem('customer-dashboard-order', currentOrderReference);
     sessionStorage.setItem('customer-dashboard-token', currentDashboardToken);
@@ -2274,9 +2304,13 @@ function resumeOrderView(savedOrder) {
         landing_background: savedOrder.landing_background || savedOrder.page_background || localStorage.getItem('wedding_landing_background_' + currentOrderReference) || '',
         music_url: savedOrder.music_url || localStorage.getItem('wedding_music_url_' + currentOrderReference) || '',
         music_title: savedOrder.music_title || localStorage.getItem('wedding_music_title_' + currentOrderReference) || ''
-      }).then(ok => {
-        if (ok) {
-          try { sessionStorage.setItem(syncKey, '1'); } catch (_) {}
+      }).then(res => {
+        if (res && res.ok) {
+          if (!res.skipped) {
+            try { sessionStorage.setItem(syncKey, '1'); } catch (_) {}
+          }
+        } else if (res && !res.skipped) {
+          showError('Saved order media could not sync to the server (' + (res.status || 'error') + '). Please retry after confirming save_order_media RPC.');
         }
       }).catch(() => {});
     }

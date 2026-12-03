@@ -901,48 +901,50 @@ export function fetchInvitationByCode(inviteCode, { signal, skipCache = false } 
         data.wedding = await hydrateWeddingDetailsFromRest(data.wedding, signal);
       }
 
-      // Check if local dashboard has an edited/updated record for this guest code
-      const localMatch = findLocalInvitation(code);
-      if (data && data.guest && localMatch && localMatch.guest) {
-        const localCount = Number(localMatch.guest.family_members !== undefined ? localMatch.guest.family_members : localMatch.guest.persons);
-        if (Number.isInteger(localCount) && localCount >= 1 && localCount <= 20) {
-          data.guest.family_members = localCount;
-          data.guest.persons = localCount;
+      const isPreviewCode = inflightKey === 'PREVIEW' || inflightKey.startsWith('PREVIEW-');
+      if (isPreviewCode) {
+        const localMatch = findLocalInvitation(code);
+        if (data && data.guest && localMatch && localMatch.guest) {
+          const localCount = Number(localMatch.guest.family_members !== undefined ? localMatch.guest.family_members : localMatch.guest.persons);
+          if (Number.isInteger(localCount) && localCount >= 1 && localCount <= 20) {
+            data.guest.family_members = localCount;
+            data.guest.persons = localCount;
+          }
+          if (localMatch.guest.with_family !== undefined) {
+            data.guest.with_family = localMatch.guest.with_family;
+          }
+          if (localMatch.guest.category) {
+            data.guest.category = localMatch.guest.category;
+          }
+          if (localMatch.guest.name || localMatch.guest.guest_name) {
+            data.guest.guest_name = localMatch.guest.name || localMatch.guest.guest_name;
+          }
         }
-        if (localMatch.guest.with_family !== undefined) {
-          data.guest.with_family = localMatch.guest.with_family;
-        }
-        if (localMatch.guest.category) {
-          data.guest.category = localMatch.guest.category;
-        }
-        if (localMatch.guest.name || localMatch.guest.guest_name) {
-          data.guest.guest_name = localMatch.guest.name || localMatch.guest.guest_name;
-        }
-      }
 
-      if (data && data.wedding && localMatch && localMatch.wedding) {
-        const lw = localMatch.wedding;
-        const dw = data.wedding;
-        if (!dw.music_url && lw.music_url) dw.music_url = lw.music_url;
-        if (!dw.music_title && lw.music_title) dw.music_title = lw.music_title;
-        if (!dw.music_id && lw.music_id) dw.music_id = lw.music_id;
-        if (!dw.venue && lw.venue) dw.venue = lw.venue;
-        if (!dw.venue_name && lw.venue_name) dw.venue_name = lw.venue_name;
-        if (!dw.address && lw.address) dw.address = lw.address;
-        if (!dw.venue_address && lw.venue_address) dw.venue_address = lw.venue_address;
-        if (!dw.map_url && lw.map_url) dw.map_url = lw.map_url;
-        if (!dw.groom_photo && lw.groom_photo) dw.groom_photo = lw.groom_photo;
-        if (!dw.bride_photo && lw.bride_photo) dw.bride_photo = lw.bride_photo;
-        if (!dw.couple_photo && lw.couple_photo) dw.couple_photo = lw.couple_photo;
-        if (!dw.bride_parents && (lw.bride_parents || lw.bride_father)) dw.bride_parents = lw.bride_parents || lw.bride_father;
-        if (!dw.groom_parents && (lw.groom_parents || lw.groom_father)) dw.groom_parents = lw.groom_parents || lw.groom_father;
-        if (!dw.bride_father && (lw.bride_parents || lw.bride_father)) dw.bride_father = lw.bride_parents || lw.bride_father;
-        if (!dw.groom_father && (lw.groom_parents || lw.groom_father)) dw.groom_father = lw.groom_parents || lw.groom_father;
-        if (!dw.bride_address && lw.bride_address) dw.bride_address = lw.bride_address;
-        if (!dw.groom_address && lw.groom_address) dw.groom_address = lw.groom_address;
-        if (!dw.venue_photo && lw.venue_photo) dw.venue_photo = lw.venue_photo;
-        if (!dw.landing_background && lw.landing_background) dw.landing_background = lw.landing_background;
-        if (!dw.page_background && lw.page_background) dw.page_background = lw.page_background;
+        if (data && data.wedding && localMatch && localMatch.wedding) {
+          const lw = localMatch.wedding;
+          const dw = data.wedding;
+          if (!dw.music_url && lw.music_url) dw.music_url = lw.music_url;
+          if (!dw.music_title && lw.music_title) dw.music_title = lw.music_title;
+          if (!dw.music_id && lw.music_id) dw.music_id = lw.music_id;
+          if (!dw.venue && lw.venue) dw.venue = lw.venue;
+          if (!dw.venue_name && lw.venue_name) dw.venue_name = lw.venue_name;
+          if (!dw.address && lw.address) dw.address = lw.address;
+          if (!dw.venue_address && lw.venue_address) dw.venue_address = lw.venue_address;
+          if (!dw.map_url && lw.map_url) dw.map_url = lw.map_url;
+          if (!dw.groom_photo && lw.groom_photo) dw.groom_photo = lw.groom_photo;
+          if (!dw.bride_photo && lw.bride_photo) dw.bride_photo = lw.bride_photo;
+          if (!dw.couple_photo && lw.couple_photo) dw.couple_photo = lw.couple_photo;
+          if (!dw.bride_parents && (lw.bride_parents || lw.bride_father)) dw.bride_parents = lw.bride_parents || lw.bride_father;
+          if (!dw.groom_parents && (lw.groom_parents || lw.groom_father)) dw.groom_parents = lw.groom_parents || lw.groom_father;
+          if (!dw.bride_father && (lw.bride_parents || lw.bride_father)) dw.bride_father = lw.bride_parents || lw.bride_father;
+          if (!dw.groom_father && (lw.groom_parents || lw.groom_father)) dw.groom_father = lw.groom_parents || lw.groom_father;
+          if (!dw.bride_address && lw.bride_address) dw.bride_address = lw.bride_address;
+          if (!dw.groom_address && lw.groom_address) dw.groom_address = lw.groom_address;
+          if (!dw.venue_photo && lw.venue_photo) dw.venue_photo = lw.venue_photo;
+          if (!dw.landing_background && lw.landing_background) dw.landing_background = lw.landing_background;
+          if (!dw.page_background && lw.page_background) dw.page_background = lw.page_background;
+        }
       }
 
       const normalized = normalizeInvitation(data, code);
