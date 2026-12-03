@@ -2003,9 +2003,7 @@ form.addEventListener('submit', async event => {
     });
 
     applyPaymentStatusState(result.payment_status || 'Pending Verification', 0, result.order_status || '', Boolean(result.is_verified));
-    if (!checkIsPaymentVerified(result.payment_status, 0, result.order_status, Boolean(result.is_verified))) {
-      startPaymentStatusPolling();
-    }
+    stopPaymentStatusPolling();
   } catch (error) {
     showError(error.message || 'Could not connect to service. Please retry.');
   } finally {
@@ -2019,13 +2017,10 @@ renderEvents();
 renderStep({ focus: false });
 loadConfiguration();
 
-// ── Refresh Status & Dashboard Link Controls ──────────────────────────
+// ── Refresh Status & Dashboard Link Controls (Manual Refresh Only) ────
+const AUTO_POLLING_ENABLED = false;
 let statusPollingInterval = null;
 let isCheckingPaymentStatus = false;
-let consecutivePollFailures = 0;
-let pollingHaltedReason = '';
-const POLL_BASE_INTERVAL_MS = 4000;
-const MAX_POLL_TRANSIENT_RETRIES = 3;
 
 function stopPaymentStatusPolling() {
   if (statusPollingInterval) {
@@ -2035,19 +2030,9 @@ function stopPaymentStatusPolling() {
   }
 }
 
-function isSuccessViewActive() {
-  const successView = document.getElementById('success-view');
-  return Boolean(successView && !successView.hidden && normalizeOrderReference(currentOrderReference));
-}
-
-function scheduleNextPaymentStatusPoll(delayMs = POLL_BASE_INTERVAL_MS) {
+function scheduleNextPaymentStatusPoll() {
+  // Auto-refresh intentionally disabled; customer manually clicks Refresh Status
   stopPaymentStatusPolling();
-  if (!isSuccessViewActive() || pollingHaltedReason) return;
-  statusPollingInterval = setTimeout(() => {
-    statusPollingInterval = null;
-    if (!isSuccessViewActive() || pollingHaltedReason) return;
-    checkPaymentStatus({ silent: true, fromPoll: true });
-  }, delayMs);
 }
 
 function applyOrderLookupErrorState(errInfo, orderRef) {
@@ -2075,24 +2060,21 @@ function applyOrderLookupErrorState(errInfo, orderRef) {
   if (refreshMsg) {
     refreshMsg.className = 'refresh-status-msg msg-error';
     if (errInfo.isNotFound) {
-      refreshMsg.textContent = `Order "${orderRef}" was not found on the active server (${errInfo.code || errInfo.status || 'P0002'}). Auto-refresh stopped — please verify your order link or contact support.`;
+      refreshMsg.textContent = `Order "${orderRef}" was not found on the active server (${errInfo.code || errInfo.status || 'P0002'}). Please verify your order link or contact support.`;
     } else if (errInfo.isAuthError) {
-      refreshMsg.textContent = `Access check failed (${errInfo.code || errInfo.status}). Auto-refresh stopped — please verify your credentials or reload.`;
+      refreshMsg.textContent = `Access check failed (${errInfo.code || errInfo.status}). Please verify your credentials or reload.`;
     } else {
-      refreshMsg.textContent = `Unable to load status (${errInfo.message}). Auto-refresh stopped.`;
+      refreshMsg.textContent = `Unable to load status (${errInfo.message}). Please try clicking "Refresh Status" again.`;
     }
   }
 }
 
-async function checkPaymentStatus({ silent = false, fromPoll = false } = {}) {
+async function checkPaymentStatus({ silent = false } = {}) {
   const normalizedRef = normalizeOrderReference(currentOrderReference);
   if (!normalizedRef || isCheckingPaymentStatus) return;
 
+  stopPaymentStatusPolling();
   isCheckingPaymentStatus = true;
-  if (!fromPoll) {
-    consecutivePollFailures = 0;
-    pollingHaltedReason = '';
-  }
 
   const refreshStatusBtn = document.getElementById('refresh-status-btn');
   const refreshIcon = document.getElementById('refresh-icon');
@@ -2140,36 +2122,13 @@ async function checkPaymentStatus({ silent = false, fromPoll = false } = {}) {
 
     if (!response.ok || errInfo.isError) {
       if (errInfo.isTerminal) {
-        stopPaymentStatusPolling();
-        pollingHaltedReason = errInfo.code || String(response.status || 'terminal_error');
-        consecutivePollFailures = 0;
         applyOrderLookupErrorState(errInfo, normalizedRef);
-        return;
-      }
-
-      consecutivePollFailures += 1;
-      if (consecutivePollFailures >= MAX_POLL_TRANSIENT_RETRIES) {
-        stopPaymentStatusPolling();
-        pollingHaltedReason = 'retry_limit';
-        if (refreshMsg) {
-          refreshMsg.className = 'refresh-status-msg msg-error';
-          refreshMsg.textContent = `Could not check status after ${MAX_POLL_TRANSIENT_RETRIES} retries (${errInfo.message}). Auto-refresh paused — click "Refresh Status" to try again.`;
-        }
-        return;
-      }
-
-      if (!silent && refreshMsg) {
+      } else if (!silent && refreshMsg) {
         refreshMsg.className = 'refresh-status-msg msg-error';
-        refreshMsg.textContent = 'Temporary server issue checking status. Retrying with backoff...';
-      }
-      if (isSuccessViewActive()) {
-        scheduleNextPaymentStatusPoll(computePollRetryDelayMs(consecutivePollFailures, POLL_BASE_INTERVAL_MS));
+        refreshMsg.textContent = `Could not check status (${errInfo.message}). Please click "Refresh Status" to try again.`;
       }
       return;
     }
-
-    consecutivePollFailures = 0;
-    pollingHaltedReason = '';
 
     const dash = res.dashboard || res;
     const latestPaymentStatus = dash.payment_status || (res.success ? 'Pending Verification' : '');
@@ -2196,8 +2155,6 @@ async function checkPaymentStatus({ silent = false, fromPoll = false } = {}) {
     }
 
     if (checkIsPaymentVerified(latestPaymentStatus, advanceVerified, orderStatus, isVerifiedFlag)) {
-      stopPaymentStatusPolling();
-      pollingHaltedReason = 'verified';
       if (refreshMsg) {
         refreshMsg.className = 'refresh-status-msg msg-success';
         refreshMsg.textContent = `✓ Payment verified at ${nowTime}! Your card is activated. Redirecting to dashboard...`;
@@ -2209,40 +2166,21 @@ async function checkPaymentStatus({ silent = false, fromPoll = false } = {}) {
     }
 
     if (String(latestPaymentStatus).toLowerCase().includes('reject')) {
-      stopPaymentStatusPolling();
-      pollingHaltedReason = 'rejected';
       if (refreshMsg) {
         refreshMsg.className = 'refresh-status-msg msg-error';
-        refreshMsg.textContent = `Payment status: ${latestPaymentStatus} (${nowTime}). Auto-refresh stopped — please contact support or submit a valid payment reference.`;
+        refreshMsg.textContent = `Payment status: ${latestPaymentStatus} (${nowTime}). Please contact support or submit a valid payment reference.`;
       }
       return;
     }
 
     if (!silent && refreshMsg) {
       refreshMsg.className = 'refresh-status-msg msg-pending';
-      refreshMsg.textContent = `Status: ${latestPaymentStatus || 'Pending Verification'} (checked at ${nowTime}). Verification still in progress.`;
-    }
-
-    if (isSuccessViewActive()) {
-      scheduleNextPaymentStatusPoll(POLL_BASE_INTERVAL_MS);
+      refreshMsg.textContent = `Status: ${latestPaymentStatus || 'Pending Verification'} (checked at ${nowTime}). Verification still in progress — click "Refresh Status" again once confirmed.`;
     }
   } catch (err) {
-    consecutivePollFailures += 1;
-    if (consecutivePollFailures >= MAX_POLL_TRANSIENT_RETRIES) {
-      stopPaymentStatusPolling();
-      pollingHaltedReason = 'network_retry_limit';
-      if (refreshMsg) {
-        refreshMsg.className = 'refresh-status-msg msg-error';
-        refreshMsg.textContent = 'Network unreachable after multiple retries. Auto-refresh paused — click "Refresh Status" when connected.';
-      }
-    } else {
-      if (!silent && refreshMsg) {
-        refreshMsg.className = 'refresh-status-msg msg-error';
-        refreshMsg.textContent = 'Could not check status right now. Retrying automatically shortly...';
-      }
-      if (isSuccessViewActive()) {
-        scheduleNextPaymentStatusPoll(computePollRetryDelayMs(consecutivePollFailures, POLL_BASE_INTERVAL_MS));
-      }
+    if (!silent && refreshMsg) {
+      refreshMsg.className = 'refresh-status-msg msg-error';
+      refreshMsg.textContent = 'Could not check status right now. Please click "Refresh Status" to try again.';
     }
   } finally {
     isCheckingPaymentStatus = false;
@@ -2255,11 +2193,9 @@ async function checkPaymentStatus({ silent = false, fromPoll = false } = {}) {
 }
 
 function startPaymentStatusPolling() {
+  // Background auto-refresh disabled; retained as a safe stop helper
   stopPaymentStatusPolling();
-  consecutivePollFailures = 0;
-  pollingHaltedReason = '';
-  if (!isSuccessViewActive()) return;
-  scheduleNextPaymentStatusPoll(POLL_BASE_INTERVAL_MS);
+  if (!AUTO_POLLING_ENABLED) return;
 }
 
 if (typeof window !== 'undefined') {

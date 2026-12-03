@@ -51,18 +51,18 @@ test('onboarding-core helpers: normalizeOrderReference, classifyRpcFailure, and 
   assert.equal(computePollRetryDelayMs(5, 4000, 30000), 30000);
 });
 
-test('onboard/app.js: stops polling immediately on P0002/terminal errors and caps transient retries with backoff', () => {
+test('onboard/app.js: disables automatic background polling and checks status only on manual refresh or resume', () => {
   const onboardCode = fs.readFileSync(path.join(rootDir, 'onboard/app.js'), 'utf8');
 
+  assert.match(onboardCode, /const AUTO_POLLING_ENABLED\s*=\s*false/, 'Auto-polling must be explicitly disabled');
   assert.match(onboardCode, /function stopPaymentStatusPolling/, 'stopPaymentStatusPolling helper must exist');
-  assert.match(onboardCode, /function scheduleNextPaymentStatusPoll/, 'scheduleNextPaymentStatusPoll helper must exist');
-  assert.match(onboardCode, /MAX_POLL_TRANSIENT_RETRIES\s*=\s*3/, 'Transient retries must be bounded');
-  assert.match(onboardCode, /isCheckingPaymentStatus/, 'In-flight guard must prevent overlapping polls');
-  assert.match(onboardCode, /if \(errInfo\.isTerminal\)[\s\S]{0,160}stopPaymentStatusPolling\(\)/, 'Terminal errors (P0002/401/404) must stop polling immediately');
-  assert.match(onboardCode, /applyOrderLookupErrorState\(errInfo,\s*normalizedRef\)/, 'Must render explicit order error state instead of silent Pending Verification');
-  assert.match(onboardCode, /computePollRetryDelayMs\(consecutivePollFailures/, 'Transient retries must use exponential backoff');
+  assert.match(onboardCode, /isCheckingPaymentStatus/, 'In-flight guard must prevent duplicate manual clicks');
+  assert.match(onboardCode, /if \(errInfo\.isTerminal\)[\s\S]{0,120}applyOrderLookupErrorState\(errInfo,\s*normalizedRef\)/, 'Must render explicit order error state instead of silent Pending Verification');
   assert.match(onboardCode, /p_order_reference:\s*normalizedRef/, 'Must send normalized p_order_reference');
-  assert.ok(!/statusPollingInterval\s*=\s*setInterval/.test(onboardCode), 'Must not run unguarded setInterval loop');
+  assert.ok(!/statusPollingInterval\s*=\s*setInterval/.test(onboardCode), 'Must not run setInterval auto-refresh loop');
+  assert.ok(!/statusPollingInterval\s*=\s*setTimeout/.test(onboardCode), 'Must not schedule background polling timers');
+  assert.match(onboardCode, /refreshStatusBtn\.addEventListener\('click',\s*\(\)\s*=>\s*checkPaymentStatus\(\{\s*silent:\s*false\s*\}\)\)/, 'Customer Refresh Status button must trigger manual status check');
+  assert.match(onboardCode, /if \(checkIsPaymentVerified\(latestPaymentStatus[\s\S]{0,450}location\.href = `\.\.\/dashboard\/\?order=/, 'Manual check redirects to dashboard once verified');
   assert.match(onboardCode, /\['paid', 'partially paid', 'verified', 'settled', 'confirmed'\]/, 'Must treat confirmed payment_status as verified');
 });
 
