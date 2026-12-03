@@ -1245,7 +1245,7 @@
   </script>
 
   <script type="module">
-    import { fetchInvitationByCode, submitRsvp, buildMapEmbedUrl, buildNavigateUrl } from './api.js';
+    import { fetchInvitationByCode, submitRsvp, trackInviteOpen, buildMapEmbedUrl, buildNavigateUrl } from './api.js';
 
     // Performance Instrumentation: Real User Monitoring (FCP, LCP, CLS, TTFB, Frame Render)
     window.__PERF_METRICS = { fcp: null, lcp: null, cls: 0, ttfb: null, dom_mounted: null, first_frame: null };
@@ -2235,11 +2235,6 @@
               } catch (_) {}
             }
 
-            // Also record local open tracking
-            if (inviteCode) {
-              localStorage.setItem('invite-open-' + inviteCode, Date.now());
-            }
-
             // Sync with local guest list row if present
             const guestsKey = 'customer-dashboard-guests-' + orderRef;
             try {
@@ -2342,21 +2337,16 @@
 
       if (inviteCode && !isPreviewMode) {
         try {
-          if (typeof localStorage !== 'undefined') localStorage.setItem('invite-open-' + inviteCode, Date.now());
-          const marker = 'invite-open-session-' + inviteCode;
-          if (typeof sessionStorage !== 'undefined' && !sessionStorage.getItem(marker)) {
-            sessionStorage.setItem(marker, '1');
-            const base = String(SUPABASE_CONFIG?.url || '').replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
-            fetch(base + '/rest/v1/rpc/track_invite_open', {
-              method: 'POST',
-              headers: {
-                apikey: SUPABASE_CONFIG?.anonKey,
-                Authorization: 'Bearer ' + SUPABASE_CONFIG?.anonKey,
-                'Content-Type': 'application/json'
-              },
-              body: JSON.stringify({ p_invite_code: inviteCode }),
-              keepalive: true
-            }).catch(() => {});
+          const marker = 'invite-open-session-' + inviteCode.toUpperCase();
+          const alreadyTracked = typeof sessionStorage !== 'undefined' && sessionStorage.getItem(marker) === '1';
+          if (!alreadyTracked) {
+            trackInviteOpen(inviteCode).then((res) => {
+              if (res && res.success !== false && typeof sessionStorage !== 'undefined') {
+                try { sessionStorage.setItem(marker, '1'); } catch (_) {}
+              }
+            }).catch((err) => {
+              console.warn('[Invite] track_invite_open failed:', err?.message || err);
+            });
           }
         } catch (_) {}
       }

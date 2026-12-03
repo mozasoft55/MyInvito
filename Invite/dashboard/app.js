@@ -489,23 +489,31 @@ function writeLocalGoal(ref, value, synced) {
   catch (e) { /* ignore */ }
 }
 
-function resolveGoal(data, tracking) {
-  const local = readLocalGoal(orderReference);
-  if (local && local.value > 0 && local.synced === false) return local.value; // saved here, server not reached yet
+function resolveServerGoal(data, tracking) {
   const candidates = [
     tracking && tracking.target_guest_count,
     tracking && tracking.guest_goal,
     data && data.guest_goal,
     data && data.target_guest_count,
     data && data.wedding && data.wedding.guest_goal,
-    data && data.wedding && data.wedding.target_guest_count,
-    local && local.value
+    data && data.wedding && data.wedding.target_guest_count
   ];
   for (const c of candidates) {
     const n = Math.floor(Number(c));
     if (Number.isFinite(n) && n > 0) return n;
   }
   return 0;
+}
+
+function resolveGoal(data, tracking) {
+  const serverGoal = resolveServerGoal(data, tracking);
+  if (serverGoal > 0) {
+    writeLocalGoal(orderReference, serverGoal, true);
+    return serverGoal;
+  }
+  const local = readLocalGoal(orderReference);
+  const n = Math.floor(Number(local && local.value));
+  return (Number.isFinite(n) && n > 0) ? n : 0;
 }
 
 /* ───────────── sharing ───────────── */
@@ -1241,9 +1249,12 @@ async function refreshDashboard() {
 
     renderDashboard(data);
 
-    // A goal saved while the server was unreachable is retried quietly.
+    // Only retry an unsynced local goal if the server does not have one yet.
+    const serverGoal = resolveServerGoal(data, tracking);
     const local = readLocalGoal(orderReference);
-    if (local && local.synced === false && local.value > 0) syncGoal(local.value, { silent: true });
+    if (!serverGoal && local && local.synced === false && local.value > 0) {
+      syncGoal(local.value, { silent: true });
+    }
   } catch (err) {
     console.error('Dashboard load error:', err);
     if (err && err.isNotFound) {

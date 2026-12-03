@@ -78,9 +78,15 @@ test('dashboard/app.js: aligns request reference, guards empty order, loads trac
   assert.match(dashCode, /getTrackingRpcDisabledKey/, 'Must avoid repeating known 404/PGRST202 get_guest_tracking failures');
   assert.match(dashCode, /for \(const g of cleanServerGuests\)/, 'Must populate open tracking counts from manage_customer_dashboard guests payload');
   assert.match(dashCode, /data && data\.guest_goal/, 'resolveGoal must hydrate guest_goal from manage_customer_dashboard load payload');
+  assert.match(dashCode, /const serverGoal = resolveServerGoal\(data, tracking\);\s*if \(serverGoal > 0\)/, 'Server goal must take precedence over stale unsynced local goal');
   assert.ok(!dashCode.includes("startsWith('invite-open-')"), 'Dashboard must not fabricate Opened status from localStorage invite-open-* keys');
   assert.match(dashCode, /if \(err && err\.isNotFound\)/, 'Must distinguish P0002 / Order not found explicitly in dashboard UI');
   assert.match(dashCode, /p_order_reference:\s*normalizedRef/, 'Must normalize order reference on dashboard RPCs');
+
+  const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  assert.ok(!indexHtml.includes('SUPABASE_CONFIG?.url'), 'index.html must not reference unimported SUPABASE_CONFIG directly');
+  assert.match(indexHtml, /import \{[^}]*trackInviteOpen[^}]*\} from '\.\/api\.js'/, 'index.html must import trackInviteOpen from api.js');
+  assert.match(indexHtml, /trackInviteOpen\(inviteCode\)/, 'index.html must invoke trackInviteOpen(inviteCode) via api.js');
 });
 
 test('SQL migration 20261203: defines get_guest_tracking and set_guest_goal safely with grants and schema reload', () => {

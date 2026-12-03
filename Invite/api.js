@@ -1039,3 +1039,16 @@ export async function submitRsvp({ inviteCode, response, attendees, wishesMessag
   invitationMemoryCache.delete(code.toUpperCase());
   return result;
 }
+
+export async function trackInviteOpen(inviteCode) {
+  const code = String(inviteCode || '').trim();
+  if (!code) return { success: false, skipped: true };
+  if (code.toUpperCase() === 'PREVIEW' || code.toUpperCase().startsWith('PREVIEW-')) {
+    return { success: false, skipped: true };
+  }
+  const result = await supabaseRequest('rpc/track_invite_open', {
+    method: 'POST',
+    body: { p_invite_code: code }
+  });
+  return result === null ? { success: true } : result;
+}
