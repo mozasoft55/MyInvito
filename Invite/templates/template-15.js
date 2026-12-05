@@ -137,9 +137,6 @@ export default function renderTemplate15(invitation = {}) {
 
   return `
 <!-- TEMPLATE 15: CUSTOMER CUSTOM BACKGROUND SUITE -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,700&family=Great+Vibes&display=swap" rel="stylesheet">
 
 <style>
 :root {

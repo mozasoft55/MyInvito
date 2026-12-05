@@ -1312,7 +1312,7 @@ body:not(.invitation-unveiled) .royal-dock-wrap,
           <div class="t12-couple-col">
             <div class="t12-photo-ring">
               <div class="t12-photo-inner">
-                ${groomPhoto ? `<img src="${esc(groomPhoto)}" alt="" class="t12-photo-img" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='block';" />` : ''}
+                ${groomPhoto ? `<img src="${esc(groomPhoto)}" alt="" class="t12-photo-img" loading="lazy" decoding="async" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='block';" />` : ''}
                 <span class="t12-photo-ltr" ${groomPhoto ? 'style="display:none;"' : ''}>${esc((groomName.charAt(0) || 'P').toUpperCase())}</span>
               </div>
             </div>
@@ -1332,7 +1332,7 @@ body:not(.invitation-unveiled) .royal-dock-wrap,
           <div class="t12-couple-col">
             <div class="t12-photo-ring">
               <div class="t12-photo-inner">
-                ${bridePhoto ? `<img src="${esc(bridePhoto)}" alt="" class="t12-photo-img" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='block';" />` : ''}
+                ${bridePhoto ? `<img src="${esc(bridePhoto)}" alt="" class="t12-photo-img" loading="lazy" decoding="async" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='block';" />` : ''}
                 <span class="t12-photo-ltr" ${bridePhoto ? 'style="display:none;"' : ''}>${esc((brideName.charAt(0) || 'P').toUpperCase())}</span>
               </div>
             </div>
@@ -1349,7 +1349,7 @@ body:not(.invitation-unveiled) .royal-dock-wrap,
           <div class="t12-couple-col">
             <div class="t12-photo-ring">
               <div class="t12-photo-inner">
-                ${bridePhoto ? `<img src="${esc(bridePhoto)}" alt="" class="t12-photo-img" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='block';" />` : ''}
+                ${bridePhoto ? `<img src="${esc(bridePhoto)}" alt="" class="t12-photo-img" loading="lazy" decoding="async" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='block';" />` : ''}
                 <span class="t12-photo-ltr" ${bridePhoto ? 'style="display:none;"' : ''}>${esc((brideName.charAt(0) || 'P').toUpperCase())}</span>
               </div>
             </div>
@@ -1369,7 +1369,7 @@ body:not(.invitation-unveiled) .royal-dock-wrap,
           <div class="t12-couple-col">
             <div class="t12-photo-ring">
               <div class="t12-photo-inner">
-                ${groomPhoto ? `<img src="${esc(groomPhoto)}" alt="" class="t12-photo-img" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='block';" />` : ''}
+                ${groomPhoto ? `<img src="${esc(groomPhoto)}" alt="" class="t12-photo-img" loading="lazy" decoding="async" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='block';" />` : ''}
                 <span class="t12-photo-ltr" ${groomPhoto ? 'style="display:none;"' : ''}>${esc((groomName.charAt(0) || 'P').toUpperCase())}</span>
               </div>
             </div>
@@ -1491,7 +1491,7 @@ body:not(.invitation-unveiled) .royal-dock-wrap,
         <div class="t12-venue-card">
           <div class="t12-venue-hero">
             ${banquetPhoto ? `
-              <img src="${esc(banquetPhoto)}" alt="${esc(venueName)}" class="t12-venue-img" />
+              <img src="${esc(banquetPhoto)}" alt="${esc(venueName)}" class="t12-venue-img" loading="lazy" decoding="async" />
             ` : `
               <div class="t12-venue-fallback">
                 <svg viewBox="0 0 24 24"><path d="M12 2L2 9v13h20V9L12 2zm0 4.5l6 4.5v9h-3v-5H9v5H6v-9l6-4.5z"/></svg>
@@ -2199,24 +2199,23 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
   updateCountdown();
   const cdInterval = setInterval(updateCountdown, 1000);
 
-  /* 7. Auto-shrink long names to prevent clipping */
+  /* 7. Batched Auto-shrink long names to prevent clipping */
   function fitAll() {
     const win = typeof window !== 'undefined' ? window : null;
     if (!win || typeof win.getComputedStyle !== 'function') return;
-    const list = stage.querySelectorAll('[data-fit]');
-    list.forEach(e => {
-      if (!e.style) return;
-      e.style.fontSize = '';
-      const parent = e.parentNode;
-      if (!parent) return;
-      const max = parent.clientWidth - 2;
-      let size = parseFloat(win.getComputedStyle(e).fontSize);
-      let guard = 60;
-      while (e.scrollWidth > max && size > 8 && guard-- > 0) {
-        size -= 0.6;
-        e.style.fontSize = `${size}px`;
+    const list = [...stage.querySelectorAll('[data-fit]')].filter(e => e && e.style && e.parentNode);
+    if (!list.length) return;
+    for (const e of list) e.style.fontSize = '';
+    const updates = [];
+    for (const e of list) {
+      const max = e.parentNode.clientWidth - 2;
+      const sw = e.scrollWidth;
+      if (sw > max && max > 0) {
+        const size = parseFloat(win.getComputedStyle(e).fontSize || '16');
+        updates.push({ e, next: Math.max(8, size * (max / sw) * 0.98) });
       }
-    });
+    }
+    for (const u of updates) u.e.style.fontSize = `${u.next}px`;
   }
   fitAll();
   const win = typeof window !== 'undefined' ? window : null;

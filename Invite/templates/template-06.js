@@ -64,7 +64,7 @@ const DAYS_BN = ['রবিবার', 'সোমবার', 'মঙ্গলব
 const ORD_BN = ['প্রথম', 'দ্বিতীয়', 'তৃতীয়', 'চতুর্থ', 'পঞ্চম', 'ষষ্ঠ', 'সপ্তম'];
 const BN_DIG = '০১২৩৪৫৬৭৮৯';
 const toBn = s => String(s).replace(/\d/g, d => BN_DIG[d]);
-const FONT_HREF = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Galada&family=Hind+Siliguri:wght@300;400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap';
+const FONT_HREF = 'https://fonts.googleapis.com/css2?family=Galada&family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap';
 
 function dparts(v) {
   const raw = clean(v);
@@ -240,23 +240,23 @@ function themeVars(w) {
 
 /* ---------- Content & Icon Helpers ---------- */
 const KINDS = [
-  { re: /gaye\s*holud/i, icon: 'flower', asset: 'template-06-gaye-holud.jpg', dress: { en: 'Yellow & Marigold', bn: 'হলুদ ও গাঁদা রঙ' }, c: '#f4c542' },
-  { re: /biye|shubho\s*bibaho/i, icon: 'kalash', asset: 'template-06-shubho-bibaho.jpg', dress: { en: 'Red, White & Gold', bn: 'লাল, সাদা ও সোনালি' }, c: '#b5121b' },
-  { re: /bou\s*bhat|boubhat|bhaat/i, icon: 'feast', asset: 'template-06-boubhat.jpg', dress: { en: 'Banarasi & Dhuti Elegance', bn: 'বেনারসি ও ধুতি' }, c: '#8e2a45' },
-  { re: /ashirbad|aashirbad/i, icon: 'garland', asset: 'template-06-ashirbad.jpg', dress: { en: 'Traditional Silk', bn: 'ঐতিহ্যবাহী রেশম' }, c: '#d8b56e' },
-  { re: /haldi|ubtan|pithi/i, icon: 'flower', asset: 'template-06-haldi.jpg', dress: { en: 'Yellow & Marigold', bn: 'হলুদ ও গাঁদা রঙ' }, c: '#f4c542' },
-  { re: /phere|saat\s*paak|sampradan|sindoor|vivah|wedding|ceremony|kanyadan/i, icon: 'kalash', asset: 'template-06-phere.jpg', dress: { en: 'Red, White & Gold', bn: 'লাল, সাদা ও সোনালি' }, c: '#b5121b' },
-  { re: /reception|dinner|bhoj|feast/i, icon: 'feast', asset: 'template-06-reception.jpg', dress: { en: 'Banarasi & Formal Elegance', bn: 'জমকালো আনুষ্ঠানিক পোশাক' }, c: '#8e2a45' },
-  { re: /mehendi|mehndi|henna/i, icon: 'leaf', asset: 'template-06-mehendi.jpg', dress: { en: 'Green & Pastels', bn: 'সবুজ ও হালকা রঙ' }, c: '#3f8f3a' },
-  { re: /sangeet|cocktail|music|dhak|dandiya|garba/i, icon: 'music', asset: 'template-06-sangeet.jpg', dress: { en: 'Festive & Colourful', bn: 'উৎসবের রঙিন পোশাক' }, c: '#7a2a6a' },
-  { re: /milaad|milad|nikah/i, icon: 'lamp', asset: 'template-06-milad-sharif.jpg', dress: { en: 'Traditional Islamic', bn: 'ঐতিহ্যবাহী পোশাক' }, c: '#2e7d32' },
-  { re: /walima/i, icon: 'feast', asset: 'template-06-boubhat.jpg', dress: { en: 'Royal Reception', bn: 'ওয়ালিমা উৎসব' }, c: '#8e2a45' },
-  { re: /baraat|bor\s*boron|boron/i, icon: 'lamp', asset: 'template-06-baraat.jpg', dress: { en: 'Royal Festive', bn: 'রাজকীয় উৎসব' }, c: '#c8281e' },
-  { re: /jaimala|varmala|mala\s*badal/i, icon: 'garland', asset: 'template-06-jaimala.jpg', dress: { en: 'Traditional', bn: 'ঐতিহ্যবাহী' }, c: '#d8b56e' },
-  { re: /anand\s*karaj/i, icon: 'kalash', asset: 'template-06-phere.jpg', dress: { en: 'Traditional Sikh', bn: 'ঐতিহ্যবাহী আনন্দ কারজ' }, c: '#b5121b' },
-  { re: /aiburo|aibhat|puja|pujo|shanti|ganesh|nandimukh|vrata/i, icon: 'lamp', asset: 'template-06-card-art.jpg', dress: { en: 'Traditional', bn: 'ঐতিহ্যবাহী' }, c: '#e9d9a6' }
+  { re: /gaye\s*holud/i, icon: 'flower', asset: 'template-06-gaye-holud.webp', dress: { en: 'Yellow & Marigold', bn: 'হলুদ ও গাঁদা রঙ' }, c: '#f4c542' },
+  { re: /biye|shubho\s*bibaho/i, icon: 'kalash', asset: 'template-06-shubho-bibaho.webp', dress: { en: 'Red, White & Gold', bn: 'লাল, সাদা ও সোনালি' }, c: '#b5121b' },
+  { re: /bou\s*bhat|boubhat|bhaat/i, icon: 'feast', asset: 'template-06-boubhat.webp', dress: { en: 'Banarasi & Dhuti Elegance', bn: 'বেনারসি ও ধুতি' }, c: '#8e2a45' },
+  { re: /ashirbad|aashirbad/i, icon: 'garland', asset: 'template-06-ashirbad.webp', dress: { en: 'Traditional Silk', bn: 'ঐতিহ্যবাহী রেশম' }, c: '#d8b56e' },
+  { re: /haldi|ubtan|pithi/i, icon: 'flower', asset: 'template-06-haldi.webp', dress: { en: 'Yellow & Marigold', bn: 'হলুদ ও গাঁদা রঙ' }, c: '#f4c542' },
+  { re: /phere|saat\s*paak|sampradan|sindoor|vivah|wedding|ceremony|kanyadan/i, icon: 'kalash', asset: 'template-06-phere.webp', dress: { en: 'Red, White & Gold', bn: 'লাল, সাদা ও সোনালি' }, c: '#b5121b' },
+  { re: /reception|dinner|bhoj|feast/i, icon: 'feast', asset: 'template-06-reception.webp', dress: { en: 'Banarasi & Formal Elegance', bn: 'জমকালো আনুষ্ঠানিক পোশাক' }, c: '#8e2a45' },
+  { re: /mehendi|mehndi|henna/i, icon: 'leaf', asset: 'template-06-mehendi.webp', dress: { en: 'Green & Pastels', bn: 'সবুজ ও হালকা রঙ' }, c: '#3f8f3a' },
+  { re: /sangeet|cocktail|music|dhak|dandiya|garba/i, icon: 'music', asset: 'template-06-sangeet.webp', dress: { en: 'Festive & Colourful', bn: 'উৎসবের রঙিন পোশাক' }, c: '#7a2a6a' },
+  { re: /milaad|milad|nikah/i, icon: 'lamp', asset: 'template-06-milad-sharif.webp', dress: { en: 'Traditional Islamic', bn: 'ঐতিহ্যবাহী পোশাক' }, c: '#2e7d32' },
+  { re: /walima/i, icon: 'feast', asset: 'template-06-boubhat.webp', dress: { en: 'Royal Reception', bn: 'ওয়ালিমা উৎসব' }, c: '#8e2a45' },
+  { re: /baraat|bor\s*boron|boron/i, icon: 'lamp', asset: 'template-06-baraat.webp', dress: { en: 'Royal Festive', bn: 'রাজকীয় উৎসব' }, c: '#c8281e' },
+  { re: /jaimala|varmala|mala\s*badal/i, icon: 'garland', asset: 'template-06-jaimala.webp', dress: { en: 'Traditional', bn: 'ঐতিহ্যবাহী' }, c: '#d8b56e' },
+  { re: /anand\s*karaj/i, icon: 'kalash', asset: 'template-06-phere.webp', dress: { en: 'Traditional Sikh', bn: 'ঐতিহ্যবাহী আনন্দ কারজ' }, c: '#b5121b' },
+  { re: /aiburo|aibhat|puja|pujo|shanti|ganesh|nandimukh|vrata/i, icon: 'lamp', asset: 'template-06-card-art.webp', dress: { en: 'Traditional', bn: 'ঐতিহ্যবাহী' }, c: '#e9d9a6' }
 ];
-const DEFAULT_KIND = { icon: 'flower', asset: 'template-06-phere.jpg', dress: null, c: '#d9b8a8' };
+const DEFAULT_KIND = { icon: 'flower', asset: 'template-06-phere.webp', dress: null, c: '#d9b8a8' };
 const kindOf = name => KINDS.find(k => k.re.test(name)) || DEFAULT_KIND;
 const ICONS = {
   flower: '<circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="5.6" r="2.8"/><circle cx="12" cy="18.4" r="2.8"/><circle cx="5.6" cy="12" r="2.8"/><circle cx="18.4" cy="12" r="2.8"/>',
@@ -1135,8 +1135,8 @@ export default function render({ guest, wedding, events = [] } = {}) {
 
   const storyVignettes = [
     heroImg,
-    `${assetBase}template-06-jaimala.jpg`,
-    `${assetBase}template-06-phere.jpg`
+    `${assetBase}template-06-jaimala.webp`,
+    `${assetBase}template-06-phere.webp`
   ];
 
   const defaultMoments = [
@@ -1152,9 +1152,7 @@ export default function render({ guest, wedding, events = [] } = {}) {
   const themeStyle = themeVars(w);
 
   return `
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="${FONT_HREF}" rel="stylesheet" data-t9-fonts>
+<link href="${FONT_HREF}" rel="stylesheet" media="print" onload="this.media='all'" data-t9-fonts>
 <style>${STYLE}</style>
 <noscript><style>.t9-entry{display:none!important}.t9.t9-locked{height:auto!important;max-height:none!important;overflow:visible!important}.t9-rv{opacity:1!important;transform:none!important}.t9 img.t9-fi{opacity:1!important}.t9-alp path.t9-draw-path,.t9-alp circle.t9-draw-path{stroke-dashoffset:0!important}</style></noscript>
 <div class="t9 t9-js t9-locked t9-boot" data-lang="${lang0}" style="${esc(themeStyle)}" data-when="${esc(String(activeWhen))}" data-wa="${esc(canRsvp ? wa : '')}" data-music="${safeAudioUrl(w.music_url)}" data-names-en="${esc(`${fEn} & ${sEn}`)}" data-names-bn="${esc(`${fBn} ও ${sBn}`)}" data-venue="${esc(clean(w.venue))}" data-venue-bn="${esc(clean(w.venue_bn) || clean(w.venue))}" data-order-ref="${esc(clean(w.order_reference) || clean(w.ref))}">

@@ -266,6 +266,11 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
   --t11-crimson: #66101f;
   --t11-crimson-dark: #440913;
 }
+@supports (background-image: image-set(url('./assets/template-11-border.webp') type('image/webp'))) {
+  :root {
+    --t11-border: image-set(url('./assets/template-11-border.webp') type('image/webp'), url('./assets/template-11-border.png') type('image/png'));
+  }
+}
 
 #t11-stage {
   position: relative;
@@ -1388,7 +1393,7 @@ body:not(.invitation-unveiled) .royal-dock-wrap,
         <div class="t11-venue-card">
           <div class="t11-venue-photo-wrap">
             ${banquetPhoto ? `
-              <img src="${esc(banquetPhoto)}" alt="${esc(venueName)}" class="t11-venue-photo" />
+              <img src="${esc(banquetPhoto)}" alt="${esc(venueName)}" class="t11-venue-photo" loading="lazy" decoding="async" />
             ` : `
               <div class="t11-venue-arch-fallback">
                 <svg viewBox="0 0 24 24"><path d="M12 2L2 9v13h20V9L12 2zm0 4.5l6 4.5v9h-3v-5H9v5H6v-9l6-4.5z"/></svg>

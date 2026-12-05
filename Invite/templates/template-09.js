@@ -111,7 +111,7 @@ const EVENT_ART = [
   { re: /mehendi|mehndi|henna/i, src: './assets/template-06-mehendi.webp', icon: '🌿' },
   { re: /milad/i, src: './assets/template-06-milad-sharif.webp', icon: '🌙' },
   { re: /sangeet|cocktail|music|garba|dandiya/i, src: './assets/template-06-sangeet.webp', icon: '🎶' },
-  { re: /baraat|barat|procession/i, src: './assets/baraat.jpg', icon: '🐎' },
+  { re: /baraat|barat|procession/i, src: './assets/baraat.webp', icon: '🐎' },
   { re: /jaimala|varmala|engagement|sagai|tilak|ring|ashirbad/i, src: './assets/template-06-jaimala.webp', icon: '💐' },
   { re: /phere|pheras|nikah|wedding|vivah|shaadi|biye|ceremony|saptapadi/i, src: './assets/template-06-phere.webp', icon: '🔥' },
   { re: /reception|walima|dinner|boubhat|aashirbaad|aashirvad|blessing/i, src: './assets/template-06-reception.webp', icon: '✨' }
@@ -415,9 +415,6 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
   const defaultMusic = safeAudioUrl(w.music_url) || 'invitation.mp3';
 
   return `
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="${FONT_HREF}" rel="stylesheet" data-t9-fonts>
 <style>${STYLE}</style>
 <noscript><style>.t9 #cv{display:none!important}.t9.t9-locked{height:auto!important;max-height:none!important;overflow:visible!important}.t9 .in>*{opacity:1!important;transform:none!important}.t9 .lk{filter:none!important;opacity:1!important}</style></noscript>
 <div class="t9 t9-js t9-locked" data-when="${esc(String(targetTs ?? ''))}" data-music="${esc(defaultMusic)}">
@@ -547,14 +544,6 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
   const doc = host.ownerDocument || (typeof document !== 'undefined' ? document : null);
   const win = doc?.defaultView || (typeof window !== 'undefined' ? window : null);
 
-  if (doc && typeof doc.querySelector === 'function' && !doc.querySelector('link[data-t9-fonts]')) {
-    const l = doc.createElement('link');
-    l.rel = 'stylesheet';
-    l.href = FONT_HREF;
-    l.setAttribute('data-t9-fonts', '');
-    (doc.head || doc.body)?.appendChild?.(l);
-  }
-
   const $ = s => (typeof host.querySelector === 'function' ? host.querySelector(s) : null);
   const $$ = s => (typeof host.querySelectorAll === 'function' ? [...host.querySelectorAll(s)] : []);
   const undo = [];
@@ -588,19 +577,21 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
     [...(x.children || [])].forEach((ch, i) => ch.style?.setProperty?.('--i', i));
   });
 
-  /* 1. Auto-fit couple & guest names */
+  /* 1. Batched Auto-fit couple & guest names */
   function fit() {
-    $$('.nm,.cn,#gn').forEach(el => {
-      if (!el.style) return;
-      el.style.fontSize = '';
-      let s = win && typeof win.getComputedStyle === 'function' ? parseFloat(win.getComputedStyle(el).fontSize || '16') : 16;
+    const els = $$('.nm,.cn,#gn').filter(el => el && el.style);
+    if (!els.length) return;
+    for (const el of els) el.style.fontSize = '';
+    const updates = [];
+    for (const el of els) {
       const mw = el.parentElement?.clientWidth || 280;
-      let guard = 0;
-      while (el.scrollWidth > mw && s > 10 && guard++ < 40) {
-        s -= 1;
-        el.style.fontSize = `${s}px`;
+      const sw = el.scrollWidth;
+      if (sw > mw && mw > 0) {
+        const s = win && typeof win.getComputedStyle === 'function' ? parseFloat(win.getComputedStyle(el).fontSize || '16') : 16;
+        updates.push({ el, next: Math.max(10, s * (mw / sw) * 0.98) });
       }
-    });
+    }
+    for (const u of updates) u.el.style.fontSize = `${u.next}px`;
   }
 
   /* 2. Music (defers to global player inside index.html; standalone fallback otherwise) */

@@ -341,7 +341,7 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   const familySignature = clean(w.footer_text) || clean(w.families) || `The ${groomName} & ${brideName} Families`;
 
   // Music Soundtrack
-  const musicUrl = safeAudioUrl(w.music_url || w.audio_url || './music/invitation.mp3');
+  const musicUrl = safeAudioUrl(w.music_url || w.audio_url || './invitation.mp3');
 
   // Calendar cells
   const calGridHtml = generateCalendarGrid(parsedDate ? parsedDate.y : 2026, parsedDate ? parsedDate.mo : 12, targetDay);
@@ -1867,7 +1867,7 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
               <div class="col" style="--k:0">
                 <div class="ph" style="--k:0">
                   <div>
-                    <img src="${bridePhoto}" alt="${esc(brideName)}" onerror="this.style.display='none';this.parentElement.textContent='${brideInit}';" />
+                    <img src="${bridePhoto}" alt="${esc(brideName)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='${brideInit}';" />
                   </div>
                 </div>
                 <div class="role-lbl">BRIDE</div>
@@ -1880,7 +1880,7 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
               <div class="col" style="--k:1">
                 <div class="ph" style="--k:1">
                   <div>
-                    <img src="${groomPhoto}" alt="${esc(groomName)}" onerror="this.style.display='none';this.parentElement.textContent='${groomInit}';" />
+                    <img src="${groomPhoto}" alt="${esc(groomName)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='${groomInit}';" />
                   </div>
                 </div>
                 <div class="role-lbl">GROOM</div>
@@ -1893,7 +1893,7 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
               <div class="col" style="--k:0">
                 <div class="ph" style="--k:0">
                   <div>
-                    <img src="${groomPhoto}" alt="${esc(groomName)}" onerror="this.style.display='none';this.parentElement.textContent='${groomInit}';" />
+                    <img src="${groomPhoto}" alt="${esc(groomName)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='${groomInit}';" />
                   </div>
                 </div>
                 <div class="role-lbl">GROOM</div>
@@ -1906,7 +1906,7 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
               <div class="col" style="--k:1">
                 <div class="ph" style="--k:1">
                   <div>
-                    <img src="${bridePhoto}" alt="${esc(brideName)}" onerror="this.style.display='none';this.parentElement.textContent='${brideInit}';" />
+                    <img src="${bridePhoto}" alt="${esc(brideName)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='${brideInit}';" />
                   </div>
                 </div>
                 <div class="role-lbl">BRIDE</div>
@@ -2031,7 +2031,7 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
           <div class="venue-showcase-grid">
             <!-- Left Arched Window (Screenshot 2) -->
             <div class="venue-arch-frame">
-              <img src="${esc(venuePhoto)}" alt="${esc(primaryVenueTitle)}" class="venue-arch-img" onerror="this.src='./assets/template-06-shubho-bibaho.webp';" />
+              <img src="${esc(venuePhoto)}" alt="${esc(primaryVenueTitle)}" class="venue-arch-img" loading="lazy" decoding="async" onerror="this.src='./assets/template-06-shubho-bibaho.webp';" />
               <div class="venue-arch-label">${esc(primaryVenueTitle)}</div>
             </div>
 
@@ -2152,38 +2152,73 @@ export function mount(root, { guest, wedding, events } = {}) {
     return tid;
   };
 
-  // 1. Text Fitting with safe bounds
-  const fitTo = (el, lim, min) => {
-    if (!el || !el.textContent || !st) return;
-    el.style.fontSize = '';
-    const limPx = lim * (st.clientWidth || 360) / 100;
-    let fs = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function')
-      ? parseFloat(window.getComputedStyle(el).fontSize || '16')
-      : 16;
-    let n = 0;
-    while (el.offsetWidth > limPx + .5 && fs > min && n++ < 60) {
-      fs *= .94;
-      el.style.fontSize = fs + 'px';
+  // 1. Batched Text Fitting with proportional step (avoids 60x forced layout thrashing)
+  const batchFitTo = (specs) => {
+    if (!st) return;
+    const valid = specs.filter(s => s && s.el && s.el.textContent && s.el.style);
+    if (!valid.length) return;
+    const w = st.clientWidth || 360;
+    const getCS = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function')
+      ? el => parseFloat(window.getComputedStyle(el).fontSize || '16')
+      : () => 16;
+
+    for (const s of valid) s.el.style.fontSize = '';
+    const updates = [];
+    for (const s of valid) {
+      const limPx = s.lim * w / 100;
+      const minPx = s.minFrac * w;
+      const ow = s.el.offsetWidth;
+      if (ow > limPx + 0.5) {
+        const fs = Math.max(minPx, getCS(s.el) * (limPx / ow) * 0.98);
+        updates.push({ el: s.el, limPx, minPx, fs });
+      }
+    }
+    if (!updates.length) return;
+    for (const u of updates) u.el.style.fontSize = u.fs + 'px';
+    for (let pass = 0; pass < 2; pass++) {
+      let changed = false;
+      for (const u of updates) {
+        const ow = u.el.offsetWidth;
+        if (ow > u.limPx + 0.5 && u.fs > u.minPx) {
+          u.fs = Math.max(u.minPx, u.fs * (u.limPx / ow) * 0.98);
+          changed = true;
+        }
+      }
+      if (!changed) break;
+      for (const u of updates) u.el.style.fontSize = u.fs + 'px';
     }
   };
 
+  let fitRaf = 0;
   const fitAll = () => {
     if (typeof root.querySelectorAll !== 'function') return;
-    const w = st.clientWidth || 360;
-    root.querySelectorAll('.nmI').forEach(el => fitTo(el, 78, w * .05));
-    root.querySelectorAll('.gI').forEach(el => fitTo(el, 60, w * .03));
-    root.querySelectorAll('.pI').forEach(el => fitTo(el, 60, w * .026));
-    root.querySelectorAll('.nm').forEach(el => fitTo(el, 38, w * .04));
+    const specs = [];
+    root.querySelectorAll('.nmI').forEach(el => specs.push({ el, lim: 78, minFrac: .05 }));
+    root.querySelectorAll('.gI').forEach(el => specs.push({ el, lim: 60, minFrac: .03 }));
+    root.querySelectorAll('.pI').forEach(el => specs.push({ el, lim: 60, minFrac: .026 }));
+    root.querySelectorAll('.nm').forEach(el => specs.push({ el, lim: 38, minFrac: .04 }));
+    batchFitTo(specs);
+  };
+  const scheduleFitAll = () => {
+    if (typeof requestAnimationFrame === 'function') {
+      if (fitRaf) cancelAnimationFrame(fitRaf);
+      fitRaf = requestAnimationFrame(() => { fitRaf = 0; fitAll(); });
+    } else {
+      fitAll();
+    }
   };
 
   if (typeof window !== 'undefined') {
-    window.addEventListener('resize', fitAll);
-    cleanups.push(() => window.removeEventListener('resize', fitAll));
+    window.addEventListener('resize', scheduleFitAll);
+    cleanups.push(() => {
+      window.removeEventListener('resize', scheduleFitAll);
+      if (fitRaf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(fitRaf);
+    });
     if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(fitAll).catch(() => {});
+      document.fonts.ready.then(scheduleFitAll).catch(() => {});
     }
   }
-  setTimeout(fitAll, 50);
+  after(50, scheduleFitAll);
 
   // 2. Single Unified Audio Controller (Prevents double audio playing)
   const musicWrapper = typeof root.querySelector === 'function' ? root.querySelector('.t03-wrapper') : null;
@@ -2218,7 +2253,7 @@ export function mount(root, { guest, wedding, events } = {}) {
       try {
         internalAudio = new Audio(musicUrl);
         internalAudio.loop = true;
-        internalAudio.preload = 'auto';
+        internalAudio.preload = 'metadata';
         internalAudio.volume = 0.35;
       } catch (_) {}
     }

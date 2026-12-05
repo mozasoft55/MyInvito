@@ -254,6 +254,76 @@ function isMissingRpcError(error) {
     || (error.status === 404 && /Could not find the function/i.test(error.message || ''));
 }
 
+async function parseSupabaseResponse(response) {
+  if (!response.ok) {
+    let message = `Supabase returned HTTP ${response.status}.`;
+    let errorCode = '';
+    try {
+      const error = await response.json();
+      if (error?.message) message = error.message;
+      if (error?.code) errorCode = String(error.code);
+    } catch {
+      // Preserve the HTTP status when the service response is not JSON.
+    }
+    const httpErr = new Error(message);
+    httpErr.status = response.status;
+    if (errorCode) httpErr.code = errorCode;
+    httpErr.isMissingRpc = response.status === 404 && (
+      errorCode === 'PGRST202' ||
+      /Could not find the function/i.test(message)
+    );
+    throw httpErr;
+  }
+  const responseText = await response.text();
+  return responseText ? JSON.parse(responseText) : null;
+}
+
+async function consumeEarlyInvitePrefetch(inflightKey, signal) {
+  if (typeof window === 'undefined' || !window.__EARLY_INVITE_PREFETCH) return { hit: false };
+  const pref = window.__EARLY_INVITE_PREFETCH;
+  const base = String(SUPABASE_CONFIG.url || '').replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
+  if (!pref || pref.code !== inflightKey || pref.url !== base || !pref.promise) {
+    return { hit: false };
+  }
+  delete window.__EARLY_INVITE_PREFETCH;
+  if (signal?.aborted) {
+    const cancelErr = new Error('Request cancelled by caller.');
+    cancelErr.name = 'AbortError';
+    cancelErr.isCallerAbort = true;
+    throw cancelErr;
+  }
+  let timeoutId = null;
+  let onAbort = null;
+  try {
+    const racers = [pref.promise];
+    racers.push(new Promise((_, reject) => {
+      timeoutId = setTimeout(() => {
+        const timeoutErr = new Error('Supabase took too long to respond. Please try again.');
+        timeoutErr.name = 'TimeoutError';
+        timeoutErr.isTimeout = true;
+        timeoutErr.status = 408;
+        reject(timeoutErr);
+      }, REQUEST_TIMEOUT_MS);
+    }));
+    if (signal) {
+      racers.push(new Promise((_, reject) => {
+        onAbort = () => {
+          const cancelErr = new Error('Request cancelled by caller.');
+          cancelErr.name = 'AbortError';
+          cancelErr.isCallerAbort = true;
+          reject(cancelErr);
+        };
+        signal.addEventListener('abort', onAbort, { once: true });
+      }));
+    }
+    const response = await Promise.race(racers);
+    return { hit: true, data: await parseSupabaseResponse(response) };
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+    if (signal && onAbort) signal.removeEventListener('abort', onAbort);
+  }
+}
+
 async function supabaseRequest(path, { method = 'GET', body, signal, headers: extraHeaders } = {}) {
   assertSupabaseConfig();
   if (signal?.aborted) {
@@ -290,27 +360,7 @@ async function supabaseRequest(path, { method = 'GET', body, signal, headers: ex
       },
       ...(body ? { body: JSON.stringify(body) } : {})
     });
-    if (!response.ok) {
-      let message = `Supabase returned HTTP ${response.status}.`;
-      let errorCode = '';
-      try {
-        const error = await response.json();
-        if (error?.message) message = error.message;
-        if (error?.code) errorCode = String(error.code);
-      } catch {
-        // Preserve the HTTP status when the service response is not JSON.
-      }
-      const httpErr = new Error(message);
-      httpErr.status = response.status;
-      if (errorCode) httpErr.code = errorCode;
-      httpErr.isMissingRpc = response.status === 404 && (
-        errorCode === 'PGRST202' ||
-        /Could not find the function/i.test(message)
-      );
-      throw httpErr;
-    }
-    const responseText = await response.text();
-    return responseText ? JSON.parse(responseText) : null;
+    return await parseSupabaseResponse(response);
   } catch (error) {
     if (signal?.aborted || error.isCallerAbort) {
       const cancelErr = new Error('Request cancelled by caller.');
@@ -802,11 +852,14 @@ export function fetchInvitationByCode(inviteCode, { signal, skipCache = false } 
         data = await lookupInvitationViaRestFallback(code, signal);
       } else {
         try {
-          data = await supabaseRequest('rpc/lookup_invitation', {
-            method: 'POST',
-            body: { p_invite_code: code },
-            signal
-          });
+          const prefetched = !skipCache ? await consumeEarlyInvitePrefetch(inflightKey, signal) : { hit: false };
+          data = prefetched.hit
+            ? prefetched.data
+            : await supabaseRequest('rpc/lookup_invitation', {
+                method: 'POST',
+                body: { p_invite_code: code },
+                signal
+              });
         } catch (err) {
           // Explicit caller cancellation MUST NEVER be retried
           if (err.isCallerAbort || (signal && signal.aborted)) {

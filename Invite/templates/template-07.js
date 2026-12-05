@@ -74,7 +74,7 @@ const pad = n => String(n).padStart(2, '0');
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const ORD = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'];
-const FONT_HREF = 'https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Galada&family=Hind+Siliguri:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap';
+const FONT_HREF = 'https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Galada&family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap';
 
 function dparts(v) {
   const raw = clean(v);
@@ -127,21 +127,21 @@ function parseWhen(dv, tv, offset = '+05:30') {
 
 /* ---------- Content & Icon Helpers ---------- */
 const KINDS = [
-  { re: /gaye\s*holud/i, icon: 'flower', asset: 'template-06-gaye-holud.jpg', dress: 'Yellow & Marigold', c: '#f4c542' },
-  { re: /biye|shubho\s*bibaho/i, icon: 'kalash', asset: 'template-06-shubho-bibaho.jpg', dress: 'Red, White & Gold', c: '#b5121b' },
-  { re: /bou\s*bhat|boubhat|bhaat/i, icon: 'feast', asset: 'template-06-boubhat.jpg', dress: 'Banarasi & Dhuti Elegance', c: '#8e2a45' },
-  { re: /ashirbad|aashirbad/i, icon: 'garland', asset: 'template-06-ashirbad.jpg', dress: 'Traditional Silk', c: '#d8b56e' },
-  { re: /haldi|ubtan|pithi/i, icon: 'flower', asset: 'template-06-haldi.jpg', dress: 'Yellow & Marigold', c: '#f4c542' },
-  { re: /phere|saat\s*paak|sampradan|sindoor|vivah|wedding|ceremony|kanyadan/i, icon: 'kalash', asset: 'template-06-phere.jpg', dress: 'Red, White & Gold', c: '#b5121b' },
-  { re: /reception|dinner|bhoj|feast/i, icon: 'feast', asset: 'template-06-reception.jpg', dress: 'Banarasi & Formal Elegance', c: '#8e2a45' },
-  { re: /mehendi|mehndi|henna/i, icon: 'leaf', asset: 'template-06-mehendi.jpg', dress: 'Green & Pastels', c: '#3f8f3a' },
-  { re: /sangeet|cocktail|music|dhak|dandiya|garba/i, icon: 'music', asset: 'template-06-sangeet.jpg', dress: 'Festive & Colourful', c: '#7a2a6a' },
-  { re: /milaad|milad|nikah/i, icon: 'lamp', asset: 'template-06-milad-sharif.jpg', dress: 'Traditional Formal', c: '#2e7d32' },
-  { re: /walima/i, icon: 'feast', asset: 'template-06-boubhat.jpg', dress: 'Royal Reception Elegance', c: '#8e2a45' },
-  { re: /baraat|bor\s*boron|boron/i, icon: 'lamp', asset: 'template-06-baraat.jpg', dress: 'Royal Festive', c: '#c8281e' },
-  { re: /jaimala|varmala|mala\s*badal/i, icon: 'garland', asset: 'template-06-jaimala.jpg', dress: 'Traditional Silk', c: '#d8b56e' }
+  { re: /gaye\s*holud/i, icon: 'flower', asset: 'template-06-gaye-holud.webp', dress: 'Yellow & Marigold', c: '#f4c542' },
+  { re: /biye|shubho\s*bibaho/i, icon: 'kalash', asset: 'template-06-shubho-bibaho.webp', dress: 'Red, White & Gold', c: '#b5121b' },
+  { re: /bou\s*bhat|boubhat|bhaat/i, icon: 'feast', asset: 'template-06-boubhat.webp', dress: 'Banarasi & Dhuti Elegance', c: '#8e2a45' },
+  { re: /ashirbad|aashirbad/i, icon: 'garland', asset: 'template-06-ashirbad.webp', dress: 'Traditional Silk', c: '#d8b56e' },
+  { re: /haldi|ubtan|pithi/i, icon: 'flower', asset: 'template-06-haldi.webp', dress: 'Yellow & Marigold', c: '#f4c542' },
+  { re: /phere|saat\s*paak|sampradan|sindoor|vivah|wedding|ceremony|kanyadan/i, icon: 'kalash', asset: 'template-06-phere.webp', dress: 'Red, White & Gold', c: '#b5121b' },
+  { re: /reception|dinner|bhoj|feast/i, icon: 'feast', asset: 'template-06-reception.webp', dress: 'Banarasi & Formal Elegance', c: '#8e2a45' },
+  { re: /mehendi|mehndi|henna/i, icon: 'leaf', asset: 'template-06-mehendi.webp', dress: 'Green & Pastels', c: '#3f8f3a' },
+  { re: /sangeet|cocktail|music|dhak|dandiya|garba/i, icon: 'music', asset: 'template-06-sangeet.webp', dress: 'Festive & Colourful', c: '#7a2a6a' },
+  { re: /milaad|milad|nikah/i, icon: 'lamp', asset: 'template-06-milad-sharif.webp', dress: 'Traditional Formal', c: '#2e7d32' },
+  { re: /walima/i, icon: 'feast', asset: 'template-06-boubhat.webp', dress: 'Royal Reception Elegance', c: '#8e2a45' },
+  { re: /baraat|bor\s*boron|boron/i, icon: 'lamp', asset: 'template-06-baraat.webp', dress: 'Royal Festive', c: '#c8281e' },
+  { re: /jaimala|varmala|mala\s*badal/i, icon: 'garland', asset: 'template-06-jaimala.webp', dress: 'Traditional Silk', c: '#d8b56e' }
 ];
-const DEFAULT_KIND = { icon: 'flower', asset: 'template-06-phere.jpg', dress: 'Traditional Festive', c: '#d4af37' };
+const DEFAULT_KIND = { icon: 'flower', asset: 'template-06-phere.webp', dress: 'Traditional Festive', c: '#d4af37' };
 const kindOf = name => KINDS.find(k => k.re.test(name)) || DEFAULT_KIND;
 
 const DEFAULT_STORY = [
@@ -976,7 +976,7 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
   const heroCoupleImg = safeImg(w.couple_photo) || safeImg(w.couple_photo_url) || safeImg(w.hero_image) || safeImg(w.image3) || safeImg(storedCouple) || `${assetBase}template-06-couple.webp`;
   const brideImg = safeImg(w.bride_photo) || safeImg(w.bride_photo_url) || safeImg(w.bride_image) || safeImg(w.image2) || safeImg(storedBride) || `${assetBase}template-06-bride.webp`;
   const groomImg = safeImg(w.groom_photo) || safeImg(w.groom_photo_url) || safeImg(w.groom_image) || safeImg(w.image1) || safeImg(storedGroom) || `${assetBase}template-06-groom.webp`;
-  const venueImg = safeImg(w.venue_photo) || safeImg(w.venue_photo_url) || safeImg(w.banquet_photo) || safeImg(w.image4) || safeImg(storedVenue) || `${assetBase}template-06-palace.jpg`;
+  const venueImg = safeImg(w.venue_photo) || safeImg(w.venue_photo_url) || safeImg(w.banquet_photo) || safeImg(w.image4) || safeImg(storedVenue) || `${assetBase}template-06-palace.webp`;
   const archImg = './assets/template-07-arch.webp';
   const doorClosedImg = './assets/template-07-gate-closed.webp';
 
@@ -1070,7 +1070,7 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
   }).join('');
 
   // Story & Moments vignettes
-  const storyVignettes = [heroCoupleImg, `${assetBase}template-06-jaimala.jpg`, `${assetBase}template-06-phere.jpg`];
+  const storyVignettes = [heroCoupleImg, `${assetBase}template-06-jaimala.webp`, `${assetBase}template-06-phere.webp`];
   const galleryItems = [heroCoupleImg, brideImg, groomImg, venueImg];
   const stampEl = stampSvg(`${fName.charAt(0)}&${sName.charAt(0)}`);
   const postEl = postmark(clean(w.city) || 'Kolkata', dateStr.replace(/\s+/g, '.'));
@@ -1078,9 +1078,7 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
   const frieze = `<div class="t07-frieze" aria-hidden="true"><div class="t07-fz-track">${FRIEZE_USE(8)}</div></div>`;
 
   return `
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="${FONT_HREF}" rel="stylesheet" data-t07-fonts>
+<link href="${FONT_HREF}" rel="stylesheet" media="print" onload="this.media='all'" data-t07-fonts>
 <style>${STYLE}</style>
 
 <div class="t07-root" data-template="template-07" data-when="${esc(String(whenTs))}">

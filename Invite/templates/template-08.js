@@ -58,7 +58,7 @@ const pad = n => String(n).padStart(2, '0');
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const ORD = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'];
-const FONT_HREF = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500;600&family=Noto+Serif+Devanagari:wght@400;600&family=Pinyon+Script&display=swap';
+const FONT_HREF = 'https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Noto+Serif+Devanagari:wght@400;600&family=Pinyon+Script&display=swap';
 
 function dparts(v) {
   const raw = clean(v);
@@ -540,9 +540,7 @@ export default function render({ guest, wedding, events = [] } = {}) {
   const dateNums = day ? `${pad(day.d)} · ${pad(day.mo)} · ${day.y}` : 'To be announced';
 
   return `
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="${FONT_HREF}" rel="stylesheet" data-t8-fonts>
+<link href="${FONT_HREF}" rel="stylesheet" media="print" onload="this.media='all'" data-t8-fonts>
 <style>${STYLE}</style>
 <noscript><style>.t8-gate{display:none!important}.t8.t8-locked{height:auto!important;max-height:none!important;overflow:visible!important}.t8-reveal{opacity:1!important;transform:none!important}.t8 img.t8-fi{opacity:1!important}.t8-hero-img{opacity:1}</style></noscript>
 <div class="t8 t8-js t8-locked" style="${themeVars(w)}" data-when="${esc(String(whenTs ?? parseWhen(w.date, '', offset) ?? ''))}" data-wa="${esc(canRsvp ? wa : '')}" data-music="${safeAudioUrl(w.music_url)}" data-hero-imgs="${esc(JSON.stringify(heroList))}" data-names="${esc(`${rawGroom} & ${rawBride}`)}" data-venue="${esc(clean(w.venue))}">

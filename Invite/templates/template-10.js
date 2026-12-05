@@ -116,13 +116,13 @@ const T10_THEMES = {
 
 const U = (id, w = 800) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
 const KINDS = [
-  { re: /haldi|ubtan|pithi|gaye\s*holud/i, icon: '🌼', src: './assets/haldi.jpg', img: '1606216794074-735e91aa2c92', alt: '1599661046827-dacff0c0f09a', dress: '#f4c542' },
-  { re: /mehendi|mehndi|henna/i, icon: '🌿', src: './assets/mehendi.jpg', img: '1583939003579-730e3918a45a', alt: '1465495976277-4387d4b0b4c6', dress: '#1fa58f' },
+  { re: /haldi|ubtan|pithi|gaye\s*holud/i, icon: '🌼', src: './assets/haldi.webp', img: '1606216794074-735e91aa2c92', alt: '1599661046827-dacff0c0f09a', dress: '#f4c542' },
+  { re: /mehendi|mehndi|henna/i, icon: '🌿', src: './assets/mehendi.webp', img: '1583939003579-730e3918a45a', alt: '1465495976277-4387d4b0b4c6', dress: '#1fa58f' },
   { re: /sangeet|cocktail|music|garba|dandiya/i, icon: '🎶', img: '1469371670807-013ccf25f16a', alt: '1511795409834-ef04bbd61622', dress: '#9b7bff' },
-  { re: /baraat|barat|procession/i, icon: '🐎', src: './assets/baraat.jpg', img: '1519167758481-83f550bb49b3', alt: '1606216794074-735e91aa2c92', dress: '#ff8fb8' },
+  { re: /baraat|barat|procession/i, icon: '🐎', src: './assets/baraat.webp', img: '1519167758481-83f550bb49b3', alt: '1606216794074-735e91aa2c92', dress: '#ff8fb8' },
   { re: /jaimala|varmala|engagement|sagai|tilak|ring/i, icon: '💐', img: '1519225421980-715cb0215aed', alt: '1465495976277-4387d4b0b4c6', dress: '#ffb38a' },
-  { re: /phere|pheras|nikah|wedding|vivah|shaadi|biye|ceremony|saptapadi/i, icon: '🔥', src: './assets/phere.jpg', img: '1465495976277-4387d4b0b4c6', alt: '1519741497674-611481863552', dress: '#d63a5c' },
-  { re: /reception|walima|dinner|aashirbaad|aashirvad|blessing/i, icon: '✨', src: './assets/reception.jpg', img: '1511795409834-ef04bbd61622', alt: '1469371670807-013ccf25f16a', dress: '#e6d1ff' }
+  { re: /phere|pheras|nikah|wedding|vivah|shaadi|biye|ceremony|saptapadi/i, icon: '🔥', src: './assets/phere.webp', img: '1465495976277-4387d4b0b4c6', alt: '1519741497674-611481863552', dress: '#d63a5c' },
+  { re: /reception|walima|dinner|aashirbaad|aashirvad|blessing/i, icon: '✨', src: './assets/reception.webp', img: '1511795409834-ef04bbd61622', alt: '1469371670807-013ccf25f16a', dress: '#e6d1ff' }
 ];
 const DEFAULT_KIND = { icon: '✦', img: '1519741497674-611481863552', alt: '1522413452208-996ff3f3e740', dress: '#ffb38a' };
 const kindOf = name => KINDS.find(k => k.re.test(name)) || DEFAULT_KIND;
@@ -503,9 +503,7 @@ export default function render({ guest, wedding, events = [] } = {}) {
   const sealTxt = `WITH LOVE &amp; BLESSINGS · ${first} &amp; ${second} · `;
 
   return `
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="${FONT_HREF}" rel="stylesheet">
+<link href="${FONT_HREF}" rel="stylesheet" media="print" onload="this.media='all'">
 <style>${STYLE}</style>
 <noscript><style>.t10-gate,.t10-dock{display:none!important}.t10.t10-locked{height:auto!important;max-height:none!important;overflow:visible!important}.t10-reveal{opacity:1!important;transform:none!important}.t10 .t10-pt{transform:rotate(calc(var(--i)*45deg)) scaleY(1)!important}.t10 .t10-pt.in{transform:rotate(calc(var(--i)*45deg + 22.5deg)) scaleY(1)!important}.t10-cdate{opacity:1!important}.t10-hint{display:none}.t10-ch{opacity:1!important}</style></noscript>
 <div class="t10 t10-js t10-locked" style="${t10Vars}" data-when="${esc(String(targetTs ?? ''))}" data-wa="${esc(canRsvp ? wa : '')}" data-music="${esc(defaultMusic)}">

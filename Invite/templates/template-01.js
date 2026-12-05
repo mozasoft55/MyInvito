@@ -274,9 +274,6 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
 
   return `
 <!-- Template 01: Royal Wax-Seal Envelope Invitation Suite -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600;1,700&family=Great+Vibes&display=swap" rel="stylesheet">
 
 <style id="t01-styles">
 :root {
@@ -1230,7 +1227,7 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
             <div class="col" style="--i:0">
               <div class="ph">
                 <div>
-                  <img src="${bridePhoto}" alt="${esc(brideName)}" onerror="this.style.display='none';this.parentElement.textContent='${brideInit}';" />
+                  <img src="${bridePhoto}" alt="${esc(brideName)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='${brideInit}';" />
                 </div>
               </div>
               <div class="role-lbl">BRIDE</div>
@@ -1243,7 +1240,7 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
             <div class="col" style="--i:1">
               <div class="ph">
                 <div>
-                  <img src="${groomPhoto}" alt="${esc(groomName)}" onerror="this.style.display='none';this.parentElement.textContent='${groomInit}';" />
+                  <img src="${groomPhoto}" alt="${esc(groomName)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='${groomInit}';" />
                 </div>
               </div>
               <div class="role-lbl">GROOM</div>
@@ -1256,7 +1253,7 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
             <div class="col" style="--i:0">
               <div class="ph">
                 <div>
-                  <img src="${groomPhoto}" alt="${esc(groomName)}" onerror="this.style.display='none';this.parentElement.textContent='${groomInit}';" />
+                  <img src="${groomPhoto}" alt="${esc(groomName)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='${groomInit}';" />
                 </div>
               </div>
               <div class="role-lbl">GROOM</div>
@@ -1269,7 +1266,7 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
             <div class="col" style="--i:1">
               <div class="ph">
                 <div>
-                  <img src="${bridePhoto}" alt="${esc(brideName)}" onerror="this.style.display='none';this.parentElement.textContent='${brideInit}';" />
+                  <img src="${bridePhoto}" alt="${esc(brideName)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='${brideInit}';" />
                 </div>
               </div>
               <div class="role-lbl">BRIDE</div>
@@ -1380,7 +1377,7 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
           <div class="sub-kick">${esc(primaryVenueTitle)}</div>
           <div class="orn"><i></i><b></b><i></i></div>
           <div class="venue-photo-wrap">
-            <img src="${esc(venuePhoto)}" alt="${esc(primaryVenueTitle)}" class="venue-img" onerror="this.src='./assets/template-06-shubho-bibaho.webp';" />
+            <img src="${esc(venuePhoto)}" alt="${esc(primaryVenueTitle)}" class="venue-img" loading="lazy" decoding="async" onerror="this.src='./assets/template-06-shubho-bibaho.webp';" />
           </div>
           <div class="venue-address-text">
             ${secondaryAddress ? `<p class="venue-full-addr">📍 ${esc(secondaryAddress)}</p>` : ''}
@@ -1458,53 +1455,98 @@ export function mount(root, { guest, wedding, events } = {}) {
     return tid;
   };
 
-  // 1. Text Fitting with safe padding & bounds
-  const fit = (el, max, min = 1.8) => {
-    if (!el || !el.textContent || !st) return;
+  // 1. Batched Text Fitting (reads grouped before writes to avoid synchronous layout thrashing)
+  const batchFit = (specs) => {
+    const valid = specs.filter(s => s && s.el && s.el.textContent && s.el.style);
+    if (!valid.length || !st) return;
     const w = st.clientWidth || 360;
-    const lim = max * w / 100;
-    el.style.fontSize = '';
-    let cs = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function')
-      ? parseFloat(window.getComputedStyle(el).fontSize || '16')
-      : 16;
-    let n = 0;
-    while (el.scrollWidth > lim + .5 && cs > min * w / 100 && n++ < 60) {
-      cs *= .95;
-      el.style.fontSize = cs + 'px';
+    const getCS = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function')
+      ? el => parseFloat(window.getComputedStyle(el).fontSize || '16')
+      : () => 16;
+
+    // Pass 1: reset inline overrides together
+    for (const s of valid) s.el.style.fontSize = '';
+
+    // Pass 2: single read pass for all natural widths and font sizes
+    const updates = [];
+    for (const s of valid) {
+      const lim = s.max * w / 100;
+      const minPx = (s.min ?? 1.8) * w / 100;
+      const sw = s.el.scrollWidth;
+      if (sw > lim + 0.5) {
+        const cs = getCS(s.el);
+        const scaled = Math.max(minPx, cs * (lim / sw) * 0.98);
+        updates.push({ el: s.el, lim, minPx, cs: scaled });
+      }
+    }
+    if (!updates.length) return;
+
+    // Pass 3: write proportional font sizes once, then at most 2 verification refinements
+    for (const u of updates) u.el.style.fontSize = u.cs + 'px';
+    for (let pass = 0; pass < 2; pass++) {
+      let changed = false;
+      for (const u of updates) {
+        const sw = u.el.scrollWidth;
+        if (sw > u.lim + 0.5 && u.cs > u.minPx) {
+          u.cs = Math.max(u.minPx, u.cs * (u.lim / sw) * 0.98);
+          changed = true;
+        }
+      }
+      if (!changed) break;
+      for (const u of updates) u.el.style.fontSize = u.cs + 'px';
     }
   };
 
+  let fitRaf = 0;
   const fitAll = () => {
     if (typeof root.querySelector !== 'function') return;
-    fit(root.querySelector('#ft1'), 72, 2.0);
-    fit(root.querySelector('#ft2'), 76, 5);
-    fit(root.querySelector('#pt1'), 56, 2.0);
-    fit(root.querySelector('#pt2'), 70, 3.2);
-    fit(root.querySelector('#pt3'), 70, 2.8);
-
+    const w = st ? (st.clientWidth || 360) : 360;
+    const specs = [
+      { el: root.querySelector('#ft1'), max: 72, min: 2.0 },
+      { el: root.querySelector('#ft2'), max: 76, min: 5 },
+      { el: root.querySelector('#pt1'), max: 56, min: 2.0 },
+      { el: root.querySelector('#pt2'), max: 70, min: 3.2 },
+      { el: root.querySelector('#pt3'), max: 70, min: 2.8 }
+    ];
     if (typeof root.querySelectorAll === 'function') {
       root.querySelectorAll('.nm').forEach(el => {
         const col = el.parentNode;
-        const lim = (col && col.clientWidth ? col.clientWidth : 36 * (st.clientWidth || 360) / 100) / (st.clientWidth || 360) * 100;
-        fit(el, lim, 4.2);
+        const lim = (col && col.clientWidth ? col.clientWidth : 36 * w / 100) / w * 100;
+        specs.push({ el, max: lim, min: 4.2 });
       });
+    }
+    batchFit(specs);
+  };
+  const scheduleFitAll = () => {
+    if (typeof requestAnimationFrame === 'function') {
+      if (fitRaf) cancelAnimationFrame(fitRaf);
+      fitRaf = requestAnimationFrame(() => { fitRaf = 0; fitAll(); });
+    } else {
+      fitAll();
     }
   };
 
   if (typeof window !== 'undefined') {
-    window.addEventListener('resize', fitAll);
-    cleanups.push(() => window.removeEventListener('resize', fitAll));
+    window.addEventListener('resize', scheduleFitAll);
+    cleanups.push(() => {
+      window.removeEventListener('resize', scheduleFitAll);
+      if (fitRaf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(fitRaf);
+    });
     if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(fitAll).catch(() => {});
+      document.fonts.ready.then(scheduleFitAll).catch(() => {});
     }
   }
-  setTimeout(fitAll, 50);
+  after(50, scheduleFitAll);
 
-  // 2. Procedural Background Generation on #p2bg from envelope graphic
+  // 2. Procedural Background Generation on #p2bg (deferred off first-paint/TBT; guaranteed before Page 2 opens)
   const envURL = './assets/template-01-envelope.webp';
   const envImg = typeof Image !== 'undefined' ? new Image() : null;
+  let p2bgBuilt = false;
+  let ensureP2Bg = () => {};
   if (envImg && p2bg && typeof p2bg.getContext === 'function') {
     const buildBg = (im) => {
+      if (p2bgBuilt || !im || !im.naturalWidth) return;
+      p2bgBuilt = true;
       try {
         const W = im.naturalWidth || 600, H = im.naturalHeight || 900;
         p2bg.width = W; p2bg.height = H;
@@ -1583,7 +1625,19 @@ export function mount(root, { guest, wedding, events } = {}) {
       } catch (_) {}
     };
 
-    envImg.onload = () => buildBg(envImg);
+    ensureP2Bg = () => {
+      if (!p2bgBuilt && envImg.complete && envImg.naturalWidth) buildBg(envImg);
+    };
+    envImg.onload = () => {
+      if (opened) {
+        buildBg(envImg);
+      } else if (typeof requestIdleCallback === 'function') {
+        const ricId = requestIdleCallback(() => buildBg(envImg), { timeout: 1500 });
+        cleanups.push(() => { if (typeof cancelIdleCallback === 'function') cancelIdleCallback(ricId); });
+      } else {
+        after(600, () => buildBg(envImg));
+      }
+    };
     envImg.src = envURL;
   }
 
@@ -1592,7 +1646,7 @@ export function mount(root, { guest, wedding, events } = {}) {
   let sparkRaf = 0;
   function runSparkles() {
     if (!sparkCv || typeof sparkCv.getContext !== 'function' || !st) return;
-    const dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1;
+    const dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 1.5) : 1;
     const w = st.clientWidth || 360, h = st.clientHeight || 540;
     sparkCv.width = w * dpr; sparkCv.height = h * dpr;
     const c = sparkCv.getContext('2d');
@@ -1679,6 +1733,7 @@ export function mount(root, { guest, wedding, events } = {}) {
   function triggerOpen() {
     if (opened) return;
     opened = true;
+    ensureP2Bg();
 
     if (intro) intro.classList.add('go');
 
@@ -1704,7 +1759,7 @@ export function mount(root, { guest, wedding, events } = {}) {
           try {
             t01Audio = new Audio(targetMusic);
             t01Audio.loop = true;
-            t01Audio.preload = 'auto';
+            t01Audio.preload = 'metadata';
             t01Audio.volume = 0.35;
             t01Audio.setAttribute('playsinline', '');
             t01Audio.setAttribute('webkit-playsinline', '');

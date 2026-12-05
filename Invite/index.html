@@ -2,21 +2,111 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Exclusive personalized royal digital wedding invitation suite with ceremony schedule, countdown, venue directions, and RSVP.">
   <meta name="theme-color" content="#32030B">
   <title>Royal Wedding Invitation</title>
 
-  <!-- Early preconnect for Supabase backend and Google Fonts to optimize connection handshakes -->
+  <!-- Early parallel preconnect, modulepreload & invite API/template prefetch (runs before body/DCL) -->
   <link rel="preconnect" href="https://skpcxbdrmsnwmggjodkz.supabase.co" crossorigin>
   <link rel="dns-prefetch" href="https://skpcxbdrmsnwmggjodkz.supabase.co">
   <link rel="preconnect" href="https://whaxbjpbpkdunsacfcms.supabase.co" crossorigin>
   <link rel="dns-prefetch" href="https://whaxbjpbpkdunsacfcms.supabase.co">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <link rel="modulepreload" href="./api.js">
+  <link rel="modulepreload" href="./supabase-config.js">
+  <script>
+    (function() {
+      try {
+        var host = (location.hostname || '').toLowerCase().trim();
+        var isProd = !!(host && !(
+          host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host === '::1' ||
+          host.endsWith('.local') || host.endsWith('.test') || host.endsWith('.example') ||
+          host.endsWith('.invalid') || host.endsWith('.localhost') || host.endsWith('.pages.dev') ||
+          host.includes('staging') || host.includes('dev.') || host.indexOf('dev-') === 0 ||
+          host.includes('-dev') || host.includes('preview') || host.includes('sandbox')
+        ) && (
+          host === 'myinvito.eweddinghubs.workers.dev' || host === 'primeecard.eweddinghubs.workers.dev' ||
+          host === 'eweddinghubs.eweddinghubs.workers.dev' || (!host.endsWith('.workers.dev') && (
+            host === 'primeecard.com' || host === 'www.primeecard.com' || host.endsWith('.primeecard.com') ||
+            host === 'myinvito.com' || host === 'www.myinvito.com' || host.endsWith('.myinvito.com') ||
+            host === 'eweddinghubs.com' || host === 'www.eweddinghubs.com' || host.endsWith('.eweddinghubs.com')
+          ))
+        ));
+        var sbUrl = isProd ? 'https://skpcxbdrmsnwmggjodkz.supabase.co' : 'https://whaxbjpbpkdunsacfcms.supabase.co';
+        var sbKey = isProd ? 'sb_publishable_Xxud3zisWKsCjZhcKvemzw_IfuzV28Q' : 'sb_publishable_YHK5nLK9443G4tehEYLvsQ_7pKrynFS';
+        var q = new URLSearchParams(location.search);
+        var tpl = (q.get('template') || '').trim();
+        if (/^template-(0[1-9]|1[0-5])$/.test(tpl)) {
+          var mp = document.createElement('link');
+          mp.rel = 'modulepreload';
+          mp.href = './templates/' + tpl + '.js';
+          document.head.appendChild(mp);
+          var coverMap = {
+            'template-01': './assets/template-01-envelope.webp',
+            'template-03': './assets/template-03-envelope.webp',
+            'template-04': './assets/template-04-landing.webp',
+            'template-05': './assets/template-05-cover.webp',
+            'template-07': './assets/template-07-gate-closed.webp',
+            'template-09': './assets/template-09-cover.webp',
+            'template-11': './assets/template-11-cover.webp',
+            'template-12': './assets/template-12-cover.webp',
+            'template-13': './assets/template-13-cover.webp',
+            'template-14': './assets/template-14-cover.webp',
+            'template-15': './assets/template-15-cover.webp'
+          };
+          if (coverMap[tpl]) {
+            var ip = document.createElement('link');
+            ip.rel = 'preload';
+            ip.as = 'image';
+            ip.href = coverMap[tpl];
+            ip.fetchPriority = 'high';
+            document.head.appendChild(ip);
+          }
+        }
+        var lang = (q.get('lang') || 'en').toLowerCase();
+        if (lang === 'bn' || lang === 'hi' || lang === 'ur') {
+          var il = document.createElement('link');
+          il.rel = 'modulepreload';
+          il.href = './i18n.js';
+          document.head.appendChild(il);
+        }
+        var code = (q.get('code') || '').trim();
+        var uc = code.toUpperCase();
+        var isPrev = !code || uc === 'PREVIEW' || uc.indexOf('PREVIEW-') === 0 || q.get('preview') === 'true';
+        if (!isPrev && code.length <= 120 && typeof fetch === 'function') {
+          var missingKey = 'primeecard_missing_rpc_' + sbUrl + '::lookup_invitation';
+          var skipRpc = false;
+          try {
+            var mr = sessionStorage.getItem(missingKey);
+            if (mr && (Date.now() - Number(mr) < 600000)) skipRpc = true;
+            var del = JSON.parse(localStorage.getItem('primeecard_deleted_invite_codes') || '[]');
+            if (del.indexOf(code) !== -1 || del.indexOf(uc) !== -1) skipRpc = true;
+          } catch (_) {}
+          if (!skipRpc) {
+            window.__EARLY_INVITE_PREFETCH = {
+              code: uc,
+              url: sbUrl,
+              promise: fetch(sbUrl + '/rest/v1/rpc/lookup_invitation', {
+                method: 'POST',
+                cache: 'no-store',
+                headers: {
+                  apikey: sbKey,
+                  Authorization: 'Bearer ' + sbKey,
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ p_invite_code: code })
+              })
+            };
+          }
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600;1,700&family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <noscript>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600;1,700&family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
   </noscript>
 
   <style>
@@ -1110,17 +1200,7 @@
       animation: royalRsvpGlowPulse 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
     }
   </style>
-  <link rel="preload" as="style" href="./token-engine/base-card.css">
-  <link rel="stylesheet" href="./token-engine/base-card.css" media="print" onload="this.media='all'">
-  <link rel="preload" as="style" href="./token-engine/editorial-story-venue.css">
-  <link rel="stylesheet" href="./token-engine/editorial-story-venue.css" media="print" onload="this.media='all'">
-  <link rel="preload" as="style" href="./token-engine/royal-animations.css">
-  <link rel="stylesheet" href="./token-engine/royal-animations.css" media="print" onload="this.media='all'">
-  <noscript>
-    <link rel="stylesheet" href="./token-engine/base-card.css">
-    <link rel="stylesheet" href="./token-engine/editorial-story-venue.css">
-    <link rel="stylesheet" href="./token-engine/royal-animations.css">
-  </noscript>
+  <!-- Token-engine stylesheets are loaded dynamically only for non-legacy templates -->
 </head>
 <body>
 
@@ -1496,7 +1576,7 @@
           if (!bgAudio) {
             bgAudio = new Audio(musicSrc);
             bgAudio.loop = true;
-            bgAudio.preload = 'auto';
+            bgAudio.preload = 'metadata';
             bgAudio.setAttribute('playsinline', '');
             bgAudio.setAttribute('webkit-playsinline', '');
             bgAudio.volume = 0.35; // Plays softly when guests open invite
@@ -1509,7 +1589,7 @@
             if (currentFull !== targetFull) {
               bgAudio.pause();
               bgAudio.src = musicSrc;
-              bgAudio.preload = 'auto';
+              bgAudio.preload = 'metadata';
             }
           }
 
@@ -1861,15 +1941,18 @@
 
       // --- Dock Visibility: Hidden on 1st screen, Shown on 2nd screen after opening ---
       const dockWrap = container.querySelector('.royal-dock-wrap');
+      const INTRO_COVER_SELECTOR = '#t07LightsOffOverlay:not(.t07-open), .t07-entry:not(.t07-open), .t07-lights-off:not(.is-lit), .t9-entry:not(.t9-open), .t8-gate:not(.t8-open), .t9-gate:not(.t9-open), .t10-gate:not(.t10-open), .t04-cover:not(.t04-open), #intro:not(.out):not(.go), #cv:not(.o), .t7-entry:not(.t7-leaving), .t03-doors:not(.t03-open), .t8-cover:not(.t8-open), [data-screen="0"]:not(.is-hidden), #t11-intro:not([style*="display: none"]):not([style*="display:none"]), #t12-intro:not([style*="display: none"]):not([style*="display:none"]), #t13-intro:not([style*="display: none"]):not([style*="display:none"]), #t14-intro:not([style*="display: none"]):not([style*="display:none"]), .t15-stage.locked #t15-p1';
+      let cachedIntroEl = document.querySelector(INTRO_COVER_SELECTOR);
+
       function updateDockVisibility() {
         if (!dockWrap) return;
         if (document.body.classList.contains('invitation-unveiled') || window._invitationUnveiled) {
           dockWrap.classList.remove('dock-hidden');
           return;
         }
-        const introCover = document.querySelector(
-          '#t07LightsOffOverlay:not(.t07-open), .t07-entry:not(.t07-open), .t07-lights-off:not(.is-lit), .t9-entry:not(.t9-open), .t8-gate:not(.t8-open), .t9-gate:not(.t9-open), .t10-gate:not(.t10-open), .t04-cover:not(.t04-open), #intro:not(.out), #cv:not(.o), .t7-entry:not(.t7-leaving), .t03-doors:not(.t03-open), .t8-cover:not(.t8-open), [data-screen="0"]:not(.is-hidden), #t11-intro:not([style*="display: none"]):not([style*="display:none"]), #t12-intro:not([style*="display: none"]):not([style*="display:none"]), #t13-intro:not([style*="display: none"]):not([style*="display:none"]), #t14-intro:not([style*="display: none"]):not([style*="display:none"]), .t15-stage.locked #t15-p1'
-        );
+        const introCover = (cachedIntroEl && cachedIntroEl.isConnected && cachedIntroEl.matches(INTRO_COVER_SELECTOR))
+          ? cachedIntroEl
+          : (cachedIntroEl = document.querySelector(INTRO_COVER_SELECTOR));
         const isIntroActive = Boolean(introCover && introCover.offsetParent !== null);
         if (isIntroActive) {
           dockWrap.classList.add('dock-hidden');
@@ -1914,9 +1997,15 @@
       document.addEventListener('click', handleTriggerUnveil);
       document.addEventListener('touchend', handleTriggerUnveil, { passive: true });
 
-      updateDockVisibility();
-      setTimeout(updateDockVisibility, 80);
-      setTimeout(updateDockVisibility, 400);
+      if (cachedIntroEl) {
+        dockWrap.classList.add('dock-hidden');
+      }
+      requestAnimationFrame(() => {
+        updateDockVisibility();
+      });
+      setTimeout(() => {
+        if (!window._invitationUnveiled) updateDockVisibility();
+      }, 450);
 
       // --- 3. Modal Controls ---
       const rsvpModal = document.getElementById('royalRsvpModal');
@@ -2315,7 +2404,54 @@
       'template-13', 'template-14', 'template-15'
     ]);
 
+    function loadTokenEngineStyles() {
+      const hrefs = [
+        './token-engine/base-card.css',
+        './token-engine/editorial-story-venue.css',
+        './token-engine/royal-animations.css'
+      ];
+      return Promise.all(hrefs.map((href) => new Promise((resolve) => {
+        if (document.querySelector(`link[href="${href}"]`)) {
+          resolve();
+          return;
+        }
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = href;
+        link.onload = resolve;
+        link.onerror = resolve;
+        document.head.appendChild(link);
+      })));
+    }
+
+    function scheduleDeferredRsvpMount(mountEl, payload, code, lang) {
+      let done = false;
+      const runDeferredRsvp = () => {
+        if (done) return;
+        done = true;
+        window.removeEventListener('invitation-unveiled', preMountUnveil);
+        mountRsvpWidget(mountEl, payload, code, lang);
+        if (window._invitationUnveiled && typeof window.__updateRoyalDockVisibility === 'function') {
+          window.__updateRoyalDockVisibility();
+        }
+      };
+      const preMountUnveil = () => {
+        window._invitationUnveiled = true;
+        document.body.classList.add('invitation-unveiled');
+        runDeferredRsvp();
+        if (typeof window.__startWeddingMusic === 'function') {
+          try { window.__startWeddingMusic(true); } catch (_) {}
+        }
+      };
+      window.addEventListener('invitation-unveiled', preMountUnveil, { once: true });
+      requestAnimationFrame(() => setTimeout(runDeferredRsvp, 0));
+    }
+
+    let bootstrapStarted = false;
+
     async function bootstrap() {
+      if (bootstrapStarted) return;
+      bootstrapStarted = true;
       const p = new URLSearchParams(window.location.search);
       const inviteCode = (p.get('code') || '').trim();
       const requestedLanguage = String(p.get('lang') || 'en').toLowerCase();
@@ -2336,22 +2472,6 @@
         : null;
 
       const isPreviewMode = !inviteCode || inviteCode.toLowerCase() === 'preview' || inviteCode.toLowerCase().startsWith('preview-') || p.get('preview') === 'true';
-
-      if (inviteCode && !isPreviewMode) {
-        try {
-          const marker = 'invite-open-session-' + inviteCode.toUpperCase();
-          const alreadyTracked = typeof sessionStorage !== 'undefined' && sessionStorage.getItem(marker) === '1';
-          if (!alreadyTracked) {
-            trackInviteOpen(inviteCode).then((res) => {
-              if (res && res.success !== false && typeof sessionStorage !== 'undefined') {
-                try { sessionStorage.setItem(marker, '1'); } catch (_) {}
-              }
-            }).catch((err) => {
-              console.warn('[Invite] track_invite_open failed:', err?.message || err);
-            });
-          }
-        } catch (_) {}
-      }
 
       try {
         let weddingPayload;
@@ -2729,9 +2849,8 @@
               events: weddingPayload.events || []
             });
           }
-          mountRsvpWidget(mount, weddingPayload, guest.invite_code, language);
 
-          // Mark critical render visible & immediately dismiss loader
+          // Mark critical render visible & dismiss loader before mounting secondary RSVP/Map modal DOM
           try {
             performance.mark('invitation_dom_mounted');
             if (window.__PERF_METRICS) window.__PERF_METRICS.dom_mounted = Math.round(performance.now());
@@ -2747,6 +2866,8 @@
             performance.mark('invitation_visible');
           } catch (_) {}
           removeLoader();
+
+          scheduleDeferredRsvpMount(mount, weddingPayload, guest.invite_code, language);
         } else {
           // --- Token-Driven Dynamic Template Pipeline ---
           const [
@@ -2764,7 +2885,8 @@
             import('./token-engine/RoyalEnvelope.js'),
             import('./token-engine/ParticleCanvas.js'),
             import('./token-engine/AudioController.js'),
-            i18nPromise
+            i18nPromise,
+            loadTokenEngineStyles()
           ]);
 
           const tokenCatalog = tokenCatalogRes;
@@ -2872,14 +2994,12 @@
             });
           }
 
-          mountRsvpWidget(mount, weddingPayload, guest.invite_code, language);
-
           new ScrollReveal({
             selector: '.reveal-up, .reveal-fade, .reveal-scale, .reveal-motif, .editorial-section',
             rootMargin: '0px 0px -40px 0px'
           });
 
-          // Mark critical render visible & immediately dismiss loader
+          // Mark critical render visible & dismiss loader before secondary RSVP modal DOM
           try {
             performance.mark('invitation_dom_mounted');
             if (window.__PERF_METRICS) window.__PERF_METRICS.dom_mounted = Math.round(performance.now());
@@ -2895,10 +3015,27 @@
             performance.mark('invitation_visible');
           } catch (_) {}
           removeLoader();
+
+          scheduleDeferredRsvpMount(mount, weddingPayload, guest.invite_code, language);
         }
 
-        // Deferred non-critical: Universal Scratch Phuljhari & Firecracker Engine
-        const initScratch = () => {
+        // Deferred non-critical telemetry + Universal Scratch Phuljhari & Firecracker Engine
+        const initDeferredExtras = () => {
+          if (inviteCode && !isPreviewMode) {
+            try {
+              const marker = 'invite-open-session-' + inviteCode.toUpperCase();
+              const alreadyTracked = typeof sessionStorage !== 'undefined' && sessionStorage.getItem(marker) === '1';
+              if (!alreadyTracked) {
+                trackInviteOpen(inviteCode).then((res) => {
+                  if (res && res.success !== false && typeof sessionStorage !== 'undefined') {
+                    try { sessionStorage.setItem(marker, '1'); } catch (_) {}
+                  }
+                }).catch((err) => {
+                  console.warn('[Invite] track_invite_open failed:', err?.message || err);
+                });
+              }
+            } catch (_) {}
+          }
           import('./utils/scratch-cracker.js')
             .then(({ initUniversalScratchCracker }) => {
               initUniversalScratchCracker(document);
@@ -2906,9 +3043,9 @@
             .catch(e => console.warn('Scratch cracker init error:', e));
         };
         if (typeof requestIdleCallback === 'function') {
-          requestIdleCallback(initScratch, { timeout: 2000 });
+          requestIdleCallback(initDeferredExtras, { timeout: 2000 });
         } else {
-          setTimeout(initScratch, 350);
+          setTimeout(initDeferredExtras, 350);
         }
       } catch (err) {
         console.error('Invitation loading error:', err);
@@ -2919,6 +3056,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', bootstrap);
+    if (document.readyState !== 'loading') bootstrap();
   </script>
 </body>
 </html>

@@ -251,9 +251,6 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
 
   return `
 <!-- Template 04: Royal Butterfly Garden Invitation Suite -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600;1,700&family=Great+Vibes&display=swap" rel="stylesheet">
 
 <style id="t04-styles">
 :root {
@@ -1134,7 +1131,7 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
             <div class="col" style="--i:0">
               <div class="ph">
                 <div>
-                  <img src="${bridePhoto}" alt="${esc(brideName)}" onerror="this.style.display='none';this.parentElement.textContent='${brideInit}';" />
+                  <img src="${bridePhoto}" alt="${esc(brideName)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='${brideInit}';" />
                 </div>
               </div>
               <div class="role-lbl">BRIDE</div>
@@ -1148,7 +1145,7 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
             <div class="col" style="--i:1">
               <div class="ph">
                 <div>
-                  <img src="${groomPhoto}" alt="${esc(groomName)}" onerror="this.style.display='none';this.parentElement.textContent='${groomInit}';" />
+                  <img src="${groomPhoto}" alt="${esc(groomName)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='${groomInit}';" />
                 </div>
               </div>
               <div class="role-lbl">GROOM</div>
@@ -1162,7 +1159,7 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
             <div class="col" style="--i:0">
               <div class="ph">
                 <div>
-                  <img src="${groomPhoto}" alt="${esc(groomName)}" onerror="this.style.display='none';this.parentElement.textContent='${groomInit}';" />
+                  <img src="${groomPhoto}" alt="${esc(groomName)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='${groomInit}';" />
                 </div>
               </div>
               <div class="role-lbl">GROOM</div>
@@ -1176,7 +1173,7 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
             <div class="col" style="--i:1">
               <div class="ph">
                 <div>
-                  <img src="${bridePhoto}" alt="${esc(brideName)}" onerror="this.style.display='none';this.parentElement.textContent='${brideInit}';" />
+                  <img src="${bridePhoto}" alt="${esc(brideName)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='${brideInit}';" />
                 </div>
               </div>
               <div class="role-lbl">BRIDE</div>
@@ -1282,7 +1279,7 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
           ${secondaryAddress ? `<div class="venue-loc-sub">${esc(secondaryAddress)}</div>` : ''}
           <div class="div"></div>
           <div class="venue-photo-wrap">
-            <img src="${esc(venuePhoto)}" alt="${esc(primaryVenueTitle)}" class="venue-img" onerror="this.src='./assets/template-06-shubho-bibaho.webp';" />
+            <img src="${esc(venuePhoto)}" alt="${esc(primaryVenueTitle)}" class="venue-img" loading="lazy" decoding="async" onerror="this.src='./assets/template-06-shubho-bibaho.webp';" />
           </div>
           <div class="venue-address-text">
             <p class="venue-name-bold">${esc(primaryVenueTitle)}</p>
@@ -1341,50 +1338,59 @@ export function mount(root, { guest, wedding, events } = {}) {
   let countdownTimer = null;
   const cleanups = [];
 
-  // 1. Text Fitting with safe padding & bounds
-  const fit = (el, maxCq) => {
-    if (!el || !st) return;
-    const s = el.firstElementChild || el;
-    if (!s) return;
-    el.style.fontSize = '';
-    const base = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function')
-      ? parseFloat(window.getComputedStyle(el).fontSize || '16')
-      : 16;
-    const clientW = st.clientWidth || 360;
-    const mx = maxCq * clientW / 100;
-    el.style.fontSize = base + 'px';
-    const w = typeof s.getBoundingClientRect === 'function' ? s.getBoundingClientRect().width : 0;
-    if (w > mx && mx > 0) el.style.fontSize = Math.max(11, base * mx / w) + 'px';
-  };
-
+  // 1. Batched Text Fitting (groups DOM reads before writes)
+  let fitRaf = 0;
   const fitAll = () => {
-    if (typeof root.querySelector !== 'function') return;
+    if (typeof root.querySelector !== 'function' || !st) return;
+    const clientW = st.clientWidth || 360;
+    const getCS = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function')
+      ? el => parseFloat(window.getComputedStyle(el).fontSize || '16')
+      : () => 16;
+
+    const specs = [];
     ['tW', 'tC', 'tG', 'tB', 'tI', 'tN', 'tP'].forEach(id => {
       const el = root.querySelector('#' + id);
-      if (el) fit(el, 82);
+      if (el) specs.push({ el, box: el.firstElementChild || el, mx: 82 * clientW / 100, minPx: 11 });
     });
     if (typeof root.querySelectorAll === 'function') {
       root.querySelectorAll('.nm').forEach(el => {
-        el.style.fontSize = '';
-        const base = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function')
-          ? parseFloat(window.getComputedStyle(el).fontSize || '16')
-          : 16;
-        const clientW = st.clientWidth || 360;
-        const mx = 27 * clientW / 100;
-        const w = typeof el.getBoundingClientRect === 'function' ? el.getBoundingClientRect().width : 0;
-        if (w > mx && mx > 0) el.style.fontSize = (base * mx / w) + 'px';
+        specs.push({ el, box: el, mx: 27 * clientW / 100, minPx: 0 });
       });
+    }
+    if (!specs.length) return;
+
+    for (const sp of specs) if (sp.el.style) sp.el.style.fontSize = '';
+    const updates = [];
+    for (const sp of specs) {
+      const base = getCS(sp.el);
+      const w = typeof sp.box.getBoundingClientRect === 'function' ? sp.box.getBoundingClientRect().width : 0;
+      if (w > sp.mx && sp.mx > 0) {
+        const next = Math.max(sp.minPx, base * sp.mx / w);
+        updates.push({ el: sp.el, next });
+      }
+    }
+    for (const u of updates) u.el.style.fontSize = u.next + 'px';
+  };
+  const scheduleFitAll = () => {
+    if (typeof requestAnimationFrame === 'function') {
+      if (fitRaf) cancelAnimationFrame(fitRaf);
+      fitRaf = requestAnimationFrame(() => { fitRaf = 0; fitAll(); });
+    } else {
+      fitAll();
     }
   };
 
   if (typeof window !== 'undefined') {
-    window.addEventListener('resize', fitAll);
-    cleanups.push(() => window.removeEventListener('resize', fitAll));
+    window.addEventListener('resize', scheduleFitAll);
+    cleanups.push(() => {
+      window.removeEventListener('resize', scheduleFitAll);
+      if (fitRaf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(fitRaf);
+    });
     if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(fitAll).catch(() => {});
+      document.fonts.ready.then(scheduleFitAll).catch(() => {});
     }
   }
-  setTimeout(fitAll, 50);
+  setTimeout(scheduleFitAll, 50);
 
   // 2. Canvas Fairy Dust Particle Engine
   let P = [];

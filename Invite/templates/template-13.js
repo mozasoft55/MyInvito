@@ -1310,7 +1310,7 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
           <div class="t13-couple-col">
             <div class="t13-photo-ring">
               <div class="t13-photo-inner">
-                <img class="t13-photo-img" src="${groomPhoto}" alt="Groom ${esc(groomName)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+                <img class="t13-photo-img" src="${groomPhoto}" alt="Groom ${esc(groomName)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
                 <span class="t13-photo-ltr" style="display:none;">${esc(groomName.charAt(0) || 'G')}</span>
               </div>
             </div>
@@ -1330,7 +1330,7 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
           <div class="t13-couple-col">
             <div class="t13-photo-ring">
               <div class="t13-photo-inner">
-                <img class="t13-photo-img" src="${bridePhoto}" alt="Bride ${esc(brideName)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+                <img class="t13-photo-img" src="${bridePhoto}" alt="Bride ${esc(brideName)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
                 <span class="t13-photo-ltr" style="display:none;">${esc(brideName.charAt(0) || 'B')}</span>
               </div>
             </div>
@@ -1347,7 +1347,7 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
           <div class="t13-couple-col">
             <div class="t13-photo-ring">
               <div class="t13-photo-inner">
-                <img class="t13-photo-img" src="${bridePhoto}" alt="Bride ${esc(brideName)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+                <img class="t13-photo-img" src="${bridePhoto}" alt="Bride ${esc(brideName)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
                 <span class="t13-photo-ltr" style="display:none;">${esc(brideName.charAt(0) || 'B')}</span>
               </div>
             </div>
@@ -1367,7 +1367,7 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
           <div class="t13-couple-col">
             <div class="t13-photo-ring">
               <div class="t13-photo-inner">
-                <img class="t13-photo-img" src="${groomPhoto}" alt="Groom ${esc(groomName)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+                <img class="t13-photo-img" src="${groomPhoto}" alt="Groom ${esc(groomName)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
                 <span class="t13-photo-ltr" style="display:none;">${esc(groomName.charAt(0) || 'G')}</span>
               </div>
             </div>
@@ -1460,7 +1460,7 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
           ${rawEvents.map((ev, i) => `
             <div class="t13-event-card">
               <div class="t13-event-thumb">
-                <img src="${getEventPhoto(ev)}" alt="${esc(ev.event_name || 'Ceremony')}" onerror="this.src='./assets/template-06-shubho-bibaho.webp';" />
+                <img src="${getEventPhoto(ev)}" alt="${esc(ev.event_name || 'Ceremony')}" loading="lazy" decoding="async" onerror="this.src='./assets/template-06-shubho-bibaho.webp';" />
               </div>
               <div class="t13-event-info">
                 <span class="t13-event-ribbon">${formatRibbonDate(ev.event_date, ev.event_time)}</span>
@@ -1490,7 +1490,7 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
 
         <div class="t13-venue-card">
           <div class="t13-venue-img-wrap">
-            <img src="${banquetPhoto}" alt="${esc(venueName)}" onerror="this.src='./assets/template-13-page.webp';" />
+            <img src="${banquetPhoto}" alt="${esc(venueName)}" loading="lazy" decoding="async" onerror="this.src='./assets/template-13-page.webp';" />
           </div>
           <div class="t13-venue-name">${esc(venueName)}</div>
           <div class="t13-venue-address">📍 ${esc(venueAddr)}</div>
@@ -2209,21 +2209,22 @@ export function initTemplate13(container) {
     timers.push(cdInterval);
   }
 
-  /* 7. Text Auto-Fitting for Board & Person Details */
+  /* 7. Batched Text Auto-Fitting for Board & Person Details */
   function fitAll() {
-    if (typeof document === 'undefined') return;
-    const list = stage.querySelectorAll('[data-fit]');
-    list.forEach(e => {
-      if (!e || !e.parentNode) return;
-      e.style.fontSize = '';
+    if (typeof document === 'undefined' || typeof window === 'undefined' || typeof window.getComputedStyle !== 'function') return;
+    const list = [...stage.querySelectorAll('[data-fit]')].filter(e => e && e.style && e.parentNode);
+    if (!list.length) return;
+    for (const e of list) e.style.fontSize = '';
+    const updates = [];
+    for (const e of list) {
       const max = e.parentNode.clientWidth - 4;
-      let size = parseFloat(window.getComputedStyle(e).fontSize);
-      let guard = 60;
-      while (e.scrollWidth > max && size > 7 && guard-- > 0) {
-        size -= 0.75;
-        e.style.fontSize = `${size}px`;
+      const sw = e.scrollWidth;
+      if (sw > max && max > 0) {
+        const size = parseFloat(window.getComputedStyle(e).fontSize || '16');
+        updates.push({ e, next: Math.max(7, size * (max / sw) * 0.98) });
       }
-    });
+    }
+    for (const u of updates) u.e.style.fontSize = `${u.next}px`;
   }
 
   if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {

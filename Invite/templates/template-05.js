@@ -1229,23 +1229,27 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
   const dock = root.querySelector('#t05-dock');
   const fx = root.querySelector('#fx');
 
-  // Text fitting to prevent clipping & overlaps
+  // Batched text fitting to prevent layout thrashing
   function fit() {
-    root.querySelectorAll('.nm, .cn, #gn').forEach(e => {
-      e.style.fontSize = '';
-      let s = parseFloat(window.getComputedStyle(e).fontSize);
+    const els = [...root.querySelectorAll('.nm, .cn, #gn')].filter(e => e && e.style);
+    for (const e of els) e.style.fontSize = '';
+    const updates = [];
+    for (const e of els) {
       const mw = e.parentElement ? e.parentElement.clientWidth * 0.9 : 280;
-      while (e.scrollWidth > mw && s > 12) {
-        s -= 1;
-        e.style.fontSize = s + 'px';
+      const sw = e.scrollWidth;
+      if (sw > mw && mw > 0) {
+        const s = parseFloat(window.getComputedStyle(e).fontSize || '16');
+        const next = Math.max(12, s * (mw / sw) * 0.98);
+        updates.push({ el: e, mw, next });
       }
-    });
+    }
+    for (const u of updates) u.el.style.fontSize = u.next + 'px';
 
     // Clearance check: Ensure groom name does not overlap the medallion/seam
     const c2 = root.querySelector('#c2');
     const sl = root.querySelector('#sl');
     if (c2 && sl) {
-      let s = parseFloat(window.getComputedStyle(c2).fontSize);
+      let s = parseFloat(window.getComputedStyle(c2).fontSize || '16');
       let iterations = 0;
       while (iterations < 10 && c2.getBoundingClientRect().bottom >= (sl.getBoundingClientRect().top - 4) && s > 14) {
         s -= 1.5;
@@ -1262,7 +1266,7 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
 
   function rs() {
     if (!fx || !st) return;
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     fx.width = st.clientWidth * dpr;
     fx.height = st.clientHeight * dpr;
   }

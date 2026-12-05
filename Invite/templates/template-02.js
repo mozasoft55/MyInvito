@@ -274,8 +274,7 @@ export default function render({ guest, wedding: rawWedding, events = [] } = {})
     </div>
   `).join('');
 
-  return `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Great+Vibes&family=Lora:ital,wght@0,500;0,600;1,500&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  return `<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--ox:${esc(th.primary)};--ox2:${esc(th.primary_dark)};--gold:${esc(th.accent)};--gl:#f4d896;--pt:${esc(th.paper_top)};--pb:${esc(th.paper_bottom)};--ink:${esc(th.text)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}

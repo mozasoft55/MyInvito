@@ -1352,7 +1352,7 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
           <div class="t14-col">
             <div class="t14-ph">
               <div class="t14-pi">
-                ${groomPhoto ? `<img src="${groomPhoto}" alt="${esc(groomName)}" onerror="this.remove();">` : (groomName.charAt(0) || '♥')}
+                ${groomPhoto ? `<img src="${groomPhoto}" alt="${esc(groomName)}" loading="lazy" decoding="async" onerror="this.remove();">` : (groomName.charAt(0) || '♥')}
               </div>
             </div>
             <div class="t14-role">GROOM</div>
@@ -1370,7 +1370,7 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
           <div class="t14-col">
             <div class="t14-ph">
               <div class="t14-pi">
-                ${bridePhoto ? `<img src="${bridePhoto}" alt="${esc(brideName)}" onerror="this.remove();">` : (brideName.charAt(0) || '♥')}
+                ${bridePhoto ? `<img src="${bridePhoto}" alt="${esc(brideName)}" loading="lazy" decoding="async" onerror="this.remove();">` : (brideName.charAt(0) || '♥')}
               </div>
             </div>
             <div class="t14-role">BRIDE</div>
@@ -1386,7 +1386,7 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
           <div class="t14-col">
             <div class="t14-ph">
               <div class="t14-pi">
-                ${bridePhoto ? `<img src="${bridePhoto}" alt="${esc(brideName)}" onerror="this.remove();">` : (brideName.charAt(0) || '♥')}
+                ${bridePhoto ? `<img src="${bridePhoto}" alt="${esc(brideName)}" loading="lazy" decoding="async" onerror="this.remove();">` : (brideName.charAt(0) || '♥')}
               </div>
             </div>
             <div class="t14-role">BRIDE</div>
@@ -1404,7 +1404,7 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
           <div class="t14-col">
             <div class="t14-ph">
               <div class="t14-pi">
-                ${groomPhoto ? `<img src="${groomPhoto}" alt="${esc(groomName)}" onerror="this.remove();">` : (groomName.charAt(0) || '♥')}
+                ${groomPhoto ? `<img src="${groomPhoto}" alt="${esc(groomName)}" loading="lazy" decoding="async" onerror="this.remove();">` : (groomName.charAt(0) || '♥')}
               </div>
             </div>
             <div class="t14-role">GROOM</div>
@@ -1480,7 +1480,7 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
           ${rawEvents.slice(0, 4).map(ev => `
             <div class="t14-event-card">
               <div class="t14-ev-thumb">
-                <img src="${getEventPhoto(ev)}" alt="${esc(ev.event_name || 'Ceremony')}">
+                <img src="${getEventPhoto(ev)}" alt="${esc(ev.event_name || 'Ceremony')}" loading="lazy" decoding="async">
               </div>
               <div class="t14-ev-info">
                 <div class="t14-ev-ribbon">${formatRibbonDate(ev.event_date, ev.event_time)}</div>
@@ -1510,7 +1510,7 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
 
         <div class="t14-venue-card">
           <div class="t14-venue-hero">
-            <img src="${banquetPhoto}" alt="${esc(venueName)}">
+            <img src="${banquetPhoto}" alt="${esc(venueName)}" loading="lazy" decoding="async">
           </div>
           <div class="t14-venue-name">${esc(venueName)}</div>
           <div class="t14-venue-addr">📍 ${esc(venueAddr)}</div>
