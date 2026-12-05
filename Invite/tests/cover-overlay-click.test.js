@@ -351,7 +351,7 @@ test('All 15 templates include cover/first-page keyboard accessibility and point
     { file: 'template-06.js', htmlRe: /<div class="t9-entry"[^>]*tabindex="0"[^>]*data-open/, cssRe: /\.t9-entry\{[^}]*cursor:\s*pointer/ },
     { file: 'template-07.js', htmlRe: /<div id="t07LightsOffOverlay"[^>]*tabindex="0"[^>]*data-open/, cssRe: /\.t07-entry\s*\{[^}]*cursor:\s*pointer/ },
     { file: 'template-08.js', htmlRe: /<div class="t8-gate"[^>]*tabindex="0"[^>]*data-open/, cssRe: /\.t8-gate\{[^}]*cursor:\s*pointer/ },
-    { file: 'template-09.js', htmlRe: /<div class="t9-gate"[^>]*tabindex="0"[^>]*data-open/, cssRe: /\.t9-gate\{[^}]*cursor:\s*pointer/ },
+    { file: 'template-09.js', htmlRe: /<div id="cv" class="t9-cv t9-gate"[^>]*tabindex="0"[^>]*data-open/, cssRe: /\.t9-gate\{[^}]*cursor:\s*pointer/ },
     { file: 'template-10.js', htmlRe: /<div class="t10-gate"[^>]*tabindex="0"[^>]*data-open/, cssRe: /\.t10-gate\{[^}]*cursor:\s*pointer/ },
     { file: 'template-11.js', htmlRe: /<div id="t11-intro"[^>]*role="button"[^>]*tabindex="0"[^>]*data-open/, cssRe: /#t11-intro\s*\{[^}]*cursor:\s*pointer/ },
     { file: 'template-12.js', htmlRe: /<div class="t12-intro" id="t12-intro"[^>]*role="button"[^>]*tabindex="0"[^>]*data-open/, cssRe: /\.t12-intro\s*\{[^}]*cursor:\s*pointer/ },
@@ -688,6 +688,59 @@ test('RoyalEnvelope: clicking or pressing Enter/Space anywhere on .envelope-stag
       assert.equal(unveiledCount, 1, `RoyalEnvelope onUnveil should run once on ${mode}`);
     });
   }
+});
+
+test('Template 09: updated brooch/ribbon design renders dynamic data and opens on full cover click/tap/key', async () => {
+  const mod = await import('../templates/template-09.js');
+  const html = mod.default({
+    guest: { name: 'Aarav Sen', persons: 3, with_family: false },
+    wedding: {
+      bride_name: 'Pari',
+      groom_name: 'Param',
+      bride_parents: 'Mrs. & Mr. Sen',
+      groom_parents: 'Mrs. & Mr. Roy',
+      date: '2027-02-20',
+      time: '7:00 PM',
+      venue: 'Royal Palace Banquet',
+      address: 'Park Street, Kolkata',
+      map_url: 'https://maps.google.com/?q=Royal+Palace+Banquet',
+      rsvp_contacts: '+91 9876543210'
+    },
+    events: [{ event_name: 'Nikah', event_date: '2027-02-20', event_time: '7:00 PM', note: 'Dinner follows' }]
+  });
+
+  assert.match(html, /template-09-cover\.webp/);
+  assert.match(html, /template-09-page\.webp/);
+  assert.match(html, /template-09-ribbon\.webp/);
+  assert.match(html, /template-09-brooch\.webp/);
+  assert.match(html, /id="cv" class="t9-cv t9-gate"/);
+  assert.match(html, /id="sl"/);
+  assert.match(html, /id="t9-sc"/);
+  assert.match(html, /id="open-rsvp-modal-btn"/);
+  assert.match(html, /Aarav Sen/);
+  assert.match(html, /3 Persons/);
+  assert.match(html, /Dinner follows/);
+
+  withMockEnv(({ dispatchedEvents, musicStartCalls }) => {
+    const host = createMockElement('host', ['t9', 't9-locked']);
+    const cv = createMockElement('cv', ['t9-cv', 't9-gate']);
+    const sl = createMockElement('sl');
+    const sc = createMockElement('t9-sc');
+    const lk = createMockElement('t9-lk');
+    const p2 = createMockElement('dates-section');
+    p2.appendChild(lk);
+    const map = { '#cv': cv, '.t9-gate': cv, '#sl': sl, '#t9-sc': sc, '#t9-lk': lk, '#dates-section': p2 };
+    host.querySelector = sel => map[sel] || null;
+    host.querySelectorAll = () => [];
+
+    const cleanup = mod.mount(host, samplePayload);
+    cv.dispatch('click', { target: cv });
+    assert.equal(cv.classList.contains('o'), true);
+    assert.equal(cv.classList.contains('t9-open'), true);
+    assert.equal(musicStartCalls.length, 1);
+    assert.ok(dispatchedEvents.some(e => e.type === 'invitation-unveiled'));
+    cleanup();
+  });
 });
 
 test('index.html includes full cover containers in openTriggerSelector and excludes .t9-lang toggle', () => {
