@@ -279,7 +279,7 @@ test('Batched fit/fitAll regression: overflow scaling in templates 01, 03, 04, 0
     await Promise.resolve();
     if (typeof cleanup === 'function') cleanup();
 
-    if (['05', '09', '12', '13'].includes(num)) {
+    if (['05', '07', '09', '12', '13'].includes(num)) {
       const scaledSize = parseFloat(activeFitNodes[0].style.fontSize);
       assert.ok(scaledSize > 0 && scaledSize < 32, `template-${num} must shrink overflowing name cleanly (got ${activeFitNodes[0].style.fontSize})`);
       assert.equal(activeFitNodes[1].style.fontSize, '', `template-${num} must leave non-overflowing name untouched`);
@@ -291,9 +291,10 @@ test('Batched fit/fitAll regression: overflow scaling in templates 01, 03, 04, 0
   assert.equal(isLiveProductionHost('dev-myinvito.eweddinghubs.workers.dev'), false);
 });
 
-test('Cover visibility & LCP image priority: covers in 01, 03, 04, 09 start visible (no opacity:0 stall) and 06/07 prioritize closed doors over hidden inside images', () => {
+test('Cover visibility & LCP image priority: covers in 01, 03, 04, 07, 09 start visible (no opacity:0 stall) and 06/07 prioritize closed doors over hidden inside images', () => {
   const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   assert.ok(indexHtml.includes("'template-06': './assets/bengali-entry-complete-bg.webp'"), 'coverMap must preload template-06 door asset');
+  assert.ok(indexHtml.includes("'template-07': './assets/template-07-v6-1.avif'"), 'coverMap must preload template-07 v6 cover asset');
 
   for (const tid of ['01', '03', '04']) {
     const css = fs.readFileSync(path.join(rootDir, 'templates', `template-${tid}.js`), 'utf8');
@@ -310,5 +311,6 @@ test('Cover visibility & LCP image priority: covers in 01, 03, 04, 09 start visi
 
   const t07 = fs.readFileSync(path.join(rootDir, 'templates', 'template-07.js'), 'utf8');
   assert.ok(t07.includes('t07-door-l') && t07.includes('fetchpriority="high"'), 'template-07 doors must have fetchpriority="high"');
-  assert.ok(!t07.includes('t07-portal-couple-img" src="${esc(heroCoupleImg)}" alt="${esc(`${fName} & ${sName}`)}" loading="eager"'), 'template-07 behind-door portrait must be lazy');
+  assert.ok(t07.includes('.t07-root .t07-entry{position:absolute;inset:0;z-index:20;opacity:1;'), 'template-07 cover must start at opacity: 1 for fast FCP');
+  assert.ok(!t07.includes('data:image/avif;base64'), 'template-07 must reference extracted AVIF assets instead of huge base64 data URIs');
 });

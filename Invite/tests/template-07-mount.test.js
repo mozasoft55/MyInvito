@@ -75,3 +75,12 @@ test('template-07 mount initializes safely and returns working cleanup function'
   assert.equal(typeof cleanup, 'function');
   assert.doesNotThrow(() => cleanup());
 });
+
+test('template-07 renders new Bengali Alpona Gatefold v6 structure with extracted AVIF artwork and scratch reveal', () => {
+  const html = renderT07({ guest: { name: 'অরিন্দম সেন', with_family: true }, wedding: { bride_name: 'Pari', groom_name: 'Param', date: '2027-02-20', time: '19:00' } });
+  assert.ok(html.includes('./assets/template-07-v6-1.avif'), 'Should reference extracted v6 cover AVIF asset');
+  assert.ok(html.includes('পরী ও পরম'), 'Should render Bengali couple names for default Pari & Param');
+  assert.ok(html.includes('t07-door-l') && html.includes('t07-door-r'), 'Should render twin gatefold door panels');
+  assert.ok(html.includes('t07-cv-scratch'), 'Should render scratch card canvas');
+  assert.ok(!html.includes('data:image/avif;base64'), 'Should not embed bloated base64 AVIF data URIs');
+});
