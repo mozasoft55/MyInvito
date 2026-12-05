@@ -1447,8 +1447,8 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   inset: 0;
   z-index: 20;
   perspective: 150cqw;
-  opacity: 0;
-  transition: opacity .7s ease;
+  opacity: 1;
+  transition: opacity .25s ease;
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -2395,7 +2395,7 @@ export function mount(root, { guest, wedding, events } = {}) {
       }
 
       function loop(now) {
-        if (!on) return;
+        if (!on || !ctx) return;
         const dt = Math.min((now - last) / 1000, .05);
         last = now;
         acc += dt * rain; while (acc >= 1) { petal(); acc--; }
@@ -2409,6 +2409,7 @@ export function mount(root, { guest, wedding, events } = {}) {
       }
 
       function go() {
+        if (!ctx) return;
         if (!w) size();
         if (!on) {
           on = true;
@@ -2629,29 +2630,14 @@ export function mount(root, { guest, wedding, events } = {}) {
     }
   }
 
-  // 11. Boot / Envelope Presentation
-  const showIntro = () => {
-    fitAll();
-    if (intro) intro.classList.add('rd');
-    if (FX) {
-      FX.size();
-      FX.mote(2.2);
-      FX.rain(.35);
-    }
-  };
-
-  const envURL = './assets/template-03-envelope.webp';
-  if (typeof Image !== 'undefined') {
-    const im0 = new Image();
-    im0.onload = () => {
-      if (im0.decode) im0.decode().then(showIntro, showIntro);
-      else showIntro();
-    };
-    im0.onerror = showIntro;
-    im0.src = envURL;
+  // 11. Boot / Envelope Presentation (immediate cover readiness without opacity:0 stall)
+  if (intro) intro.classList.add('rd');
+  scheduleFitAll();
+  if (FX) {
+    FX.size();
+    FX.mote(2.2);
+    FX.rain(.35);
   }
-  const fallbackBoot = setTimeout(showIntro, 1200);
-  timers.push(fallbackBoot);
 
   return () => {
     cleanups.forEach(fn => { try { fn(); } catch (_) {} });

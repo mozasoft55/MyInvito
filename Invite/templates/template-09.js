@@ -235,7 +235,7 @@ const STYLE = `
 .t9 .t9-contacts a{color:var(--deep);text-decoration:none}
 
 /* cover */
-.t9 #cv,.t9 .t9-gate{position:absolute;inset:0;z-index:20;opacity:0;transition:opacity 1s;overflow:hidden;perspective:150cqw;cursor:pointer;touch-action:manipulation}
+.t9 #cv,.t9 .t9-gate{position:absolute;inset:0;z-index:20;opacity:1;transition:opacity 1s;overflow:hidden;perspective:150cqw;cursor:pointer;touch-action:manipulation}
 .t9 #cv.rdy,.t9:not(.t9-js) #cv{opacity:1}
 .t9 #l0{position:absolute;left:0;top:0;width:100%;height:177.6cqw;background:var(--f1) 0 0/100% 100%;transition:opacity 1.4s ease .7s,transform 3.2s ease .5s}
 .t9 .ext{position:absolute;left:0;right:0;top:177.5cqw;bottom:0;overflow:hidden;background:linear-gradient(90deg,rgb(239,200,155) 0%,rgb(210,169,133) 14%,rgb(206,164,127) 28%,rgb(226,190,155) 42%,rgb(227,192,156) 57%,rgb(248,216,176) 71%,rgb(237,198,153) 85%,rgb(227,185,141) 100%);transition:opacity 1.4s ease .7s}
@@ -866,13 +866,7 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
   later(() => { fit(); si(); }, 60);
 
   if (cvr) {
-    const showCover = () => cvr.classList?.add('rdy');
-    if (typeof Image !== 'undefined') {
-      const im = new Image();
-      im.onload = im.onerror = showCover;
-      im.src = './assets/template-09-cover.webp';
-    }
-    later(showCover, 600);
+    cvr.classList?.add('rdy');
   }
 
   const cleanup = () => {

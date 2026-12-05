@@ -1170,7 +1170,7 @@ export default function render({ guest, wedding, events = [] } = {}) {
         <picture>
           <source srcset="${assetBase}bengali-entry-complete-bg.webp" type="image/webp">
           <source srcset="${assetBase}bengali-entry-frame.webp" type="image/webp">
-          <img class="t9-door-bg" src="${assetBase}bengali-entry-complete-bg.png" alt="" loading="eager" decoding="async">
+          <img class="t9-door-bg" src="${assetBase}bengali-entry-complete-bg.png" alt="" loading="eager" fetchpriority="high" decoding="async">
         </picture>
       </div>
     </div>
@@ -1179,7 +1179,7 @@ export default function render({ guest, wedding, events = [] } = {}) {
         <picture>
           <source srcset="${assetBase}bengali-entry-complete-bg.webp" type="image/webp">
           <source srcset="${assetBase}bengali-entry-frame.webp" type="image/webp">
-          <img class="t9-door-bg" src="${assetBase}bengali-entry-complete-bg.png" alt="" loading="eager" decoding="async">
+          <img class="t9-door-bg" src="${assetBase}bengali-entry-complete-bg.png" alt="" loading="eager" fetchpriority="high" decoding="async">
         </picture>
       </div>
     </div>
@@ -1225,12 +1225,12 @@ export default function render({ guest, wedding, events = [] } = {}) {
             <source media="(max-width: 768px)" srcset="${assetBase}bengali-border-mobile-left.webp" type="image/webp">
             <source media="(max-width: 768px)" srcset="${assetBase}bengali-border-mobile-left.png" type="image/png">
             <source srcset="${assetBase}bengali-border-extended-left.webp" type="image/webp">
-            <img class="t9-pillar-img" src="${assetBase}bengali-border-extended-left.png" alt="" loading="eager" decoding="async">
+            <img class="t9-pillar-img" src="${assetBase}bengali-border-extended-left.png" alt="" loading="lazy" decoding="async">
           </picture>
           <div class="t9-jhumka-sway t9-jhumka-left t9-bell-left">
             <picture>
               <source srcset="${assetBase}bengali-jhumka-left.webp" type="image/webp">
-              <img src="${assetBase}bengali-jhumka-left.png" alt="" decoding="async">
+              <img src="${assetBase}bengali-jhumka-left.png" alt="" loading="lazy" decoding="async">
             </picture>
           </div>
         </div>
@@ -1240,12 +1240,12 @@ export default function render({ guest, wedding, events = [] } = {}) {
             <source media="(max-width: 768px)" srcset="${assetBase}bengali-border-mobile-right.webp" type="image/webp">
             <source media="(max-width: 768px)" srcset="${assetBase}bengali-border-mobile-right.png" type="image/png">
             <source srcset="${assetBase}bengali-border-extended-right.webp" type="image/webp">
-            <img class="t9-pillar-img" src="${assetBase}bengali-border-extended-right.png" alt="" loading="eager" decoding="async">
+            <img class="t9-pillar-img" src="${assetBase}bengali-border-extended-right.png" alt="" loading="lazy" decoding="async">
           </picture>
           <div class="t9-jhumka-sway t9-jhumka-right t9-bell-right">
             <picture>
               <source srcset="${assetBase}bengali-jhumka-right.webp" type="image/webp">
-              <img src="${assetBase}bengali-jhumka-right.png" alt="" decoding="async">
+              <img src="${assetBase}bengali-jhumka-right.png" alt="" loading="lazy" decoding="async">
             </picture>
           </div>
         </div>
@@ -1259,7 +1259,7 @@ export default function render({ guest, wedding, events = [] } = {}) {
           <h1 class="t9-title">${ceremonyTitle}</h1>
         </div>
         <div class="t9-spotlight-frame t9-rv" data-feet>
-          <div class="t9-ph"><img class="t9-fi" src="${esc(heroImg)}" alt="${esc(`${fEn} & ${sEn}`)}" decoding="async"></div>
+          <div class="t9-ph"><img class="t9-fi" src="${esc(heroImg)}" alt="${esc(`${fEn} & ${sEn}`)}" loading="lazy" decoding="async"></div>
         </div>
         <p class="t9-sub">${t('weddingOf')}</p>
         <h2 class="t9-names">${namesLine}</h2>
@@ -1574,6 +1574,7 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
       entry.classList.add('t9-open');
       entry.style.pointerEvents = 'none';
     }
+    $$('.t9-hero img[loading="lazy"]').forEach(im => { try { im.loading = 'eager'; } catch (_) {} });
     burstPetals();
     unlock();
     host.classList.remove('t9-locked');

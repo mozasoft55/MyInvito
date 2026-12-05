@@ -223,7 +223,12 @@ test('Batched fit/fitAll regression: overflow scaling in templates 01, 03, 04, 0
     unobserve() {}
     disconnect() {}
   };
-  globalThis.requestAnimationFrame = (fn) => { fn(performance.now()); return 1; };
+  const pendingRaf = [];
+  globalThis.requestAnimationFrame = (fn) => {
+    const id = pendingRaf.length + 1;
+    pendingRaf.push(fn);
+    return id;
+  };
   globalThis.cancelAnimationFrame = () => {};
   globalThis.window = {
     innerWidth: 360,
@@ -268,7 +273,9 @@ test('Batched fit/fitAll regression: overflow scaling in templates 01, 03, 04, 0
     };
 
     const cleanup = mod.mount(mockRoot, longPayload);
-    // Let document.fonts.ready microtask settle if any
+    // Flush one rAF batch queued during mount before cleanup
+    const batch = pendingRaf.splice(0, pendingRaf.length);
+    for (const fn of batch) fn(performance.now());
     await Promise.resolve();
     if (typeof cleanup === 'function') cleanup();
 
@@ -282,4 +289,26 @@ test('Batched fit/fitAll regression: overflow scaling in templates 01, 03, 04, 0
   // Host parity sanity check against supabase-config.js
   assert.equal(isLiveProductionHost('myinvito.eweddinghubs.workers.dev'), true);
   assert.equal(isLiveProductionHost('dev-myinvito.eweddinghubs.workers.dev'), false);
+});
+
+test('Cover visibility & LCP image priority: covers in 01, 03, 04, 09 start visible (no opacity:0 stall) and 06/07 prioritize closed doors over hidden inside images', () => {
+  const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  assert.ok(indexHtml.includes("'template-06': './assets/bengali-entry-complete-bg.webp'"), 'coverMap must preload template-06 door asset');
+
+  for (const tid of ['01', '03', '04']) {
+    const css = fs.readFileSync(path.join(rootDir, 'templates', `template-${tid}.js`), 'utf8');
+    const introBlock = css.match(/#intro\s*\{[^}]*\}/);
+    assert.ok(introBlock && introBlock[0].includes('opacity: 1'), `template-${tid} #intro must start at opacity: 1 for fast FCP`);
+  }
+
+  const t09 = fs.readFileSync(path.join(rootDir, 'templates', 'template-09.js'), 'utf8');
+  assert.ok(t09.includes('.t9 #cv,.t9 .t9-gate{position:absolute;inset:0;z-index:20;opacity:1;'), 'template-09 cover must start at opacity: 1');
+
+  const t06 = fs.readFileSync(path.join(rootDir, 'templates', 'template-06.js'), 'utf8');
+  assert.ok(t06.includes('t9-door-bg') && t06.includes('fetchpriority="high"'), 'template-06 door cover must have fetchpriority="high"');
+  assert.ok(!t06.includes('t9-pillar-img" src="${assetBase}bengali-border-extended-left.png" alt="" loading="eager"'), 'template-06 hidden Page-2 borders must not use loading="eager"');
+
+  const t07 = fs.readFileSync(path.join(rootDir, 'templates', 'template-07.js'), 'utf8');
+  assert.ok(t07.includes('t07-door-l') && t07.includes('fetchpriority="high"'), 'template-07 doors must have fetchpriority="high"');
+  assert.ok(!t07.includes('t07-portal-couple-img" src="${esc(heroCoupleImg)}" alt="${esc(`${fName} & ${sName}`)}" loading="eager"'), 'template-07 behind-door portrait must be lazy');
 });

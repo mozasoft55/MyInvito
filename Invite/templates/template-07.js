@@ -1099,12 +1099,12 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
     <div class="t07-doors-portal" aria-label="Open Palace Doors">
       <div class="t07-cur t07-cl" aria-hidden="true">
         <div class="t07-door-panel t07-door-left">
-          <img class="t07-door t07-door-l" src="${doorClosedImg}" alt="Left Palace Door" loading="eager" decoding="async">
+          <img class="t07-door t07-door-l" src="${doorClosedImg}" alt="Left Palace Door" loading="eager" fetchpriority="high" decoding="async">
         </div>
       </div>
       <div class="t07-cur t07-cr" aria-hidden="true">
         <div class="t07-door-panel t07-door-right">
-          <img class="t07-door t07-door-r" src="${doorClosedImg}" alt="Right Palace Door" loading="eager" decoding="async">
+          <img class="t07-door t07-door-r" src="${doorClosedImg}" alt="Right Palace Door" loading="eager" fetchpriority="high" decoding="async">
         </div>
       </div>
     </div>
@@ -1227,7 +1227,7 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
       <div class="t07-hero-arch-container">
         <!-- Spotlight Couple Portrait framed inside Open Archway Portal -->
         <div class="t07-portal-couple-frame" aria-label="Couple portrait">
-          <img class="t07-portal-couple-img" src="${esc(heroCoupleImg)}" alt="${esc(`${fName} & ${sName}`)}" loading="eager" decoding="async">
+          <img class="t07-portal-couple-img" src="${esc(heroCoupleImg)}" alt="${esc(`${fName} & ${sName}`)}" loading="lazy" decoding="async">
         </div>
 
         <!-- Archway Artwork Overlay -->
@@ -1238,7 +1238,7 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
             src="./assets/template-07-arch.png"
             onerror="this.src='${archImg}'; this.onerror=null;"
             alt="Royal Floral and Golden Lantern Archway"
-            loading="eager"
+            loading="lazy"
             decoding="async">
         </picture>
       </div>
@@ -1674,6 +1674,7 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
     // 1. Lights turn on! Palace doors illuminate with radiant warmth
     overlay.classList.remove('t07-unlit');
     overlay.classList.add('t07-lit', 'is-lit');
+    root.querySelectorAll('.t07-hero-arch-container img[loading="lazy"]').forEach(im => { try { im.loading = 'eager'; } catch (_) {} });
 
     // 2. Sound effect & Festive Fireworks burst
     playCrackleSound();

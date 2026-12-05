@@ -1028,8 +1028,8 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
   inset: 0;
   z-index: 20;
   perspective: 140cqw;
-  opacity: 0;
-  transition: opacity .6s ease;
+  opacity: 1;
+  transition: opacity .25s ease;
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -1881,20 +1881,10 @@ export function mount(root, { guest, wedding, events } = {}) {
     });
   }
 
-  // Preload and show intro
+  // Present intro immediately so first paint is never stalled behind opacity:0
   if (intro) {
-    let shown = false;
-    const showIntro = () => {
-      if (!shown) {
-        shown = true;
-        intro.classList.add('rd');
-        fitAll();
-      }
-    };
-    const im = new Image();
-    im.onload = im.onerror = showIntro;
-    im.src = envURL;
-    setTimeout(showIntro, 1200);
+    intro.classList.add('rd');
+    scheduleFitAll();
   }
 
   // 5. Interactive Scratch Card Controller
