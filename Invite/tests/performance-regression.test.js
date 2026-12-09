@@ -295,7 +295,7 @@ test('Cover visibility & LCP image priority: covers in 01, 03, 04, 07, 09, 10 st
   const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   assert.ok(indexHtml.includes("'template-06': './assets/bengali-entry-complete-bg.webp'"), 'coverMap must preload template-06 door asset');
   assert.ok(indexHtml.includes("'template-07': './assets/template-07-v6-1.avif'"), 'coverMap must preload template-07 v6 cover asset');
-  assert.ok(indexHtml.includes("'template-10': './assets/template-10-book.webp'"), 'coverMap must preload template-10 book cover asset');
+  assert.ok(indexHtml.includes("'template-10': './assets/template-10-cover.webp'"), 'coverMap must preload template-10 book cover asset');
 
   for (const tid of ['01', '03', '04']) {
     const css = fs.readFileSync(path.join(rootDir, 'templates', `template-${tid}.js`), 'utf8');
@@ -316,6 +316,7 @@ test('Cover visibility & LCP image priority: covers in 01, 03, 04, 07, 09, 10 st
   assert.ok(!t07.includes('data:image/avif;base64'), 'template-07 must reference extracted AVIF assets instead of huge base64 data URIs');
 
   const t10 = fs.readFileSync(path.join(rootDir, 'templates', 'template-10.js'), 'utf8');
-  assert.ok(t10.includes('t10-plate-img') && t10.includes('fetchpriority="high"'), 'template-10 book cover must have fetchpriority="high"');
+  assert.ok(t10.includes('t10-cov-bg') && t10.includes('fetchpriority="high"'), 'template-10 book cover must have fetchpriority="high"');
   assert.ok(t10.includes('.t10-gate{cursor:pointer;') && t10.includes('opacity:1;'), 'template-10 cover must start at opacity: 1 for fast FCP');
+  assert.ok(t10.includes('class="duo"') && t10.includes('class="frame"'), 'template-10 must include arched bride & groom portrait frame layout');
 });
