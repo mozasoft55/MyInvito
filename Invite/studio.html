@@ -128,7 +128,8 @@ button{cursor:pointer}
 /* card scroll viewport (keeps your token-engine hooks) */
 .phone-screen,.smartphone-screen-scroll,.phone-canvas,#mobile-frame,#cardElement{scrollbar-width:none!important;-ms-overflow-style:none!important}
 .phone-screen::-webkit-scrollbar,#mobile-frame::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
-#mobile-frame{position:absolute;inset:0;width:100%;height:100%;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--card-bg,#140308)}
+#mobile-frame{position:absolute;inset:0;width:100%;height:100%;overflow:hidden!important;overscroll-behavior:contain;background:var(--card-bg,#0f070c)}
+#studio-preview-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#0f070c}
 .card-inner-stage,.token-card-stage,.token-card-canvas,.phone-screen>*{width:100%!important;max-width:100%!important;margin:0 auto!important;overflow-x:hidden!important}
 
 .toast{position:absolute;left:50%;bottom:22px;z-index:20;transform:translate(-50%,16px);padding:10px 18px;border-radius:999px;background:rgba(18,10,14,.92);border:1px solid var(--line-strong);color:var(--gold-hi);font:500 13px/1.2 var(--ui);opacity:0;pointer-events:none;transition:opacity .35s var(--ease),transform .35s var(--ease);backdrop-filter:blur(10px);white-space:nowrap;max-width:90%}
@@ -261,7 +262,8 @@ button{cursor:pointer}
               <div class="island" aria-hidden="true"></div>
 
               <div class="smartphone-screen-scroll phone-screen phone-canvas" id="mobile-frame" role="region" aria-label="Live wedding card" tabindex="0">
-                <div id="cardElement" class="card-inner-stage"></div>
+                <iframe id="studio-preview-frame" title="Live template preview" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>
+                <div id="cardElement" class="card-inner-stage" hidden></div>
               </div>
 
               <div class="home-ind" aria-hidden="true"></div>
@@ -404,7 +406,7 @@ const TRADITIONS = {
 };
 const tradOf = c => TRADITIONS[c] || TRADITIONS['Royal Modern'];
 
-/* ------------------------------------- compact fallback catalog (10 cards) */
+/* ------------------------------------- synced 15-template catalog */
 const motif = c => `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='${encodeURIComponent(c)}' stroke-width='1.5'%3E%3Cpath d='M50 0 C20 30 20 70 50 100 C80 70 80 30 50 0 Z' stroke-opacity='0.35'/%3E%3Ccircle cx='50' cy='50' r='14' stroke-opacity='0.4'/%3E%3C/svg%3E")`;
 const FOIL_A = 'linear-gradient(110deg, #8B0000 0%, #D4AF37 30%, #FFE082 50%, #D4AF37 70%, #8B0000 100%)';
 const FOIL_B = 'linear-gradient(110deg, #b8860b 0%, #fae19c 25%, #D4AF37 50%, #fff3cf 75%, #b8860b 100%)';
@@ -412,7 +414,9 @@ const FOIL_R = 'linear-gradient(110deg, #c27b58 0%, #ffd6c0 50%, #c27b58 100%)';
 const LIGHT = { bg: 'linear-gradient(180deg, #FDF8F0 0%, #FAF6EE 50%, #F5EFEB 100%)', s: 'rgba(255, 253, 248, 0.94)', sh: 'rgba(255, 255, 255, 0.98)', b: '2px solid #8B0000', t1: '#5A0514', t2: '#7D1326', mu: 'rgba(90, 5, 20, 0.72)', g: '#D4AF37', gl: '#F5E1A4', foil: FOIL_A, j: '#8B0000' };
 const GF = f => `https://fonts.googleapis.com/css2?family=${f}&display=swap`;
 const mk = (id, legacyId, title, community, category, theme, themeBadge, tags, cover, fonts, k, fam, mc, shadow) => ({
-  id, legacyId, title, community, category, theme, themeBadge, tags, thumbnail: `./assets/cover-${cover}.svg`, fonts: [GF(fonts)],
+  id, legacyId, title, community, category, theme, themeBadge, tags,
+  thumbnail: (cover.includes('.') || cover.includes('/')) ? `./assets/${cover}` : `./assets/cover-${cover}.svg`,
+  fonts: [GF(fonts)],
   tokens: {
     '--card-bg': k.bg, '--card-surface': k.s, '--card-surface-hover': k.sh, '--card-border': k.b,
     '--text-primary': k.t1, '--text-secondary': k.t2, '--text-muted': k.mu,
@@ -425,73 +429,61 @@ const mk = (id, legacyId, title, community, category, theme, themeBadge, tags, c
 });
 const dark = (bg, s, sh, bd, t1, t2, mu, g, gl, foil, j) => ({ bg, s, sh, b: bd, t1, t2, mu, g, gl, foil, j });
 const FALLBACK_CATALOG = () => [
-  mk('hindu-vedic-crimson', 'template-06', 'Shubho Bibaho Rajbari Heritage', 'Hindu', ['Hindu', 'Royal'], 'Rajbari Crimson & 24K Antique Gold', 'Ultra Royal', ['Hindu', 'Bengali', 'Rajbari', 'Shubho Bibaho', 'Toran Arch'], 'hindu-vedic',
-    'Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,400&family=Great+Vibes', LIGHT,
-    ["'Cinzel Decorative', Georgia, serif", "'Cormorant Garamond', Georgia, serif", "'Great Vibes', cursive"], '#d4af37', ['rgba(10, 1, 4, 0.85)', 'rgba(255, 230, 180, 0.2)']),
-  mk('hindu-bengali-alta', 'template-03', 'Shubho Bibaho Alta & Folk Alpona', 'Hindu', ['Hindu', 'Floral'], 'Bengali Alta Red & Rice-Alpona Conch', 'Heritage', ['Hindu', 'Bengali', 'Alta', 'Alpona', 'Paan Pata', 'Topor Mukut'], 'hindu-alta',
-    'Cinzel:wght@600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Great+Vibes',
-    dark('linear-gradient(180deg, #FDF8F0 0%, #FAF5EE 50%, #F5EDE6 100%)', 'rgba(255, 253, 248, 0.94)', 'rgba(255, 255, 255, 0.98)', '2px solid #9E381A', '#5C1D0C', '#8C2A12', 'rgba(92, 29, 12, 0.72)', '#E6A117', '#FBD160', 'linear-gradient(110deg, #9E381A 0%, #E6A117 30%, #FFE082 50%, #E6A117 70%, #9E381A 100%)', '#9E381A'),
-    ["'Cinzel', Georgia, serif", "'Playfair Display', Georgia, serif", "'Great Vibes', cursive"], '#e6a117', ['rgba(18, 5, 2, 0.85)', 'rgba(255, 230, 180, 0.2)']),
-  mk('hindu-bengali-banarasi', 'template-01', 'Banarasi Zari & Jharokha Darbar', 'Hindu', ['Hindu', 'Royal'], 'Royal Jamdani Indigo & Gold Zari Foil', 'Aristocrat Luxe', ['Hindu', 'Bengali', 'Banarasi Zari', 'Jharokha', 'Mandap', 'Royal'], 'hindu-banarasi',
+  mk('royal-darbar-noir', 'template-01', 'Banarasi Zari & Wax-Seal Envelope', 'Hindu', ['Hindu', 'Royal'], 'Royal Indigo & Gold Wax-Seal Suite', 'Aristocrat Luxe', ['Hindu', 'Royal', 'Banarasi', 'Wax Seal', 'Template 01'], 'template-01-envelope.webp',
     'Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,400&family=Great+Vibes',
-    dark('radial-gradient(ellipse 90% 50% at 50% 0%, #0d1e3d 0%, #081329 60%, #030712 100%)', 'rgba(11, 25, 48, 0.92)', 'rgba(16, 36, 68, 0.96)', '2px solid #E5C158', '#FAF4E8', '#E5C158', 'rgba(250, 244, 232, 0.72)', '#E5C158', '#FFF0B3', 'linear-gradient(110deg, #b8860b 0%, #fae19c 25%, #E5C158 50%, #fff3cf 75%, #b8860b 100%)', '#0B1930'),
+    dark('radial-gradient(ellipse 90% 50% at 50% 0%, #0d1e3d 0%, #081329 60%, #030712 100%)', 'rgba(11, 25, 48, 0.92)', 'rgba(16, 36, 68, 0.96)', '2px solid #E5C158', '#FAF4E8', '#E5C158', 'rgba(250, 244, 232, 0.72)', '#E5C158', '#FFF0B3', FOIL_B, '#0B1930'),
     ["'Cinzel', Georgia, serif", "'Cormorant Garamond', Georgia, serif", "'Great Vibes', cursive"], '#e5c158', ['rgba(2, 6, 16, 0.92)', 'rgba(255, 230, 180, 0.25)']),
-  mk('hindu-bengali-kunjavan', 'template-05', 'Kunjavan Tuberose & Shehnai Utsav', 'Hindu', ['Hindu', 'Floral'], 'Sandalwood Ivory & Blush Coral Tuberose', 'Botanical Grace', ['Hindu', 'Bengali', 'Tuberose', 'Shehnai', 'Gaye Holud', 'Floral'], 'hindu-kunjavan',
-    'Playfair+Display:ital,wght@0,600;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,400&family=Great+Vibes',
-    dark('linear-gradient(180deg, #FCF9F2 0%, #F8F3E8 50%, #F2EBE0 100%)', 'rgba(252, 249, 242, 0.95)', 'rgba(255, 255, 255, 0.98)', '2px solid #C24B5A', '#4A1A24', '#7D2D3B', 'rgba(74, 26, 36, 0.72)', '#C89B3C', '#F5E1A4', 'linear-gradient(110deg, #C24B5A 0%, #C89B3C 35%, #FFE082 50%, #C89B3C 65%, #C24B5A 100%)', '#C24B5A'),
-    ["'Playfair Display', Georgia, serif", "'Cormorant Garamond', Georgia, serif", "'Great Vibes', cursive"], '#c89b3c', ['rgba(45, 12, 18, 0.4)', 'rgba(255, 255, 255, 0.8)']),
-  mk('hindu-bengali-swarna', 'template-07', 'Swarna Mukut & Topor Noir', 'Hindu', ['Hindu', 'Royal'], 'Regal Obsidian Noir & 24K Sholapith Gold', 'Haute Couture', ['Hindu', 'Bengali', 'Swarna Mukut', 'Topor', 'Boubhat', 'Gold Foil', 'Royal'], 'hindu-swarna',
-    'Cinzel+Decorative:wght@700&family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,400&family=Great+Vibes',
-    dark('radial-gradient(circle at 50% 0%, #1f101a 0%, #0f070c 60%, #050204 100%)', 'rgba(22, 11, 18, 0.9)', 'rgba(34, 18, 28, 0.95)', '2px solid #D4AF37', '#FFF7ED', '#E5C158', 'rgba(255, 247, 237, 0.72)', '#D4AF37', '#FFE680', 'linear-gradient(110deg, #a00e1e 0%, #d4af37 30%, #fff8d6 50%, #d4af37 70%, #a00e1e 100%)', '#A00E1E'),
-    ["'Cinzel Decorative', Georgia, serif", "'Cormorant Garamond', Georgia, serif", "'Great Vibes', cursive"], '#d4af37', ['rgba(0, 0, 0, 0.95)', 'rgba(255, 230, 180, 0.3)']),
-  mk('muslim-emerald-noor', 'template-04', 'Noor-e-Jannat Emerald Velvet', 'Muslim', ['Muslim', 'Royal'], 'Mughal Emerald & Champagne Gold', 'Foil Shimmer', ['Muslim', 'Royal', 'Traditional', 'Velvet'], 'muslim-noor',
-    'Cinzel:wght@600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Amiri:ital,wght@0,700;1,400',
-    dark('radial-gradient(ellipse 90% 50% at 50% 0%, #062C22 0%, #0B1B3D 60%, #020C09 100%)', 'rgba(6, 44, 34, 0.88)', 'rgba(9, 60, 46, 0.92)', '1px solid rgba(230, 202, 101, 0.45)', '#FAF3E4', '#E6CA65', 'rgba(240, 246, 242, 0.7)', '#E6CA65', '#fae19c', 'linear-gradient(110deg, #b8860b 0%, #fae19c 25%, #E6CA65 50%, #fff3cf 75%, #b8860b 100%)', '#062C22'),
-    ["'Cinzel', Georgia, serif", "'Playfair Display', Georgia, serif", "'Amiri', serif"], '#e5c158', ['rgba(2, 12, 8, 0.9)', 'rgba(250, 225, 156, 0.2)']),
-  mk('muslim-royal-ivory', 'template-02', 'Mughal Jaali & Linen Ivory', 'Muslim', ['Muslim'], 'Linen Ivory & Antique Gold Jaali', 'Foil Shimmer', ['Muslim', 'Royal', 'Floral'], 'muslim-ivory',
+  mk('muslim-royal-ivory', 'template-02', 'Royal Arch Heritage & Ivory Gold', 'Muslim', ['Muslim', 'Royal'], 'Linen Ivory & Antique Gold Arch', 'Heritage', ['Muslim', 'Royal', 'Arch', 'Nikah', 'Template 02'], 'cover-muslim-ivory.svg',
     'Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,400&family=Amiri:wght@700',
     dark('radial-gradient(circle at 50% 0%, #2e2621 0%, #16120f 70%, #0c0a08 100%)', 'rgba(35, 29, 25, 0.8)', 'rgba(48, 40, 34, 0.9)', '1px solid rgba(212, 175, 55, 0.45)', '#F8FCF9', '#dfd2be', 'rgba(223, 210, 190, 0.7)', '#D4AF37', '#fae19c', FOIL_B, '#0B3C2D'),
     ["'Cinzel', Georgia, serif", "'Cormorant Garamond', Georgia, serif", "'Amiri', serif"], '#d4af37', ['rgba(12, 10, 8, 0.88)', 'rgba(255, 230, 180, 0.2)']),
-  mk('sikh-anand-karaj', 'template-05', 'Anand Karaj Sapphire Midnight', 'Sikh', ['Sikh', 'Royal'], 'Sapphire Night & Warm Saffron Gold', 'Ultra Royal', ['Sikh', 'Royal', 'Traditional'], 'sikh-anand',
+  mk('hindu-bengali-alta', 'template-03', 'Rajmahal Jharokha & Double Door', 'Hindu', ['Hindu', 'Floral', 'Royal'], 'Bengali Alta Red & Imperial Gold Door', 'Heritage', ['Hindu', 'Bengali', 'Alta', 'Jharokha', 'Double Door', 'Template 03'], 'template-03-envelope.webp',
+    'Cinzel:wght@600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Great+Vibes',
+    dark('linear-gradient(180deg, #FDF8F0 0%, #FAF5EE 50%, #F5EDE6 100%)', 'rgba(255, 253, 248, 0.94)', 'rgba(255, 255, 255, 0.98)', '2px solid #9E381A', '#5C1D0C', '#8C2A12', 'rgba(92, 29, 12, 0.72)', '#E6A117', '#FBD160', 'linear-gradient(110deg, #9E381A 0%, #E6A117 30%, #FFE082 50%, #E6A117 70%, #9E381A 100%)', '#9E381A'),
+    ["'Cinzel', Georgia, serif", "'Playfair Display', Georgia, serif", "'Great Vibes', cursive"], '#e6a117', ['rgba(18, 5, 2, 0.85)', 'rgba(255, 230, 180, 0.2)']),
+  mk('muslim-emerald-noor', 'template-04', 'Noor-e-Jannat Butterfly Garden', 'Muslim', ['Muslim', 'Royal', 'Floral'], 'Mughal Emerald Velvet & Butterfly Wings', 'Foil Shimmer', ['Muslim', 'Royal', 'Traditional', 'Velvet', 'Butterfly', 'Template 04'], 'template-04-landing.webp',
+    'Cinzel:wght@600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Amiri:ital,wght@0,700;1,400',
+    dark('radial-gradient(ellipse 90% 50% at 50% 0%, #062C22 0%, #0B1B3D 60%, #020C09 100%)', 'rgba(6, 44, 34, 0.88)', 'rgba(9, 60, 46, 0.92)', '1px solid rgba(230, 202, 101, 0.45)', '#FAF3E4', '#E6CA65', 'rgba(240, 246, 242, 0.7)', '#E6CA65', '#fae19c', FOIL_B, '#062C22'),
+    ["'Cinzel', Georgia, serif", "'Playfair Display', Georgia, serif", "'Amiri', serif"], '#e5c158', ['rgba(2, 12, 8, 0.9)', 'rgba(250, 225, 156, 0.2)']),
+  mk('sikh-anand-karaj', 'template-05', 'Emerald Split-Envelope & Jhumar', 'Sikh', ['Sikh', 'Royal'], 'Emerald Gold Split-Envelope & Scratch Reveal', 'Ultra Royal', ['Sikh', 'Royal', 'Traditional', 'Split Envelope', 'Template 05'], 'template-05-cover.webp',
     'Cinzel:wght@600;700&family=Playfair+Display:ital,wght@0,600;1,400',
     dark('radial-gradient(ellipse 90% 50% at 50% 0%, #0e1e44 0%, #060e22 60%, #020610 100%)', 'rgba(14, 28, 60, 0.82)', 'rgba(22, 42, 88, 0.9)', '1px solid rgba(243, 186, 66, 0.45)', '#f5f8ff', '#cbd9f8', 'rgba(203, 217, 248, 0.7)', '#f3ba42', '#ffdf88', 'linear-gradient(110deg, #d49b28 0%, #ffdf88 50%, #d49b28 100%)', '#b8781c'),
     ["'Cinzel', Georgia, serif", "'Playfair Display', Georgia, serif", "'Great Vibes', cursive"], '#f3ba42', ['rgba(2, 6, 16, 0.9)', 'rgba(255, 223, 136, 0.2)']),
-  mk('royal-darbar-noir', 'template-01', 'Midnight Darbar Imperial Noir', 'Royal Modern', ['Royal'], 'Midnight Stage & Polished Gold Foil', 'Ultra Royal', ['Royal', 'Velvet', 'Traditional'], 'royal-darbar',
-    'Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,400',
-    dark('radial-gradient(circle at 50% 0%, #221820 0%, #120910 70%, #050204 100%)', 'rgba(28, 18, 26, 0.85)', 'rgba(42, 28, 40, 0.9)', '1px solid rgba(212, 175, 55, 0.4)', '#fff9fb', '#e5d0db', 'rgba(229, 208, 219, 0.7)', '#d4af37', '#fae19c', 'linear-gradient(110deg, #d4af37 0%, #fae19c 50%, #d4af37 100%)', '#9c27b0'),
-    ["'Cinzel', Georgia, serif", "'Cormorant Garamond', Georgia, serif", "'Great Vibes', cursive"], '#d4af37', ['rgba(5, 2, 4, 0.9)', 'rgba(255, 230, 180, 0.2)']),
-  mk('floral-envelope-arch', 'template-07', 'Blush Editorial & Wax Seal', 'Floral', ['Floral', 'Royal'], 'Ivory Stationery & Rose Gold', 'Heritage', ['Floral', 'Royal', 'Stationery', 'Wax Seal'], 'blush-envelope',
-    'Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;1,400',
-    dark('radial-gradient(ellipse 90% 50% at 50% 0%, #3d1d29 0%, #1f0b14 60%, #0e0308 100%)', 'rgba(42, 18, 28, 0.82)', 'rgba(62, 28, 42, 0.9)', '1px solid rgba(232, 168, 130, 0.45)', '#fff9fb', '#e5d0db', 'rgba(229, 208, 219, 0.7)', '#e8a882', '#ffd5be', 'linear-gradient(110deg, #c27b58 0%, #ffd6c0 50%, #c27b58 100%)', '#8f2d56'),
-    ["'Playfair Display', Georgia, serif", "'Cormorant Garamond', Georgia, serif", "'Great Vibes', cursive"], '#e8a882', ['rgba(14, 3, 8, 0.85)', 'rgba(255, 213, 190, 0.2)']),
-  mk('royal-modern-minimal', 'template-08', 'Amethyst Plum & Rose Champagne', 'Royal Modern', ['Royal'], 'Amethyst Plum & Rose Gold Luxe', 'Heritage', ['Royal', 'Modern', 'Minimal'], 'royal-minimal',
+  mk('hindu-vedic-crimson', 'template-06', 'Shubho Bibaho Rajbari Heritage', 'Hindu', ['Hindu', 'Royal'], 'Rajbari Crimson & 24K Antique Gold', 'Ultra Royal', ['Hindu', 'Bengali', 'Rajbari', 'Shubho Bibaho', 'Template 06'], 'bengali-entry-complete-bg.webp',
+    'Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,400&family=Great+Vibes', LIGHT,
+    ["'Cinzel Decorative', Georgia, serif", "'Cormorant Garamond', Georgia, serif", "'Great Vibes', cursive"], '#d4af37', ['rgba(10, 1, 4, 0.85)', 'rgba(255, 230, 180, 0.2)']),
+  mk('hindu-bengali-swarna', 'template-07', 'Alpona Crimson & Gold Gatefold', 'Hindu', ['Hindu', 'Royal', 'Floral'], 'Bengali Gatefold Doors & Scratch Muhurat', 'Redesigned', ['Hindu', 'Bengali', 'Alpona', 'Gatefold', 'Scratch Card', 'Template 07'], 'template-07-v6-1.avif',
+    'Cinzel+Decorative:wght@700&family=Hind+Siliguri:wght@400;600&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,400',
+    dark('radial-gradient(circle at 50% 0%, #4b0912 0%, #2b0508 60%, #140204 100%)', 'rgba(78, 9, 18, 0.92)', 'rgba(110, 16, 28, 0.96)', '2px solid #c9972f', '#fff0bd', '#f0cf86', 'rgba(255, 240, 189, 0.75)', '#c9972f', '#fff0bd', FOIL_A, '#8f1220'),
+    ["'Cinzel Decorative', Georgia, serif", "'Cormorant Garamond', Georgia, serif", "'Great Vibes', cursive"], '#c9972f', ['rgba(43, 5, 8, 0.92)', 'rgba(255, 240, 189, 0.28)']),
+  mk('royal-modern-minimal', 'template-08', 'Celestial Gate Gold & Silver', 'Royal Modern', ['Royal', 'Advance'], 'Midnight Velvet & Armillary Sphere', 'Ultra Royal', ['Royal', 'Modern', 'Celestial', 'Velvet', 'Template 08'], 'cover-royal-minimal.svg',
     'Playfair+Display:ital,wght@0,600;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,400',
     dark('radial-gradient(ellipse 90% 50% at 50% 0%, #2b1122 0%, #150610 60%, #090106 100%)', 'rgba(35, 14, 28, 0.82)', 'rgba(52, 22, 42, 0.9)', '1px solid rgba(226, 169, 123, 0.4)', '#fcf5f9', '#e4c6d9', 'rgba(228, 198, 217, 0.7)', '#e2a97b', '#ffd6c0', FOIL_R, '#5d1049'),
     ["'Playfair Display', Georgia, serif", "'Cormorant Garamond', Georgia, serif", "'Great Vibes', cursive"], '#e2a97b', ['rgba(9, 1, 6, 0.85)', 'rgba(255, 214, 192, 0.2)']),
-  mk('royal-celestial-palace', 'template-09', 'Celestial Palace Royal 3D', 'Royal Modern', ['Royal'], 'Midnight Plum & Burgundy Wine', 'Ultra Royal', ['Royal', '3D Doors', 'Palace', 'Plum'], 'celestial-palace',
+  mk('royal-celestial-palace', 'template-09', 'Royal Navy & Parchment Ribbon', 'Royal Modern', ['Royal', 'Hindu', 'Advance'], 'Sapphire Navy & Brooch Ribbon Suite', 'Ultra Royal', ['Royal', '3D Doors', 'Brooch', 'Ribbon', 'Template 09'], 'template-09-cover.webp',
     'Marcellus&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Cinzel:wght@600;700',
-    dark('radial-gradient(ellipse 90% 50% at 50% 0%, #3b1126 0%, #1c0612 60%, #0a0106 100%)', 'rgba(42, 14, 28, 0.82)', 'rgba(62, 22, 42, 0.9)', '1px solid rgba(212, 175, 55, 0.45)', '#fcf5f9', '#e4c6d9', 'rgba(228, 198, 217, 0.7)', '#d4af37', '#fae19c', FOIL_B, '#800020'),
-    ["'Marcellus', 'Cinzel', Georgia, serif", "'Cormorant Garamond', Georgia, serif", "'Pinyon Script', cursive"], '#d4af37', ['rgba(10, 1, 6, 0.85)', 'rgba(255, 230, 180, 0.2)']),
-  mk('floral-blush-botanical', 'template-10', 'Jannat Bagh Botanical Garden', 'Floral', ['Floral'], 'English Blush & Rose Foliage', 'Bespoke Floral', ['Floral', 'Modern', 'Botanical'], 'floral-blush',
-    'Cinzel:wght@600;700&family=Playfair+Display:ital,wght@0,600;1,400',
-    dark('radial-gradient(circle at 50% 10%, #301920 0%, #18090f 70%, #0c0307 100%)', 'rgba(38, 20, 26, 0.8)', 'rgba(55, 30, 38, 0.9)', '1px solid rgba(223, 159, 125, 0.4)', '#fff8fa', '#e5c5cf', 'rgba(229, 197, 207, 0.7)', '#df9f7d', '#ffcfb5', 'linear-gradient(110deg, #d48c66 0%, #ffcfb5 50%, #d48c66 100%)', '#a33b5c'),
-    ["'Playfair Display', Georgia, serif", "'Playfair Display', Georgia, serif", "'Great Vibes', cursive"], '#df9f7d', ['rgba(12, 3, 7, 0.85)', 'rgba(255, 207, 181, 0.2)']),
-  mk('advance-palace-gate-3d', 'template-11', 'Royal Palace Gate 3D Door & Phuljhari', 'Advance', ['Advance', 'Hindu', 'Royal'], 'Royal Palace 3D Gate & Moving Lights', 'Advance 3D', ['Advance', '3D Door', 'Palace Gate', 'Phuljhari', 'Template 11'], 'royal-darbar',
+    dark('radial-gradient(ellipse 90% 50% at 50% 0%, #0c1d4d 0%, #071130 60%, #030818 100%)', 'rgba(12, 29, 77, 0.88)', 'rgba(22, 45, 108, 0.94)', '1.5px solid #d9a93f', '#fff3bf', '#e8c878', 'rgba(255, 243, 191, 0.75)', '#d9a93f', '#fff3bf', FOIL_B, '#0c1d4d'),
+    ["'Cinzel', Georgia, serif", "'Cormorant Garamond', Georgia, serif", "'Great Vibes', cursive"], '#d9a93f', ['rgba(3, 8, 24, 0.88)', 'rgba(255, 243, 191, 0.24)']),
+  mk('floral-blush-botanical', 'template-10', 'Shubh Vivaah Velvet Book Suite', 'Floral', ['Floral', 'Hindu', 'Royal'], 'Crimson Velvet Book, Portraits & Farman Scroll', 'Redesigned', ['Floral', 'Velvet', 'Velvet Book', 'Farman Scroll', 'Template 10'], 'template-10-cover.webp',
+    'Cinzel+Decorative:wght@700&family=Cormorant+Garamond:wght@600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500',
+    dark('radial-gradient(circle at 50% 10%, #6e1f2f 0%, #4d1220 70%, #2a0811 100%)', 'rgba(77, 18, 32, 0.9)', 'rgba(110, 31, 47, 0.95)', '1.5px solid #c9a45c', '#fbf5ee', '#ecd9a8', 'rgba(251, 245, 238, 0.78)', '#c9a45c', '#ecd9a8', FOIL_A, '#6e1f2f'),
+    ["'Cormorant Garamond', Georgia, serif", "'Playfair Display', Georgia, serif", "'Great Vibes', cursive"], '#c9a45c', ['rgba(42, 8, 17, 0.88)', 'rgba(236, 217, 168, 0.25)']),
+  mk('advance-palace-gate-3d', 'template-11', 'Nocturnal Palace Gate 3D', 'Hindu', ['Advance', 'Hindu', 'Royal'], 'Royal Palace 3D Gate & Fireworks', 'Advance 3D', ['Advance', 'Hindu', '3D Door', 'Palace Gate', 'Phuljhari', 'Template 11'], 'template-11-cover.webp',
     'Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,400&family=Great+Vibes', LIGHT,
     ["'Cinzel', Georgia, serif", "'Cormorant Garamond', Georgia, serif", "'Great Vibes', cursive"], '#d4af37', ['rgba(10, 1, 4, 0.85)', 'rgba(255, 230, 180, 0.2)']),
-  mk('advance-royal-3d-gate', 'template-12', 'Royal 3D Gate & Floral Pillars Suite', 'Advance', ['Advance', 'Hindu', 'Royal'], '3D Royal Gate Opening & Scratch Muhurat', 'Advance 3D', ['Advance', '3D Gate', 'Floral Pillars', 'Scratch Card', 'Template 12'], 'hindu-vedic',
+  mk('advance-royal-3d-gate', 'template-12', 'Royal 3D Gate & Floral Pillars', 'Hindu', ['Advance', 'Hindu', 'Royal'], '3D Palace Gate & Scratch Muhurat', 'Advance 3D', ['Advance', 'Hindu', '3D Gate', 'Floral Pillars', 'Scratch Card', 'Template 12'], 'template-12-cover.webp',
     'Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,400&family=Great+Vibes',
     dark('linear-gradient(180deg, #050a1c 0%, #0d1533 50%, #060a1a 100%)', 'rgba(13, 21, 51, 0.92)', 'rgba(20, 32, 75, 0.98)', '1.5px solid #d4af37', '#f8f0e4', '#e7c480', 'rgba(231, 196, 128, 0.72)', '#d4af37', '#ffe9a6', FOIL_B, '#7a1426'),
     ["'Cinzel', Georgia, serif", "'Cormorant Garamond', Georgia, serif", "'Great Vibes', cursive"], '#d4af37', ['rgba(5, 10, 28, 0.85)', 'rgba(255, 235, 180, 0.2)']),
-  mk('advance-temple-palace-3d', 'template-13', 'Temple Palace 3D Door & Floral Sanctuary', 'Advance', ['Advance', 'Hindu', 'Royal'], 'Temple Palace 3D Doors & Starry Entrance', 'Advance 3D', ['Advance', '3D Door', 'Temple', 'Scratch Card', 'Template 13'], 'hindu-alta',
+  mk('advance-temple-palace-3d', 'template-13', 'Temple Palace 3D Door Sanctuary', 'Hindu', ['Advance', 'Hindu', 'Royal'], 'Temple Palace 3D Doors & Starry Entrance', 'Advance 3D', ['Advance', 'Hindu', '3D Door', 'Temple', 'Scratch Card', 'Template 13'], 'template-13-cover.webp',
     'Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,400&family=Great+Vibes',
     dark('linear-gradient(180deg, #09030a 0%, #170719 50%, #070208 100%)', 'rgba(25, 8, 28, 0.92)', 'rgba(38, 12, 42, 0.98)', '1.5px solid #d4af37', '#fff7ed', '#e7c480', 'rgba(231, 196, 128, 0.72)', '#d4af37', '#f5e1a4', FOIL_A, '#7a1426'),
     ["'Cinzel', Georgia, serif", "'Cormorant Garamond', Georgia, serif", "'Great Vibes', cursive"], '#d4af37', ['rgba(9, 3, 10, 0.85)', 'rgba(255, 230, 180, 0.2)']),
-  mk('advance-royal-palace-grand-door', 'template-14', 'Royal Palace 3D Grand Door Suite', 'Advance', ['Advance', 'Hindu', 'Royal'], 'Royal Palace 3D Double Doors & High-Contrast Couple Screen', 'Advance 3D', ['Advance', '3D Door', 'Grand Palace', 'Side Pillars', 'Template 14'], 'hindu-swarna',
+  mk('advance-royal-palace-grand-door', 'template-14', 'Grand Royal Pavilion 3D Door', 'Hindu', ['Advance', 'Hindu', 'Royal'], 'Royal Palace 3D Double Doors & Pillars', 'Advance 3D', ['Advance', 'Hindu', '3D Door', 'Grand Palace', 'Side Pillars', 'Template 14'], 'template-14-cover.webp',
     'Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,700&family=Great+Vibes',
     dark('linear-gradient(180deg, #150608 0%, #250a0f 50%, #0e0305 100%)', 'rgba(37, 10, 15, 0.92)', 'rgba(55, 15, 22, 0.98)', '1.5px solid #d4af37', '#fff9f2', '#e7c480', 'rgba(231, 196, 128, 0.72)', '#d4af37', '#fae19c', FOIL_A, '#6b0c1b'),
     ["'Cinzel', Georgia, serif", "'Cormorant Garamond', Georgia, serif", "'Great Vibes', cursive"], '#d4af37', ['rgba(21, 6, 8, 0.85)', 'rgba(255, 230, 180, 0.2)']),
-  mk('advance-custom-background-suite', 'template-15', 'Custom Background Image Design', 'Advance', ['Advance', 'Custom', 'Modern'], 'Customer Custom 2-Background Suite with 3D Depth & Scratch Reveal', 'Custom 3D', ['Advance', 'Custom Background', 'User Artwork', 'Cinematic 3D', 'Scratch Card', 'Template 15'], 'hindu-swarna',
+  mk('advance-custom-background-suite', 'template-15', 'Custom Background Image Suite', 'Advance', ['Advance', 'Custom', 'Modern'], 'Custom 2-Background 3D Suite & Scratch Reveal', 'Custom 3D', ['Advance', 'Custom Background', 'User Artwork', 'Cinematic 3D', 'Scratch Card', 'Template 15'], 'template-15-cover.webp',
     'Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,700&family=Great+Vibes',
     dark('linear-gradient(180deg, #150608 0%, #250a0f 50%, #0e0305 100%)', 'rgba(37, 10, 15, 0.92)', 'rgba(55, 15, 22, 0.98)', '1.5px solid #d4af37', '#fff9f2', '#e7c480', 'rgba(231, 196, 128, 0.72)', '#d4af37', '#fae19c', FOIL_A, '#6b0c1b'),
     ["'Cinzel', Georgia, serif", "'Cormorant Garamond', Georgia, serif", "'Great Vibes', cursive"], '#d4af37', ['rgba(21, 6, 8, 0.85)', 'rgba(255, 230, 180, 0.2)'])
@@ -503,7 +495,7 @@ async function loadCatalog() {
     if (res.ok) {
       const data = await res.json();
       const list = Array.isArray(data) ? data : data.templates;
-      if (Array.isArray(list) && list.length >= 10) return list;
+      if (Array.isArray(list) && list.length === 15) return list;
     }
   } catch (err) { console.warn('templates.json unavailable, using built-in catalog:', err); }
   return FALLBACK_CATALOG();
@@ -522,7 +514,7 @@ const DEFAULT_VALUES = Object.fromEntries(FIELD_IDS.map(id => [id, F[id].value])
 let events = structuredClone(DEFAULT_EVENTS);
 
 const el = {
-  body: document.body, card: $('#cardElement'), frame: $('#mobile-frame'), device: $('#device'), shell: $('#device-shell'), area: $('#device-area'),
+  body: document.body, card: $('#cardElement'), frame: $('#mobile-frame'), previewFrame: $('#studio-preview-frame'), device: $('#device'), shell: $('#device-shell'), area: $('#device-area'),
   badge: $('#studio-active-badge'), name: $('#studio-active-name'), theme: $('#studio-active-theme'), stage: $('#stage'),
   drawer: $('#personalize-drawer'), scrim: $('#drawer-backdrop'), openBtn: $('#btn-sidebar-drawer'), evBox: $('#events-container'),
   cta: $('#header-onboard-link'), toast: $('#toast'), saveText: $('#save-text'), clock: $('#clock'), count: $('#tpl-count')
@@ -557,6 +549,8 @@ function buildWeddingState(tpl) {
   const phone = F.rsvp_phone.value.replace(/\D/g, '') || '9477929927';
 
   // Studio displays in-studio test upload or user's uploaded photos for their selected template instance, preserving zero leakage across other templates
+  const studioTestBride = (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('studio_test_bride_photo') : '') || '';
+  const studioTestGroom = (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('studio_test_groom_photo') : '') || '';
   const studioTestCouple = (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('studio_test_couple_photo') : '') || '';
   const studioTestVenue = (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('studio_test_venue_photo') : '') || '';
 
@@ -569,22 +563,28 @@ function buildWeddingState(tpl) {
   const tplCouple = isSelectedTemplate ? (sessionStorage.getItem(`template_photo_${activeTplId}_couple`) || sessionStorage.getItem('onboard_session_couple_photo')) : '';
   const tplVenue = isSelectedTemplate ? (sessionStorage.getItem(`template_photo_${activeTplId}_venue`) || sessionStorage.getItem('onboard_session_venue_photo')) : '';
 
-  const bridePhoto = tplBride || './assets/default-bride.webp';
-  const groomPhoto = tplGroom || './assets/default-groom.webp';
+  const bridePhoto = studioTestBride || tplBride || '';
+  const groomPhoto = studioTestGroom || tplGroom || '';
   const couplePhoto = studioTestCouple || tplCouple || '';
   const venuePhoto = studioTestVenue || tplVenue || '';
 
   return {
     template_id: tpl?.id || '',
+    legacy_id: activeTplId,
     order_reference: '',
     is_studio_preview: true,
     couple: { bride, groom, name_order: F.name_order.value || 'bride_first', photo: couplePhoto },
+    bride_name: bride,
+    groom_name: groom,
+    name_order: F.name_order.value || 'bride_first',
     bride_photo: bridePhoto,
     bride_image: bridePhoto,
     groom_photo: groomPhoto,
     groom_image: groomPhoto,
     couple_photo: couplePhoto,
     hero_image: couplePhoto,
+    landing_background: couplePhoto,
+    page_background: venuePhoto,
     invocation: F.invocation.value.trim(),
     ceremony_title: F.ceremony_title.value.trim(),
     date,
@@ -593,8 +593,12 @@ function buildWeddingState(tpl) {
       name: venueName,
       address: city,
       city,
-      image: venuePhoto || tpl?.thumbnail || './assets/cover-hindu-vedic.svg'
+      image: venuePhoto || tpl?.thumbnail || './assets/template-06-shubho-bibaho.webp'
     },
+    venue_name: venueName,
+    venue_address: city,
+    address: city,
+    city,
     venue_photo: venuePhoto,
     venue_image: venuePhoto,
     story: {
@@ -603,28 +607,106 @@ function buildWeddingState(tpl) {
       text: 'What began as a quiet conversation along the promenade soon unfolded into thousands of shared memories. Today, surrounded by our loved ones, we step together into our forever.',
       image: couplePhoto || './assets/template-06-couple.webp'
     },
-    events: events.map(e => ({ name: e.name || 'Celebration', event_name: e.name || 'Celebration', date: e.date || date, event_date: e.date || date, time: e.time || '7:00 PM', event_time: e.time || '7:00 PM', venue: e.venue || venueName, image: e.image || getEventImage(e.name), event_image: e.image || getEventImage(e.name) })),
+    events: events.map(e => ({ name: e.name || 'Celebration', event_name: e.name || 'Celebration', date: e.date || date, event_date: e.date || date, time: e.time || '7:00 PM', event_time: e.time || '7:00 PM', venue: e.venue || venueName, image: e.image || getEventImage(e.name), event_image: e.image || getEventImage(e.name), image_url: e.image || getEventImage(e.name) })),
     rsvp: { phone },
+    rsvp_contacts: phone,
+    rsvp_number: phone,
     show_venue_showcase: true
+  };
+}
+
+function buildTemplateModulePayload(tpl) {
+  const s = buildWeddingState(tpl);
+  return {
+    guest: { name: 'Honoured Guest', persons: 2, with_family: true },
+    wedding: {
+      template_id: tpl?.legacyId || 'template-06',
+      bride_name: s.bride_name,
+      groom_name: s.groom_name,
+      name_order: s.name_order,
+      invocation: s.invocation,
+      ceremony_title: s.ceremony_title,
+      date: s.date,
+      time: s.time,
+      venue: s.venue.name,
+      venue_name: s.venue.name,
+      address: s.address,
+      venue_address: s.venue_address,
+      city: s.city,
+      bride_photo: s.bride_photo,
+      groom_photo: s.groom_photo,
+      couple_photo: s.couple_photo,
+      venue_photo: s.venue_photo,
+      landing_background: s.landing_background,
+      page_background: s.page_background,
+      rsvp_contacts: s.rsvp_contacts,
+      rsvp_number: s.rsvp_number,
+      is_studio_preview: true
+    },
+    events: s.events
   };
 }
 
 /* ------------------------------------------------------------------- app */
 const catalog = await loadCatalog();
 const idMatch = v => catalog.find(t => t.id === v || t.legacyId === v);
+const urlHash = decodeURIComponent((location.hash || '').replace(/^[#/]+/, '').trim());
+const urlQueryTpl = new URLSearchParams(location.search).get('template');
+const hasExplicitTemplate = Boolean(idMatch(urlHash) || idMatch(urlQueryTpl));
 function initialTemplate() {
-  const hash = decodeURIComponent((location.hash || '').replace(/^[#/]+/, '').trim());
-  const q = new URLSearchParams(location.search).get('template');
-  return idMatch(hash) || idMatch(q) || idMatch(lsGet('selected_invitation_template')) || idMatch('hindu-vedic-crimson') || catalog[0];
+  return idMatch(urlHash) || idMatch(urlQueryTpl) || idMatch(lsGet('selected_invitation_template')) || idMatch('hindu-vedic-crimson') || catalog[0];
 }
 let active = initialTemplate();
 const controller = new TokenTemplateController({ templates: catalog, defaultTemplateId: active.id });
 restoreDraft();
 Object.values(F).forEach(n => n.addEventListener('input', onFieldInput));
-el.count.textContent = `${catalog.length} designs · curated by tradition`;
+el.count.textContent = `${catalog.length} confirmed templates · curated by tradition`;
 
-/* render with scroll preservation + error isolation */
-function paintCard({ keepScroll = true } = {}) {
+/* isolated real-template iframe bridge (390x844 true smartphone viewport) */
+let frameLoadedId = '';
+let frameReady = false;
+let pendingPayload = null;
+const baseHref = new URL('./', location.href).href;
+
+function buildFrameSrcdoc(legacyId) {
+  const safeId = String(legacyId || 'template-06').replace(/[^a-z0-9-]/gi, '');
+  const endScript = '</' + 'script>';
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><base href="${esc(baseHref)}"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Great+Vibes&display=swap"><style>html,body{margin:0;padding:0;min-height:100%;background:#0f070c;overflow-x:hidden;scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}</style></head><body><div id="mount"></div><script type="module">import renderTpl,* as mod from './templates/${safeId}.js';const mountEl=document.getElementById('mount');let cleanup=null;window.__startWeddingMusic=()=>{};window.__stopWeddingMusic=()=>{};window.__isWeddingMusicPlaying=()=>false;window.__updateRoyalDockVisibility=()=>{};window.__openRoyalRsvpModal=()=>parent.postMessage({type:'studio-rsvp-preview'},'*');function applyPayload(p){if(typeof cleanup==='function'){try{cleanup();}catch{}cleanup=null;}document.body.classList.remove('invitation-unveiled');mountEl.innerHTML=renderTpl(p);if(typeof mod.mount==='function')cleanup=mod.mount(mountEl,p);}window.addEventListener('message',ev=>{if(ev.data&&ev.data.type==='studio-update'&&ev.data.payload)applyPayload(ev.data.payload);else if(ev.data&&ev.data.type==='studio-scroll-top'){window.scrollTo({top:0,behavior:'smooth'});mountEl.querySelectorAll('.scroll,[id="scroller"],[id="sc"]').forEach(n=>{try{n.scrollTo({top:0,behavior:'smooth'});}catch{n.scrollTop=0;}});}});parent.postMessage({type:'studio-frame-ready',id:'${safeId}'},'*');${endScript}</body></html>`;
+}
+
+window.addEventListener('message', ev => {
+  if (!ev.data) return;
+  if (ev.data.type === 'studio-frame-ready' && ev.data.id === frameLoadedId) {
+    frameReady = true;
+    if (pendingPayload && el.previewFrame?.contentWindow) {
+      el.previewFrame.contentWindow.postMessage({ type: 'studio-update', payload: pendingPayload }, '*');
+    }
+  } else if (ev.data.type === 'studio-rsvp-preview') {
+    toast('Guests submit RSVP here on the live invitation');
+  }
+});
+
+/* render with live iframe template + TokenTemplateController fallback */
+function paintCard({ keepScroll = true, resetFrame = false } = {}) {
+  const legacyId = active?.legacyId || '';
+  const payload = buildTemplateModulePayload(active);
+  pendingPayload = payload;
+
+  if (el.previewFrame && /^template-\d{2}$/.test(legacyId)) {
+    el.previewFrame.hidden = false;
+    el.card.hidden = true;
+    if (!resetFrame && frameReady && frameLoadedId === legacyId && el.previewFrame.contentWindow) {
+      el.previewFrame.contentWindow.postMessage({ type: 'studio-update', payload }, '*');
+      return;
+    }
+    frameLoadedId = legacyId;
+    frameReady = false;
+    el.previewFrame.srcdoc = buildFrameSrcdoc(legacyId);
+    return;
+  }
+
+  if (el.previewFrame) el.previewFrame.hidden = true;
+  el.card.hidden = false;
   const top = keepScroll ? el.frame.scrollTop : 0;
   try { controller.render(el.card, buildWeddingState(active)); }
   catch (err) { console.error('Card render failed:', err); toast('Could not render this template'); return; }
@@ -658,8 +740,8 @@ function themeStudio(t) {
 function switchStudioTemplate(t) {
   if (!t) return;
   active = t;
-  try { controller.switchTemplate(el.card, t.id, buildWeddingState(t)); }
-  catch (err) { console.error('switchTemplate failed:', err); paintCard({ keepScroll: false }); }
+  try { controller.switchTemplate(el.card, t.id, buildWeddingState(t)); } catch {}
+  paintCard({ keepScroll: false, resetFrame: true });
   el.frame.scrollTop = 0;
   themeStudio(t);
   if (matchMedia('(max-width:980px)').matches) setView('preview');
@@ -850,13 +932,19 @@ fitDevice();
 /* ------------------------------------------------------------- small helpers */
 const tick = () => { el.clock.textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: false }); };
 tick(); setInterval(tick, 30000);
-$('#btn-top').addEventListener('click', () => el.frame.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
-$('#btn-replay').addEventListener('click', () => { paintCard({ keepScroll: false }); el.frame.scrollTop = 0; toast('Animation replayed'); });
+$('#btn-top').addEventListener('click', () => {
+  if (el.previewFrame && !el.previewFrame.hidden && el.previewFrame.contentWindow) {
+    el.previewFrame.contentWindow.postMessage({ type: 'studio-scroll-top' }, '*');
+  } else {
+    el.frame.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+});
+$('#btn-replay').addEventListener('click', () => { paintCard({ keepScroll: false, resetFrame: true }); el.frame.scrollTop = 0; toast('Animation replayed'); });
 el.cta.addEventListener('click', () => { lsSet('selected_invitation_template', active.legacyId || active.id); lsSet('selected_invitation_theme', active.id); });
 
 /* ------------------------------------------------------------------- boot */
 renderEvents();
-paintCard({ keepScroll: false });
+paintCard({ keepScroll: false, resetFrame: true });
 themeStudio(active);
 
 let selector = null;
@@ -865,7 +953,7 @@ function mountSelector() {
   selector = new TemplateSelector({
     container: '#studio-selector-mount',
     templates: catalog,
-    initialCommunity: active.community,
+    initialCommunity: hasExplicitTemplate ? active.community : 'All',
     activeTemplateId: active.id,
     enableSearch: true,
     onSelect: switchStudioTemplate,
@@ -873,8 +961,12 @@ function mountSelector() {
   });
 }
 function initStudioPhotoControls() {
+  const brideInput = $('#studio-bride-file');
+  const groomInput = $('#studio-groom-file');
   const coupleInput = $('#studio-couple-file');
   const venueInput = $('#studio-venue-file');
+  const brideStat = $('#studio-bride-stat');
+  const groomStat = $('#studio-groom-stat');
   const coupleStat = $('#studio-couple-stat');
   const venueStat = $('#studio-venue-stat');
   const resetBtn = $('#btn-reset-photos');
@@ -887,55 +979,48 @@ function initStudioPhotoControls() {
     } catch (_) {}
   });
 
+  const photoSlots = [
+    { input: brideInput, key: 'studio_test_bride_photo', stat: brideStat, idle: 'Template default active', msg: 'Studio test bride photo updated!' },
+    { input: groomInput, key: 'studio_test_groom_photo', stat: groomStat, idle: 'Template default active', msg: 'Studio test groom photo updated!' },
+    { input: coupleInput, key: 'studio_test_couple_photo', stat: coupleStat, idle: 'Default couple artwork', msg: 'Studio test couple photo updated!' },
+    { input: venueInput, key: 'studio_test_venue_photo', stat: venueStat, idle: 'Default banquet arch', msg: 'Studio test banquet photo updated!' }
+  ];
+
   const updateStats = () => {
-    const c = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('studio_test_couple_photo') : '';
-    const v = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('studio_test_venue_photo') : '';
-    if (coupleStat) coupleStat.textContent = c ? '✓ Studio test photo active' : 'Default couple artwork';
-    if (venueStat) venueStat.textContent = v ? '✓ Studio test photo active' : 'Default banquet arch';
+    for (const s of photoSlots) {
+      const val = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(s.key) : '';
+      if (s.stat) s.stat.textContent = val ? '✓ Studio test photo active' : s.idle;
+    }
   };
   updateStats();
 
-  const handleUpload = (file, key, statEl, successMsg) => {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const dataUrl = reader.result;
-      if (typeof sessionStorage !== 'undefined') {
-        sessionStorage.setItem(key, dataUrl);
-      }
-      updateStats();
-      paintCard({ keepScroll: false });
-      toast(successMsg);
-    };
-    reader.readAsDataURL(file);
-  };
-
-  coupleInput?.addEventListener('change', e => {
-    const file = e.target.files?.[0];
-    handleUpload(file, 'studio_test_couple_photo', coupleStat, 'Studio test couple photo updated!');
-  });
-
-  venueInput?.addEventListener('change', e => {
-    const file = e.target.files?.[0];
-    handleUpload(file, 'studio_test_venue_photo', venueStat, 'Studio test banquet photo updated!');
-  });
+  for (const slot of photoSlots) {
+    slot.input?.addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(slot.key, reader.result);
+        updateStats();
+        paintCard({ keepScroll: false });
+        toast(slot.msg);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
 
   resetBtn?.addEventListener('click', () => {
-    try {
-      if (typeof sessionStorage !== 'undefined') {
-        sessionStorage.removeItem('studio_test_couple_photo');
-        sessionStorage.removeItem('studio_test_venue_photo');
-      }
-    } catch (_) {}
-    if (coupleInput) coupleInput.value = '';
-    if (venueInput) venueInput.value = '';
+    for (const s of photoSlots) {
+      try { if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(s.key); } catch (_) {}
+      if (s.input) s.input.value = '';
+    }
     updateStats();
     paintCard({ keepScroll: false });
     toast('Photos reset to default assets');
   });
 
   window.addEventListener('storage', e => {
-    if (e.key === 'studio_test_couple_photo' || e.key === 'studio_test_venue_photo') {
+    if (photoSlots.some(s => s.key === e.key)) {
       updateStats();
       paintCard({ keepScroll: false });
     }

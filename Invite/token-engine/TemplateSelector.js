@@ -364,6 +364,8 @@ export class TemplateSelector {
       const title = esc(template.title || 'Wedding Card');
       const theme = esc(template.theme || 'Royal Design');
       const luxuryBadge = esc(this._getLuxuryBadge(template));
+      const tplNum = String(template.legacyId || '').replace(/^template-/, '');
+      const numBadge = tplNum ? `#${esc(tplNum)} · ${community}` : community;
 
       return `
         <article
@@ -383,7 +385,7 @@ export class TemplateSelector {
               decoding="async"
             />
             <span class="ts-card__badge-luxury" aria-hidden="true">${luxuryBadge}</span>
-            <span class="ts-card__badge">${community}</span>
+            <span class="ts-card__badge">${numBadge}</span>
             <span class="ts-card__check" aria-hidden="true">✓</span>
             <button
               type="button"
