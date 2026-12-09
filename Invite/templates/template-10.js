@@ -16,8 +16,8 @@
    - Section 3 (`Festivities`): 3D perspective swipeable event cards with blurred glyph
      watermark, ceremony emoji, timing, venue, event note/comment, & dress code pill.
    - Section 4 (`Story`): 3D perspective Polaroid photograph carousel (`#c2`).
-   - Section 5 (`Location`): Illustrated Jal Mahal route map, Google Maps directions,
-     Copy Address, clickable RSVP contacts, & unified RSVP modal launcher (`#open-rsvp-modal-btn`).
+ *    - Section 5 (`Location`): Embedded interactive Google Maps preview, Google Maps
+ *      directions, Copy Address, clickable RSVP contacts, & unified RSVP modal launcher.
    - Section 6 (`Footer`): Sacred medallion halo & family closing signature.
    Contract:
      export default function render({ guest, wedding, events }) -> html string
@@ -29,6 +29,22 @@ const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ESC[c]);
 const clean = v => String(v ?? '').trim();
 const safeUrl = u => (/^https?:\/\//i.test(clean(u)) ? esc(clean(u)) : '');
+/** Resolve an interactive Google Maps embed URL from a custom link or venue details. */
+function buildEmbedUrl(customMapUrl, venueName, venueAddr) {
+  const urlStr = clean(customMapUrl);
+  if (/^https?:\/\//i.test(urlStr)) {
+    if (urlStr.includes('/embed') || urlStr.includes('output=embed')) return urlStr;
+    try {
+      const parsed = new URL(urlStr);
+      const q = parsed.searchParams.get('q') || parsed.searchParams.get('query') || parsed.searchParams.get('ll');
+      if (q) return `https://maps.google.com/maps?q=${encodeURIComponent(q)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+      const atCoords = urlStr.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
+      if (atCoords) return `https://maps.google.com/maps?q=${encodeURIComponent(`${atCoords[1]},${atCoords[2]}`)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+    } catch {}
+  }
+  const query = [venueName, venueAddr].filter(Boolean).join(', ');
+  return query ? `https://maps.google.com/maps?q=${encodeURIComponent(query)}&t=&z=15&ie=UTF8&iwloc=&output=embed` : '';
+}
 const safeAudioUrl = u => {
   const s = clean(u);
   if (!s || /^(javascript|vbscript):/i.test(s)) return '';
@@ -168,7 +184,7 @@ const STYLE = `
 .t10 .sm{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--g)}
 .t10 .rv{opacity:0;transform:translateY(14px);filter:blur(5px);transition:opacity .9s,transform .9s,filter .9s}
 .t10 .rv.in,.t10:not(.t10-js) .rv{opacity:1;transform:none;filter:none}
-.t10 .btn{display:inline-block;border:1px solid var(--w);color:var(--w);background:transparent;border-radius:30px;padding:11px 24px;font:500 11px Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin:5px;text-decoration:none}
+.t10 .btn{display:inline-block;border:1px solid var(--w);color:var(--w);background:transparent;border-radius:30px;padding:12px 24px;min-height:42px;font:500 11px Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin:5px;text-decoration:none;touch-action:manipulation}
 .t10 .btn.f{background:linear-gradient(#8d1c30,#560c1b);border:1.5px solid #d9b265;color:#fbeabf;box-shadow:0 6px 16px #5a0c1c55,inset 0 0 0 3px #6e1224,inset 0 0 0 4px #d9b26588}
 .t10 #fx{position:fixed;inset:0;width:100%;height:100%;z-index:940;pointer-events:none}
 
@@ -225,7 +241,7 @@ const STYLE = `
 /* Page 1: Shubh_Vivaah Palace Arch + Pari-Param Bride/Groom Arched Portrait Frames */
 .t10 #p1{height:auto;min-height:100svh;padding:0;display:flex;align-items:center;justify-content:center;background:#fadfce}
 .t10 #p1 .scene{background:var(--arch) center/100% 100%}
-.t10 .inv{position:absolute;left:10.5%;right:10.5%;top:22.5%;bottom:10.5%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2cqw;color:#7d0c22;font-family:'Cormorant Garamond',serif;font-weight:600}
+.t10 .inv{position:absolute;left:10.5%;right:10.5%;top:22%;bottom:10%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.8cqw;color:#7d0c22;font-family:'Cormorant Garamond',serif;font-weight:600}
 .t10 .inv .fam{font-size:3.2cqw;letter-spacing:.12em;color:#8c4a12;text-transform:uppercase}
 .t10 .duo{display:grid;grid-template-columns:1fr 1fr;column-gap:5.5cqw;width:100%;position:relative;text-align:center;align-items:start}
 .t10 .person{display:flex;flex-direction:column;align-items:center;min-width:0}
@@ -250,13 +266,13 @@ const STYLE = `
 .t10 .sdh{font:700 28px/1.3 'Cinzel Decorative','Cormorant Garamond',serif;color:#7d0c22;padding:0 12px}
 .t10 .sdh::after{content:"❖";display:block;font-size:13px;color:#b98428;margin-top:4px;text-shadow:-28px 0 #d9b265,28px 0 #d9b265}
 .t10 #hint{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--w);margin-top:6px}
-.t10 .rod,.t10 #roll{width:82%;max-width:334px;height:30px;margin:20px auto 0;border-radius:5px;position:relative;z-index:2;background:linear-gradient(#a87c35,#f3dcaa 14%,#fff6dc 38%,#eccf96 66%,#b58a45 90%,#8a6224);box-shadow:0 7px 10px #5a360050}
+.t10 .rod,.t10 #roll{width:min(82%,calc(100vw - 60px));max-width:334px;height:30px;margin:20px auto 0;border-radius:5px;position:relative;z-index:2;background:linear-gradient(#a87c35,#f3dcaa 14%,#fff6dc 38%,#eccf96 66%,#b58a45 90%,#8a6224);box-shadow:0 7px 10px #5a360050}
 .t10 #roll{margin-top:0;height:36px}
 .t10 .rod::before,.t10 .rod::after,.t10 #roll::before,.t10 #roll::after{content:"";position:absolute;top:-5px;width:30px;height:calc(100% + 10px);background:radial-gradient(circle at 5px 50%,#fff2bd 0,#d3a343 4px,#74490f 6px,transparent 7px),linear-gradient(90deg,transparent 9px,#8a5c14 9px 12px,#fbe39a 12px 15px,transparent 15px 17px,#8a5c14 17px),linear-gradient(#6d4510,#ffeaa6 28%,#cf9d3d 55%,#704710);clip-path:polygon(0 38%,28% 38%,30% 0,100% 0,100% 100%,30% 100%,28% 62%,0 62%)}
 .t10 .rod::before,.t10 #roll::before{left:-24px;right:auto}.t10 .rod::after,.t10 #roll::after{right:-24px;left:auto;transform:scaleX(-1)}
 .t10 .seal{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:46% 54% 50% 50%;display:grid;place-items:center;font:normal 24px serif;color:#f6d98f;background:radial-gradient(circle at 35% 30%,#c0293f,#7d0c20 60%,#4c0512);box-shadow:0 4px 8px #3a000066,inset 0 0 0 5px #8e1228,inset 0 0 0 6px #d9aa5599;transition:opacity .4s,transform .4s;z-index:4}
 .t10 .opening .seal{opacity:0;transform:scale(1.6) rotate(25deg)}
-.t10 #sp{width:84%;max-width:344px;margin:0 auto;height:0;overflow:visible;position:relative;clip-path:inset(0 -60px)}
+.t10 #sp{width:min(84%,calc(100vw - 56px));max-width:344px;margin:0 auto;height:0;overflow:visible;position:relative;clip-path:inset(0 -60px)}
 .t10:not(.t10-js) #sp{height:450px!important}
 .t10 #sp .in2{height:450px;padding:22px 20px;display:flex;align-items:center;justify-content:center;position:relative;background:radial-gradient(ellipse,#fff8e8 35%,#f4ddb2 85%,#dcb877);box-shadow:inset 0 0 0 8px #f6e2bb,inset 0 0 0 9px #b98a36,inset 0 0 0 13px #f8e8c8,inset 0 0 0 14px #c9a45c,0 10px 28px #6e3a0044}
 .t10 #sp .in2>img{position:absolute;z-index:3;filter:drop-shadow(0 5px 5px #4a1c0066);pointer-events:none}
@@ -292,8 +308,8 @@ const STYLE = `
 .t10 .ev-pic img{width:100%;height:100%;object-fit:cover;display:block}
 .t10 .ev-pic .ev-ic{position:absolute;right:8px;bottom:8px;width:32px;height:32px;border-radius:50%;background:rgba(255,250,240,.92);border:1.5px solid #c9a45c;display:grid;place-items:center;font-size:17px;box-shadow:0 3px 8px rgba(0,0,0,.2)}
 .t10 .cd>*{position:relative}
-.t10 .cd h3{font-size:22px;margin:6px 0 2px;line-height:1.12}
-.t10 .cd p{font-size:12px;margin:2px 0;line-height:1.35}
+.t10 .cd h3{font-size:22px;margin:6px 0 2px;line-height:1.12;overflow-wrap:anywhere}
+.t10 .cd p{font-size:12px;margin:2px 0;line-height:1.35;overflow-wrap:anywhere;max-width:100%}
 .t10 .cd .dy{font:600 14.5px 'Playfair Display',serif;margin-top:2px}
 .t10 .cd .ev-note{font:italic 500 11px/1.3 Montserrat,sans-serif;color:#5a2530;margin-top:2px;max-width:96%}
 .t10 .drs{margin-top:6px;padding:7px 10px;border-radius:14px;background:rgba(255,255,255,.72);font-size:11px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
@@ -302,13 +318,13 @@ const STYLE = `
 .t10 .ph>div,.t10 .ph>img{width:100%;height:330px;object-fit:cover;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:60px}
 .t10 .ph p{font:italic 500 14px 'Playfair Display',serif;padding:10px 4px;color:var(--w)}
 .t10 .nav{display:flex;gap:14px;align-items:center;justify-content:center}
-.t10 .nav button{width:38px;height:38px;border-radius:50%;border:1px solid #d9b265;background:#6e1224;color:#fbe7b2;font-size:20px;line-height:1}
-.t10 .dots{display:flex;gap:7px;justify-content:center}
-.t10 .dots i{cursor:pointer;width:9px;height:9px;border-radius:50%;background:#e0c9c4;transition:background .3s,transform .3s}
+.t10 .nav button{width:42px;height:42px;border-radius:50%;border:1px solid #d9b265;background:#6e1224;color:#fbe7b2;font-size:20px;line-height:1;touch-action:manipulation}
+.t10 .dots{display:flex;gap:8px;justify-content:center;align-items:center}
+.t10 .dots i{cursor:pointer;width:10px;height:10px;border-radius:50%;background:#e0c9c4;transition:background .3s,transform .3s;touch-action:manipulation}
 .t10 .dots i.a{background:var(--w);transform:scale(1.3)}
 
-/* Banquet Showcase Card, Map, Location, RSVP & Closing */
-.t10 .loc-card{width:88%;max-width:360px;margin:20px auto 16px;padding:7px;border-radius:22px;background:linear-gradient(145deg,#fff8e8,#ecd6a4);border:1.5px solid #c9a45c;box-shadow:0 14px 30px rgba(110,31,47,.18)}
+/* Banquet Showcase Card, Interactive Map, Location, RSVP & Closing */
+.t10 .loc-card{width:90%;max-width:380px;margin:20px auto 16px;padding:7px;border-radius:22px;background:linear-gradient(145deg,#fff8e8,#ecd6a4);border:1.5px solid #c9a45c;box-shadow:0 14px 30px rgba(110,31,47,.18)}
 .t10 .loc-inner{background:#fffaf0;border-radius:16px;overflow:hidden;border:1px solid rgba(176,138,69,.4);padding-bottom:16px}
 .t10 .venue-pic{position:relative;width:100%;aspect-ratio:16/10;background:#4a101d;overflow:hidden;border-bottom:2px solid #c9a45c}
 .t10 .venue-pic img{width:100%;height:100%;object-fit:cover;display:block}
@@ -317,23 +333,18 @@ const STYLE = `
 .t10 .venue-label{font:600 9.5px Montserrat,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#a87c35;margin-bottom:4px}
 .t10 .venue-name{font:700 24px/1.2 'Cormorant Garamond','Playfair Display',serif;color:#6e1f2f;overflow-wrap:anywhere}
 .t10 .venue-addr{font:500 13.5px/1.6 Montserrat,sans-serif;color:#4a2a30;margin-top:8px;overflow-wrap:anywhere}
-.t10 .map{width:90%;max-width:330px;margin:14px auto 0;border-radius:14px;overflow:hidden;border:1px solid rgba(176,138,69,.45);box-shadow:0 6px 16px rgba(110,31,47,.12);cursor:pointer;background:#f3e8d6}
-.t10 .map svg{display:block;width:100%}
-.t10 .rt{stroke-dasharray:6 6;animation:t10-dsh 1.2s linear infinite}
-@keyframes t10-dsh{to{stroke-dashoffset:-24}}
-.t10 .pin{animation:t10-dr 1.6s ease-in-out infinite alternate}
-@keyframes t10-dr{to{transform:translateY(-5px)}}
+.t10 .map{width:92%;max-width:344px;margin:14px auto 0;border-radius:14px;overflow:hidden;border:1.5px solid rgba(176,138,69,.55);box-shadow:0 8px 18px rgba(110,31,47,.14);background:#f3e8d6}
+.t10 .t10-map-frame{display:block;width:100%;height:210px;border:0;background:#ece3d2}
+.t10 .t10-map-bar{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:11px 12px;min-height:42px;background:linear-gradient(135deg,#fff8eb,#f1dfb9);border-top:1px solid rgba(176,138,69,.45);color:#6e1f2f;font:600 11px/1.2 Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;touch-action:manipulation}
 .t10 .t10-contacts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:10px;font-size:12px;font-weight:500}
 .t10 .t10-contacts a{color:var(--w);text-decoration:none}
 .t10 .med{width:64px;height:64px;border:1px solid var(--g);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--w);box-shadow:0 0 18px rgba(201,164,92,.4) inset}
-.t10 .ft{padding:60px 22px 110px}
-.t10 #toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--w);color:#fff;padding:8px 18px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:.4s;z-index:960}
+.t10 .ft{padding:56px 20px calc(120px + env(safe-area-inset-bottom,0px))}
+.t10 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--w);color:#fff;padding:8px 18px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:.4s;z-index:960}
 .t10 #toast.on{opacity:1;transform:translate(-50%,0)}
-.t10 #mus{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:950;width:42px;height:42px;border-radius:50%;border:1px solid var(--g);background:rgba(255,250,243,.92);color:var(--w);font-size:16px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(110,31,47,.2)}
-.t10 #mus.t10-playing{background:var(--w);color:#fff}
-body.invitation-unveiled .t10 #mus{display:none!important}
+@media(max-width:768px){.t10{background-attachment:scroll}}
 @media(prefers-reduced-motion:reduce){.t10 .cv::after,.t10 .jh,.t10 #cov .scene,.t10 .tw{animation:none!important}}
-@media print{.t10-gate,.t10 #fx,.t10 #mus,.t10 #toast{display:none!important}.t10.t10-locked{height:auto!important;max-height:none!important;overflow:visible!important}.t10 .rv{opacity:1!important;transform:none!important;filter:none!important}.t10 #sp{height:450px!important}.t10 .cdn{filter:none!important;opacity:1!important}}
+@media print{.t10-gate,.t10 #fx,.t10 #toast{display:none!important}.t10.t10-locked{height:auto!important;max-height:none!important;overflow:visible!important}.t10 .rv{opacity:1!important;transform:none!important;filter:none!important}.t10 #sp{height:450px!important}.t10 .cdn{filter:none!important;opacity:1!important}}
 `;
 
 /* ---------- Render Function ---------- */
@@ -387,8 +398,11 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
   // Venue & Map details
   const venueName = clean(w.venue_name || w.venue_title || w.venue || w.banquet_name) || 'Raj Vilas Palace';
   const venueAddr = clean(w.venue_address || w.address || w.city) || 'Amer Road, near Jal Mahal, Jaipur';
-  const mapUrl = safeUrl(w.map_url) || esc(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venueName} ${venueAddr}`)}`);
-  const dirUrl = safeUrl(w.map_url) || esc(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${venueName} ${venueAddr}`)}`);
+  const rawCustomMap = clean(w.map_url);
+  const hasNavMapUrl = /^https?:\/\//i.test(rawCustomMap) && !rawCustomMap.includes('/embed') && !rawCustomMap.includes('output=embed');
+  const mapUrl = hasNavMapUrl ? esc(rawCustomMap) : esc(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venueName}, ${venueAddr}`)}`);
+  const dirUrl = hasNavMapUrl ? esc(rawCustomMap) : esc(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${venueName}, ${venueAddr}`)}`);
+  const embedMapUrl = buildEmbedUrl(rawCustomMap, venueName, venueAddr);
 
   const stCal = ms => new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, '');
   const calUrl = targetTs
@@ -472,7 +486,7 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
   return `
 <link rel="stylesheet" href="${FONT_HREF}" media="print" onload="this.media='all'">
 <style>${STYLE}</style>
-<noscript><style>.t10-gate,.t10 #fx,.t10 #mus{display:none!important}.t10.t10-locked{height:auto!important;max-height:none!important;overflow:visible!important}.t10 .rv{opacity:1!important;transform:none!important;filter:none!important}.t10 #sp{height:450px!important}.t10 .cdn{filter:none!important;opacity:1!important}</style></noscript>
+<noscript><style>.t10-gate,.t10 #fx,.t10 #toast{display:none!important}.t10.t10-locked{height:auto!important;max-height:none!important;overflow:visible!important}.t10 .rv{opacity:1!important;transform:none!important;filter:none!important}.t10 #sp{height:450px!important}.t10 .cdn{filter:none!important;opacity:1!important}</style></noscript>
 <div class="t10 t10-js t10-locked" data-template="template-10" data-when="${esc(String(targetTs ?? ''))}" data-venue="${esc(venueName)}" data-address="${esc(venueAddr)}" data-map="${mapUrl}" data-music="${esc(defaultMusic)}">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="t10-crest" viewBox="0 0 84 32"><path fill="currentColor" d="M42 0c3 7 7 9 6 14c6-7 13-4 11 2c-1 4-7 4-7 0c-3 5 3 11 11 7c6-3 12 0 21 7H0c9-7 15-10 21-7c8 4 14-2 11-7c0 4-6 4-7 0c-2-6 5-9 11-2c-1-5 3-7 6-14z"/><circle cx="42" cy="22" r="3.5" fill="#fff3cf"/></symbol>
@@ -521,8 +535,6 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
     <button type="button" id="tap" data-open><div class="dot" aria-hidden="true"></div>Tap the book to open</button>
   </div>
 
-  <button id="mus" class="t10-music" type="button" aria-label="Toggle music" aria-pressed="false" title="Toggle music">♫</button>
-
   <main id="app">
     <!-- Section 1: Palace Arch (#p1) + Arched Bride/Groom Photo Frames -->
     <section id="p1">
@@ -555,7 +567,7 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
     <!-- Section 2: Save the Date Royal Farman Tassel Scroll -->
     <section id="sd" class="dates-section">
       <h2 class="sdh rv">Save the date</h2>
-      <p id="hint" class="rv">Pull the tassel</p>
+      <p id="hint" class="rv">Tap or pull the tassel</p>
       <div class="rod" aria-hidden="true"></div>
       <div id="sp">
         <div class="in2">
@@ -614,17 +626,9 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
             <h3 class="venue-name">${esc(venueName)}</h3>
             <p class="venue-addr">📍 ${esc(venueAddr)}</p>
           </div>
-          <div class="map" id="map" role="button" tabindex="0" aria-label="Open venue map in Google Maps">
-            <svg viewBox="0 0 300 170" aria-hidden="true">
-              <rect width="300" height="170" fill="#f3e8d6"/>
-              <ellipse cx="190" cy="70" rx="52" ry="26" fill="#cfe3de"/>
-              <text x="190" y="73" font-size="7" fill="#6a8a84" text-anchor="middle" font-family="Montserrat">JAL MAHAL</text>
-              <path d="M0 130 Q80 110 120 60 T300 20" stroke="#fff" stroke-width="9" fill="none"/>
-              <path class="rt" d="M18 148 Q100 130 140 96 T262 40" stroke="#6e1f2f" stroke-width="2.4" fill="none"/>
-              <g class="pin"><path d="M262 40c-9-10-9-24 0-24s9 14 0 24z" transform="translate(0 -2)" fill="#6e1f2f" stroke="#6e1f2f"/><circle cx="262" cy="21" r="3.5" fill="#fff"/></g>
-              <rect x="14" y="132" width="110" height="26" rx="8" fill="#fff"/>
-              <text x="69" y="148" font-size="8" text-anchor="middle" fill="#6e1f2f" font-family="Playfair Display">${esc(venueName.slice(0, 22))}</text>
-            </svg>
+          <div class="map" id="map">
+            ${embedMapUrl ? `<iframe class="t10-map-frame" title="${esc(venueName)} Location Map" src="${esc(embedMapUrl)}" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>` : ''}
+            <a class="t10-map-bar" id="map-open-link" href="${mapUrl}" target="_blank" rel="noopener noreferrer">📍 Open in Google Maps ↗</a>
           </div>
         </div>
       </div>
@@ -698,8 +702,7 @@ export function mount(root) {
     fitAllNames();
   }
 
-  /* 2. Music (delegates to global dock player cleanly; fallback if standalone) */
-  const musicBtn = $('#mus') || $('.t10-music');
+  /* 2. Music (handled via global floating dock in index.html; standalone audio fallback on unveil) */
   const audioEl = $('.t10-audio') || (typeof Audio !== 'undefined' ? new Audio(host.dataset?.music || 'invitation.mp3') : null);
   if (audioEl) {
     audioEl.loop = true;
@@ -707,28 +710,8 @@ export function mount(root) {
       try { win.__t10Audio.pause(); } catch {}
     }
     if (win) win.__t10Audio = audioEl;
-  }
-  const setMusicUI = playing => {
-    if (!musicBtn) return;
-    musicBtn.setAttribute?.('aria-pressed', String(playing));
-    musicBtn.classList?.toggle('t10-playing', playing);
-    musicBtn.textContent = playing ? '♪' : '♫';
-  };
-  on(musicBtn, 'click', () => {
-    if (win && typeof win.__isWeddingMusicPlaying === 'function' && typeof win.__startWeddingMusic === 'function' && typeof win.__stopWeddingMusic === 'function') {
-      if (win.__isWeddingMusicPlaying()) { win.__stopWeddingMusic(); setMusicUI(false); }
-      else { win.__startWeddingMusic(true); setMusicUI(true); }
-      return;
-    }
-    if (!audioEl) return;
-    if (audioEl.paused) audioEl.play().then(() => setMusicUI(true)).catch(() => {});
-    else { audioEl.pause(); setMusicUI(false); }
-  });
-  if (audioEl) {
-    on(audioEl, 'ended', () => setMusicUI(false));
     undo.push(() => {
       try { audioEl.pause(); } catch {}
-      setMusicUI(false);
       if (win && win.__t10Audio === audioEl) win.__t10Audio = null;
     });
   }
@@ -843,12 +826,13 @@ export function mount(root) {
     opened = true;
     gate.classList?.add('open', 't10-open');
     bk?.classList?.add('open');
+    doc?.body?.classList?.add('t10-opening');
 
     if (win) {
       if (typeof win.__startWeddingMusic === 'function') {
-        try { win.__startWeddingMusic(true); setMusicUI(true); } catch {}
+        try { win.__startWeddingMusic(true); } catch {}
       } else if (audioEl && audioEl.paused) {
-        audioEl.play().then(() => setMusicUI(true)).catch(() => {});
+        audioEl.play().catch(() => {});
       }
       if (typeof win.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
         try { win.dispatchEvent(new CustomEvent('invitation-unveiled')); } catch {}
@@ -860,13 +844,16 @@ export function mount(root) {
     }
 
     const durScale = reduceMotion ? 0 : 1;
-    later(() => stageEl?.classList?.add('zoom'), 1900 * durScale);
+    later(() => {
+      stageEl?.classList?.add('zoom');
+      doc?.body?.classList?.remove('t10-opening');
+    }, 1400 * durScale);
     later(() => {
       gate.classList?.add('gone');
       host.classList?.remove('t10-locked');
       phuljhari();
-    }, 3400 * durScale);
-    later(() => gate.remove?.(), 4500 * durScale);
+    }, 2500 * durScale);
+    later(() => gate.remove?.(), 3500 * durScale);
   }
 
   on(gate, 'click', openBook);
@@ -1076,7 +1063,8 @@ export function mount(root) {
     toastTid = later(() => toastEl.classList?.remove('on'), 1800);
   };
 
-  on($('#map'), 'click', () => {
+  on($('#map'), 'click', e => {
+    if (e?.target?.closest?.('a, iframe')) return;
     const url = host.dataset?.map;
     if (url) win?.open?.(url, '_blank', 'noopener');
   });
@@ -1116,6 +1104,7 @@ export function mount(root) {
     timers.forEach(clearTimeout);
     intervals.forEach(clearInterval);
     undo.forEach(fn => fn());
+    doc?.body?.classList?.remove('t10-opening');
     host.classList?.remove('t10-js', 't10-locked');
     delete host._t10Cleanup;
   };

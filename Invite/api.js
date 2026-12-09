@@ -165,9 +165,13 @@ export function buildMapEmbedUrl(customMapUrl, venueName = '', venueAddress = ''
   if (urlStr) {
     try {
       const parsed = new URL(urlStr);
-      const q = parsed.searchParams.get('q') || parsed.searchParams.get('query');
+      const q = parsed.searchParams.get('q') || parsed.searchParams.get('query') || parsed.searchParams.get('ll');
       if (q) {
         return `https://maps.google.com/maps?q=${encodeURIComponent(q)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+      }
+      const atCoords = urlStr.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
+      if (atCoords) {
+        return `https://maps.google.com/maps?q=${encodeURIComponent(`${atCoords[1]},${atCoords[2]}`)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
       }
     } catch (_) {}
   }

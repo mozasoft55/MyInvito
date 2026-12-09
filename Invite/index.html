@@ -248,7 +248,8 @@
       transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s ease;
     }
 
-    .royal-dock-wrap.dock-hidden {
+    .royal-dock-wrap.dock-hidden,
+    body.t10-opening .royal-dock-wrap {
       opacity: 0 !important;
       pointer-events: none !important;
       transform: translateY(140%) !important;
@@ -1946,6 +1947,20 @@
       const INTRO_COVER_SELECTOR = '#t07LightsOffOverlay:not(.t07-open), .t07-entry:not(.t07-open), .t07-lights-off:not(.is-lit), .t9-entry:not(.t9-open), .t8-gate:not(.t8-open), .t9-gate:not(.t9-open), .t10-gate:not(.t10-open), .t04-cover:not(.t04-open), #intro:not(.out):not(.go), #cv:not(.o), .t7-entry:not(.t7-leaving), .t03-doors:not(.t03-open), .t8-cover:not(.t8-open), [data-screen="0"]:not(.is-hidden), #t11-intro:not([style*="display: none"]):not([style*="display:none"]), #t12-intro:not([style*="display: none"]):not([style*="display:none"]), #t13-intro:not([style*="display: none"]):not([style*="display:none"]), #t14-intro:not([style*="display: none"]):not([style*="display:none"]), .t15-stage.locked #t15-p1';
       let cachedIntroEl = document.querySelector(INTRO_COVER_SELECTOR);
 
+      function isIntroCoverVisible(el) {
+        if (!el || !el.isConnected) return false;
+        const style = typeof window.getComputedStyle === 'function' ? window.getComputedStyle(el) : null;
+        if (style) {
+          if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity || '1') <= 0.02) {
+            return false;
+          }
+          if (style.position === 'fixed') {
+            return typeof el.getClientRects === 'function' ? el.getClientRects().length > 0 : true;
+          }
+        }
+        return el.offsetParent !== null || (typeof el.getClientRects === 'function' && el.getClientRects().length > 0);
+      }
+
       function updateDockVisibility() {
         if (!dockWrap) return;
         if (document.body.classList.contains('invitation-unveiled') || window._invitationUnveiled) {
@@ -1955,7 +1970,7 @@
         const introCover = (cachedIntroEl && cachedIntroEl.isConnected && cachedIntroEl.matches(INTRO_COVER_SELECTOR))
           ? cachedIntroEl
           : (cachedIntroEl = document.querySelector(INTRO_COVER_SELECTOR));
-        const isIntroActive = Boolean(introCover && introCover.offsetParent !== null);
+        const isIntroActive = Boolean(introCover && isIntroCoverVisible(introCover));
         if (isIntroActive) {
           dockWrap.classList.add('dock-hidden');
         } else {

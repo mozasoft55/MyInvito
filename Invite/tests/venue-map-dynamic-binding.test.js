@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildMapEmbedUrl, buildNavigateUrl, normalizeWeddingRecord } from '../api.js';
+import renderT10 from '../templates/template-10.js';
 
 test('buildMapEmbedUrl & buildNavigateUrl dynamically generate accurate map URLs for Delhi vs Mumbai', () => {
   // User A: Delhi wedding venue & address
@@ -66,4 +67,29 @@ test('index.html contains zero hardcoded Howrah coordinates or Grand Trunk Road 
   assert.ok(indexHtml.includes('${escapeHtml(embedMapUrl)}'), 'Must bind iframe src to dynamic embedMapUrl');
   assert.ok(indexHtml.includes('wedding.venue = (wedding.venue || orderMetadata?.venue'), 'Must resolve venue from orderMetadata');
   assert.ok(indexHtml.includes('wedding.map_url = (wedding.map_url || orderMetadata?.map_url'), 'Must resolve map_url from orderMetadata');
+});
+
+test('Template 10 removes duplicate right-side music icon, renders real Google Maps embed without fake JAL MAHAL SVG, and hides floating dock on fixed front covers', () => {
+  const indexHtml = fs.readFileSync(path.resolve('index.html'), 'utf8');
+  assert.ok(indexHtml.includes('function isIntroCoverVisible('), 'index.html must check computed visibility so position:fixed gates hide the floating dock');
+  assert.ok(indexHtml.includes('body.t10-opening .royal-dock-wrap'), 'index.html must keep dock hidden until cover flip reaches page 2');
+
+  const placeEmbed = buildMapEmbedUrl('https://www.google.com/maps/place/Royal+Hall/@22.5726,88.3639,17z');
+  assert.ok(placeEmbed.includes('22.5726%2C88.3639') && placeEmbed.includes('output=embed'), 'buildMapEmbedUrl should extract @lat,lng coordinates');
+
+  const html = renderT10({
+    guest: { name: 'Aarav', persons: 1 },
+    wedding: {
+      bride_name: 'Sadaf',
+      groom_name: 'Saddam',
+      venue_name: 'Royal Bengal Banquet',
+      venue_address: 'Park Street, Kolkata',
+      map_url: 'https://www.google.com/maps/place/Royal+Bengal+Banquet/@22.5535,88.3521,17z'
+    }
+  });
+
+  assert.doesNotMatch(html, /id="mus"|class="t10-music"/, 'Template 10 must not render duplicate right-side music button');
+  assert.doesNotMatch(html, /JAL MAHAL/, 'Template 10 must not contain hardcoded JAL MAHAL fake SVG map');
+  assert.match(html, /class="t10-map-frame"[^>]*src="https:\/\/maps\.google\.com\/maps\?q=22\.5535%2C88\.3521/, 'Template 10 must render live Google Maps embed');
+  assert.match(html, /id="map-open-link"[^>]*href="https:\/\/www\.google\.com\/maps\/place\/Royal\+Bengal\+Banquet\/@22\.5535,88\.3521,17z"/, 'Template 10 must provide direct native Google Maps link');
 });
