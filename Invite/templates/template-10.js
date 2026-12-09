@@ -127,14 +127,17 @@ function parseWhen(dv, tv, offset = '+05:30') {
   return Number.isNaN(ts) ? null : ts;
 }
 
-/* ---------- Event Theme Profiles Matching Shubh_Vivaah_Royal.html ---------- */
+/* ---------- Event Theme Profiles & Pictures Matching Shubh_Vivaah_Royal.html ---------- */
 const EVENT_STYLES = [
-  { re: /mata|ganesh|puja|pujan/i, ic: '🪔', dress: 'Traditional', sw: ['#e6d3ab'], a: '#f6ead3', b: '#e8d2a6' },
-  { re: /haldi|ubtan|pithi|holud/i, ic: '🌼', dress: 'Wear yellow', sw: ['#f2c230'], a: '#fdeaa0', b: '#f8c94a' },
-  { re: /mehendi|mehndi|henna/i, ic: '🌿', dress: 'Wear green', sw: ['#5d8a4a'], a: '#dcedc9', b: '#9ec680' },
-  { re: /sangeet|cocktail|music|garba|dandiya/i, ic: '💃', dress: 'Indo-western', sw: ['#7b3fa0', '#e66fa0'], a: '#ebcaf3', b: '#f7b3cd' },
-  { re: /reception|walima|dinner|boubhat|aashirbaad|blessing/i, ic: '🥂', dress: 'Royal Formal', sw: ['#8e2c40', '#c9a45c'], a: '#f4dcd6', b: '#e8c4b8' },
-  { re: /phere|pheras|nikah|wedding|vivah|shaadi|biye|bibaho|baraat|barat/i, ic: '🔥', dress: 'Festive', sw: ['#b3202f', '#c9a45c'], a: '#f6bba8', b: '#dcab4c' }
+  { re: /mata|ganesh|puja|pujan|ashirbad|aashirbaad|tilak|sagai|engagement/i, ic: '🪔', img: './assets/template-06-ashirbad.webp', dress: 'Traditional', sw: ['#e6d3ab'], a: '#f6ead3', b: '#e8d2a6' },
+  { re: /haldi|ubtan|pithi|gaye\s*holud|holud/i, ic: '🌼', img: './assets/haldi.webp', dress: 'Wear yellow', sw: ['#f2c230'], a: '#fdeaa0', b: '#f8c94a' },
+  { re: /mehendi|mehndi|henna/i, ic: '🌿', img: './assets/mehendi.webp', dress: 'Wear green', sw: ['#5d8a4a'], a: '#dcedc9', b: '#9ec680' },
+  { re: /milad/i, ic: '🌙', img: './assets/template-06-milad-sharif.webp', dress: 'Traditional', sw: ['#c9a45c'], a: '#f6ead3', b: '#e8d2a6' },
+  { re: /sangeet|cocktail|music|garba|dandiya|dj/i, ic: '💃', img: './assets/template-06-sangeet.webp', dress: 'Indo-western', sw: ['#7b3fa0', '#e66fa0'], a: '#ebcaf3', b: '#f7b3cd' },
+  { re: /phere|pheras|nikah|wedding|vivah|shaadi|biye|bibaho|ceremony|saptapadi/i, ic: '🔥', img: './assets/phere.webp', dress: 'Festive', sw: ['#b3202f', '#c9a45c'], a: '#f6bba8', b: '#dcab4c' },
+  { re: /baraat|barat|procession/i, ic: '🐎', img: './assets/baraat.webp', dress: 'Royal Festive', sw: ['#b3202f', '#c9a45c'], a: '#f6bba8', b: '#dcab4c' },
+  { re: /jaimala|varmala/i, ic: '💐', img: './assets/template-06-jaimala.webp', dress: 'Traditional', sw: ['#b3202f', '#d9b265'], a: '#f7d9d2', b: '#e8c4b8' },
+  { re: /reception|walima|dinner|boubhat|bhaat/i, ic: '🥂', img: './assets/reception.webp', dress: 'Royal Formal', sw: ['#8e2c40', '#c9a45c'], a: '#f4dcd6', b: '#e8c4b8' }
 ];
 const styleOf = name => EVENT_STYLES.find(p => p.re.test(clean(name))) || EVENT_STYLES[5];
 
@@ -280,23 +283,23 @@ const STYLE = `
 .t10 .cdn span{display:block;font:500 10px Montserrat,sans-serif;color:#e4c582}
 
 /* Carousels (Events & Story) */
-.t10 .car{position:relative;height:410px;margin:22px 0 8px;perspective:1100px;touch-action:pan-y;overflow:hidden;user-select:none;cursor:grab;outline-offset:-3px}
-.t10 .it{position:absolute;left:50%;width:min(68vw,280px);margin-left:calc(min(68vw,280px)/-2);height:390px;top:6px;border-radius:22px;overflow:hidden;border:2px solid #c9a45c;box-shadow:0 16px 30px #5a1c2040,inset 0 0 0 5px #fff6,inset 0 0 0 6px #b98a36;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s;will-change:transform}
+.t10 .car{position:relative;height:440px;margin:22px 0 8px;perspective:1100px;touch-action:pan-y;overflow:hidden;user-select:none;cursor:grab;outline-offset:-3px}
+.t10 .it{position:absolute;left:50%;width:min(70vw,286px);margin-left:calc(min(70vw,286px)/-2);height:422px;top:6px;border-radius:22px;overflow:hidden;border:2px solid #c9a45c;box-shadow:0 16px 30px #5a1c2040,inset 0 0 0 5px #fff6,inset 0 0 0 6px #b98a36;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s;will-change:transform}
 .t10 .it.dr{transition:none}
 .t10 .it img{pointer-events:none}
-.t10 .cd{background:linear-gradient(160deg,var(--c1),var(--c2));padding:22px 16px;color:var(--w);display:flex;flex-direction:column;align-items:center;justify-content:center}
-.t10 .sc{position:absolute;left:50%;top:48%;font-size:170px;font-style:normal;opacity:.28;transform:translate(-50%,-50%);filter:blur(6px)}
-.t10 .cd>*:not(.sc){position:relative}
-.t10 .ic{font-size:44px;animation:t10-fl 3s ease-in-out infinite alternate}
-@keyframes t10-fl{to{transform:translateY(-8px) rotate(6deg)}}
-.t10 .cd h3{font-size:24px;margin:6px 0;line-height:1.15}
-.t10 .cd p{font-size:12.5px;margin:3px 0}
-.t10 .cd .dy{font:600 15px 'Playfair Display',serif;margin-top:8px}
-.t10 .cd .ev-note{font:italic 500 11.5px/1.35 Montserrat,sans-serif;color:#5a2530;margin-top:4px;max-width:94%}
-.t10 .drs{margin-top:14px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.65);font-size:11.5px;display:flex;align-items:center;justify-content:center;gap:8px}
+.t10 .cd{background:linear-gradient(160deg,var(--c1),var(--c2));padding:12px 14px 14px;color:var(--w);display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.t10 .ev-pic{position:relative;width:100%;height:156px;border-radius:14px;overflow:hidden;border:1.5px solid rgba(201,164,92,.85);box-shadow:0 6px 14px rgba(110,31,47,.16);background:rgba(255,255,255,.45);flex:none}
+.t10 .ev-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.t10 .ev-pic .ev-ic{position:absolute;right:8px;bottom:8px;width:32px;height:32px;border-radius:50%;background:rgba(255,250,240,.92);border:1.5px solid #c9a45c;display:grid;place-items:center;font-size:17px;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.t10 .cd>*{position:relative}
+.t10 .cd h3{font-size:22px;margin:6px 0 2px;line-height:1.12}
+.t10 .cd p{font-size:12px;margin:2px 0;line-height:1.35}
+.t10 .cd .dy{font:600 14.5px 'Playfair Display',serif;margin-top:2px}
+.t10 .cd .ev-note{font:italic 500 11px/1.3 Montserrat,sans-serif;color:#5a2530;margin-top:2px;max-width:96%}
+.t10 .drs{margin-top:6px;padding:7px 10px;border-radius:14px;background:rgba(255,255,255,.72);font-size:11px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
 .t10 .sw{width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.15);flex:none}
 .t10 .ph{background:#fff;padding:9px 9px 0}
-.t10 .ph>div,.t10 .ph>img{width:100%;height:300px;object-fit:cover;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:60px}
+.t10 .ph>div,.t10 .ph>img{width:100%;height:330px;object-fit:cover;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:60px}
 .t10 .ph p{font:italic 500 14px 'Playfair Display',serif;padding:10px 4px;color:var(--w)}
 .t10 .nav{display:flex;gap:14px;align-items:center;justify-content:center}
 .t10 .nav button{width:38px;height:38px;border-radius:50%;border:1px solid #d9b265;background:#6e1224;color:#fbe7b2;font-size:20px;line-height:1}
@@ -304,8 +307,17 @@ const STYLE = `
 .t10 .dots i{cursor:pointer;width:9px;height:9px;border-radius:50%;background:#e0c9c4;transition:background .3s,transform .3s}
 .t10 .dots i.a{background:var(--w);transform:scale(1.3)}
 
-/* Map, Location, RSVP & Closing */
-.t10 .map{width:86%;max-width:350px;margin:20px auto 12px;border-radius:20px;overflow:hidden;box-shadow:0 8px 24px rgba(110,31,47,.18);cursor:pointer;background:#f3e8d6}
+/* Banquet Showcase Card, Map, Location, RSVP & Closing */
+.t10 .loc-card{width:88%;max-width:360px;margin:20px auto 16px;padding:7px;border-radius:22px;background:linear-gradient(145deg,#fff8e8,#ecd6a4);border:1.5px solid #c9a45c;box-shadow:0 14px 30px rgba(110,31,47,.18)}
+.t10 .loc-inner{background:#fffaf0;border-radius:16px;overflow:hidden;border:1px solid rgba(176,138,69,.4);padding-bottom:16px}
+.t10 .venue-pic{position:relative;width:100%;aspect-ratio:16/10;background:#4a101d;overflow:hidden;border-bottom:2px solid #c9a45c}
+.t10 .venue-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.t10 .venue-badge{position:absolute;left:12px;bottom:10px;padding:4px 12px;border-radius:20px;background:rgba(74,16,29,.88);border:1px solid #d9b265;color:#fbeabf;font:600 9px Montserrat,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.t10 .venue-body{padding:16px 16px 4px}
+.t10 .venue-label{font:600 9.5px Montserrat,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#a87c35;margin-bottom:4px}
+.t10 .venue-name{font:700 24px/1.2 'Cormorant Garamond','Playfair Display',serif;color:#6e1f2f;overflow-wrap:anywhere}
+.t10 .venue-addr{font:500 13.5px/1.6 Montserrat,sans-serif;color:#4a2a30;margin-top:8px;overflow-wrap:anywhere}
+.t10 .map{width:90%;max-width:330px;margin:14px auto 0;border-radius:14px;overflow:hidden;border:1px solid rgba(176,138,69,.45);box-shadow:0 6px 16px rgba(110,31,47,.12);cursor:pointer;background:#f3e8d6}
 .t10 .map svg{display:block;width:100%}
 .t10 .rt{stroke-dasharray:6 6;animation:t10-dsh 1.2s linear infinite}
 @keyframes t10-dsh{to{stroke-dashoffset:-24}}
@@ -403,6 +415,7 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
     const evName = clean(ev.event_name || ev.name) || 'Celebration';
     const prof = styleOf(evName);
     const ic = clean(ev.ic) || prof.ic;
+    const evImg = safeImg(ev.image_url || ev.photo || ev.event_photo) || prof.img;
     const ep = dparts(ev.event_date || ev.date);
     const et = fmtTime(ev.event_time || ev.time);
     const evDay = ep ? `${weekday(ep).slice(0, 3)}, ${shortDate(ep)}` : clean(ev.event_date || ev.date);
@@ -414,8 +427,10 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
 
     return `
       <div class="it cd" style="--c1:${esc(ev.a || prof.a)};--c2:${esc(ev.b || prof.b)}">
-        <i class="sc" aria-hidden="true">${esc(ic)}</i>
-        <div class="ic" aria-hidden="true">${esc(ic)}</div>
+        <div class="ev-pic">
+          <img src="${esc(evImg)}" alt="${esc(evName)}" loading="lazy" decoding="async" onerror="this.remove()">
+          <span class="ev-ic" aria-hidden="true">${esc(ic)}</span>
+        </div>
         <h3>${esc(evName)}</h3>
         ${evDay ? `<p class="dy">${esc(evDay)}</p>` : ''}
         ${et ? `<p>⏰ ${esc(et)}</p>` : ''}
@@ -424,6 +439,7 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
         <div class="drs"><b class="sw" style="background:${swBg}"></b>${esc(dress)}</div>
       </div>`;
   }).join('');
+  const displayVenuePhoto = venuePhoto || './assets/template-06-shubho-bibaho.webp';
 
   // Story photo cards
   const storyPhotos = [
@@ -579,28 +595,39 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
     <section>
       <div class="sm rv">Our</div>
       <h2 class="rv" style="font-size:30px;color:var(--w)">Story</h2>
-      <div class="car" id="c2" style="height:410px">${storyHtml}</div>
+      <div class="car" id="c2" style="height:440px">${storyHtml}</div>
       <div class="dots" id="d2"></div>
     </section>
 
-    <!-- Section 5: Location, Map, Actions & Unified RSVP -->
+    <!-- Section 5: Location, Banquet Showcase, Map, Actions & Unified RSVP -->
     <section class="venue-section" id="location">
       <div class="sm rv">Location</div>
       <h2 class="rv" style="font-size:30px;color:var(--w)">How to Reach</h2>
-      <div class="map" id="map" role="button" tabindex="0" aria-label="Open venue map in Google Maps">
-        <svg viewBox="0 0 300 170" aria-hidden="true">
-          <rect width="300" height="170" fill="#f3e8d6"/>
-          <ellipse cx="190" cy="70" rx="52" ry="26" fill="#cfe3de"/>
-          <text x="190" y="73" font-size="7" fill="#6a8a84" text-anchor="middle" font-family="Montserrat">JAL MAHAL</text>
-          <path d="M0 130 Q80 110 120 60 T300 20" stroke="#fff" stroke-width="9" fill="none"/>
-          <path class="rt" d="M18 148 Q100 130 140 96 T262 40" stroke="#6e1f2f" stroke-width="2.4" fill="none"/>
-          <g class="pin"><path d="M262 40c-9-10-9-24 0-24s9 14 0 24z" transform="translate(0 -2)" fill="#6e1f2f" stroke="#6e1f2f"/><circle cx="262" cy="21" r="3.5" fill="#fff"/></g>
-          <rect x="14" y="132" width="110" height="26" rx="8" fill="#fff"/>
-          <text x="69" y="148" font-size="8" text-anchor="middle" fill="#6e1f2f" font-family="Playfair Display">${esc(venueName.slice(0, 22))}</text>
-        </svg>
+      <div class="loc-card rv">
+        <div class="loc-inner">
+          <div class="venue-pic">
+            <img src="${esc(displayVenuePhoto)}" alt="${esc(venueName)}" loading="lazy" decoding="async" onerror="this.remove()">
+            <span class="venue-badge">Royal Banquet Venue</span>
+          </div>
+          <div class="venue-body">
+            <div class="venue-label">Wedding Banquet</div>
+            <h3 class="venue-name">${esc(venueName)}</h3>
+            <p class="venue-addr">📍 ${esc(venueAddr)}</p>
+          </div>
+          <div class="map" id="map" role="button" tabindex="0" aria-label="Open venue map in Google Maps">
+            <svg viewBox="0 0 300 170" aria-hidden="true">
+              <rect width="300" height="170" fill="#f3e8d6"/>
+              <ellipse cx="190" cy="70" rx="52" ry="26" fill="#cfe3de"/>
+              <text x="190" y="73" font-size="7" fill="#6a8a84" text-anchor="middle" font-family="Montserrat">JAL MAHAL</text>
+              <path d="M0 130 Q80 110 120 60 T300 20" stroke="#fff" stroke-width="9" fill="none"/>
+              <path class="rt" d="M18 148 Q100 130 140 96 T262 40" stroke="#6e1f2f" stroke-width="2.4" fill="none"/>
+              <g class="pin"><path d="M262 40c-9-10-9-24 0-24s9 14 0 24z" transform="translate(0 -2)" fill="#6e1f2f" stroke="#6e1f2f"/><circle cx="262" cy="21" r="3.5" fill="#fff"/></g>
+              <rect x="14" y="132" width="110" height="26" rx="8" fill="#fff"/>
+              <text x="69" y="148" font-size="8" text-anchor="middle" fill="#6e1f2f" font-family="Playfair Display">${esc(venueName.slice(0, 22))}</text>
+            </svg>
+          </div>
+        </div>
       </div>
-      <h3 style="font-size:20px;color:var(--w)">${esc(venueName)}</h3>
-      <p style="font-size:12px;margin:4px 20px 14px">${esc(venueAddr)}</p>
       <a class="btn f" id="dir" href="${dirUrl}" target="_blank" rel="noopener noreferrer">Get directions</a>
       <button type="button" class="btn" id="cp">Copy address</button><br>
       <button type="button" class="btn f royal-rsvp-launch-btn" id="open-rsvp-modal-btn" data-trigger-rsvp="true" aria-label="Respond to Invitation RSVP">💌 Respond · RSVP</button>
