@@ -265,7 +265,7 @@ test('Batched fit/fitAll regression: overflow scaling in templates 01, 03, 04, 0
         return makeMockNode(180);
       },
       querySelectorAll: (sel) => {
-        if (/(\.nm|\.cn|#gn|data-fit|\.nmI|\.gI|\.pI)/.test(sel)) return activeFitNodes;
+        if (/(\.nm|\.cn|#gn|data-fit|\.nmI|\.gI|\.pI|\.t10-fit)/.test(sel)) return activeFitNodes;
         return [];
       },
       addEventListener() {},
@@ -279,7 +279,7 @@ test('Batched fit/fitAll regression: overflow scaling in templates 01, 03, 04, 0
     await Promise.resolve();
     if (typeof cleanup === 'function') cleanup();
 
-    if (['05', '07', '09', '12', '13'].includes(num)) {
+    if (['05', '07', '09', '10', '12', '13'].includes(num)) {
       const scaledSize = parseFloat(activeFitNodes[0].style.fontSize);
       assert.ok(scaledSize > 0 && scaledSize < 32, `template-${num} must shrink overflowing name cleanly (got ${activeFitNodes[0].style.fontSize})`);
       assert.equal(activeFitNodes[1].style.fontSize, '', `template-${num} must leave non-overflowing name untouched`);
@@ -291,10 +291,11 @@ test('Batched fit/fitAll regression: overflow scaling in templates 01, 03, 04, 0
   assert.equal(isLiveProductionHost('dev-myinvito.eweddinghubs.workers.dev'), false);
 });
 
-test('Cover visibility & LCP image priority: covers in 01, 03, 04, 07, 09 start visible (no opacity:0 stall) and 06/07 prioritize closed doors over hidden inside images', () => {
+test('Cover visibility & LCP image priority: covers in 01, 03, 04, 07, 09, 10 start visible (no opacity:0 stall) and 06/07/10 prioritize cover over hidden inside images', () => {
   const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   assert.ok(indexHtml.includes("'template-06': './assets/bengali-entry-complete-bg.webp'"), 'coverMap must preload template-06 door asset');
   assert.ok(indexHtml.includes("'template-07': './assets/template-07-v6-1.avif'"), 'coverMap must preload template-07 v6 cover asset');
+  assert.ok(indexHtml.includes("'template-10': './assets/template-10-book.webp'"), 'coverMap must preload template-10 book cover asset');
 
   for (const tid of ['01', '03', '04']) {
     const css = fs.readFileSync(path.join(rootDir, 'templates', `template-${tid}.js`), 'utf8');
@@ -313,4 +314,8 @@ test('Cover visibility & LCP image priority: covers in 01, 03, 04, 07, 09 start 
   assert.ok(t07.includes('t07-door-l') && t07.includes('fetchpriority="high"'), 'template-07 doors must have fetchpriority="high"');
   assert.ok(t07.includes('.t07-root .t07-entry{position:absolute;inset:0;z-index:20;opacity:1;'), 'template-07 cover must start at opacity: 1 for fast FCP');
   assert.ok(!t07.includes('data:image/avif;base64'), 'template-07 must reference extracted AVIF assets instead of huge base64 data URIs');
+
+  const t10 = fs.readFileSync(path.join(rootDir, 'templates', 'template-10.js'), 'utf8');
+  assert.ok(t10.includes('t10-plate-img') && t10.includes('fetchpriority="high"'), 'template-10 book cover must have fetchpriority="high"');
+  assert.ok(t10.includes('.t10-gate{cursor:pointer;') && t10.includes('opacity:1;'), 'template-10 cover must start at opacity: 1 for fast FCP');
 });
