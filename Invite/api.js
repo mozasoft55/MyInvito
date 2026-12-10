@@ -764,7 +764,7 @@ async function lookupInvitationViaRestFallback(code, signal) {
   };
 }
 
-async function submitRsvpViaRestFallback({ code, normalizedResponse, attendingCount, wishes }) {
+async function submitRsvpViaRestFallback({ code, normalizedResponse, attendingCount, wishes, attendingEvents }) {
   const guestRow = await findGuestByCodeFromRest(code);
   if (!guestRow || !guestRow.wedding_id) {
     throw new Error('Invitation code was not found.');
@@ -776,30 +776,47 @@ async function submitRsvpViaRestFallback({ code, normalizedResponse, attendingCo
   ).catch(() => []);
 
   const nowIso = new Date().toISOString();
-  if (Array.isArray(existing) && existing.length && existing[0].id) {
-    await supabaseRequest(`rsvps?id=eq.${encodeURIComponent(existing[0].id)}`, {
-      method: 'PATCH',
-      headers: { Prefer: 'return=minimal' },
-      body: {
+  const hasEvents = Array.isArray(attendingEvents);
+  const saveRow = async includeEvents => {
+    if (Array.isArray(existing) && existing.length && existing[0].id) {
+      const patchBody = {
         status: normalizedResponse,
         attending_count: attendingCount,
         wishes_message: wishes,
         submitted_at: nowIso,
         updated_at: nowIso
-      }
-    });
-  } else {
-    await supabaseRequest('rsvps', {
-      method: 'POST',
-      headers: { Prefer: 'return=minimal' },
-      body: {
+      };
+      if (includeEvents) patchBody.attending_events = attendingEvents;
+      await supabaseRequest(`rsvps?id=eq.${encodeURIComponent(existing[0].id)}`, {
+        method: 'PATCH',
+        headers: { Prefer: 'return=minimal' },
+        body: patchBody
+      });
+    } else {
+      const insertBody = {
         wedding_id: guestRow.wedding_id,
         invite_code: guestRow.invite_code,
         status: normalizedResponse,
         attending_count: attendingCount,
         wishes_message: wishes
-      }
-    });
+      };
+      if (includeEvents) insertBody.attending_events = attendingEvents;
+      await supabaseRequest('rsvps', {
+        method: 'POST',
+        headers: { Prefer: 'return=minimal' },
+        body: insertBody
+      });
+    }
+  };
+
+  try {
+    await saveRow(hasEvents);
+  } catch (err) {
+    if (hasEvents && /attending_events|PGRST204|column/i.test(`${err?.code || ''} ${err?.message || ''}`)) {
+      await saveRow(false);
+    } else {
+      throw err;
+    }
   }
 
   if (guestRow.id) {
@@ -1037,7 +1054,7 @@ export async function fetchWeddingById(id) {
   return normalizeWeddingPayload(data);
 }
 
-export async function submitRsvp({ inviteCode, response, attendees, wishesMessage, capacity }) {
+export async function submitRsvp({ inviteCode, response, attendees, wishesMessage, capacity, attendingEvents }) {
   const code = String(inviteCode || '').trim();
   const normalizedResponse = String(response || '').trim().toLowerCase();
   const count = Number(attendees);
@@ -1054,6 +1071,13 @@ export async function submitRsvp({ inviteCode, response, attendees, wishesMessag
     throw new Error(`Guest count must be between 1 and ${maxGuests}.`);
   }
 
+  const hasExplicitEvents = Array.isArray(attendingEvents);
+  const sanitizedEvents = hasExplicitEvents
+    ? (normalizedResponse === 'declined'
+        ? []
+        : [...new Set(attendingEvents.map(ev => cleanText(ev, 120)).filter(Boolean))].slice(0, 25))
+    : undefined;
+
   if (code.toUpperCase() === 'PREVIEW' || code.toUpperCase().startsWith('PREVIEW-')) {
     invitationMemoryCache.delete(code.toUpperCase());
     return { success: true, offline: true, message: 'Preview RSVP recorded locally.' };
@@ -1062,34 +1086,57 @@ export async function submitRsvp({ inviteCode, response, attendees, wishesMessag
   const attendingCount = normalizedResponse === 'attending' ? count : 0;
   const wishes = cleanText(wishesMessage, 1000);
 
+  const baseRpcBody = {
+    p_invite_code: code,
+    p_status: normalizedResponse,
+    p_attending_count: attendingCount,
+    p_wishes_message: wishes
+  };
+  const rpcBody = hasExplicitEvents ? { ...baseRpcBody, p_attending_events: sanitizedEvents } : baseRpcBody;
+
   let result;
   if (isRpcKnownMissing('submit_invitation_rsvp')) {
     result = await submitRsvpViaRestFallback({
       code,
       normalizedResponse,
       attendingCount,
-      wishes
+      wishes,
+      attendingEvents: sanitizedEvents
     });
   } else {
     try {
       result = await supabaseRequest('rpc/submit_invitation_rsvp', {
         method: 'POST',
-        body: {
-          p_invite_code: code,
-          p_status: normalizedResponse,
-          p_attending_count: attendingCount,
-          p_wishes_message: wishes
-        }
+        body: rpcBody
       });
     } catch (err) {
       if (!isMissingRpcError(err)) throw err;
-      markRpcMissing('submit_invitation_rsvp');
-      result = await submitRsvpViaRestFallback({
-        code,
-        normalizedResponse,
-        attendingCount,
-        wishes
-      });
+      if (hasExplicitEvents) {
+        try {
+          result = await supabaseRequest('rpc/submit_invitation_rsvp', {
+            method: 'POST',
+            body: baseRpcBody
+          });
+        } catch (fallbackRpcErr) {
+          if (!isMissingRpcError(fallbackRpcErr)) throw fallbackRpcErr;
+          markRpcMissing('submit_invitation_rsvp');
+          result = await submitRsvpViaRestFallback({
+            code,
+            normalizedResponse,
+            attendingCount,
+            wishes,
+            attendingEvents: sanitizedEvents
+          });
+        }
+      } else {
+        markRpcMissing('submit_invitation_rsvp');
+        result = await submitRsvpViaRestFallback({
+          code,
+          normalizedResponse,
+          attendingCount,
+          wishes
+        });
+      }
     }
   }
   if (!result || result.success !== true) throw new Error('Your RSVP could not be saved.');

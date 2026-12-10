@@ -396,3 +396,43 @@ test('fetchWeddingById and submitRsvp fall back to REST tables on PGRST202 missi
   assert.equal(rsvpCalls[1].body.attending_count, 2);
   assert.equal(rsvpCalls[1].body.wishes_message, 'Warm wishes!');
 });
+
+test('submitRsvp sends p_attending_events when provided and falls back cleanly to 4-arg RPC if schema not migrated yet', async t => {
+  const originalFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = originalFetch; });
+
+  const rpcBodies = [];
+  globalThis.fetch = async (url, options) => {
+    assert.equal(new URL(url).pathname, '/rest/v1/rpc/submit_invitation_rsvp');
+    const body = JSON.parse(options.body);
+    rpcBodies.push(body);
+    if ('p_attending_events' in body && rpcBodies.length === 2) {
+      return Response.json({ code: 'PGRST202', message: 'Could not find the function public.submit_invitation_rsvp' }, { status: 404 });
+    }
+    return Response.json({ success: true });
+  };
+
+  await submitRsvp({
+    inviteCode: 'VIP-EV-01',
+    response: 'attending',
+    attendees: 2,
+    wishesMessage: 'See you at Haldi',
+    capacity: 3,
+    attendingEvents: ['Haldi', 'Haldi', 'Mehdi']
+  });
+
+  assert.deepEqual(rpcBodies[0].p_attending_events, ['Haldi', 'Mehdi']);
+
+  await submitRsvp({
+    inviteCode: 'VIP-EV-02',
+    response: 'attending',
+    attendees: 1,
+    wishesMessage: '',
+    capacity: 2,
+    attendingEvents: []
+  });
+
+  assert.equal(rpcBodies.length, 3);
+  assert.deepEqual(rpcBodies[1].p_attending_events, []);
+  assert.equal('p_attending_events' in rpcBodies[2], false);
+});

@@ -2280,7 +2280,9 @@
           };
           const responseText = responseLabels[currentResponse] || 'Gladly accepting';
           const normalizedStatus = currentResponse === 'accepting' ? 'attending' : (currentResponse === 'unable' ? 'declined' : 'maybe');
-          const selectedCeremoniesList = ceremonies.filter(c => c.selected).map(c => c.name);
+          const selectedCeremoniesList = currentResponse === 'unable'
+            ? []
+            : ceremonies.filter(c => c.selected).map(c => c.name);
 
           // 1. Submit through backend API
           try {
@@ -2289,7 +2291,8 @@
               response: normalizedStatus === 'maybe' ? 'tentative' : normalizedStatus,
               attendees: currentResponse === 'accepting' ? countVal : 0,
               wishesMessage: noteVal,
-              capacity: Math.max(Number(guest.persons || 1), countVal, 5)
+              capacity: Math.max(Number(guest.persons || 1), countVal, 5),
+              attendingEvents: selectedCeremoniesList
             });
           } catch (apiErr) {
             console.warn('Backend RSVP warning:', apiErr);
@@ -2310,6 +2313,7 @@
               attendees: currentResponse === 'accepting' ? countVal : 0,
               phone: phoneVal,
               city: cityVal,
+              attending_events: selectedCeremoniesList,
               ceremonies: selectedCeremoniesList,
               wishes: noteVal,
               wishes_message: noteVal,

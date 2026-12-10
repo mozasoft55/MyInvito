@@ -276,3 +276,61 @@ export function computeStats({ guests = [], rsvps = [], opens = {}, goal = 0 } =
     segments
   };
 }
+
+function extractSelectedEvents(state) {
+  const candidates = [
+    state?.reply?.attending_events,
+    state?.reply?.ceremonies,
+    state?.reply?.events,
+    state?.guest?.selected_events
+  ];
+  for (let raw of candidates) {
+    if (typeof raw === 'string' && raw.trim().startsWith('[')) {
+      try { raw = JSON.parse(raw); } catch { raw = null; }
+    }
+    if (Array.isArray(raw)) {
+      return raw.map(v => norm(v)).filter(Boolean);
+    }
+  }
+  return null;
+}
+
+/**
+ * Compute per-function headcount and numbered attendee list for confirmed ('attending') guests only.
+ */
+export function computeEventStats(events = [], states = []) {
+  const evList = Array.isArray(events) ? events : [];
+  const stateList = Array.isArray(states) ? states : [];
+
+  return evList.map(ev => {
+    const eventName = String(ev?.event_name || ev?.name || '').trim();
+    const targetKey = norm(eventName);
+    const attendees = [];
+    let totalPeople = 0;
+
+    if (targetKey) {
+      for (const st of stateList) {
+        if (!st || st.status !== 'attending') continue;
+        const selected = extractSelectedEvents(st);
+        if (!selected || !selected.includes(targetKey)) continue;
+        const people = Math.max(1, toInt(st.attendingPeople, 1));
+        totalPeople += people;
+        attendees.push({
+          id: st.guest?.id || st.guest?.invite_code || '',
+          guestName: st.guest?.guest_name || st.guest?.name || 'Guest',
+          people,
+          isFamily: Boolean(st.isFamily)
+        });
+      }
+    }
+
+    return {
+      event_name: eventName,
+      event_date: ev?.event_date || ev?.date || '',
+      event_time: ev?.event_time || ev?.time || '',
+      note: ev?.note || '',
+      totalPeople,
+      attendees
+    };
+  });
+}

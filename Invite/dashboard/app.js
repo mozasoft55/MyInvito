@@ -9,7 +9,7 @@ import {
   classifyRpcFailure,
   DEFAULT_STYLES
 } from '../onboarding-core.js';
-import { computeStats, STATUS_ORDER, classifyResponse } from './rsvp-stats.js';
+import { computeStats, computeEventStats, STATUS_ORDER, classifyResponse } from './rsvp-stats.js';
 
 const params = new URLSearchParams(location.search);
 let orderReference = String(
@@ -78,6 +78,7 @@ let query = '';
 let stats = null;
 let guestPage = 1;
 const GUESTS_PER_PAGE = 50;
+const expandedTimelineEvents = new Set();
 
 const STATUS_META = {
   attending: { label: 'Coming', tile: 'Coming' },
@@ -455,6 +456,8 @@ function getStoredLocalRsvps(ref) {
             const normResp = safeClassifyResponse(rawResp);
             const count = item.attending_count != null ? Number(item.attending_count) : (item.attendees != null ? Number(item.attendees) : 1);
             const wishes = item.wishes_message || item.wishes || item.note || item.comment || '';
+            const rawEvents = item.attending_events ?? item.ceremonies ?? item.events ?? null;
+            const attendingEvents = Array.isArray(rawEvents) ? rawEvents : null;
 
             merged.push({
               ...item,
@@ -464,6 +467,7 @@ function getStoredLocalRsvps(ref) {
               attending_count: count,
               attendees: count,
               guest_name: item.guest_name || item.name || '',
+              attending_events: attendingEvents,
               wishes_message: wishes,
               wishes: wishes,
               submitted_at: item.submitted_at || item.timestamp || item.created_at || new Date().toISOString(),
@@ -718,8 +722,9 @@ function guestRow(state, index = 0) {
     wishHtml = '<div class="g-no-wish">No message written</div>';
   }
 
-  const replyMenuOption = guestWish
-    ? '<button type="button" data-view-reply="' + id + '">View reply message</button>'
+  const hasReplyDetails = Boolean(guestWish || state.reply || ['attending', 'maybe', 'declined'].includes(state.status));
+  const replyMenuOption = hasReplyDetails
+    ? '<button type="button" data-view-reply="' + id + '">' + (guestWish ? 'View reply message' : 'View reply details') + '</button>'
     : '';
 
   const displayName = g.guest_name || g.name || 'Guest';
@@ -823,6 +828,7 @@ function renderAll() {
   renderTracker();
   renderChips();
   renderGuestList();
+  renderTimeline(dashboard.events || []);
 }
 
 function setFilter(next, { scroll = false } = {}) {
@@ -841,10 +847,44 @@ function renderTimeline(events) {
   const list = events || [];
   const el = $('timeline');
   if (!el) return;
-  el.innerHTML = list.length ? list.map(event => {
-    const note = event.note ? ' · ' + escapeHtml(event.note) : '';
-    return '<li><time>' + escapeHtml(formatDate(event.event_date)) + '</time><strong>' + escapeHtml(event.event_name) + '</strong><small>' + escapeHtml(event.event_time || '') + note + '</small></li>';
-  }).join('') : '<li><strong>No events added</strong></li>';
+  if (!list.length) {
+    el.innerHTML = '<li><strong>No events added</strong></li>';
+    return;
+  }
+
+  const evStats = computeEventStats(list, stats ? stats.states : []);
+  el.innerHTML = evStats.map((ev, idx) => {
+    const note = ev.note ? ' · ' + escapeHtml(ev.note) : '';
+    const isOpen = expandedTimelineEvents.has(idx);
+    const countBtn = '<button type="button" class="timeline-count-btn' + (isOpen ? ' is-open' : '') + '" data-timeline-idx="' + idx + '" aria-expanded="' + isOpen + '" aria-controls="timeline-guests-' + idx + '" title="Tap to view coming guests">' +
+      '<span class="timeline-count-num">' + ev.totalPeople + '</span>' +
+      '<span class="timeline-count-lbl">' + (ev.totalPeople === 1 ? 'coming' : 'coming') + '</span>' +
+      '<span class="timeline-count-chev" aria-hidden="true">' + (isOpen ? '▴' : '▾') + '</span>' +
+    '</button>';
+
+    const attendeesBody = ev.attendees.length
+      ? '<ol class="timeline-guest-list">' + ev.attendees.map((att, sIdx) =>
+          '<li class="timeline-guest-item">' +
+            '<span class="timeline-sno">' + (sIdx + 1) + '.</span>' +
+            '<span class="timeline-gname">' + escapeHtml(att.guestName) + '</span>' +
+            '<span class="timeline-gpeople">' + att.people + ' ' + (att.people === 1 ? 'person' : 'people') + '</span>' +
+          '</li>'
+        ).join('') + '</ol>'
+      : '<p class="timeline-guest-empty">No guests confirmed for ' + escapeHtml(ev.event_name) + ' yet.</p>';
+
+    const panelHtml = '<div id="timeline-guests-' + idx + '" class="timeline-guests-drawer"' + (isOpen ? '' : ' hidden') + '>' +
+      '<div class="timeline-drawer-head"><span>Coming for ' + escapeHtml(ev.event_name) + ' (' + ev.totalPeople + ')</span></div>' +
+      attendeesBody +
+    '</div>';
+
+    return '<li class="timeline-row">' +
+      '<time>' + escapeHtml(formatDate(ev.event_date)) + '</time>' +
+      '<strong class="timeline-ev-name">' + escapeHtml(ev.event_name) + '</strong>' +
+      '<small class="timeline-ev-meta">' + escapeHtml(ev.event_time || '') + note + '</small>' +
+      countBtn +
+      panelHtml +
+    '</li>';
+  }).join('');
 }
 
 function renderDashboard(data) {
@@ -1062,7 +1102,6 @@ function renderDashboard(data) {
   const guestLinks = $('generate-guest-links');
   if (guestLinks) guestLinks.href = '../guest-list.html?w=' + encodeURIComponent((data && data.wedding_id) ? data.wedding_id : '');
 
-  renderTimeline(data ? data.events : []);
   renderAll();
 }
 
@@ -1233,6 +1272,9 @@ async function refreshDashboard() {
           const sr = data.rsvps[matchIdx];
           if (!sr.wishes_message && (lr.wishes_message || lr.wishes || lr.note)) {
             sr.wishes_message = lr.wishes_message || lr.wishes || lr.note;
+          }
+          if (sr.attending_events == null && Array.isArray(lr.attending_events)) {
+            sr.attending_events = lr.attending_events;
           }
         } else if (!hasId && !hasCode && !hasGid) {
           data.rsvps.push(lr);
@@ -1597,8 +1639,19 @@ function openReplyDialog(state) {
   }
   const eventsEl = $('reply-dialog-events');
   if (eventsEl) {
-    const evs = reply.attending_events || reply.events || (Array.isArray(g.selected_events) ? g.selected_events : null);
-    eventsEl.textContent = Array.isArray(evs) && evs.length ? evs.join(', ') : (evs || 'All wedding celebrations');
+    let evs = reply.attending_events ?? reply.ceremonies ?? reply.events ?? (Array.isArray(g.selected_events) ? g.selected_events : null);
+    if (typeof evs === 'string' && evs.trim().startsWith('[')) {
+      try { evs = JSON.parse(evs); } catch { evs = null; }
+    }
+    if (Array.isArray(evs)) {
+      eventsEl.textContent = evs.length
+        ? evs.join(', ')
+        : (state.status === 'declined' ? 'None (Declined)' : 'None selected (Wedding only)');
+    } else if (typeof evs === 'string' && evs.trim()) {
+      eventsEl.textContent = evs;
+    } else {
+      eventsEl.textContent = 'Not specified (replied before function tracking)';
+    }
   }
   if (messageEl) {
     const fullMsg = reply.wishes_message || reply.wishes || reply.note || reply.comment || g.wishes || g.wishes_message || g.note || g.comment || '';
@@ -1762,6 +1815,17 @@ $('dashboard-content').addEventListener('click', async event => {
       guestPage++;
       renderGuestList();
       $('guest-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    return;
+  }
+
+  const timelineBtn = t.closest('[data-timeline-idx]');
+  if (timelineBtn) {
+    const idx = Number(timelineBtn.dataset.timelineIdx);
+    if (Number.isInteger(idx)) {
+      if (expandedTimelineEvents.has(idx)) expandedTimelineEvents.delete(idx);
+      else expandedTimelineEvents.add(idx);
+      renderTimeline(dashboard ? dashboard.events : []);
     }
     return;
   }
