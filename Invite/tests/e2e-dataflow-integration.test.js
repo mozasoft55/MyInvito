@@ -190,4 +190,8 @@ test('E2E Per-Event RSVP Flow: computeEventStats counts only Coming guests per s
   assert.ok(dashboardApp.includes('data-timeline-idx'), 'dashboard/app.js must render clickable count pills in timeline');
   assert.ok(dashboardApp.includes('timeline-sno'), 'dashboard/app.js must render serial numbered coming guest list');
   assert.ok(migrationSql.includes('p_attending_events jsonb default null'), 'Migration must add p_attending_events param to submit_invitation_rsvp');
+
+  const dashboardCss = fs.readFileSync('dashboard/style.css', 'utf8');
+  assert.ok(dashboardCss.includes('.timeline > li{'), 'Timeline CSS must scope grid only to top-level > li so guest items do not inherit grid layout');
+  assert.ok(dashboardCss.includes('.timeline-guest-list{') && dashboardCss.includes('overflow-y:auto'), 'Expanded timeline guest list must scroll when > 4 guests are present');
 });

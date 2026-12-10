@@ -856,24 +856,33 @@ function renderTimeline(events) {
   el.innerHTML = evStats.map((ev, idx) => {
     const note = ev.note ? ' · ' + escapeHtml(ev.note) : '';
     const isOpen = expandedTimelineEvents.has(idx);
-    const countBtn = '<button type="button" class="timeline-count-btn' + (isOpen ? ' is-open' : '') + '" data-timeline-idx="' + idx + '" aria-expanded="' + isOpen + '" aria-controls="timeline-guests-' + idx + '" title="Tap to view coming guests">' +
+    const isZero = ev.totalPeople === 0;
+    const countBtn = '<button type="button" class="timeline-count-btn' + (isOpen ? ' is-open' : '') + (isZero ? ' is-zero' : '') + '" data-timeline-idx="' + idx + '" aria-expanded="' + isOpen + '" aria-controls="timeline-guests-' + idx + '" title="Tap to view coming guests">' +
       '<span class="timeline-count-num">' + ev.totalPeople + '</span>' +
-      '<span class="timeline-count-lbl">' + (ev.totalPeople === 1 ? 'coming' : 'coming') + '</span>' +
+      '<span class="timeline-count-lbl">coming</span>' +
       '<span class="timeline-count-chev" aria-hidden="true">' + (isOpen ? '▴' : '▾') + '</span>' +
     '</button>';
 
     const attendeesBody = ev.attendees.length
       ? '<ol class="timeline-guest-list">' + ev.attendees.map((att, sIdx) =>
           '<li class="timeline-guest-item">' +
-            '<span class="timeline-sno">' + (sIdx + 1) + '.</span>' +
+            '<span class="timeline-sno">' + (sIdx + 1) + '</span>' +
             '<span class="timeline-gname">' + escapeHtml(att.guestName) + '</span>' +
             '<span class="timeline-gpeople">' + att.people + ' ' + (att.people === 1 ? 'person' : 'people') + '</span>' +
           '</li>'
         ).join('') + '</ol>'
       : '<p class="timeline-guest-empty">No guests confirmed for ' + escapeHtml(ev.event_name) + ' yet.</p>';
 
+    const scrollHintHtml = ev.attendees.length > 4 ? '<span class="timeline-scroll-hint">Scroll list ↕</span>' : '';
+    const drawerSubHtml = ev.attendees.length
+      ? '<span class="timeline-drawer-meta">' + plural(ev.attendees.length, 'invite', 'invites') + ' · ' + plural(ev.totalPeople, 'person', 'people') + (scrollHintHtml ? ' · ' : '') + scrollHintHtml + '</span>'
+      : '';
+
     const panelHtml = '<div id="timeline-guests-' + idx + '" class="timeline-guests-drawer"' + (isOpen ? '' : ' hidden') + '>' +
-      '<div class="timeline-drawer-head"><span>Coming for ' + escapeHtml(ev.event_name) + ' (' + ev.totalPeople + ')</span></div>' +
+      '<div class="timeline-drawer-head">' +
+        '<span class="timeline-drawer-title">✦ Coming for ' + escapeHtml(ev.event_name) + '</span>' +
+        drawerSubHtml +
+      '</div>' +
       attendeesBody +
     '</div>';
 
