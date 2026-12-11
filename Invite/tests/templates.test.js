@@ -241,8 +241,10 @@ test('all 15 confirmed templates render the adaptive Frosted Glass & Gold Foil P
     assert.ok(html.includes('class="prime-ecard-footer'), `template-${id} must render .prime-ecard-footer`);
     assert.ok(html.includes('class="prime-glass-gold-badge"'), `template-${id} must render .prime-glass-gold-badge`);
     assert.ok(html.includes('backdrop-filter:blur(10px)'), `template-${id} must include frosted glass backdrop-filter CSS`);
+    assert.ok(html.includes('max-width:100%') && !html.includes('.prime-glass-gold-badge{display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:100%;padding:8px 15px;border-radius:999px;background:linear-gradient(135deg,rgba(255,255,255,0.22)'), `template-${id} footer badge must allow clean wrapping inside narrow containers`);
     assert.ok(html.includes(`href="${expectedHref}"`), `template-${id} must include exact WhatsApp catalog link`);
     assert.ok(html.includes('target="_blank" rel="noopener noreferrer"'), `template-${id} footer link must open safely in new tab`);
-    assert.ok(html.includes('Designed by <strong class="prime-gold-foil-text">Prime eCard</strong>'), `template-${id} must display Designed by Prime eCard`);
+    assert.ok(html.includes('Design by <strong class="prime-gold-foil-text">Prime eCard</strong>'), `template-${id} must display Design by Prime eCard`);
+    assert.ok(html.includes('Create Your Own') && html.includes('WhatsApp: <u>9477929927</u> ↗'), `template-${id} must display 2-line Create Your Own + WhatsApp: 9477929927`);
   }
 });
