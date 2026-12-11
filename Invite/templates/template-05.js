@@ -5,6 +5,7 @@
  * scratch-to-reveal date with guaranteed countdown & calendar unblurring,
  * non-overlapping couple typography, and 100% full-screen mobile HD optimization under 200 KB.
  */
+import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
 
 function escapeHtml(str) {
   if (str == null) return '';
@@ -957,6 +958,7 @@ body:has(.royal-dock-wrap) .t05-dock,
     padding: 8px 10px !important;
   }
 }
+${PRIME_FOOTER_CSS}
 </style>
 
 <div class="t05-wrap" id="t05-root">
@@ -1108,6 +1110,7 @@ one beautiful beginning.</div>
           <div class="dv"></div>
           <div class="fam">With love, affection, and best wishes,</div>
           <div class="sg">The ${escapeHtml(brideName)} &amp; ${escapeHtml(groomName)} Families</div>
+          ${renderPrimeFooter({ compact: true, color: '#3b1a1f' })}
         </div>
       </section>
 

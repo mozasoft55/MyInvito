@@ -230,3 +230,19 @@ test('template-05 renders five invitation screens with working navigation contro
   assert.match(html, /data-step="4"/);
   assert.match(html, /data-restart/);
 });
+
+test('all 15 confirmed templates render the adaptive Frosted Glass & Gold Foil Prime eCard footer with WhatsApp catalog link', async () => {
+  const expectedHref = 'https://wa.me/919477929927?text=Hi%20Prime%20eCard%2C%20mujhe%20digital%20invitation%20card%20banwana%20hai.%20Please%20catalog%20share%20karein.';
+  for (let i = 1; i <= 15; i++) {
+    const id = String(i).padStart(2, '0');
+    const mod = await import(`../templates/template-${id}.js`);
+    const html = mod.default({ guest, wedding, events });
+
+    assert.ok(html.includes('class="prime-ecard-footer'), `template-${id} must render .prime-ecard-footer`);
+    assert.ok(html.includes('class="prime-glass-gold-badge"'), `template-${id} must render .prime-glass-gold-badge`);
+    assert.ok(html.includes('backdrop-filter:blur(10px)'), `template-${id} must include frosted glass backdrop-filter CSS`);
+    assert.ok(html.includes(`href="${expectedHref}"`), `template-${id} must include exact WhatsApp catalog link`);
+    assert.ok(html.includes('target="_blank" rel="noopener noreferrer"'), `template-${id} footer link must open safely in new tab`);
+    assert.ok(html.includes('Designed by <strong class="prime-gold-foil-text">Prime eCard</strong>'), `template-${id} must display Designed by Prime eCard`);
+  }
+});

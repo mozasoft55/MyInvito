@@ -3,6 +3,7 @@
    Inspired by Royal Palace Butterfly Wings, Fairy Dust Canvas & Glassmorphism
    Full Dynamic Integration matching Template 06 Architecture
    ========================================================================== */
+import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
 
 const ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ESC_MAP[ch]);
@@ -1110,6 +1111,7 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
 @media (prefers-reduced-motion: reduce) {
   .bf i, .bf::after, .on .glow { animation-duration: 6s; }
 }
+${PRIME_FOOTER_CSS}
 </style>
 
 <div class="t04-wrapper">
@@ -1299,6 +1301,7 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
             <div class="sig-sub">We eagerly look forward to celebrating with you!</div>
             <button type="button" class="start-again-btn" data-restart>Start Again ↻</button>
           </div>
+          ${renderPrimeFooter({ compact: true, color: '#4a2a30' })}
         </div>
       </section>
     </div>

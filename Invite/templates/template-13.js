@@ -41,6 +41,7 @@
      - Closing family blessing: "With love, affection, and best wishes, / The Pari & Para Families".
      - "✨ REPLAY LIGHTS & PHULJHARI" button.
    ========================================================================== */
+import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ESC[c]);
@@ -1286,6 +1287,7 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
 [hidden] {
   display: none !important;
 }
+${PRIME_FOOTER_CSS}
 </style>
 
 <div id="t13-stage" class="t13-stage">
@@ -1540,6 +1542,7 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
         <button class="t13-replay-btn" id="t13-replay-bottom-btn">
           ✨ Replay Lights &amp; Phuljhari
         </button>
+        ${renderPrimeFooter({ dockSafe: true, color: '#4a2a30' })}
       </div>
     </section>
   </div>

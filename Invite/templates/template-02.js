@@ -2,6 +2,7 @@
 // TEMPLATE-02 · ROYAL HERITAGE (FINAL PRODUCTION SUITE)
 // ZERO TIMEZONE SHIFT • SUPPORTS "27-Oct-2026" & "YYYY-MM-DD" • 100dvh ZERO SCROLL
 // ============================================================================
+import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
   '&': '&amp;',
@@ -312,6 +313,7 @@ export default function render({ guest, wedding: rawWedding, events = [] } = {})
 .aud svg{width:18px;height:18px;fill:var(--gl)}.aud.spin svg{animation:sp 5s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .sm{position:absolute;inset:0;z-index:60;background:rgba(20,2,5,.88);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}.sm.on{opacity:1;pointer-events:auto}
 .pod{width:min(88vw,320px);background:linear-gradient(#FFFDF8,#F5E9D0);border:2px solid var(--gold);border-radius:18px;padding:20px 16px;text-align:center}
+${PRIME_FOOTER_CSS}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="fl"><path d="M8 8h60M92 8h60" stroke="var(--ox)" stroke-width="1.2"/><path d="M80 2l4 6-4 6-4-6z" fill="var(--ox)"/><circle cx="71" cy="8" r="1.6" fill="var(--ox)"/><circle cx="89" cy="8" r="1.6" fill="var(--ox)"/></g>
 <g id="sp"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></g></defs></svg>
@@ -348,7 +350,7 @@ ${P(4, `<div>${crest(ini, 4.4)}<div class="sc" style="font-size:2.7em;margin-top
    <a class="pill p1" id="cal" href="#" target="_blank" rel="noopener noreferrer">📅 Save Date To Calendar</a>
    <div style="margin:10px 0 4px;text-align:center;width:100%"><div class="cap" style="font-size:.72em;color:#8b6818;font-weight:700">YOUR PRESENCE IS OUR PRESENT</div><div class="nm" style="font-size:1.4em;margin:2px 0 4px">Kindly RSVP</div><div class="it tx" style="font-size:.88em;color:#6b5030">Your presence is our present — Kindly RSVP to celebrate with us.</div></div>
    <button type="button" class="royal-rsvp-launch-btn" id="open-rsvp-modal-btn" data-trigger-rsvp="true" style="margin:8px 0;width:100%" aria-label="Respond to Invitation RSVP"><span class="royal-rsvp-icon">💌</span><span class="royal-rsvp-content"><span class="royal-rsvp-title">Respond to Invitation · RSVP</span><span class="royal-rsvp-hint">${esc(guest?.name ? (guest.with_family ? `${guest.name} & Family` : guest.name) : 'Click to RSVP & choose ceremonies')} · Click to RSVP &amp; choose ceremonies</span></span><span class="royal-rsvp-arrow">➔</span></button>
-   <button class="pill p3" id="sc" type="button">✨ One Little Surprise</button></div>`, next(0, 'Return To Opening'), 't')}
+   <button class="pill p3" id="sc" type="button">✨ One Little Surprise</button></div>${renderPrimeFooter({ compact: true, color: '#3b1a1f' })}`, next(0, 'Return To Opening'), 't')}
  </div>
  <div class="sm" id="sm"><div class="pod"><div class="cap" style="font-size:.7rem">Royal Token</div><div class="nm" style="font-size:1.1rem">A Warm Sentiment</div>
   <div style="position:relative;width:260px;height:120px;margin:12px auto;border-radius:10px;overflow:hidden;border:1.5px solid var(--gold)"><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#FFFDF8;padding:8px"><span style="font-size:22px">🕊️</span><div class="nm" style="font-size:.95rem;margin-top:4px">"Your Presence Is Our Greatest Blessing"</div></div>

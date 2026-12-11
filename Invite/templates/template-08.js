@@ -16,6 +16,7 @@
      accent_color (gold), accent2_color (silver), paper_color (stage bg),
      gallery: [https urls]
    ========================================================================== */
+import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
 
 /* ---------- helpers ---------- */
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -541,7 +542,7 @@ export default function render({ guest, wedding, events = [] } = {}) {
 
   return `
 <link href="${FONT_HREF}" rel="stylesheet" media="print" onload="this.media='all'" data-t8-fonts>
-<style>${STYLE}</style>
+<style>${STYLE}${PRIME_FOOTER_CSS}</style>
 <noscript><style>.t8-gate{display:none!important}.t8.t8-locked{height:auto!important;max-height:none!important;overflow:visible!important}.t8-reveal{opacity:1!important;transform:none!important}.t8 img.t8-fi{opacity:1!important}.t8-hero-img{opacity:1}</style></noscript>
 <div class="t8 t8-js t8-locked" style="${themeVars(w)}" data-when="${esc(String(whenTs ?? parseWhen(w.date, '', offset) ?? ''))}" data-wa="${esc(canRsvp ? wa : '')}" data-music="${safeAudioUrl(w.music_url)}" data-hero-imgs="${esc(JSON.stringify(heroList))}" data-names="${esc(`${rawGroom} & ${rawBride}`)}" data-venue="${esc(clean(w.venue))}">
   ${DEFS}
@@ -684,6 +685,7 @@ export default function render({ guest, wedding, events = [] } = {}) {
         ${hashtag ? `<p class="t8-tag">${hashtag.startsWith('#') ? hashtag : '#' + hashtag}</p>` : ''}
         <p>${signature}</p>
         <p style="margin-top:14px">${esc(dateNums)}${city ? ` &nbsp;|&nbsp; ${city}` : ''}</p>
+        ${renderPrimeFooter({ variant: 'dark', dockSafe: true, color: '#f6efe0' })}
       </footer>
     </div>
   </main>

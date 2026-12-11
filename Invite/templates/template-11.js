@@ -34,6 +34,7 @@
      - "With love, affection, and best wishes, The Pari & Para Families"
      - Replay Lights & Phuljhari
    ========================================================================== */
+import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
 
 /* ---------- Helpers & Sanitizers ---------- */
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -1197,6 +1198,7 @@ body:not(.invitation-unveiled) .royal-dock-wrap,
   z-index: 8;
   pointer-events: none;
 }
+${PRIME_FOOTER_CSS}
 </style>
 
 <div id="t11-stage" class="t11-stage" data-wedding-date="${esc(wedding.date || '2026-11-28')}">
@@ -1444,6 +1446,7 @@ body:not(.invitation-unveiled) .royal-dock-wrap,
             <span>✨</span> REPLAY LIGHTS &amp; PHULJHARI
           </button>
         </div>
+        ${renderPrimeFooter({ dockSafe: true, color: '#4a2a30' })}
       </div>
     </section>
   </div>

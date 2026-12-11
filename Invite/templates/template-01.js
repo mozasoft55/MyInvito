@@ -3,6 +3,7 @@
    Inspired by Royal Heritage Wax-Seal Envelope, Fairy Dust Sparkles & Gold Foil
    Full Dynamic Integration matching Prime eCard Royal Architecture
    ========================================================================== */
+import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
 
 const ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ESC_MAP[ch]);
@@ -1205,6 +1206,7 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
   mix-blend-mode: screen;
   transition: opacity 1.2s;
 }
+${PRIME_FOOTER_CSS}
 </style>
 
 <div class="t8 t01-wrapper" data-music="${musicUrl}">
@@ -1396,6 +1398,7 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
             <div class="sig-sub">We eagerly look forward to celebrating with you!</div>
             <button type="button" class="start-again-btn" data-restart>Start Again ↻</button>
           </div>
+          ${renderPrimeFooter({ compact: true, color: '#4a2a30' })}
         </div>
       </section>
     </div>

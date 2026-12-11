@@ -5,6 +5,7 @@
    Full Dynamic Integration matching Prime eCard Royal Architecture.
    Mobile-Optimized Edge-to-Edge HD Fullscreen & Single Unified Soundtrack.
    ========================================================================== */
+import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
 
 const ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ESC_MAP[ch]);
@@ -1848,6 +1849,7 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   z-index: 30;
   pointer-events: none;
 }
+${PRIME_FOOTER_CSS}
 </style>
 
 <div class="t9 t03-stage t03-wrapper" data-music="${musicUrl}">
@@ -2062,6 +2064,7 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
               <button type="button" class="start-again-btn" data-restart>Start Again ↻</button>
             </div>
           </div>
+          ${renderPrimeFooter({ compact: true, color: '#4a2a30' })}
         </div>
       </section>
     </div>

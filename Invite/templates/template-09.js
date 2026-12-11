@@ -4,6 +4,7 @@
      export default function render({ guest, wedding, events }) -> html string
      export function mount(root, { guest, wedding, events }) -> cleanup()
    ========================================================================== */
+import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ESC[c]);
@@ -415,7 +416,7 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
   const defaultMusic = safeAudioUrl(w.music_url) || 'invitation.mp3';
 
   return `
-<style>${STYLE}</style>
+<style>${STYLE}${PRIME_FOOTER_CSS}</style>
 <noscript><style>.t9 #cv{display:none!important}.t9.t9-locked{height:auto!important;max-height:none!important;overflow:visible!important}.t9 .in>*{opacity:1!important;transform:none!important}.t9 .lk{filter:none!important;opacity:1!important}</style></noscript>
 <div class="t9 t9-js t9-locked" data-when="${esc(String(targetTs ?? ''))}" data-music="${esc(defaultMusic)}">
   <div class="stage" id="st">
@@ -501,6 +502,7 @@ one beautiful beginning.</div>
           <div class="dv"></div>
           <div class="fam">With love, affection, and best wishes,</div>
           <div class="sg">${esc(signature)}</div>
+          ${renderPrimeFooter({ compact: true, color: '#2b1204' })}
         </div>
       </section>
     </div>

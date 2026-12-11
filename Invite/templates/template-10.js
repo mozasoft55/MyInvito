@@ -23,6 +23,7 @@
      export default function render({ guest, wedding, events }) -> html string
      export function mount(root, { guest, wedding, events }) -> cleanup()
    ========================================================================== */
+import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
 
 /* ---------- Sanitization & Formatting Helpers ---------- */
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -485,7 +486,7 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
 
   return `
 <link rel="stylesheet" href="${FONT_HREF}" media="print" onload="this.media='all'">
-<style>${STYLE}</style>
+<style>${STYLE}${PRIME_FOOTER_CSS}</style>
 <noscript><style>.t10-gate,.t10 #fx,.t10 #toast{display:none!important}.t10.t10-locked{height:auto!important;max-height:none!important;overflow:visible!important}.t10 .rv{opacity:1!important;transform:none!important;filter:none!important}.t10 #sp{height:450px!important}.t10 .cdn{filter:none!important;opacity:1!important}</style></noscript>
 <div class="t10 t10-js t10-locked" data-template="template-10" data-when="${esc(String(targetTs ?? ''))}" data-venue="${esc(venueName)}" data-address="${esc(venueAddr)}" data-map="${mapUrl}" data-music="${esc(defaultMusic)}">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -643,6 +644,7 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
       <div class="med rv" style="margin:0 auto 18px;color:var(--w);border-color:var(--w)">${esc(invocation)}</div>
       <h2 class="rv" style="font-size:28px;color:var(--w);line-height:1.25">We can’t wait to<br>celebrate with you</h2>
       <p class="rv pf" style="font-style:italic;margin-top:18px;color:var(--tx)">${esc(closingText)}</p>
+      ${renderPrimeFooter({ color: '#4a2a30' })}
     </section>
   </main>
 </div>`;

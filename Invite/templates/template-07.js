@@ -16,6 +16,7 @@
      export default function render({ guest, wedding, events }) -> html string
      export function mount(root, { guest, wedding, events }) -> cleanup()
    ========================================================================== */
+import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
 
 /* ---------- Sanitization & Formatting Helpers ---------- */
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -462,7 +463,7 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
 
   return `
 <link rel="stylesheet" href="${FONT_HREF}" media="print" onload="this.media='all'">
-<style>${STYLE}</style>
+<style>${STYLE}${PRIME_FOOTER_CSS}</style>
 <noscript><style>.t07-root .t07-entry{display:none!important}.t07-root.t07-locked{height:auto!important;max-height:none!important;overflow:visible!important}.t07-root .in>*{opacity:1!important;transform:none!important}.t07-root .lk{filter:none!important;opacity:1!important}</style></noscript>
 <div class="t07-root t07-js t07-locked" data-template="template-07" data-when="${esc(String(targetTs ?? ''))}" data-music="${esc(defaultMusic)}">
   <div class="stage" id="st">
@@ -546,6 +547,7 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
           <div class="dv"></div>
           ${bi('div', 'fam', 'ভালোবাসা ও শুভেচ্ছাসহ,', 'With love and best wishes,')}
           ${bi('div', 'sg', signature, signatureEn)}
+          ${renderPrimeFooter({ compact: true, color: '#4a2a30' })}
         </div>
       </section>
     </div>

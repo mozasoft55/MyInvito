@@ -15,6 +15,7 @@
    - Bilingual support: Instant toggle between English and বাংলা
    - Shehnai / Music audio player toggle
    ========================================================================== */
+import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
 
 /* ---------- Helpers ---------- */
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -1153,7 +1154,7 @@ export default function render({ guest, wedding, events = [] } = {}) {
 
   return `
 <link href="${FONT_HREF}" rel="stylesheet" media="print" onload="this.media='all'" data-t9-fonts>
-<style>${STYLE}</style>
+<style>${STYLE}${PRIME_FOOTER_CSS}</style>
 <noscript><style>.t9-entry{display:none!important}.t9.t9-locked{height:auto!important;max-height:none!important;overflow:visible!important}.t9-rv{opacity:1!important;transform:none!important}.t9 img.t9-fi{opacity:1!important}.t9-alp path.t9-draw-path,.t9-alp circle.t9-draw-path{stroke-dashoffset:0!important}</style></noscript>
 <div class="t9 t9-js t9-locked t9-boot" data-lang="${lang0}" style="${esc(themeStyle)}" data-when="${esc(String(activeWhen))}" data-wa="${esc(canRsvp ? wa : '')}" data-music="${safeAudioUrl(w.music_url)}" data-names-en="${esc(`${fEn} & ${sEn}`)}" data-names-bn="${esc(`${fBn} ও ${sBn}`)}" data-venue="${esc(clean(w.venue))}" data-venue-bn="${esc(clean(w.venue_bn) || clean(w.venue))}" data-order-ref="${esc(clean(w.order_reference) || clean(w.ref))}">
   ${DEFS}
@@ -1417,6 +1418,7 @@ export default function render({ guest, wedding, events = [] } = {}) {
       <p>${t('endBless')}</p>
       <p>${signature}</p>
       <p style="margin-top:12px">${LH(esc(numsEn), esc(numsBn))}${hasCity ? ' &nbsp;|&nbsp; ' + city : ''}</p>
+      ${renderPrimeFooter({ color: '#4a2a30' })}
       ${frieze}
     </footer>
   </main>

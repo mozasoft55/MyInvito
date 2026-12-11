@@ -7,6 +7,7 @@
    - Default Ornamental Border: Thin mirrored side flourish (--t15-border)
    - Circular Bride & Groom photos from existing onboarding photo uploads.
    ========================================================================== */
+import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ESC[c]);
@@ -681,6 +682,7 @@ h2.t15-h2 {
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: 0.01s !important; animation: none !important; }
 }
+${PRIME_FOOTER_CSS}
 </style>
 
 <main class="t15-stage stage locked" id="t15-stage">
@@ -821,6 +823,7 @@ h2.t15-h2 {
       With love, affection, and best wishes,<br>
       The ${esc(groomName)} &amp; ${esc(brideName)} Families
     </div>
+    ${renderPrimeFooter({ dockSafe: true, color: '#50101e' })}
   </section>
 </main>
 `;
