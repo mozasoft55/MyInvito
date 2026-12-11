@@ -229,6 +229,9 @@ test('template-05 renders five invitation screens with working navigation contro
   assert.match(html, /data-prev/);
   assert.match(html, /data-step="4"/);
   assert.match(html, /data-restart/);
+  assert.doesNotMatch(html, /(?:^|\n)\.h\s*\{[\s\S]*?position:\s*absolute/, 'template-05 cover .h rule must be scoped to #cv so it does not overlap .cal .h');
+  assert.match(html, /#cv \.h\s*\{/, 'template-05 cover halves must be scoped under #cv .h');
+  assert.match(html, /\.cal \.h\s*\{[\s\S]*?position:\s*static/, 'template-05 calendar month header must stay static inside CSS grid row 1');
 });
 
 test('all 15 confirmed templates render the adaptive Frosted Glass & Gold Foil Prime eCard footer with WhatsApp catalog link', async () => {

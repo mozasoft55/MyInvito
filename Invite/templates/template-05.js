@@ -208,7 +208,7 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   cursor: pointer;
   touch-action: manipulation;
 }
-.h {
+#cv .h {
   position: absolute;
   left: 0;
   width: 100%;
@@ -216,27 +216,27 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   will-change: transform;
   transition: transform 2.3s cubic-bezier(0.7, 0, 0.2, 1) 0.45s;
 }
-.h.t {
+#cv .h.t {
   top: 0;
   height: 49.8cqh;
   transform-origin: 50% 0;
 }
-.h.b {
+#cv .h.b {
   bottom: 0;
   height: 50.2cqh;
   transform-origin: 50% 100%;
 }
-.full {
+#cv .full {
   position: absolute;
   left: 0;
   width: 100cqw;
   height: 100cqh;
   background: var(--f1) center/100% 100% no-repeat;
 }
-.h.t .full {
+#cv .h.t .full {
   top: 0;
 }
-.h.b .full {
+#cv .h.b .full {
   top: -49.8cqh;
 }
 .o .h.t {
@@ -723,11 +723,16 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   color: #2b1c04;
 }
 .cal .h {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
   grid-column: 1 / 8;
   font: 600 3.2cqw Cinzel, serif;
   letter-spacing: 0.15em;
   color: var(--deep);
-  margin-bottom: 0.6cqw;
+  margin-bottom: 1cqw;
+  text-align: center;
 }
 .cal span {
   height: 3.9cqw;
