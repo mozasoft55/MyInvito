@@ -64,10 +64,10 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 
   const brideName = w.bride_name || 'Pari';
   const groomName = w.groom_name || 'Param';
-  const brideParents = w.bride_parents || w.bride_father || '';
-  const groomParents = w.groom_parents || w.groom_father || '';
-  const brideAddress = w.bride_address || w.address || '';
-  const groomAddress = w.groom_address || w.address || '';
+  const brideParents = cleanField(w.bride_parents || w.bride_father || '');
+  const groomParents = cleanField(w.groom_parents || w.groom_father || '');
+  const brideAddress = cleanField(w.bride_address || w.bride_city || '');
+  const groomAddress = cleanField(w.groom_address || w.groom_city || '');
 
   const customBridePhoto = safeImg(
     w.bride_photo
@@ -990,7 +990,7 @@ ${PRIME_FOOTER_CSS}
               <div class="nm">${escapeHtml(brideName)}</div>
               <div class="lb">D/O</div>
               <div class="pa">${escapeHtml(brideParents || 'Loving Family')}</div>
-              <div class="ad">${escapeHtml(brideAddress || '')}</div>
+              ${brideAddress ? `<div class="ad">${escapeHtml(brideAddress)}</div>` : ''}
             </div>
 
             <!-- Groom -->
@@ -1003,7 +1003,7 @@ ${PRIME_FOOTER_CSS}
               <div class="nm">${escapeHtml(groomName)}</div>
               <div class="lb">S/O</div>
               <div class="pa">${escapeHtml(groomParents || 'Loving Family')}</div>
-              <div class="ad">${escapeHtml(groomAddress || '')}</div>
+              ${groomAddress ? `<div class="ad">${escapeHtml(groomAddress)}</div>` : ''}
             </div>
           </div>
 

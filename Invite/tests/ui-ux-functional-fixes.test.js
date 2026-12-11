@@ -170,6 +170,64 @@ test('Issue 3: Exact Bride & Groom Parents names without butchering and accurate
     assert.doesNotMatch(html, />Kalam</, `Template ${id} must not default bride father to Kalam`);
     assert.doesNotMatch(html, />Abdul</, `Template ${id} must not default groom father to Abdul`);
   }
+
+  // Distinct Bride, Groom & Banquet addresses must stay isolated (never fallback Bride/Groom to Banquet address)
+  const htmlT05Distinct = renderT05({
+    guest: { name: 'Guest' },
+    wedding: {
+      bride_name: 'Nikhat',
+      groom_name: 'Tausif',
+      bride_parents: 'Shamima Khatoon',
+      groom_parents: 'Md Shafi Hassan',
+      bride_address: '14 Park Street, Bride Home',
+      groom_address: '88 Salt Lake, Groom Home',
+      venue: 'Royal Heritage Banquet',
+      address: '21G, Gorachand Rd, Beniapukur, Kolkata'
+    }
+  });
+  const bridePos = htmlT05Distinct.indexOf('Shamima Khatoon');
+  const groomPos = htmlT05Distinct.indexOf('Md Shafi Hassan');
+  const brideAddrPos = htmlT05Distinct.indexOf('14 Park Street, Bride Home');
+  const groomAddrPos = htmlT05Distinct.indexOf('88 Salt Lake, Groom Home');
+  assert.ok(brideAddrPos > bridePos && brideAddrPos < groomPos, 'Template 05 must show Bride address strictly under Bride column');
+  assert.ok(groomAddrPos > groomPos, 'Template 05 must show Groom address strictly under Groom column');
+  assert.match(htmlT05Distinct, /Royal Heritage Banquet[\s\S]*21G, Gorachand Rd, Beniapukur, Kolkata/, 'Template 05 must show Banquet address under Hall section');
+
+  const htmlT05NoCoupleAddr = renderT05({
+    guest: { name: 'Guest' },
+    wedding: {
+      bride_name: 'Nikhat',
+      groom_name: 'Tausif',
+      bride_parents: 'Shamima Khatoon',
+      groom_parents: 'Md Shafi Hassan',
+      venue: 'Royal Heritage Banquet',
+      address: '21G, Gorachand Rd, Beniapukur, Kolkata'
+    }
+  });
+  const t05CoupleSection = htmlT05NoCoupleAddr.slice(
+    htmlT05NoCoupleAddr.indexOf('Shamima Khatoon'),
+    htmlT05NoCoupleAddr.indexOf('id="dates-section"')
+  );
+  assert.doesNotMatch(t05CoupleSection, /21G, Gorachand Rd/, 'Template 05 must NEVER leak banquet address into Bride or Groom columns when individual addresses are omitted');
+
+  for (const { id, fn } of templatesWithParents) {
+    const html3 = fn({
+      guest: { name: 'Guest' },
+      wedding: {
+        bride_name: 'Nikhat',
+        groom_name: 'Tausif',
+        bride_parents: 'Shamima Khatoon',
+        groom_parents: 'Md Shafi Hassan',
+        bride_address: 'Bride-Unique-Addr-77',
+        groom_address: 'Groom-Unique-Addr-88',
+        venue: 'Hall-Unique-Name',
+        address: 'Banquet-Unique-Addr-99'
+      }
+    });
+    assert.match(html3, /Bride-Unique-Addr-77/, `Template ${id} must display distinct Bride address`);
+    assert.match(html3, /Groom-Unique-Addr-88/, `Template ${id} must display distinct Groom address`);
+    assert.match(html3, /Banquet-Unique-Addr-99/, `Template ${id} must display distinct Banquet address`);
+  }
 });
 
 test('api.js normalizeWeddingRecord preserves parents, addresses, map_url and venue fields', () => {

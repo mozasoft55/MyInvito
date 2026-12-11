@@ -2748,8 +2748,8 @@
         wedding.groom_parents = (wedding.groom_parents || wedding.groom_father || orderMetadata?.groom_parents || orderMetadata?.groom_father || (orderRef ? getStored('wedding_groom_parents_' + orderRef) : '') || '').trim();
         wedding.bride_father = wedding.bride_parents;
         wedding.groom_father = wedding.groom_parents;
-        wedding.bride_address = (wedding.bride_address || orderMetadata?.bride_address || '').trim();
-        wedding.groom_address = (wedding.groom_address || orderMetadata?.groom_address || '').trim();
+        wedding.bride_address = (wedding.bride_address || orderMetadata?.bride_address || (orderRef ? getStored('wedding_bride_address_' + orderRef) : '') || '').trim();
+        wedding.groom_address = (wedding.groom_address || orderMetadata?.groom_address || (orderRef ? getStored('wedding_groom_address_' + orderRef) : '') || '').trim();
 
         const landingBg = wedding.landing_background
           || wedding.landingBackground

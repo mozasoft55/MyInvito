@@ -1948,6 +1948,8 @@ form.addEventListener('submit', async event => {
       localStorage.setItem('primeecard_order_' + currentOrderReference, JSON.stringify(orderMetadata));
       safeStorageSet(localStorage, 'wedding_bride_parents_' + currentOrderReference, rawFormData.bride_parents || rawFormData.bride_father || '');
       safeStorageSet(localStorage, 'wedding_groom_parents_' + currentOrderReference, rawFormData.groom_parents || rawFormData.groom_father || '');
+      safeStorageSet(localStorage, 'wedding_bride_address_' + currentOrderReference, rawFormData.bride_address || '');
+      safeStorageSet(localStorage, 'wedding_groom_address_' + currentOrderReference, rawFormData.groom_address || '');
       if (rawFormData.template_style) {
         localStorage.setItem('customer-dashboard-template-' + currentOrderReference, rawFormData.template_style);
         localStorage.setItem('customer-dashboard-template-default', rawFormData.template_style);

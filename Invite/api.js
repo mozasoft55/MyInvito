@@ -540,6 +540,8 @@ function findLocalInvitation(code) {
           if (!wedding.groom_father && (wedding.groom_parents || order.groom_parents || order.groom_father)) wedding.groom_father = wedding.groom_parents || order.groom_parents || order.groom_father;
           if (!wedding.bride_address && order.bride_address) wedding.bride_address = order.bride_address;
           if (!wedding.groom_address && order.groom_address) wedding.groom_address = order.groom_address;
+          if (!wedding.bride_address && ref && typeof localStorage !== 'undefined') wedding.bride_address = localStorage.getItem('wedding_bride_address_' + ref) || '';
+          if (!wedding.groom_address && ref && typeof localStorage !== 'undefined') wedding.groom_address = localStorage.getItem('wedding_groom_address_' + ref) || '';
           if (!wedding.map_url && order.map_url) wedding.map_url = order.map_url;
           if (!wedding.venue && (order.venue || order.venue_name || order.banquet_name)) wedding.venue = order.venue || order.venue_name || order.banquet_name;
           if (!wedding.venue_name && (order.venue || order.venue_name || order.banquet_name)) wedding.venue_name = order.venue || order.venue_name || order.banquet_name;
