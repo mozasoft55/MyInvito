@@ -261,7 +261,7 @@ const STYLE = `
 .t8-door-l svg{left:0}.t8-door-r svg{left:-100%}
 .t8-open .t8-door-l{transform:rotateY(-104deg)}
 .t8-open .t8-door-r{transform:rotateY(104deg)}
-.t8-gate-ui{position:relative;z-index:3;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,20px);text-align:center;padding:20px;transition:opacity .6s ease,transform .9s var(--ease)}
+.t8-gate-ui{position:relative;z-index:3;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(8px,2vh,20px);text-align:center;padding:20px;overflow-y:auto;transition:opacity .6s ease,transform .9s var(--ease)}
 .t8-boot .t8-gate-ui{opacity:1;transform:none}
 .t8-open .t8-gate-ui{opacity:0;pointer-events:none}
 .t8-kicker{font:500 10px var(--f-sans);letter-spacing:.44em;color:var(--sl)}
@@ -283,12 +283,12 @@ const STYLE = `
 .t8-entry-note{font:500 10px var(--f-sans);letter-spacing:.32em;text-transform:uppercase;color:var(--sl);cursor:pointer;animation:t8-blink 2.4s ease-in-out infinite}
 @keyframes t8-blink{50%{opacity:.35}}
 /* hero */
-.t8-hero{position:relative;min-height:100vh;min-height:100svh;display:grid;place-items:center;overflow:hidden;padding:clamp(56px,8vh,90px) 20px clamp(70px,10vh,100px);text-align:center;isolation:isolate}
+.t8-hero{position:relative;min-height:100vh;min-height:100svh;display:grid;place-items:center;overflow:hidden;padding:clamp(56px,8vh,90px) 20px clamp(90px,12vh,116px);text-align:center;isolation:isolate}
 .t8-halo{position:absolute;left:50%;top:38%;width:min(150vw,980px);aspect-ratio:1;margin:calc(min(150vw,980px)/-2) 0 0 calc(min(150vw,980px)/-2);z-index:0;pointer-events:none;opacity:.4;animation:t8-spin 120s linear infinite}
 .t8-halo.t8-h2{width:min(104vw,700px);margin:calc(min(104vw,700px)/-2) 0 0 calc(min(104vw,700px)/-2);opacity:.55;animation-direction:reverse;animation-duration:80s}
 .t8-halo svg{width:100%;height:100%;display:block}
 @keyframes t8-spin{to{transform:rotate(360deg)}}
-.t8-hero-in{position:relative;z-index:2;max-width:640px;width:100%}
+.t8-hero-in{position:relative;z-index:2;max-width:640px;width:100%;display:flex;flex-direction:column;align-items:center}
 .t8-invoc{font:500 12px var(--f-cinzel);letter-spacing:.3em;color:var(--gl);margin-bottom:4px}
 .t8-arch{--aw:min(68vw,290px);position:relative;width:var(--aw);margin:clamp(16px,3vh,30px) auto 10px;perspective:1000px}
 .t8-orbit{position:absolute;left:-26%;width:152%;aspect-ratio:1;top:50%;margin-top:-76%;border-radius:50%;border:1px solid rgba(var(--g-rgb),.6);transform:rotateX(72deg);animation:t8-orbit 14s linear infinite;pointer-events:none;z-index:0}
@@ -398,13 +398,13 @@ const STYLE = `
 .t8-venue-photo img{width:100%;height:100%;object-fit:cover;transition:transform 1.6s var(--ease)}
 .t8-venue-photo:hover img{transform:scale(1.06)}
 .t8-vcard{padding:34px 26px;border-radius:24px;text-align:center;box-shadow:0 26px 60px rgba(0,0,0,.45)}
-.t8-vcard h3{font:500 clamp(24px,5.5vw,32px)/1.2 var(--f-cinzel);letter-spacing:.1em;margin:4px 0 10px;text-transform:uppercase}
+.t8-vcard h3{font:500 clamp(24px,5.5vw,32px)/1.2 var(--f-cinzel);letter-spacing:.1em;margin:4px 0 10px;text-transform:uppercase;overflow-wrap:break-word}
 .t8-vcard p{font-size:14px;color:rgba(246,239,224,.72);margin:0 0 22px}
 .t8-vbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .t8-chips{display:grid;gap:12px;margin-top:16px}
 .t8-chip{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(var(--s-rgb),.25);font-size:13px;color:rgba(246,239,224,.8)}
 .t8-chip span{font-size:20px;color:var(--gl)}
-.t8-chip p{margin:0}
+.t8-chip p{margin:0;min-width:0;overflow-wrap:break-word}
 /* rsvp + footer */
 .t8-finale{background:radial-gradient(ellipse 70% 40% at 50% 0,rgba(var(--g-rgb),.2),transparent 70%),linear-gradient(180deg,transparent,rgba(0,0,0,.45))}
 .t8-rsvp{position:relative;max-width:540px;margin:0 auto;padding:42px 28px 34px;border-radius:28px;box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 70px rgba(var(--g-rgb),.15)}
@@ -431,7 +431,7 @@ const STYLE = `
 .t8-status{min-height:20px;margin:14px 0 0;font-size:12px;text-align:center;color:var(--gl)}
 .t8-contacts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}
 .t8-contact{display:inline-block;padding:9px 16px;border-radius:30px;border:1px solid rgba(var(--s-rgb),.4);text-decoration:none;font-size:12px;color:var(--sl)}
-.t8-end{text-align:center;padding:70px 22px 80px}
+.t8-end{text-align:center;padding:56px 22px 16px}
 .t8-coin{width:116px;height:116px;margin:0 auto 22px;perspective:600px}
 .t8-coin i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;font:500 30px var(--f-cinzel);font-style:normal;color:#1a1304;background:radial-gradient(circle at 32% 26%,var(--gx),var(--g) 50%,var(--gd));box-shadow:inset 0 0 0 6px rgba(0,0,0,.12),inset 0 0 0 7px rgba(255,255,255,.4),0 0 50px rgba(var(--g-rgb),.45);animation:t8-coin 7s linear infinite;transform-style:preserve-3d}
 @keyframes t8-coin{to{transform:rotateY(360deg)}}
@@ -441,6 +441,14 @@ const STYLE = `
 .t8-music{display:none;position:fixed;z-index:60;right:16px;bottom:16px;width:46px;height:46px;border-radius:50%;border:1px solid var(--g);background:rgba(var(--bg-rgb),.9);color:var(--gl);font-size:17px;box-shadow:0 8px 22px rgba(0,0,0,.5)}
 .t8-js .t8-music.t8-has{display:block}
 .t8-music[aria-pressed="true"]{background:var(--gold);color:#1a1304}
+body.invitation-unveiled .t8 .t8-music,body:has(.royal-dock-wrap) .t8 .t8-music{display:none!important}
+@media(max-width:380px){
+  .t8-datebar{gap:10px}
+  .t8-datebar>div{letter-spacing:.14em;font-size:10px}
+  .t8-calcard{padding:26px 14px 24px}
+  .t8-calcard h3{font-size:21px;letter-spacing:.14em}
+  .t8-cal-d{width:100%;max-width:32px;height:auto;aspect-ratio:1}
+}
 @media(min-width:820px){
   .t8 section{padding:120px 0}
   .t8-chap{grid-template-columns:1fr 1fr;gap:64px;text-align:left;justify-items:stretch}
@@ -594,7 +602,7 @@ export default function render({ guest, wedding, events = [] } = {}) {
         </div>
         <p class="t8-where" style="--i:6">${esc(where)}${timeText ? ` · ${esc(timeText)}` : ''}</p>
         <div class="t8-cd" style="--i:6" role="timer"><div><b data-u="d">--</b><small>DAYS</small></div><div><b data-u="h">--</b><small>HRS</small></div><div><b data-u="m">--</b><small>MIN</small></div><div><b data-u="s">--</b><small>SEC</small></div></div>
-        <div class="t8-pill" style="--i:7">Invited: ${guestLine}</div><br>
+        <div class="t8-pill" style="--i:7">Invited: ${guestLine}</div>
         <div class="t8-cta" style="--i:8"><a href="#" data-goto="story" class="t8-btn">Discover our story <span aria-hidden="true">↓</span></a></div>
       </div>
       <div class="t8-cue" aria-hidden="true">Scroll<i></i></div>

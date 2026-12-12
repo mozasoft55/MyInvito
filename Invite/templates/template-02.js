@@ -286,12 +286,12 @@ export default function render({ guest, wedding: rawWedding, events = [] } = {})
 .sp{position:absolute;inset:max(6px,env(safe-area-inset-top)) 6px calc(68px + max(12px,env(safe-area-inset-bottom,12px))) 6px;font-size:clamp(11px,min(2.2dvh,4.6vw),19px);line-height:1.4;
  border-radius:min(44vw,190px) min(44vw,190px) 24px 24px;background:linear-gradient(180deg,var(--pt) 45%,var(--pb));border:3px solid #dfc384;
  box-shadow:0 20px 60px rgba(0,0,0,.75),0 0 30px rgba(185,138,47,.2),inset 0 0 30px rgba(212,175,55,.12);display:flex;flex-direction:column;align-items:center;text-align:center;
- padding:1.1em 1.5em 1.1em;visibility:hidden;opacity:0;transform:scale(.97) translateY(10px);transition:opacity .45s,transform .45s,visibility .45s}
+ padding:1.1em clamp(18px,6vw,28px) 1.5em;visibility:hidden;opacity:0;transform:scale(.97) translateY(10px);transition:opacity .45s,transform .45s,visibility .45s}
 .sp.on{visibility:visible;opacity:1;transform:none;z-index:5}.sp.out{opacity:0;transform:scale(1.02) translateY(-8px)}.sp[data-index="0"]{cursor:pointer}
 .sp:before{content:"";position:absolute;inset:6px;border:2px solid #b78a2f;border-radius:inherit;box-shadow:inset 0 0 0 4px #faf0dc,inset 0 0 0 6px #cfab55;pointer-events:none}
 .sp:after{content:"";position:absolute;inset:16px;border:1px dashed rgba(183,138,47,.45);border-radius:inherit;pointer-events:none}
-.bd{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:safe space-evenly;align-items:center;overflow-y:auto;scrollbar-width:none;padding-top:.4em}.bd::-webkit-scrollbar{display:none}
-.bd.t{padding-top:2.2em}
+.bd{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:space-evenly;gap:clamp(8px,1.6dvh,14px);align-items:center;overflow-y:auto;scrollbar-width:none;padding:clamp(12px,2.2dvh,20px) .4em .8em}.bd::-webkit-scrollbar{display:none}
+.bd.t{padding-top:clamp(16px,3.2dvh,28px)}
 .dots{display:flex;gap:.5em;margin:.2em 0 .3em;flex-shrink:0;z-index:10}.dots i,.dot-btn{width:.55em;height:.55em;border-radius:50%;background:rgba(183,138,47,.35);border:none;padding:0;cursor:pointer;transition:.3s;-webkit-tap-highlight-color:transparent}.dots i.on,.dot-btn.on{width:1.8em;border-radius:.3em;background:var(--gold)}.dot-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .cap{font-family:'Cinzel',serif;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ox)}
 .sc{font-family:'Great Vibes',cursive;color:var(--ox);line-height:1.12;font-weight:400}.amp{font-family:'Lora',serif;font-size:.5em;font-style:italic;vertical-align:middle}
@@ -302,9 +302,9 @@ export default function render({ guest, wedding: rawWedding, events = [] } = {})
 .btn:active{transform:scale(.97)}.btn svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:2}
 .deck{display:flex;align-items:center;justify-content:center;gap:.8em}.deck .l{font:700 .78em/1.35 'Cinzel',serif;letter-spacing:.08em;color:var(--ink)}.deck .v{width:1.5px;height:2.6em;background:var(--gold)}
 .deck .n{font:italic 700 3em/1 'Playfair Display',serif;color:var(--ox)}
-.cp{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .3em}.cp .sc{font-size:2.9em}.cp .w{font:italic 600 1.3em 'Lora',serif;color:var(--ox)}
+.cp{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:.15em .35em}.cp .sc{font-size:2.9em}.cp .w{font:italic 600 1.3em 'Lora',serif;color:var(--ox)}
 .to{width:92%;display:flex;align-items:baseline;gap:.4em;border-bottom:1.5px solid var(--ox);box-shadow:0 .25em 0 -.2em rgba(122,20,38,.35)}.to .sc{font-size:1.7em}.to .g{flex:1;font-size:2em}
-.mf{display:flex;align-items:center;justify-content:center;gap:.9em}.mf .sc{font-size:1.5em}.box{border:1.5px solid var(--ox);background:rgba(255,255,255,.8);width:5.4em;height:2em;display:flex;align-items:center;justify-content:center;font:700 1.2em 'Playfair Display',serif;color:var(--ox)}
+.mf{display:flex;align-items:center;justify-content:center;gap:clamp(.45em,2vw,.9em)}.mf .sc{font-size:1.5em}.box{border:1.5px solid var(--ox);background:rgba(255,255,255,.8);width:clamp(4.2em,19vw,5.4em);height:2em;display:flex;align-items:center;justify-content:center;font:700 1.2em 'Playfair Display',serif;color:var(--ox)}
 .mf .d{width:1px;height:3em;background:rgba(122,20,38,.35)}.spark{width:1.8em;height:1.8em;fill:var(--ox)}
 .ev{display:flex;justify-content:space-between;align-items:center;gap:.6em;text-align:left;width:100%;background:rgba(255,255,255,.85);border:1px solid rgba(185,138,47,.4);border-left:3px solid var(--gold);border-radius:.5em;padding:.45em .8em}
 .ev b{color:var(--ox);font-size:1.05em}.ev span{font:700 .78em 'Cinzel',serif;color:#8b6818;white-space:nowrap}.evs{width:100%;display:flex;flex-direction:column;gap:.4em}
@@ -312,6 +312,7 @@ export default function render({ guest, wedding: rawWedding, events = [] } = {})
 .pills{width:100%;max-width:22em;display:flex;flex-direction:column;gap:.45em}.pill{padding:.75em 1em;border-radius:99px;font:700 .72em 'Cinzel',serif;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;text-align:center;border:1px solid var(--gold);cursor:pointer;display:block}
 .p1{background:var(--ox);color:#fff}.p2{background:linear-gradient(135deg,#ECC880,#C59B27);color:#32030B}.p3{background:#fff;color:var(--ox);border-style:dashed}
 .aud{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:50;width:42px;height:42px;border-radius:50%;background:rgba(43,3,11,.9);border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;cursor:pointer}
+body:has(.royal-dock-wrap) .aud,body.invitation-unveiled .aud{display:none !important}
 .aud svg{width:18px;height:18px;fill:var(--gl)}.aud.spin svg{animation:sp 5s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .sm{position:absolute;inset:0;z-index:60;background:rgba(20,2,5,.88);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}.sm.on{opacity:1;pointer-events:auto}
 .pod{width:min(88vw,320px);background:linear-gradient(#FFFDF8,#F5E9D0);border:2px solid var(--gold);border-radius:18px;padding:20px 16px;text-align:center}

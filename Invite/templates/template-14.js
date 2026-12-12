@@ -411,12 +411,13 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
 /* Intro Text Container inside central arch */
 #t14-intro-text-box {
   position: absolute;
-  left: 29.3%;
-  top: 49.5%;
+  left: 28%;
+  top: 48.5%;
   right: auto;
   bottom: auto;
-  width: 41.4%;
-  height: 29.6%;
+  width: 44%;
+  min-height: 29.6%;
+  height: auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -433,18 +434,20 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
   width: 100%;
 }
 .t14-ln {
-  width: max-content;
+  width: auto;
   max-width: 100%;
   text-align: center;
   line-height: 1.12;
-  white-space: nowrap;
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: break-word;
 }
 .t14-sm {
   font-family: 'Cinzel', serif;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.16em;
   color: #f0cf85;
-  margin: 0.5em 0 0.3em;
+  margin: 0.35em 0 0.2em;
   text-shadow: 0 0.1em 0.3em #2a0309;
 }
 .t14-wl {
@@ -612,8 +615,8 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
   position: absolute;
   left: 7.5%;
   right: 7.5%;
-  top: 15.5%;
-  bottom: 15%;
+  top: 9%;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   border-radius: 4cqw;
   -webkit-backdrop-filter: blur(13px) saturate(1.1);
   backdrop-filter: blur(13px) saturate(1.1);
@@ -632,17 +635,18 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
   position: absolute;
   left: 10%;
   width: 80%;
-  top: 16%;
-  bottom: 16%;
+  top: 9.5%;
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: safe space-evenly;
+  justify-content: space-evenly;
+  gap: 1.4cqh;
   color: #1a1004;
   font-weight: 700;
   z-index: 2;
   text-align: center;
-  padding: 1cqw 2cqw;
+  padding: 1.5cqw 2cqw;
   overflow-y: auto;
   scrollbar-width: none;
 }
@@ -868,11 +872,11 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
   justify-content: space-evenly;
   align-items: center;
   padding-top: calc(16px + 2cqw);
-  padding-bottom: calc(96px + env(safe-area-inset-bottom, 16px));
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   padding-left: 17.5cqw;
   padding-right: 17.5cqw;
   text-align: center;
-  overflow-x: hidden;
+  overflow: hidden;
 }
 
 /* Mirrored side pillar borders */
@@ -902,16 +906,21 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
   z-index: 3;
   width: 100%;
   height: 100%;
-  min-height: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
+  gap: clamp(8px, 1.5cqh, 14px);
   align-items: center;
 }
+.t14-framed-content::-webkit-scrollbar { display: none; }
 
 .t14-sec-kicker {
   font-family: 'Cinzel', serif;
-  font-size: 2.6cqw;
+  font-size: clamp(10px, 2.6cqw, 13px);
   font-weight: 700;
   letter-spacing: 0.22em;
   color: #801428;
@@ -1052,7 +1061,7 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
 }
 .t14-cd-lbl {
   font-family: 'Cinzel', serif;
-  font-size: 1.9cqw;
+  font-size: clamp(9.5px, 1.9cqw, 11.5px);
   font-weight: 700;
   letter-spacing: 0.18em;
   color: #553508;
@@ -1093,7 +1102,7 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
   flex-direction: column;
   gap: 1.4cqw;
   width: 100%;
-  max-width: 62cqw;
+  max-width: 100%;
   margin: 0.8cqw auto 0.4cqw;
 }
 .t14-event-card {
@@ -1129,7 +1138,7 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
 }
 .t14-ev-ribbon {
   font-family: 'Cinzel', serif;
-  font-size: 2cqw;
+  font-size: clamp(9.5px, 2cqw, 12px);
   font-weight: 700;
   letter-spacing: 0.1em;
   color: #8c1729;
@@ -1157,7 +1166,7 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
 }
 .t14-ev-badge {
   font-family: 'Cinzel', serif;
-  font-size: 2cqw;
+  font-size: clamp(9.5px, 2cqw, 11.5px);
   font-weight: 700;
   color: #8c1729;
   letter-spacing: 0.12em;
@@ -1510,7 +1519,7 @@ ${PRIME_FOOTER_CSS}
                 <div class="t14-ev-ribbon">${formatRibbonDate(ev.event_date, ev.event_time)}</div>
                 <div class="t14-ev-name">${esc(ev.event_name || ev.name || 'Sacred Ritual')}</div>
                 <div class="t14-ev-venue">📍 ${esc(ev.venue || venueName)}</div>
-                ${clean(ev.note || ev.comment || ev.description || ev.event_comment) ? `<div class="t14-ev-note" style="font-size:12px;color:rgba(255,255,255,0.7);margin-top:2px;">💬 ${esc(clean(ev.note || ev.comment || ev.description || ev.event_comment))}</div>` : ''}
+                ${clean(ev.note || ev.comment || ev.description || ev.event_comment) ? `<div class="t14-ev-note" style="font-size:12px;color:#5c3b08;margin-top:2px;">💬 ${esc(clean(ev.note || ev.comment || ev.description || ev.event_comment))}</div>` : ''}
               </div>
               <div class="t14-ev-badge">RSVP →</div>
             </div>
@@ -1554,7 +1563,7 @@ ${PRIME_FOOTER_CSS}
         <div class="t14-guest-card">
           <div class="t14-guest-kicker">YOUR PRESENCE IS OUR PRESENT</div>
           <h2 style="font-family:'Cinzel',serif;font-size:3.8cqw;font-weight:700;color:#7B1828;margin:0.4cqw 0">Kindly RSVP</h2>
-          <div style="font-family:'Cinzel',serif;font-size:1.8cqw;letter-spacing:0.18em;color:#801428;font-weight:700;margin-top:0.4cqw">${isFamily ? 'FAMILY INVITATION BOARD' : 'PERSONAL INVITATION BOARD'}</div>
+          <div style="font-family:'Cinzel',serif;font-size:clamp(10px,1.8cqw,12px);letter-spacing:0.18em;color:#801428;font-weight:700;margin-top:0.4cqw">${isFamily ? 'FAMILY INVITATION BOARD' : 'PERSONAL INVITATION BOARD'}</div>
           <div class="t14-guest-name">${esc(guestDisplayName)}</div>
           <div class="t14-guest-badge">Cordially inviting you ${isFamily ? 'and your family' : ''} (${esc(partyBadge)})</div>
         </div>
@@ -1578,7 +1587,7 @@ ${PRIME_FOOTER_CSS}
         <button class="t14-btn-replay" id="t14-replay-bottom-btn" type="button">
           ✨ REPLAY ENTRANCE &amp; LIGHTS
         </button>
-        ${renderPrimeFooter({ dockSafe: true, color: '#4a2a30' })}
+        ${renderPrimeFooter({ compact: true, dockSafe: false, color: '#4a2a30' })}
       </div>
     </section>
   </div>

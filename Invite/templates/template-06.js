@@ -539,7 +539,7 @@ const STYLE = `
 .t9-open .t9-cl{transform:translateX(-102%) skewX(-2deg)}
 .t9-open .t9-cr{transform:translateX(102%) skewX(2deg)}
 
-.t9-gate-in{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(8px,1.8vh,20px) 16px;overflow-y:auto;touch-action:pan-y;transition:opacity .4s ease,transform .4s var(--ease);pointer-events:auto}
+.t9-gate-in{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:clamp(8px,1.8vh,20px) 16px;overflow-y:auto;touch-action:pan-y;transition:opacity .4s ease,transform .4s var(--ease);pointer-events:auto}
 .t9-gate-in>*{margin:0}
 .t9-boot .t9-gate-in{opacity:1;transform:none}
 .t9-open .t9-gate-in{opacity:0;transform:scale(1.04);pointer-events:none}
@@ -608,7 +608,8 @@ const STYLE = `
   .t9-pillar-img{object-fit:fill}
   .t9-jhumka-sway{top:3.9%;width:44%}
   .t9-jhumka-right{width:44%}
-  .t9-hero-in{max-width:calc(100% - 76px)}
+  .t9-hero{padding:clamp(14px,2.5vh,28px) clamp(16px,4vw,24px) clamp(74px,10vh,96px)}
+  .t9-hero-in{max-width:calc(100% - clamp(140px,42vw,184px))}
 }
 
 .t9-frieze{position:absolute;left:0;right:0;bottom:0;height:clamp(50px,7vh,80px);overflow:hidden;z-index:3}
@@ -622,7 +623,7 @@ const STYLE = `
 .t9-lotus-wrap{display:block;width:min(160px,36vw);margin:0 auto 2px;color:var(--gold);opacity:.95}
 .t9-lotus-wrap svg{display:block;width:100%;height:auto}
 .t9-invoc{font:italic 600 clamp(13px,1.9vh,16.5px) var(--f-head);color:var(--p);margin-bottom:2px;letter-spacing:.03em}
-.t9-title{font:400 clamp(44px,7vh,66px)/1.06 var(--f-title);color:var(--a);margin:0;text-shadow:0 1.5px 0 rgba(255,255,255,.75)}
+.t9-title{font:400 clamp(32px,7vh,64px)/1.06 var(--f-title);color:var(--a);margin:0;text-shadow:0 1.5px 0 rgba(255,255,255,.75)}
 
 /* Spotlight Couple Portrait Frame */
 /* Spotlight Couple Portrait Frame: Royal Golden Circle */
@@ -677,7 +678,7 @@ section[data-sec="story"]{background:radial-gradient(ellipse 70% 30% at 50% 0%,r
 .t9-medal img{width:100%;height:100%;object-fit:cover;object-position:center 15%;display:block;border-radius:50%}
 
 /* Chapter Text & Numeral */
-.t9-chap-txt{display:flex;flex-direction:column;justify-content:center}
+.t9-chap-txt{display:flex;flex-direction:column;justify-content:center;min-width:0;overflow-wrap:break-word}
 .t9-num{font:700 clamp(32px,7vw,52px)/1 var(--f-head);color:transparent;-webkit-text-stroke:1.3px var(--a);letter-spacing:.02em;margin-bottom:2px;display:inline-block}
 .t9-chap h3{font:700 clamp(18px,3.8vw,26px)/1.2 var(--f-head);color:var(--p);margin:0 0 6px}
 .t9-chap p{margin:0;color:var(--muted);font:500 clamp(13px,2.2vw,15.5px)/1.5 var(--f-head);max-width:440px}
@@ -721,6 +722,7 @@ section[data-sec="story"]{background:radial-gradient(ellipse 70% 30% at 50% 0%,r
 .t9-evimg img{width:100%;height:100%;object-fit:cover;object-position:center 14%;display:block;transition:transform 1.2s var(--ease)}
 .t9-evcard:hover .t9-evimg img{transform:scale(1.06)}
 .t9-evtop{display:flex;align-items:center;gap:16px;padding:18px 20px 0}
+.t9-evtop>div{min-width:0;overflow-wrap:break-word}
 .t9-evdate{flex:0 0 auto;width:64px;padding:8px 0 6px;text-align:center;border-radius:14px;background:var(--p);color:#fff;box-shadow:0 6px 14px rgba(var(--p-rgb),.28)}
 .t9-evdate b{display:block;font:700 24px/1 var(--f-head)}
 .t9-evdate small{font:600 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase}
@@ -749,13 +751,13 @@ section[data-sec="story"]{background:radial-gradient(ellipse 70% 30% at 50% 0%,r
 .t9-venue-photo{position:relative;height:clamp(240px,50vw,360px);margin:0;border-radius:200px 200px 22px 22px;overflow:hidden;border:1.5px solid var(--gold);box-shadow:0 24px 56px rgba(var(--ink-rgb),.22),0 0 0 6px rgba(201,162,74,.15);background:linear-gradient(#fbf3df,#f2e5c6)}
 .t9-venue-photo img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}
 .t9-vcard{padding:32px 24px;text-align:center;border-radius:26px;background:linear-gradient(180deg,#fffaf6,#fff5ec);border:1px solid #ecd7bf;box-shadow:0 20px 48px rgba(120,50,50,.12)}
-.t9-vcard h3{font:700 clamp(25px,6vw,35px)/1.2 var(--f-head);color:var(--p);margin:4px 0 8px}
+.t9-vcard h3{font:700 clamp(25px,6vw,35px)/1.2 var(--f-head);color:var(--p);margin:4px 0 8px;overflow-wrap:break-word}
 .t9-vcard p{font-size:17px;color:var(--muted);margin:0 0 20px}
 .t9-vbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .t9-chips{display:grid;gap:12px;margin-top:16px}
 .t9-chipc{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:16px 18px;border-radius:18px;background:var(--p-soft);border:1px solid var(--p-mid);font-size:16px;color:var(--ink)}
 .t9-chipc span{font-size:20px;color:var(--a)}
-.t9-chipc p{margin:0}
+.t9-chipc p{margin:0;min-width:0;overflow-wrap:break-word}
 
 /* RSVP */
 .t9-sec-rsvp{background:${DIAMOND_BG},linear-gradient(180deg,#f3ded8,#edd5cd);padding-bottom:70px}
@@ -840,8 +842,8 @@ textarea.t9-input{height:110px;padding:12px 16px;resize:none;line-height:1.5}
 /* Scratch / Reveal Surprise Card */
 .t9-sec-reveal{background:linear-gradient(180deg,var(--paper),#fef5ed 50%,var(--paper));padding:84px 0 96px}
 .t9-reveal-wrap{max-width:440px;margin:0 auto;text-align:center}
-.t9-scratch-card{position:relative;width:100%;min-height:220px;border-radius:24px;border:1.5px solid rgba(201,162,74,.6);box-shadow:0 20px 48px rgba(var(--ink-rgb),.14),0 0 0 5px rgba(255,250,244,.8);overflow:hidden;background:linear-gradient(180deg,#fffdf9,#fff8ee)}
-.t9-scratch-secret{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 20px;text-align:center;background:radial-gradient(ellipse at 50% 50%,#fffaf2 40%,#fbf0df 100%)}
+.t9-scratch-card{position:relative;width:100%;min-height:220px;height:auto;border-radius:24px;border:1.5px solid rgba(201,162,74,.6);box-shadow:0 20px 48px rgba(var(--ink-rgb),.14),0 0 0 5px rgba(255,250,244,.8);overflow:hidden;background:linear-gradient(180deg,#fffdf9,#fff8ee)}
+.t9-scratch-secret{position:relative;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 20px;text-align:center;background:radial-gradient(ellipse at 50% 50%,#fffaf2 40%,#fbf0df 100%)}
 .t9-secret-star{color:var(--a);font-size:14px;letter-spacing:6px;margin-bottom:8px}
 .t9-secret-msg{font:italic 600 clamp(16px,3.8vw,20px)/1.55 var(--f-head);color:var(--p);margin:0 0 10px}
 .t9-secret-sign{font:600 13px var(--f-body);color:var(--a);letter-spacing:.08em;text-transform:uppercase}
@@ -865,6 +867,7 @@ textarea.t9-input{height:110px;padding:12px 16px;resize:none;line-height:1.5}
 .t9-music{display:none;position:fixed;z-index:60;right:14px;bottom:14px;width:46px;height:46px;border-radius:50%;border:1.6px solid var(--p);background:rgba(255,250,244,.95);color:var(--p);font-size:18px;box-shadow:0 6px 18px rgba(var(--ink-rgb),.2)}
 .t9-js .t9-music.t9-has{display:block}
 .t9-music[aria-pressed="true"]{background:var(--p);color:#fff}
+body.invitation-unveiled .t9 .t9-music,body:has(.royal-dock-wrap) .t9 .t9-music{display:none!important}
 
 @media(min-width:820px){
   .t9 section{padding:110px 0}
@@ -875,12 +878,16 @@ textarea.t9-input{height:110px;padding:12px 16px;resize:none;line-height:1.5}
 }
 @media(max-width:380px){
   .t9-wrap{padding:0 16px}
-  .t9-chap{grid-template-columns:92px 1fr;gap:12px}
-  .t9-chap.t9-chap-rev,.t9-chap:nth-of-type(even){grid-template-columns:1fr 92px}
+  .t9-chap{grid-template-columns:92px minmax(0,1fr);gap:12px}
+  .t9-chap.t9-chap-rev,.t9-chap:nth-of-type(even){grid-template-columns:minmax(0,1fr) 92px}
   .t9-medal{max-width:92px;padding:4px}
-  .t9-cd div{min-width:56px}
-  .t9-cd{gap:5px}
-  .t9-cal-d{width:32px;height:32px}
+  .t9-datecard{padding:28px 14px 26px}
+  .t9-cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .t9-cd div{min-width:0;padding:10px 4px 8px}
+  .t9-cal-grid{gap:4px}
+  .t9-cal-d{width:100%;max-width:34px;height:auto;aspect-ratio:1}
+  .t9-rsvp-launch-btn{max-width:100%;padding:12px 18px;gap:12px}
+  .t9-launch-title{font-size:clamp(16px,4.8vw,22px)}
 }
 @media(prefers-reduced-motion:reduce){
   .t9 *,.t9 *:before,.t9 *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -1413,7 +1420,7 @@ export default function render({ guest, wedding, events = [] } = {}) {
     </section>
 
     <!-- Finale -->
-    <footer class="t9-end">
+    <section class="t9-end" data-sec="finale">
       <div class="t9-eyebrow t9-rv">${t('endEy')}</div>
       <h2 class="t9-rv">${namesPlain}</h2>
       ${ALPONA}
@@ -1423,7 +1430,7 @@ export default function render({ guest, wedding, events = [] } = {}) {
       <p style="margin-top:12px">${LH(esc(numsEn), esc(numsBn))}${hasCity ? ' &nbsp;|&nbsp; ' + city : ''}</p>
       ${renderPrimeFooter({ color: '#4a2a30' })}
       ${frieze}
-    </footer>
+    </section>
   </main>
 
   <button class="t9-music" type="button" aria-label="Toggle music" aria-pressed="false">♫</button>
@@ -1939,7 +1946,7 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
 
   applyLang(lang);
   onScroll(true);
-  undo.push(bindCoupleNameFit(host, '.t9-names', { maxLines: 2, minPx: 18 }));
+  undo.push(bindCoupleNameFit(host, '.t9-names', { maxLines: 2, minPx: 15 }));
 
   /* Live dynamic photo update listener from onboard page */
   if (typeof win !== 'undefined' && win.addEventListener) {

@@ -153,13 +153,11 @@ export default function renderTemplate15(invitation = {}) {
   --t15-border: url('${borderAsset}');
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+.t15-stage, .t15-stage * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body {
   height: 100%;
   background: #070b17;
   overflow: hidden;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  color: var(--t15-maroon);
 }
 
 .t15-stage {
@@ -175,6 +173,15 @@ html, body {
   margin: 0 auto;
   box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
   background: #000;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: var(--t15-maroon);
+}
+@media (max-width: 680px) {
+  .t15-stage {
+    height: 100dvh;
+    width: 100%;
+    max-width: 480px;
+  }
 }
 .t15-stage::-webkit-scrollbar { display: none; }
 
@@ -193,7 +200,13 @@ html, body {
 
 .t15-paper {
   background: #f6ecd9 radial-gradient(circle at 50% 30%, #fffaf0, #efe0c4);
+  padding: clamp(22px, 4cqh, 32px) clamp(56px, 18cqw, 78px) calc(88px + env(safe-area-inset-bottom, 0px));
+  justify-content: safe center;
+  gap: clamp(8px, 1.5cqh, 14px);
+  overflow-y: auto;
+  scrollbar-width: none;
 }
+.t15-paper::-webkit-scrollbar { display: none; }
 .t15-paper::before, .t15-paper::after {
   content: "";
   position: absolute;
@@ -233,8 +246,8 @@ html, body {
 }
 
 h2.t15-h2 {
-  font: 600 4.6cqw 'Cinzel', Georgia, serif;
-  letter-spacing: 0.15em;
+  font: 600 clamp(14px, 4.6cqw, 20px)/1.25 'Cinzel', Georgia, serif;
+  letter-spacing: 0.14em;
   position: relative;
   z-index: 3;
   color: #50101e;
@@ -243,8 +256,9 @@ h2.t15-h2 {
 .t15-sub {
   font-style: italic;
   font-weight: 700;
-  font-size: 3.5cqw;
-  margin: 1cqw 8cqw;
+  font-size: clamp(12px, 3.5cqw, 16px);
+  line-height: 1.4;
+  margin: 0.5cqw 0;
   position: relative;
   z-index: 3;
   color: #7a1a2e;
@@ -569,9 +583,11 @@ h2.t15-h2 {
 /* PAGE 3: WEDDING DATE REVEAL */
 .t15-reveal-box {
   position: relative;
-  width: 78cqw;
-  height: 34cqw;
-  margin: 3.5cqw 0 2cqw;
+  width: 100%;
+  max-width: 100%;
+  min-height: 28cqw;
+  height: auto;
+  margin: clamp(8px, 2cqw, 16px) 0 clamp(4px, 1.2cqw, 10px);
   z-index: 3;
   border-radius: 2.5cqw;
   overflow: hidden;
@@ -631,12 +647,18 @@ h2.t15-h2 {
   display: flex;
   flex-direction: column;
   gap: 2.8cqw;
-  width: 70cqw;
-  max-height: 75cqh;
+  width: 100%;
+  max-width: 100%;
+  max-height: 66cqh;
   overflow-y: auto;
   z-index: 3;
-  padding: 1cqw;
+  padding: 1cqw 0.5cqw;
   scrollbar-width: none;
+}
+.t15-card > div:last-child {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 #t15-ev::-webkit-scrollbar { display: none; }
 .t15-card {
@@ -682,13 +704,15 @@ h2.t15-h2 {
 /* PAGE 5: BANQUET & CLOSING */
 .t15-venue {
   z-index: 3;
-  width: 72cqw;
-  font-size: 3.6cqw;
+  width: 100%;
+  max-width: 100%;
+  font-size: clamp(12px, 3.6cqw, 16px);
+  line-height: 1.4;
 }
 .t15-venue .t15-vi {
-  height: 30cqw;
+  height: clamp(96px, 24cqw, 145px);
   border-radius: 2cqw;
-  margin: 2.5cqw 0;
+  margin: clamp(8px, 2cqw, 14px) 0;
   background: linear-gradient(135deg, #7a1a2e, #c9a45c) center/cover no-repeat;
   border: 0.3cqw solid var(--t15-gold);
   box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, 0.15);
@@ -787,7 +811,7 @@ ${PRIME_FOOTER_CSS}
     <div class="t15-sub">The Sacred Wedding Date</div>
     <div class="t15-sub" style="font-weight:500;font-size:3cqw;">Scratch below to reveal our sacred wedding date, followed by live countdown &amp; calendar.</div>
     <div class="t15-reveal-box">
-      <div class="t15-script" id="t15-wd" style="font-size:7cqw;color:#50101e;padding:2cqw;">${esc(weddingDateStr)}</div>
+      <div class="t15-script" id="t15-wd" style="font-size:clamp(18px,6.2cqw,28px);color:#50101e;padding:2cqw;">${esc(weddingDateStr)}</div>
       <canvas id="t15-sc"></canvas>
     </div>
     <div id="t15-cd">
@@ -842,11 +866,11 @@ ${PRIME_FOOTER_CSS}
         </a>
       ` : ''}
     </div>
-    <div class="t15-sub t15-script" style="font-size:5.8cqw;font-weight:400;margin-top:3cqw;z-index:3;" id="t15-close">
+    <div class="t15-sub t15-script" style="font-size:clamp(16px,5.2cqw,24px);font-weight:400;margin-top:clamp(6px,1.8cqw,14px);z-index:3;" id="t15-close">
       With love, affection, and best wishes,<br>
       The ${esc(groomName)} &amp; ${esc(brideName)} Families
     </div>
-    ${renderPrimeFooter({ dockSafe: true, color: '#50101e' })}
+    ${renderPrimeFooter({ compact: true, dockSafe: false, color: '#50101e' })}
   </section>
 </main>
 `;
@@ -902,7 +926,8 @@ export function mount(root, options = {}) {
     e.style.color = (key === 'groom' || key === 'bride') ? '#5a1020' : '#7a1a2e';
     e.style.fontSize = fs + 'cqw';
     const gb = el('t15-gb') || el('gb');
-    const w = (gb ? gb.clientWidth * 0.88 : 350);
+    const stageEl = el('t15-stage');
+    const w = (gb && gb.clientWidth ? gb.clientWidth * 0.88 : (stageEl?.clientWidth || 320) * 0.72);
     let s = fs;
     while (e.scrollWidth > w && s > 1.5) {
       s -= 0.3;

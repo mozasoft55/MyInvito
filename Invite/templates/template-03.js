@@ -249,6 +249,7 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   const groomParents = clean(w.groom_parents || w.groom_father || '');
   const brideAddress = clean(w.bride_address || '');
   const groomAddress = clean(w.groom_address || '');
+  const formatCoupleAddr = addr => (addr ? (/^address\s*:/i.test(addr) ? addr : `Address: ${addr}`) : '');
 
   // Venue & Location Resolution
   const hallName = clean(w.venue_title) || clean(w.banquet_name) || clean(w.hall) || clean(w.venue_name);
@@ -481,7 +482,7 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   left: 4.5%;
   right: 4.5%;
   top: 3.5%;
-  bottom: 11%;
+  bottom: max(14cqh, 88px);
   border-radius: 4cqw;
   background: rgba(255, 250, 240, 0.94);
   -webkit-backdrop-filter: blur(14px) saturate(1.15);
@@ -493,8 +494,9 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-evenly;
-  padding: 2.2cqw 3cqw;
+  justify-content: space-between;
+  gap: clamp(8px, 1.5cqh, 14px);
+  padding: clamp(14px, 3.2cqw, 20px);
   text-align: center;
   opacity: 0;
   transform: scale(.94);
@@ -519,6 +521,35 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
 }
 @keyframes settle { to { opacity: 1; transform: none; filter: none; } }
 
+.p2-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: clamp(3px, 0.7cqh, 6px);
+  width: 100%;
+}
+.kick {
+  font: 700 clamp(10.5px, 2.7cqw, 13.5px)/1.2 Cinzel, serif;
+  letter-spacing: .16em;
+  color: #4a0e17;
+  text-transform: uppercase;
+  max-width: 100%;
+}
+.go .kick {
+  animation: settle 1s cubic-bezier(.22, 1, .36, 1) forwards;
+  animation-delay: .35s;
+}
+.sub-kick {
+  font: 600 italic clamp(12.5px, 3.2cqw, 15.5px)/1.25 'Cormorant Garamond', serif;
+  color: #6b3e14;
+  letter-spacing: .03em;
+}
+.journey-tag {
+  font: 600 italic clamp(11.5px, 3cqw, 14.5px)/1.25 'Cormorant Garamond', serif;
+  color: #8c5d19;
+  letter-spacing: .02em;
+}
 .wo {
   font: 700 3.2cqw/1 Cinzel, serif;
   letter-spacing: .28em;
@@ -537,8 +568,8 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   align-items: center;
   justify-content: center;
   gap: 1.4cqw;
-  margin: 1.4cqw 0 1.8cqw;
-  width: 46cqw;
+  margin: clamp(2px, 0.5cqh, 5px) auto;
+  width: clamp(130px, 46cqw, 210px);
 }
 .orn i {
   flex: 1;
@@ -573,6 +604,7 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 3px;
   min-width: 0;
   width: 100%;
 }
@@ -719,12 +751,12 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
 .p3-inner {
   position: absolute;
   inset: 0;
-  padding: 3cqw 4cqw 12cqw;
+  padding: max(3.5cqh, 20px) 4.5cqw max(15cqh, 96px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  gap: 2cqw;
+  justify-content: space-between;
+  gap: clamp(8px, 1.6cqh, 14px);
   text-align: center;
   z-index: 2;
   overflow-y: auto;
@@ -739,14 +771,14 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   margin-top: 1cqw;
 }
 .std-kicker {
-  font: 700 2.8cqw/1 Cinzel, serif;
-  letter-spacing: .25em;
+  font: 700 clamp(10.5px, 2.8cqw, 13px)/1.1 Cinzel, serif;
+  letter-spacing: .22em;
   color: #8c5d19;
   text-transform: uppercase;
   margin-bottom: .4cqw;
 }
 .std-title {
-  font: 700 7.5cqw/1 Cinzel, serif;
+  font: 700 clamp(20px, 6.8cqw, 30px)/1.1 Cinzel, serif;
   letter-spacing: .12em;
   color: #4a0e17;
   text-shadow: 0 1px 2px rgba(214, 168, 60, 0.4);
@@ -755,22 +787,21 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
 /* Calendar Card */
 .cal-card {
   width: 100%;
-  max-width: 88cqw;
+  max-width: 92cqw;
   border-radius: 4cqw;
   background: linear-gradient(180deg, #3d0c15 0%, #1f040a 100%);
   border: 1.5px solid rgba(214, 168, 60, 0.65);
   box-shadow: 0 6cqw 14cqw rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 220, 140, 0.2);
-  padding: 3cqw 4cqw;
+  padding: clamp(12px, 3cqw, 18px) clamp(12px, 3.6cqw, 18px);
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 .cal-combined-card {
-  max-height: 82cqh;
-  overflow-y: auto;
-  scrollbar-width: none;
+  max-height: none;
+  margin-block: auto;
+  overflow: visible;
 }
-.cal-combined-card::-webkit-scrollbar { display: none; }
 
 .cal-cd-divider {
   display: flex;
@@ -965,8 +996,8 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   border-radius: 50px;
   border: 1.5px solid rgba(214, 168, 60, 0.65);
   background: rgba(74, 14, 27, 0.75);
-  font: 700 2.8cqw/1 Cinzel, serif;
-  letter-spacing: .15em;
+  font: 700 clamp(10.5px, 2.8cqw, 13px)/1.15 Cinzel, serif;
+  letter-spacing: .12em;
   color: #f7de8e;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
@@ -977,11 +1008,12 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
 .p5-prog-inner {
   position: absolute;
   inset: 0;
-  padding: 3.5cqw 5cqw 14cqw;
+  padding: max(3.5cqh, 20px) 5cqw max(15cqh, 96px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
+  gap: clamp(8px, 1.5cqh, 14px);
   text-align: center;
   z-index: 2;
   overflow: hidden;
@@ -991,24 +1023,24 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: 2cqw;
+  margin-bottom: 1cqw;
   flex-shrink: 0;
 }
 .prog-kicker {
-  font: 700 2.8cqw/1 Cinzel, serif;
-  letter-spacing: .25em;
+  font: 700 clamp(10.5px, 2.8cqw, 13px)/1.1 Cinzel, serif;
+  letter-spacing: .22em;
   color: #8c5d19;
   text-transform: uppercase;
   margin-bottom: .4cqw;
 }
 .prog-title {
-  font: 700 7.5cqw/1 Cinzel, serif;
+  font: 700 clamp(20px, 6.8cqw, 30px)/1.1 Cinzel, serif;
   letter-spacing: .12em;
   color: #4a0e17;
   text-shadow: 0 1px 2px rgba(214, 168, 60, 0.4);
 }
 .prog-subtitle {
-  font: 600 italic 3.2cqw/1.2 'Cormorant Garamond', serif;
+  font: 600 italic clamp(12px, 3.2cqw, 15px)/1.25 'Cormorant Garamond', serif;
   color: #5a2512;
   margin-top: .4cqw;
 }
@@ -1017,13 +1049,14 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
 .prog-cards-list {
   display: flex;
   flex-direction: column;
-  gap: 2.8cqw;
+  gap: clamp(10px, 2.4cqw, 16px);
   width: 100%;
-  max-width: 88cqw;
-  max-height: 68cqh;
+  max-width: 92cqw;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 1cqw 1cqw 6cqw;
+  padding: clamp(6px, 1.4cqw, 12px) 1cqw clamp(12px, 2.5cqw, 20px);
   scrollbar-width: thin;
   scrollbar-color: rgba(214, 168, 60, 0.5) transparent;
 }
@@ -1091,15 +1124,15 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   color: #ffd27a;
 }
 .prog-note-majestic {
-  font: 500 italic 3cqw/1.25 'Cormorant Garamond', serif;
+  font: 500 italic clamp(11.5px, 3cqw, 14px)/1.28 'Cormorant Garamond', serif;
   color: #eeddb2;
 }
 .prog-btn-cal {
   background: linear-gradient(135deg, #f0d27a, #b8872a 60%, #875e14);
   color: #fff;
-  font: 700 2.2cqw/1 Cinzel, serif;
+  font: 700 clamp(10px, 2.2cqw, 12px)/1 Cinzel, serif;
   letter-spacing: .12em;
-  padding: 1.2cqw 3.2cqw;
+  padding: clamp(6px, 1.2cqw, 9px) clamp(12px, 3.2cqw, 18px);
   border-radius: 50px;
   text-decoration: none;
   display: inline-flex;
@@ -1117,23 +1150,28 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
 .p6-inner {
   position: absolute;
   inset: 0;
-  padding: 4cqw 5cqw 14cqw;
+  padding: max(3.5cqh, 20px) 5cqw max(15cqh, 96px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-evenly;
+  justify-content: space-between;
+  gap: clamp(10px, 1.6cqh, 14px);
   text-align: center;
+  overflow-y: auto;
+  scrollbar-width: none;
   z-index: 2;
 }
+.p6-inner::-webkit-scrollbar { display: none; }
 
 .venue-header {
   display: flex;
   flex-direction: column;
   align-items: center;
+  flex-shrink: 0;
 }
 .venue-kicker {
-  font: 700 2.8cqw/1 Cinzel, serif;
-  letter-spacing: .25em;
+  font: 700 clamp(10.5px, 2.8cqw, 13px)/1.1 Cinzel, serif;
+  letter-spacing: .22em;
   color: #8c5d19;
   text-transform: uppercase;
   margin-bottom: .4cqw;
@@ -1213,23 +1251,23 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   text-align: center;
 }
 .dest-kicker {
-  font: 700 2.4cqw/1 Cinzel, serif;
+  font: 700 clamp(10px, 2.4cqw, 12px)/1 Cinzel, serif;
   letter-spacing: .2em;
   color: #d4a736;
   margin-bottom: 1cqw;
 }
 .dest-title {
-  font: 700 5.4cqw/1.1 Cinzel, serif;
+  font: 700 clamp(16px, 5cqw, 24px)/1.15 Cinzel, serif;
   color: #f7de8e;
   margin-bottom: 1cqw;
 }
 .dest-address {
-  font: 600 3.4cqw/1.2 'Cormorant Garamond', serif;
+  font: 600 clamp(12.5px, 3.4cqw, 16px)/1.28 'Cormorant Garamond', serif;
   color: #eeddb2;
   margin-bottom: 1.2cqw;
 }
 .dest-time-ribbon {
-  font: 500 italic 3.2cqw/1.2 'Cormorant Garamond', serif;
+  font: 500 italic clamp(12px, 3.2cqw, 15px)/1.25 'Cormorant Garamond', serif;
   color: #f6dfa0;
   margin-bottom: 2cqw;
 }
@@ -1242,9 +1280,9 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
 .gold-pill-btn-sm {
   background: linear-gradient(135deg, #f0d27a, #b8872a 60%, #875e14);
   color: #fff;
-  font: 700 2.4cqw/1 Cinzel, serif;
+  font: 700 clamp(10.5px, 2.4cqw, 12.5px)/1.1 Cinzel, serif;
   letter-spacing: .12em;
-  padding: 1.8cqw 3.6cqw;
+  padding: clamp(8px, 1.8cqw, 12px) clamp(14px, 3.6cqw, 20px);
   border-radius: 50px;
   text-decoration: none;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
@@ -1262,15 +1300,15 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   width: 100%;
 }
 .sig-prefix {
-  font: 600 italic 3.4cqw/1.2 'Cormorant Garamond', serif;
+  font: 600 italic clamp(12px, 3.4cqw, 16px)/1.25 'Cormorant Garamond', serif;
   color: #5a2512;
 }
 .sig-name {
-  font: 700 4.8cqw/1.1 Cinzel, serif;
+  font: 700 clamp(16px, 4.6cqw, 22px)/1.15 Cinzel, serif;
   color: #4a0e17;
 }
 .sig-sub {
-  font: 600 italic 3cqw/1.2 'Cormorant Garamond', serif;
+  font: 600 italic clamp(11.5px, 3cqw, 14px)/1.25 'Cormorant Garamond', serif;
   color: #8c5d19;
 }
 .venue-bottom-actions {
@@ -1283,8 +1321,8 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   background: rgba(255, 250, 240, 0.9);
   border: 1px solid rgba(140, 93, 25, 0.5);
   border-radius: 50px;
-  padding: 1.2cqw 5cqw;
-  font: 700 2.6cqw/1 Cinzel, serif;
+  padding: clamp(8px, 1.4cqw, 10px) clamp(18px, 5cqw, 24px);
+  font: 700 clamp(10.5px, 2.6cqw, 12.5px)/1 Cinzel, serif;
   letter-spacing: .15em;
   color: #4a0e17;
   cursor: pointer;
@@ -1307,19 +1345,20 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
     right: 4% !important;
     top: 2.5% !important;
     bottom: max(78px, env(safe-area-inset-bottom, 78px)) !important;
-    padding: 16px 14px 14px !important;
+    padding: 16px 14px max(22px, calc(16px + env(safe-area-inset-bottom, 0px))) !important;
     justify-content: space-between !important;
+    gap: clamp(8px, 1.5cqh, 14px) !important;
   }
   .wo {
     font-size: 14px !important;
-    letter-spacing: .25em !important;
+    letter-spacing: .22em !important;
   }
   .orn {
-    margin: 6px 0 10px !important;
+    margin: 6px auto 4px !important;
     width: 65% !important;
   }
   .pair {
-    grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) !important;
+    grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr) !important;
     gap: 4px !important;
     width: 100% !important;
   }
@@ -1368,16 +1407,18 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
     font-weight: 600 !important;
   }
   .p2-header {
-    margin-bottom: 4px !important;
+    gap: 3px !important;
+    margin-bottom: 2px !important;
   }
   .kick {
-    font-size: 11px !important;
+    font-size: clamp(10.5px, 2.9vw, 12.5px) !important;
+    letter-spacing: .14em !important;
   }
   .sub-kick {
-    font-size: 9.5px !important;
+    font-size: clamp(12.5px, 3.4vw, 14.5px) !important;
   }
   .journey-tag {
-    font-size: 10px !important;
+    font-size: clamp(12px, 3.2vw, 13.8px) !important;
   }
   .p2-quote {
     padding-top: 10px !important;
@@ -1394,7 +1435,7 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
     line-height: 1.35 !important;
   }
   .cal-combined-card {
-    max-height: 80cqh !important;
+    max-height: none !important;
     padding: 12px 14px !important;
   }
   .cal-header .cal-month-name {
@@ -1440,13 +1481,11 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   .venue-showcase-grid {
     grid-template-columns: 1fr !important;
     gap: 12px !important;
-    max-height: 74cqh !important;
-    overflow-y: auto !important;
-    scrollbar-width: none !important;
+    margin-block: auto !important;
   }
   .venue-arch-frame {
-    height: 180px !important;
-    width: 180px !important;
+    height: clamp(130px, 34cqw, 170px) !important;
+    width: clamp(130px, 34cqw, 170px) !important;
     margin: 0 auto !important;
   }
   .venue-dest-card {
@@ -1883,62 +1922,33 @@ ${PRIME_FOOTER_CSS}
       <section class="pg" id="p2">
         <div class="p2in bgl" id="p2in">
           <div class="card" id="card">
-            <div class="wo rv" style="--i:0">THE WEDDING OF</div>
-            <div class="orn rv" style="--i:1"><i></i><b></b><i></i></div>
+            <div class="p2-header">
+              <div class="kick rv" style="--i:0">TWO HEARTS · ONE DESTINY</div>
+              <div class="sub-kick rv" style="--i:0.4">Together with their Families</div>
+              <div class="orn rv" style="--i:1"><i></i><b></b><i></i></div>
+              <div class="journey-tag rv" style="--i:1.4">The Journey of Love &amp; Togetherness</div>
+            </div>
             <div class="pair rv" style="--i:2">
-              ${brideFirst ? `
-              <!-- Bride Column -->
-              <div class="col" style="--k:0">
-                <div class="ph" style="--k:0">
+              ${(() => {
+                const brideCol = { role: 'BRIDE', name: brideName, init: brideInit, photo: bridePhoto, rel: 'd/o', parents: brideParents, address: brideAddress };
+                const groomCol = { role: 'GROOM', name: groomName, init: groomInit, photo: groomPhoto, rel: 's/o', parents: groomParents, address: groomAddress };
+                const cols = brideFirst ? [brideCol, groomCol] : [groomCol, brideCol];
+                const renderCol = (c, k) => `
+              <div class="col" style="--k:${k}">
+                <div class="ph" style="--k:${k}">
                   <div>
-                    <img src="${bridePhoto}" alt="${esc(brideName)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='${brideInit}';" />
+                    <img src="${c.photo}" alt="${esc(c.name)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='${c.init}';" />
                   </div>
                 </div>
-                <div class="role-lbl">BRIDE</div>
-                <div class="nm-slot"><div class="nm" ${getCoupleNameAttrs(brideName)}>${esc(brideName)}</div></div>
-                ${brideParents ? `<div class="rel">d/o</div><div class="fa t">${esc(brideParents)}</div>` : ''}
-                ${brideAddress ? `<div class="ad t">📍 ${esc(brideAddress)}</div>` : ''}
-              </div>
+                <div class="role-lbl">${c.role}</div>
+                <div class="nm-slot"><div class="nm" ${getCoupleNameAttrs(c.name)}>${esc(c.name)}</div></div>
+                ${c.parents ? `<div class="rel">${c.rel}</div><div class="fa t">${esc(c.parents)}</div>` : ''}
+                ${c.address ? `<div class="ad t">${esc(formatCoupleAddr(c.address))}</div>` : ''}
+              </div>`;
+                return `${renderCol(cols[0], 0)}
               <div class="amp">&amp;</div>
-              <!-- Groom Column -->
-              <div class="col" style="--k:1">
-                <div class="ph" style="--k:1">
-                  <div>
-                    <img src="${groomPhoto}" alt="${esc(groomName)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='${groomInit}';" />
-                  </div>
-                </div>
-                <div class="role-lbl">GROOM</div>
-                <div class="nm-slot"><div class="nm" ${getCoupleNameAttrs(groomName)}>${esc(groomName)}</div></div>
-                ${groomParents ? `<div class="rel">s/o</div><div class="fa t">${esc(groomParents)}</div>` : ''}
-                ${groomAddress ? `<div class="ad t">📍 ${esc(groomAddress)}</div>` : ''}
-              </div>
-              ` : `
-              <!-- Groom Column -->
-              <div class="col" style="--k:0">
-                <div class="ph" style="--k:0">
-                  <div>
-                    <img src="${groomPhoto}" alt="${esc(groomName)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='${groomInit}';" />
-                  </div>
-                </div>
-                <div class="role-lbl">GROOM</div>
-                <div class="nm-slot"><div class="nm" ${getCoupleNameAttrs(groomName)}>${esc(groomName)}</div></div>
-                ${groomParents ? `<div class="rel">s/o</div><div class="fa t">${esc(groomParents)}</div>` : ''}
-                ${groomAddress ? `<div class="ad t">📍 ${esc(groomAddress)}</div>` : ''}
-              </div>
-              <div class="amp">&amp;</div>
-              <!-- Bride Column -->
-              <div class="col" style="--k:1">
-                <div class="ph" style="--k:1">
-                  <div>
-                    <img src="${bridePhoto}" alt="${esc(brideName)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='${brideInit}';" />
-                  </div>
-                </div>
-                <div class="role-lbl">BRIDE</div>
-                <div class="nm-slot"><div class="nm" ${getCoupleNameAttrs(brideName)}>${esc(brideName)}</div></div>
-                ${brideParents ? `<div class="rel">d/o</div><div class="fa t">${esc(brideParents)}</div>` : ''}
-                ${brideAddress ? `<div class="ad t">📍 ${esc(brideAddress)}</div>` : ''}
-              </div>
-              `}
+              ${renderCol(cols[1], 1)}`;
+              })()}
             </div>
             <div class="p2-quote rv" style="--i:3">
               <div class="p2-ornament">❖</div>

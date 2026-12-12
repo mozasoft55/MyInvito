@@ -327,16 +327,20 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
     box-shadow: none !important;
   }
   .card {
-    left: 4% !important;
-    right: 4% !important;
-    max-height: 94% !important;
-    padding: 10px 12px !important;
-    justify-content: space-evenly !important;
+    left: 4.5% !important;
+    right: 4.5% !important;
+    top: max(3.5cqh, 18px) !important;
+    bottom: max(14cqh, 88px) !important;
+    max-height: 100% !important;
+    height: auto !important;
+    padding: clamp(14px, 4cqw, 20px) !important;
+    justify-content: space-between !important;
+    gap: clamp(10px, 1.8cqh, 16px) !important;
   }
   .ph {
-    width: 58px !important;
-    height: 58px !important;
-    margin-bottom: 4px !important;
+    width: clamp(76px, 22vw, 102px) !important;
+    height: clamp(76px, 22vw, 102px) !important;
+    margin-bottom: 6px !important;
   }
   .role-lbl {
     font-size: 10px !important;
@@ -426,15 +430,13 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
 
 .card {
   position: absolute;
-  left: 8.5%;
-  right: 8.5%;
-  top: 0;
-  bottom: 0;
+  left: 7%;
+  right: 7%;
+  top: max(3.5cqh, 20px);
+  bottom: max(14cqh, 88px);
   margin: auto;
-  height: -webkit-fit-content;
-  height: -moz-fit-content;
-  height: fit-content;
-  max-height: 92%;
+  height: auto;
+  max-height: 100%;
   border-radius: 4cqw;
   background: rgba(255, 250, 240, 0.86);
   -webkit-backdrop-filter: blur(14px) saturate(1.15);
@@ -447,14 +449,14 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 3.5cqw 3.5cqw;
+  justify-content: space-between;
+  padding: clamp(14px, 3.8cqw, 22px);
   text-align: center;
   opacity: 0;
   overflow-y: auto;
   scrollbar-width: none;
   z-index: 2;
-  gap: 0;
+  gap: clamp(10px, 1.8cqh, 16px);
 }
 .card::-webkit-scrollbar { display: none; }
 .go .card { animation: cardin 1s ease forwards; }
@@ -519,10 +521,10 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
 
 .pair {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(20px, 6cqw, 30px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) clamp(24px, 7cqw, 34px) minmax(0, 1fr);
   align-items: start;
   width: 100%;
-  margin-bottom: 1.5cqw;
+  margin-block: auto;
 }
 .col {
   display: flex;
@@ -614,7 +616,7 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
   word-break: normal;
 }
 .amp {
-  font: 400 9.5cqw/1 'Great Vibes', cursive;
+  font: 400 clamp(22px, 7.5cqw, 34px)/1 'Great Vibes', cursive;
   color: #b8872a;
   padding-top: 6cqw;
   text-shadow: 0 .25cqw .5cqw rgba(120, 80, 10, .35);
@@ -658,15 +660,13 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
 
 .card-paper {
   position: absolute;
-  left: 8.5%;
-  right: 8.5%;
-  top: 0;
-  bottom: 0;
+  left: 9.5%;
+  right: 9.5%;
+  top: max(3.5cqh, 20px);
+  bottom: max(14cqh, 88px);
   margin: auto;
-  height: -webkit-fit-content;
-  height: -moz-fit-content;
-  height: fit-content;
-  max-height: 92%;
+  height: auto;
+  max-height: 100%;
   border-radius: 4cqw;
   background: linear-gradient(160deg, rgba(255, 252, 244, 0.94), rgba(255, 246, 228, 0.88) 55%, rgba(255, 250, 240, 0.92));
   backdrop-filter: blur(12px) saturate(1.15);
@@ -679,25 +679,25 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 3.5cqw 3.5cqw;
+  justify-content: space-between;
+  padding: clamp(14px, 3.8cqw, 20px);
   text-align: center;
-  gap: 1cqw;
+  gap: clamp(8px, 1.5cqh, 14px);
   overflow-y: auto;
   scrollbar-width: none;
-  z-index: 2;
+  z-index: 5;
 }
 .card-paper::-webkit-scrollbar { display: none; }
 #prog-card {
   justify-content: flex-start;
-  padding: 3.5cqw 3.5cqw;
+  padding: clamp(14px, 3.8cqw, 20px) clamp(14px, 3.8cqw, 20px) max(18px, 3.5cqh);
 }
 
 /* Interactive Scratch Card for Muhurat */
 .t01-scratch-tagline {
-  font: 600 italic 3.2cqw/1.25 'Cormorant Garamond', serif;
+  font: 600 italic clamp(11.5px, 3.2cqw, 15px)/1.3 'Cormorant Garamond', serif;
   color: #5a3a08;
-  max-width: 82cqw;
+  max-width: 92%;
   margin: .2cqw auto;
   text-align: center;
 }
@@ -706,14 +706,15 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: .6cqw;
+  gap: clamp(6px, 1.2cqh, 10px);
   margin: .4cqw 0;
 }
 .t01-scratch-box {
   position: relative;
   width: 100%;
-  max-width: 62cqw;
-  height: 17cqw;
+  max-width: min(72cqw, 280px);
+  min-height: clamp(96px, 24cqw, 124px);
+  height: auto;
   border-radius: 2.2cqw;
   overflow: hidden;
   border: .35cqw solid #d4af37;
@@ -723,31 +724,31 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
               0 1cqw 3cqw rgba(70, 30, 10, 0.22);
 }
 .t01-scratch-unveiled {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  min-height: clamp(94px, 24cqw, 122px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: .8cqw 1cqw;
-  gap: .25cqw;
+  padding: clamp(10px, 2.4cqw, 16px) clamp(12px, 3cqw, 18px);
+  gap: clamp(3px, 0.6cqh, 6px);
   background: linear-gradient(135deg, #fffdf8, #fdf4df);
   text-align: center;
 }
-.t01-scratch-icon { font-size: 4cqw; line-height: 1; filter: drop-shadow(0 .2cqw .4cqw rgba(201, 162, 74, 0.4)); }
+.t01-scratch-icon { font-size: clamp(16px, 4cqw, 22px); line-height: 1; filter: drop-shadow(0 .2cqw .4cqw rgba(201, 162, 74, 0.4)); }
 .t01-scratch-date {
-  font: 700 4.6cqw/1.1 Cinzel, serif;
+  font: 700 clamp(14px, 4.3cqw, 20px)/1.18 Cinzel, serif;
   color: #6b0f1a;
   letter-spacing: .08cqw;
   text-shadow: 0 .2cqw .3cqw rgba(201, 162, 74, 0.3);
 }
 .t01-scratch-time {
-  font: 700 3.6cqw/1.2 'Cormorant Garamond', serif;
+  font: 700 clamp(12.5px, 3.5cqw, 16px)/1.25 'Cormorant Garamond', serif;
   color: #5a3a08;
 }
 .t01-scratch-badge {
-  font: 700 2.4cqw/1 Cinzel, serif;
-  letter-spacing: .14cqw;
+  font: 700 clamp(10px, 2.4cqw, 12px)/1.1 Cinzel, serif;
+  letter-spacing: .12cqw;
   color: #b8892b;
   text-transform: uppercase;
 }
@@ -769,8 +770,8 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
   border-radius: 50px;
   background: linear-gradient(135deg, #a8741c, #f3d47d 45%, #ffd984 55%, #9b6a18);
   color: #3b1802;
-  font: 700 2.8cqw/1 Cinzel, serif;
-  letter-spacing: .14cqw;
+  font: 700 clamp(10.5px, 2.8cqw, 13px)/1.1 Cinzel, serif;
+  letter-spacing: .12cqw;
   border: 1px solid #ffe8a3;
   box-shadow: 0 .6cqw 2cqw rgba(90, 58, 8, 0.32);
   cursor: pointer;
@@ -782,23 +783,23 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
 
 /* Live Countdown */
 .cd-section-title {
-  font: 700 2.8cqw/1 Cinzel, serif;
-  letter-spacing: .22cqw;
+  font: 700 clamp(10.5px, 2.8cqw, 13px)/1.1 Cinzel, serif;
+  letter-spacing: .2cqw;
   color: #6b0f1a;
   text-transform: uppercase;
   margin-top: .4cqw;
 }
 .countdown-grid {
   display: flex;
-  gap: 1.5cqw;
+  gap: clamp(6px, 1.8cqw, 10px);
   width: 100%;
   justify-content: center;
   margin: .4cqw 0;
 }
 .cd-box {
   flex: 1;
-  max-width: 16cqw;
-  padding: 1.6cqw .8cqw;
+  max-width: clamp(56px, 16cqw, 72px);
+  padding: clamp(6px, 1.6cqw, 10px) .8cqw;
   border-radius: 2cqw;
   background: linear-gradient(150deg, rgba(255, 255, 255, 0.98), rgba(254, 248, 235, 0.94));
   border: .25cqw solid rgba(201, 162, 74, 0.85);
@@ -807,15 +808,15 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: .2cqw;
+  gap: 2px;
 }
 .cd-val {
-  font: 700 5.8cqw/1 Cinzel, serif;
+  font: 700 clamp(17px, 5.5cqw, 25px)/1 Cinzel, serif;
   color: #6b0f1a;
   text-shadow: 0 .2cqw .35cqw rgba(201, 162, 74, 0.35);
 }
 .cd-lbl {
-  font: 700 2.4cqw/1 Cinzel, serif;
+  font: 700 clamp(9.5px, 2.3cqw, 11.5px)/1 Cinzel, serif;
   letter-spacing: .12cqw;
   color: #8c6014;
   text-transform: uppercase;
@@ -862,33 +863,33 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
   border-radius: 50px;
   background: linear-gradient(135deg, #7a1220, #9e1a2d);
   color: #fff1b8;
-  font: 700 2.4cqw/1 Cinzel, serif;
+  font: 700 clamp(9.5px, 2.4cqw, 11.5px)/1 Cinzel, serif;
   letter-spacing: .14cqw;
   box-shadow: 0 .4cqw 1.2cqw rgba(0, 0, 0, 0.35);
   border: 1px solid rgba(255, 224, 130, 0.7);
 }
 .prog-info {
-  padding: 1.8cqw 2.5cqw;
+  padding: clamp(8px, 2cqw, 14px) clamp(10px, 2.5cqw, 16px);
   display: flex;
   flex-direction: column;
-  gap: .4cqw;
+  gap: clamp(3px, 0.6cqw, 6px);
   align-items: center;
 }
 .prog-item-title {
-  font: 700 4.4cqw/1.15 Cinzel, serif;
+  font: 700 clamp(14px, 4.2cqw, 19px)/1.18 Cinzel, serif;
   color: #6b0f1a;
-  letter-spacing: .12cqw;
+  letter-spacing: .1cqw;
 }
 .prog-item-time {
-  font: 700 3.6cqw/1.2 'Cormorant Garamond', serif;
+  font: 700 clamp(12.5px, 3.6cqw, 16px)/1.25 'Cormorant Garamond', serif;
   color: #5a3a08;
 }
 .prog-item-venue {
-  font: 600 3.4cqw/1.2 'Cormorant Garamond', serif;
+  font: 600 clamp(12px, 3.4cqw, 15px)/1.25 'Cormorant Garamond', serif;
   color: #1a1004;
 }
 .prog-item-note {
-  font: 500 italic 3.1cqw/1.25 'Cormorant Garamond', serif;
+  font: 500 italic clamp(11.5px, 3.1cqw, 14px)/1.28 'Cormorant Garamond', serif;
   color: #4a2c06;
 }
 .add-cal-link {
@@ -898,10 +899,10 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
   gap: 1cqw;
   margin-top: .4cqw;
   align-self: center;
-  font: 700 2.7cqw/1 Cinzel, serif;
+  font: 700 clamp(10px, 2.7cqw, 12.5px)/1 Cinzel, serif;
   color: #6b0f1a;
   text-decoration: none;
-  padding: 1.2cqw 3cqw;
+  padding: clamp(6px, 1.4cqw, 9px) clamp(12px, 3cqw, 18px);
   border-radius: 50px;
   background: linear-gradient(135deg, rgba(201, 162, 74, 0.22), rgba(255, 235, 170, 0.35));
   border: 1px solid rgba(201, 162, 74, 0.7);
@@ -911,16 +912,16 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
 /* Venue Showcase & Signoff */
 .venue-photo-wrap {
   width: 100%;
-  max-width: 52cqw;
+  max-width: clamp(190px, 56cqw, 260px);
   border-radius: 2.8cqw;
   padding: .8cqw;
   background: conic-gradient(from 20deg, #f7de8e, #b8892b, #fff1b8, #9b6a18, #f7de8e);
   box-shadow: 0 1.2cqw 3.5cqw rgba(70, 40, 5, 0.3);
-  margin: .5cqw auto;
+  margin: .3cqw auto;
 }
 .venue-photo-wrap img {
   width: 100%;
-  height: 21cqw;
+  height: clamp(104px, 27cqw, 162px);
   object-fit: cover;
   border-radius: 2.2cqw;
   border: .2cqw solid #fff7e0;
@@ -1022,25 +1023,26 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
   width: 100%;
 }
 .sig-prefix {
-  font: 600 italic 3.4cqw/1.25 'Cormorant Garamond', serif;
+  font: 600 italic clamp(12px, 3.4cqw, 16px)/1.3 'Cormorant Garamond', serif;
   color: #5a3a08;
   text-align: center;
 }
 .sig-name {
-  font: 400 7.6cqw/1.15 'Great Vibes', cursive;
+  font: 400 clamp(22px, 7cqw, 34px)/1.18 'Great Vibes', cursive;
   color: #6b0f1a;
   text-shadow: 0 .2cqw .4cqw rgba(201, 162, 74, 0.45);
 }
 .sig-sub {
-  font: 500 italic 3.0cqw/1.2 'Cormorant Garamond', serif;
+  font: 500 italic clamp(11.5px, 3cqw, 14.5px)/1.25 'Cormorant Garamond', serif;
   color: #5a3a08;
 }
 .start-again-btn {
   margin-top: .5cqw;
+  padding: 8px 16px;
   background: none;
   border: none;
-  font: 700 2.8cqw/1 Cinzel, serif;
-  letter-spacing: .2cqw;
+  font: 700 clamp(10.5px, 2.8cqw, 13px)/1 Cinzel, serif;
+  letter-spacing: .18cqw;
   color: #a8741c;
   cursor: pointer;
   text-transform: uppercase;

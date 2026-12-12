@@ -616,8 +616,8 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
   position: absolute;
   left: 6%;
   right: 6%;
-  top: 5.5%;
-  bottom: 5.5%;
+  top: 4%;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   border-radius: 4cqw;
   opacity: 0;
   transition: opacity 1.6s ease;
@@ -636,17 +636,22 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
   position: relative;
   z-index: 2;
   width: 100%;
+  height: 100%;
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: safe space-evenly;
+  justify-content: space-evenly;
+  gap: 1.4cqh;
   align-items: center;
-  padding-top: calc(16px + 2cqw);
-  padding-bottom: calc(72px + env(safe-area-inset-bottom, 16px));
+  padding-top: max(4cqh, calc(16px + 2cqw));
+  padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   padding-left: 10cqw;
   padding-right: 10cqw;
+  overflow-y: auto;
+  scrollbar-width: none;
   text-align: center;
 }
+.t13-p1-content::-webkit-scrollbar { display: none; }
 
 .t13-shloka {
   font-family: 'Cinzel', serif;
@@ -867,11 +872,11 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
   justify-content: space-evenly;
   align-items: center;
   padding-top: calc(20px + 2cqw);
-  padding-bottom: calc(96px + env(safe-area-inset-bottom, 16px));
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   padding-left: 17cqw;
   padding-right: 17cqw;
   text-align: center;
-  overflow-x: hidden;
+  overflow: hidden;
 }
 
 /* Mirrored side pillar borders */
@@ -902,16 +907,21 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
   z-index: 3;
   width: 100%;
   height: 100%;
-  min-height: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
+  gap: clamp(8px, 1.5cqh, 14px);
   align-items: center;
 }
+.t13-framed-content::-webkit-scrollbar { display: none; }
 
 .t13-sec-kicker {
   font-family: 'Cinzel', serif;
-  font-size: 2.6cqw;
+  font-size: clamp(10px, 2.6cqw, 13px);
   font-weight: 700;
   letter-spacing: 0.22em;
   color: #801428;
@@ -1044,8 +1054,8 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
 }
 .t13-countdown-lbl {
   font-family: 'Cinzel', serif;
-  font-size: 1.8cqw;
-  letter-spacing: 0.16em;
+  font-size: clamp(9.5px, 1.8cqw, 11.5px);
+  letter-spacing: 0.14em;
   color: #553508;
   margin-top: 0.5cqw;
   text-transform: uppercase;
@@ -1086,7 +1096,7 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
   flex-direction: column;
   gap: 1.4cqw;
   width: 100%;
-  max-width: 62cqw;
+  max-width: 100%;
   margin: 0.8cqw auto 0;
 }
 .t13-event-card {
@@ -1124,7 +1134,7 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
 .t13-event-ribbon {
   display: inline-block;
   font-family: 'Cinzel', serif;
-  font-size: 1.7cqw;
+  font-size: clamp(9.5px, 1.7cqw, 11.5px);
   font-weight: 700;
   letter-spacing: 0.12em;
   color: #801428;
@@ -1152,7 +1162,7 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
 }
 .t13-event-rsvp {
   font-family: 'Cinzel', serif;
-  font-size: 1.7cqw;
+  font-size: clamp(10px, 1.8cqw, 12px);
   font-weight: 700;
   letter-spacing: 0.1em;
   color: #801428;
@@ -1486,7 +1496,7 @@ ${PRIME_FOOTER_CSS}
                 <span class="t13-event-ribbon">${formatRibbonDate(ev.event_date, ev.event_time)}</span>
                 <span class="t13-event-name">${esc(ev.event_name || `Ceremony ${i + 1}`)}</span>
                 <span class="t13-event-venue">📍 ${esc(ev.venue || venueName)}</span>
-                ${clean(ev.note || ev.comment || ev.description || ev.event_comment) ? `<span class="t13-event-note" style="display:block;font-size:12px;color:rgba(255,255,255,0.7);margin-top:2px;">💬 ${esc(clean(ev.note || ev.comment || ev.description || ev.event_comment))}</span>` : ''}
+                ${clean(ev.note || ev.comment || ev.description || ev.event_comment) ? `<span class="t13-event-note" style="display:block;font-size:12px;color:#5c3b08;margin-top:2px;">💬 ${esc(clean(ev.note || ev.comment || ev.description || ev.event_comment))}</span>` : ''}
                 <button class="t13-event-rsvp" data-trigger-rsvp="true" onclick="window.__openRoyalRsvpModal &amp;&amp; window.__openRoyalRsvpModal();">RSVP for Ceremony &rarr;</button>
               </div>
             </div>
@@ -1560,7 +1570,7 @@ ${PRIME_FOOTER_CSS}
         <button class="t13-replay-btn" id="t13-replay-bottom-btn">
           ✨ Replay Lights &amp; Phuljhari
         </button>
-        ${renderPrimeFooter({ dockSafe: true, color: '#4a2a30' })}
+        ${renderPrimeFooter({ compact: true, dockSafe: false, color: '#4a2a30' })}
       </div>
     </section>
   </div>
@@ -1584,17 +1594,17 @@ ${PRIME_FOOTER_CSS}
         <div class="t13-plate t13-gold-txt" id="t13-plate" style="left: 38.95%; top: 23.24%; width: 21.67%; height: 2.93%;">WELCOME</div>
         <!-- Welcome Board inside cream panel -->
         <div class="t13-board" id="t13-board" style="left: 25.18%; top: 40.43%; width: 50.07%; height: 30.08%;">
-          <div class="t13-l-sm" id="t13-cele">A CELEBRATION OF LOVE</div>
-          <div class="t13-l-nm" id="t13-groom">${esc(groomName)}</div>
-          <div class="t13-l-nm" id="t13-bride">&amp; ${esc(brideName)}</div>
-          <div class="t13-l-sm" id="t13-cord">CORDIALLY INVITED</div>
-          <div class="t13-l-gst" id="t13-guest">${esc(guestDisplayName)}</div>
+          <div class="t13-l-sm" id="t13-cele" data-fit>A CELEBRATION OF LOVE</div>
+          <div class="t13-l-nm" id="t13-groom" data-fit>${esc(groomName)}</div>
+          <div class="t13-l-nm" id="t13-bride" data-fit>&amp; ${esc(brideName)}</div>
+          <div class="t13-l-sm" id="t13-cord" data-fit>CORDIALLY INVITED</div>
+          <div class="t13-l-gst" id="t13-guest" data-fit>${esc(guestDisplayName)}</div>
           <div class="t13-l-prs" id="t13-persons">${esc(partyBadge)}</div>
           <button class="t13-obtn" id="t13-hit-open" aria-label="Open invitation">OPEN</button>
           <button class="t13-skip-btn" id="t13-skip-btn" aria-label="Skip Intro">SKIP INTRO</button>
         </div>
         <!-- Tap hotspot on carpet plaque -->
-        <button class="t13-tap" id="t13-hit-tap" style="left: 27.82%; top: 93.75%; width: 44.51%; height: 4.10%;" aria-label="Tap to open the invitation">✦ Tap to open the invitation ✦</button>
+        <button class="t13-tap" id="t13-hit-tap" style="left: 21%; top: 93.2%; width: 58%; min-height: 36px; height: auto; padding: 1cqw 3cqw;" aria-label="Tap to open the invitation">✦ Tap to open the invitation ✦</button>
       </div>
     </div>
   </div>

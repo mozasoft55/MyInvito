@@ -320,12 +320,13 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
   position: absolute;
   left: 14cqw;
   right: 14cqw;
-  top: 31cqh;
-  bottom: 8.5cqh;
+  top: 29cqh;
+  bottom: max(8.5cqh, calc(88px + env(safe-area-inset-bottom, 0px)));
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: safe space-evenly;
+  justify-content: space-evenly;
+  gap: 1.4cqh;
   text-align: center;
   color: #140b02;
   opacity: 0;
@@ -549,12 +550,13 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
   flex-direction: column;
   align-items: center;
   justify-content: space-evenly;
+  gap: clamp(8px, 1.5cqh, 14px);
   overflow-y: auto;
   scrollbar-width: none;
   text-align: center;
   color: #140b02;
   box-sizing: border-box;
-  padding: 0 0 2cqw;
+  padding: clamp(6px, 1cqw, 12px) 0 2cqw;
 }
 .t11-framed-content::-webkit-scrollbar { display: none; }
 
@@ -563,8 +565,8 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
 }
 .t11-sec-kicker {
   font-family: 'Cinzel', serif;
-  font-size: 2.3cqw;
-  letter-spacing: 0.3em;
+  font-size: clamp(9.5px, 2.3cqw, 12px);
+  letter-spacing: 0.25em;
   color: #7a0918;
   font-weight: 800;
   margin-bottom: 0.2cqw;
@@ -627,7 +629,8 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
 .t11-scratch-box {
   position: relative;
   width: 100%;
-  height: 24cqw;
+  min-height: 24cqw;
+  height: auto;
   border-radius: 2cqw;
   border: 0.22cqw solid #cfa344;
   overflow: hidden;
@@ -635,8 +638,8 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
   background: linear-gradient(135deg, #fffcf5, #f5e8cd);
 }
 .t11-scratch-unveiled {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  min-height: 24cqw;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -665,9 +668,9 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
 }
 .t11-scratch-badge {
   font-family: 'Cinzel', serif;
-  font-size: 1.8cqw;
+  font-size: clamp(9.5px, 1.8cqw, 11.5px);
   font-weight: 800;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   color: #8a6015;
 }
 .t11-scratch-canvas {
@@ -736,9 +739,9 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
 }
 .t11-cd-lbl {
   font-family: 'Cinzel', serif;
-  font-size: 1.8cqw;
+  font-size: clamp(9.5px, 1.8cqw, 11px);
   font-weight: 800;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.18em;
   color: #422606;
   margin-top: 0.4cqw;
 }
@@ -825,7 +828,7 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
   background: linear-gradient(135deg, #7a0918, #941326);
   color: #fff9e6;
   font-family: 'Cinzel', serif;
-  font-size: 1.9cqw;
+  font-size: clamp(9.5px, 1.9cqw, 11.5px);
   font-weight: 800;
   letter-spacing: 0.16em;
   padding: 0.4cqw 1.6cqw;
@@ -1091,7 +1094,10 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
+  gap: 0.4cqw;
+  overflow-y: auto;
+  scrollbar-width: none;
   text-align: center;
   transition: opacity 0.9s ease;
   cursor: pointer;
@@ -1133,13 +1139,15 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
   font-size: 11.5cqw;
   font-weight: 700;
   line-height: 1.1;
+  max-width: 100%;
+  overflow-wrap: break-word;
   color: #ffe6a3;
   text-shadow: 0 0.4cqw 1cqw rgba(0, 0, 0, 0.98), 0 0 2.5cqw rgba(255, 215, 0, 0.7);
 }
 .t11-ci {
   font-family: 'Cinzel', serif;
-  font-size: 2.6cqw;
-  letter-spacing: 0.26em;
+  font-size: clamp(10px, 2.6cqw, 12.5px);
+  letter-spacing: 0.24em;
   margin-top: 2.6cqw;
   color: #ebd19c;
 }
@@ -1148,6 +1156,8 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
   font-size: 8.2cqw;
   margin-top: 0.4cqw;
   line-height: 1.1;
+  max-width: 100%;
+  overflow-wrap: break-word;
   color: #fff3c8;
   text-shadow: 0 0.3cqw 0.8cqw rgba(0, 0, 0, 0.95), 0 0 2cqw rgba(255, 215, 0, 0.6);
 }
@@ -1393,7 +1403,7 @@ ${PRIME_FOOTER_CSS}
                 <div class="t11-ev-ribbon">${formatRibbonDate(ev.event_date, ev.event_time)}</div>
                 <div class="t11-ev-name">${esc(ev.event_name || 'Wedding Ceremony')}</div>
                 <div class="t11-ev-venue">📍 ${esc(ev.venue || venueName)}</div>
-                ${clean(ev.note || ev.comment || ev.description || ev.event_comment) ? `<div class="t11-ev-note" style="font-size:12px;color:rgba(255,255,255,0.7);margin-top:4px;">💬 ${esc(clean(ev.note || ev.comment || ev.description || ev.event_comment))}</div>` : ''}
+                ${clean(ev.note || ev.comment || ev.description || ev.event_comment) ? `<div class="t11-ev-note" style="font-size:12px;color:#5c3b08;margin-top:4px;">💬 ${esc(clean(ev.note || ev.comment || ev.description || ev.event_comment))}</div>` : ''}
                 <div class="t11-ev-bottom">
                   <span class="t11-ev-bless">Bless with Presence</span>
                   <button type="button" class="t11-ev-rsvp-link" data-trigger-rsvp>RSVP &rarr;</button>
@@ -1468,7 +1478,7 @@ ${PRIME_FOOTER_CSS}
             <span>✨</span> REPLAY LIGHTS &amp; PHULJHARI
           </button>
         </div>
-        ${renderPrimeFooter({ dockSafe: true, color: '#4a2a30' })}
+        ${renderPrimeFooter({ compact: true, dockSafe: false, color: '#4a2a30' })}
       </div>
     </section>
   </div>

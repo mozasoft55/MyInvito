@@ -177,7 +177,7 @@ const STYLE = `
 .t9 .pg{height:100%;position:relative;scroll-snap-align:start;scroll-snap-stop:always;background:#e9d5a6;overflow:hidden}
 .t9 .pg::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(110deg,transparent 42%,rgba(255,236,170,.3) 50%,transparent 58%);transform:translateX(-100%);animation:t9-sh 7s ease-in-out infinite}
 @keyframes t9-sh{0%,50%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
-.t9 .in{position:absolute;left:13cqw;right:13cqw;top:29cqw;bottom:34cqw;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:calc(2.1cqw + max(0cqw,100cqh - 177.78cqw)/9);text-align:center;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s;overflow-y:auto;scrollbar-width:none;z-index:2}
+.t9 .in{position:absolute;left:13cqw;right:13cqw;top:23cqw;bottom:25cqw;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(6px,1.8cqw,12px);text-align:center;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s;overflow-y:auto;scrollbar-width:none;z-index:2}
 .t9 .in::-webkit-scrollbar{display:none}
 .t9 .in>*{opacity:0;transform:translateY(5cqw) translateZ(0)}
 .t9 .vis .in>*,.t9:not(.t9-js) .in>*{opacity:1;transform:none;transition:opacity 1s,transform 1.1s cubic-bezier(.2,.9,.2,1);transition-delay:calc(var(--i,0)*.14s)}
@@ -213,23 +213,24 @@ const STYLE = `
 .t9 .cd div{width:15cqw;padding:1cqw 0;border-radius:1.6cqw;background:linear-gradient(160deg,#22408a,#0a1638);border:.35cqw solid var(--gold);color:var(--lt);box-shadow:0 1cqw 2cqw rgba(0,0,0,.3)}
 .t9 .cd b{display:block;font:600 5cqw Cinzel,serif}
 .t9 .cd span{font:2.2cqw Cinzel,serif;letter-spacing:.15em;color:#e8c878}
-.t9 .cal{width:58cqw;display:grid;grid-template-columns:repeat(7,1fr);font:600 2.6cqw 'Cormorant Garamond',serif;color:#2b1c04}
-.t9 .cal .h{grid-column:1/8;font:600 3.2cqw Cinzel,serif;letter-spacing:.15em;color:var(--deep);margin-bottom:.6cqw}
-.t9 .cal span{height:3.5cqw;display:grid;place-items:center}
+.t9 .cal{width:min(68cqw,260px);display:grid;grid-template-columns:repeat(7,1fr);font:600 clamp(10.5px,3cqw,13px)/1.2 'Cormorant Garamond',serif;color:#2b1c04}
+.t9 .cal .h{grid-column:1/8;font:600 clamp(11.5px,3.2cqw,14.5px) Cinzel,serif;letter-spacing:.15em;color:var(--deep);margin-bottom:.6cqw}
+.t9 .cal span{height:clamp(20px,4.5cqw,28px);display:grid;place-items:center}
 .t9 .cal .on{background:radial-gradient(#ffe9a0,#d9a93f);border-radius:50%;color:#2b1204;font-weight:700;box-shadow:0 0 3cqw rgba(255,190,60,.9);animation:t9-pu 1.8s infinite}
 @keyframes t9-pu{50%{transform:scale(1.18)}}
 .t9 .btn{display:inline-block;padding:2cqw 7cqw;border-radius:9cqw;font:600 3cqw Cinzel,serif;letter-spacing:.15em;color:var(--lt);text-decoration:none;background:linear-gradient(160deg,#22408a,#0a1638);border:.4cqw solid var(--gold);box-shadow:0 1cqw 3cqw rgba(0,0,0,.35),inset 0 0 2cqw rgba(255,210,100,.3);cursor:pointer}
 .t9 .tl{width:100%;display:flex;flex-direction:column;gap:2.2cqw;position:relative}
-.t9 .tl::before{content:"";position:absolute;left:10.4cqw;top:10.6cqw;bottom:10.6cqw;width:.4cqw;background:linear-gradient(var(--gold),#8a5f12,var(--gold))}
-.t9 .tl::after{content:"";position:absolute;left:9.6cqw;top:10.6cqw;width:1.6cqw;height:1.6cqw;border-radius:50%;background:#fff;box-shadow:0 0 3cqw 1cqw #ffd36a;animation:t9-dr 3.5s ease-in-out infinite}
+.t9 .tl::before{content:"";position:absolute;left:9.6cqw;top:10.6cqw;bottom:10.6cqw;width:.4cqw;background:linear-gradient(var(--gold),#8a5f12,var(--gold))}
+.t9 .tl::after{content:"";position:absolute;left:8.8cqw;top:10.6cqw;width:1.6cqw;height:1.6cqw;border-radius:50%;background:#fff;box-shadow:0 0 3cqw 1cqw #ffd36a;animation:t9-dr 3.5s ease-in-out infinite}
 @keyframes t9-dr{to{top:calc(100% - 12.2cqw)}}
 .t9 .ev{display:flex;align-items:center;gap:4cqw;text-align:left;position:relative;z-index:1}
+.t9 .ev>div:last-child{flex:1;min-width:0;overflow-wrap:break-word}
 .t9 .ev .ph{width:18cqw;height:18cqw;font-size:8cqw}
 .t9 .ev .rg{padding:.6cqw}
 .t9 .ev b{display:block;font:600 4.2cqw Cinzel,serif;color:var(--deep)}
 .t9 .ev span{display:block;font:700 3.4cqw 'Cormorant Garamond',serif;color:#3d2a06}
 .t9 .ev small{display:block;font:italic 500 3cqw 'Cormorant Garamond',serif;color:#6b4a0e;line-height:1.2}
-.t9 .bq{width:52cqw;height:34cqw;padding:.9cqw;border-radius:25cqw 25cqw 2cqw 2cqw;background:conic-gradient(from var(--a),#b8862b,#fff0b0,#b8862b,#8a5f12,#f6dc8a,#b8862b);animation:t9-rot 6s linear infinite;box-shadow:0 2cqw 4cqw rgba(0,0,0,.35);flex:none}
+.t9 .bq{width:46cqw;height:clamp(120px,25cqw,165px);padding:.9cqw;border-radius:25cqw 25cqw 2cqw 2cqw;background:conic-gradient(from var(--a),#b8862b,#fff0b0,#b8862b,#8a5f12,#f6dc8a,#b8862b);animation:t9-rot 6s linear infinite;box-shadow:0 2cqw 4cqw rgba(0,0,0,.35);flex:none}
 .t9 .bq div{width:100%;height:100%;border-radius:24cqw 24cqw 1.4cqw 1.4cqw;background:linear-gradient(160deg,#22408a,#0a1638) center/cover no-repeat;display:grid;place-items:center;color:var(--gold);font-size:9cqw;overflow:hidden}
 .t9 .bq img{width:100%;height:100%;object-fit:cover;display:block}
 .t9 .sg{font:9cqw 'Great Vibes',cursive;color:var(--deep);line-height:1.05}
@@ -524,7 +525,7 @@ one beautiful beginning.</div>
         <div class="fam" style="font-size:3.6cqw">Together with their Families</div>
         <div class="dv" style="width:34cqw;margin:1cqw 0"></div>
         <div class="k" style="font-size:2.6cqw">CORDIALLY INVITED</div>
-        <div class="pa" id="gn" style="font-size:7.5cqw;white-space:nowrap;color:#2b1204">${guestLine}</div>
+        <div class="pa" id="gn" style="font-size:clamp(15px,6.8cqw,28px);white-space:normal;text-wrap:balance;max-width:100%;color:#2b1204">${guestLine}</div>
         <div class="sm" id="pp">${esc(personsLabel)}</div>
         <div class="k" style="margin-top:3cqw;font-size:2.4cqw;color:var(--deep)">TAP THE BROOCH TO OPEN</div>
       </div>

@@ -446,18 +446,20 @@ export default function renderTemplate12({ guest = {}, wedding = {}, events = []
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 2.2cqw 3cqw;
+  padding: clamp(6px, 1.8cqw, 12px) clamp(8px, 2.5cqw, 14px);
   border-radius: 2.4cqw;
+  overflow: visible;
   background: radial-gradient(130% 95% at 50% 22%, #7a1426 0%, #58101f 48%, #320912 100%);
   box-shadow: inset 0 0 0 0.45cqw #e9c46a, inset 0 0 0 1cqw #3a0a13, inset 0 0 0 1.35cqw #c79a3a, 0 1.6cqw 4.5cqw rgba(0, 0, 0, 0.55), 0 0 3cqw rgba(255, 200, 90, 0.25);
 }
 .t12-board > * {
   width: 100%;
+  max-width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   white-space: nowrap;
-  margin: 0.3cqw 0;
+  margin: 0.15cqw 0;
 }
 .t12-gold-txt {
   color: #fff4d1;
@@ -615,7 +617,7 @@ export default function renderTemplate12({ guest = {}, wedding = {}, events = []
   justify-content: space-evenly;
   align-items: center;
   padding-top: calc(40px + 6cqw);
-  padding-bottom: calc(72px + env(safe-area-inset-bottom, 16px));
+  padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   padding-left: 14cqw;
   padding-right: 14cqw;
   text-align: center;
@@ -640,6 +642,7 @@ export default function renderTemplate12({ guest = {}, wedding = {}, events = []
   flex-direction: column;
   align-items: center;
   justify-content: space-evenly;
+  gap: 1.5cqh;
   min-height: 100%;
 }
 
@@ -861,8 +864,9 @@ export default function renderTemplate12({ guest = {}, wedding = {}, events = []
   flex-direction: column;
   justify-content: space-evenly;
   align-items: center;
+  overflow: hidden;
   padding-top: calc(34px + 5cqw);
-  padding-bottom: calc(96px + env(safe-area-inset-bottom, 16px));
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   padding-left: 14cqw;
   padding-right: 14cqw;
   text-align: center;
@@ -879,16 +883,22 @@ export default function renderTemplate12({ guest = {}, wedding = {}, events = []
   position: relative;
   z-index: 3;
   width: 100%;
+  height: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-evenly;
-  min-height: calc(100cqh - 34px - 5cqw - 96px);
+  gap: clamp(8px, 1.8cqh, 14px);
 }
+.t12-framed-content::-webkit-scrollbar { display: none; }
 
 .t12-sec-kicker {
   font-family: 'Cinzel', serif;
-  font-size: 2.6cqw;
+  font-size: clamp(10px, 2.6cqw, 13px);
   font-weight: 700;
   letter-spacing: 0.22em;
   color: #801428;
@@ -919,13 +929,14 @@ export default function renderTemplate12({ guest = {}, wedding = {}, events = []
    ========================================================================== */
 .t12-scratch-wrap {
   width: 100%;
-  max-width: 62cqw;
-  margin-bottom: 2.5cqw;
+  max-width: 100%;
+  margin-bottom: 1.5cqw;
 }
 .t12-scratch-box {
   position: relative;
   width: 100%;
-  height: 32cqw;
+  min-height: clamp(104px, 28cqw, 140px);
+  height: auto;
   border-radius: 2.4cqw;
   overflow: hidden;
   box-shadow: 0 1.2cqw 3.5cqw rgba(60, 30, 10, 0.25), inset 0 0 0 0.35cqw #e9c46a;
@@ -1003,13 +1014,13 @@ export default function renderTemplate12({ guest = {}, wedding = {}, events = []
 /* 4-Box Countdown Timer */
 .t12-cd-card {
   width: 100%;
-  max-width: 62cqw;
+  max-width: 100%;
   background: rgba(255, 255, 255, 0.65);
   border: 1px solid rgba(220, 180, 100, 0.5);
   border-radius: 2cqw;
-  padding: 1.8cqw 1.5cqw;
+  padding: clamp(8px, 1.8cqw, 14px) clamp(8px, 1.5cqw, 12px);
   box-shadow: 0 1cqw 2.5cqw rgba(80, 40, 10, 0.08);
-  margin-bottom: 2.5cqw;
+  margin-bottom: 1.5cqw;
 }
 .t12-cd-lbl-top {
   font-family: 'Cinzel', serif;
@@ -1045,9 +1056,9 @@ export default function renderTemplate12({ guest = {}, wedding = {}, events = []
 }
 .t12-cd-unit {
   font-family: 'Cinzel', serif;
-  font-size: 1.7cqw;
+  font-size: clamp(9.5px, 1.7cqw, 11.5px);
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.14em;
   color: #f7dda6;
   margin-top: 0.4cqw;
 }
@@ -1082,7 +1093,7 @@ export default function renderTemplate12({ guest = {}, wedding = {}, events = []
    ========================================================================== */
 .t12-events-list {
   width: 100%;
-  max-width: 64cqw;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   gap: 1.8cqw;
@@ -1114,7 +1125,7 @@ export default function renderTemplate12({ guest = {}, wedding = {}, events = []
 }
 .t12-ev-ribbon {
   font-family: 'Cinzel', serif;
-  font-size: 2.1cqw;
+  font-size: clamp(10px, 2.1cqw, 12px);
   font-weight: 700;
   letter-spacing: 0.12em;
   color: #801428;
@@ -1163,7 +1174,7 @@ export default function renderTemplate12({ guest = {}, wedding = {}, events = []
    ========================================================================== */
 .t12-venue-card {
   width: 100%;
-  max-width: 64cqw;
+  max-width: 100%;
   background: rgba(255, 255, 255, 0.82);
   border: 1px solid rgba(220, 180, 100, 0.6);
   border-radius: 2.4cqw;
@@ -1223,7 +1234,7 @@ export default function renderTemplate12({ guest = {}, wedding = {}, events = []
    ========================================================================== */
 .t12-rsvp-card {
   width: 100%;
-  max-width: 64cqw;
+  max-width: 100%;
   background: rgba(255, 255, 255, 0.82);
   border: 1px solid rgba(220, 180, 100, 0.6);
   border-radius: 2.4cqw;
@@ -1488,7 +1499,7 @@ ${PRIME_FOOTER_CSS}
                 <div class="t12-ev-ribbon">${formatRibbonDate(ev.event_date, ev.event_time)}</div>
                 <div class="t12-ev-name">${esc(ev.event_name || `Ceremony ${idx + 1}`)}</div>
                 <div class="t12-ev-venue">📍 ${esc(ev.venue || venueName)}</div>
-                ${clean(ev.note || ev.comment || ev.description || ev.event_comment) ? `<div class="t12-ev-note" style="font-size:12px;color:rgba(255,255,255,0.7);margin-top:4px;">💬 ${esc(clean(ev.note || ev.comment || ev.description || ev.event_comment))}</div>` : ''}
+                ${clean(ev.note || ev.comment || ev.description || ev.event_comment) ? `<div class="t12-ev-note" style="font-size:12px;color:#5c3b08;margin-top:4px;">💬 ${esc(clean(ev.note || ev.comment || ev.description || ev.event_comment))}</div>` : ''}
                 <div class="t12-ev-bottom">
                   <span class="t12-ev-bless">Bless with Presence</span>
                   <button type="button" class="t12-ev-rsvp-link" data-trigger-rsvp>RSVP &rarr;</button>
@@ -1559,7 +1570,7 @@ ${PRIME_FOOTER_CSS}
             <span>✨</span> REPLAY LIGHTS &amp; PHULJHARI
           </button>
         </div>
-        ${renderPrimeFooter({ dockSafe: true, color: '#4a2a30' })}
+        ${renderPrimeFooter({ compact: true, dockSafe: false, color: '#4a2a30' })}
       </div>
     </section>
   </div>
@@ -1582,12 +1593,12 @@ ${PRIME_FOOTER_CSS}
       </div>
       <div class="t12-txt" id="t12-txt">
         <div class="t12-board" id="t12-board">
-          <div class="t12-b-cele t12-gold-txt" id="t12-cele">A CELEBRATION OF LOVE</div>
+          <div class="t12-b-cele t12-gold-txt" id="t12-cele" data-fit>A CELEBRATION OF LOVE</div>
           <div class="t12-b-orn"></div>
-          <div class="t12-b-nm t12-gold-txt" id="t12-groom">${esc(groomName)}</div>
-          <div class="t12-b-nm t12-gold-txt" id="t12-bride">&amp; ${esc(brideName)}</div>
-          <div class="t12-b-cord t12-gold-txt" id="t12-cord">Cordially Invited</div>
-          <div class="t12-b-gst t12-gold-txt" id="t12-guest">${esc(guestDisplayName)}</div>
+          <div class="t12-b-nm t12-gold-txt" id="t12-groom" data-fit>${esc(groomName)}</div>
+          <div class="t12-b-nm t12-gold-txt" id="t12-bride" data-fit>&amp; ${esc(brideName)}</div>
+          <div class="t12-b-cord t12-gold-txt" id="t12-cord" data-fit>Cordially Invited</div>
+          <div class="t12-b-gst t12-gold-txt" id="t12-guest" data-fit>${esc(guestDisplayName)}</div>
           <div class="t12-b-prs t12-gold-txt" id="t12-persons">${esc(partyBadge)}</div>
           <button type="button" class="t12-obtn" id="t12-open-btn" aria-label="Open invitation">OPEN</button>
           <button type="button" class="t12-skip-btn" id="t12-skip-btn" aria-label="Skip Intro">SKIP INTRO</button>
