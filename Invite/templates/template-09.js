@@ -5,6 +5,7 @@
      export function mount(root, { guest, wedding, events }) -> cleanup()
    ========================================================================== */
 import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
+import { getCoupleNameAttrs, fitCoupleNames } from './couple-layout.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ESC[c]);
@@ -109,7 +110,7 @@ function parseWhen(dv, tv, offset = '+05:30') {
 
 const EVENT_ART = [
   { re: /haldi|ubtan|pithi|gaye\s*holud/i, src: './assets/template-06-gaye-holud.webp', icon: '🌼' },
-  { re: /mehendi|mehndi|henna/i, src: './assets/template-06-mehendi.webp', icon: '🌿' },
+  { re: /mehdi|mehendi|mehndi|henna/i, src: './assets/template-06-mehendi.webp', icon: '🌿' },
   { re: /milad/i, src: './assets/template-06-milad-sharif.webp', icon: '🌙' },
   { re: /sangeet|cocktail|music|garba|dandiya/i, src: './assets/template-06-sangeet.webp', icon: '🎶' },
   { re: /baraat|barat|procession/i, src: './assets/baraat.webp', icon: '🐎' },
@@ -176,7 +177,7 @@ const STYLE = `
 .t9 .pg{height:100%;position:relative;scroll-snap-align:start;scroll-snap-stop:always;background:#e9d5a6;overflow:hidden}
 .t9 .pg::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(110deg,transparent 42%,rgba(255,236,170,.3) 50%,transparent 58%);transform:translateX(-100%);animation:t9-sh 7s ease-in-out infinite}
 @keyframes t9-sh{0%,50%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
-.t9 .in{position:absolute;left:13cqw;right:13cqw;top:29cqw;bottom:34cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(2.1cqw + max(0cqw,100cqh - 177.78cqw)/9);text-align:center;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s;overflow-y:auto;scrollbar-width:none;z-index:2}
+.t9 .in{position:absolute;left:13cqw;right:13cqw;top:29cqw;bottom:34cqw;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:calc(2.1cqw + max(0cqw,100cqh - 177.78cqw)/9);text-align:center;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s;overflow-y:auto;scrollbar-width:none;z-index:2}
 .t9 .in::-webkit-scrollbar{display:none}
 .t9 .in>*{opacity:0;transform:translateY(5cqw) translateZ(0)}
 .t9 .vis .in>*,.t9:not(.t9-js) .in>*{opacity:1;transform:none;transition:opacity 1s,transform 1.1s cubic-bezier(.2,.9,.2,1);transition-delay:calc(var(--i,0)*.14s)}
@@ -188,17 +189,18 @@ const STYLE = `
 .t9 .dv::after{content:"";position:absolute;inset:0;width:28%;background:linear-gradient(90deg,transparent,#fff,transparent);animation:t9-sl 2.8s ease-in-out infinite}
 @keyframes t9-sl{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
 .t9 .orn{font-size:5cqw;color:var(--gold);text-shadow:0 0 3cqw rgba(255,200,80,.8)}
-.t9 .cp{display:flex;width:100%;justify-content:space-between;gap:2cqw}
-.t9 .col{width:35cqw;display:flex;flex-direction:column;align-items:center;gap:1cqw}
+.t9 .cp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%;gap:2.5cqw;align-items:start}
+.t9 .col{width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1cqw}
 .t9 .rg{border-radius:50%;padding:.9cqw;background:conic-gradient(from var(--a),#b8862b,#fff0b0,#b8862b,#8a5f12,#f6dc8a,#b8862b);animation:t9-rot 6s linear infinite;box-shadow:0 2cqw 4cqw rgba(0,0,0,.35),0 0 4cqw rgba(255,200,80,.4);flex:none}
 @keyframes t9-rot{to{--a:360deg}}
 .t9 .ph{width:24cqw;height:24cqw;border-radius:50%;background:#f3e3b5 center/cover no-repeat;display:grid;place-items:center;font:700 10cqw 'Great Vibes',cursive;color:var(--deep);overflow:hidden;position:relative}
 .t9 .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.t9 .nm{font:10.5cqw 'Great Vibes',cursive;color:var(--deep);white-space:nowrap;line-height:1.1;margin-top:1cqw}
+.t9 .nm-slot{width:100%;min-height:clamp(42px,14cqw,68px);display:flex;align-items:center;justify-content:center;margin-top:1cqw}
+.t9 .nm{font:calc(clamp(16px,8.8cqw,38px) * var(--nm-scale, 1))/1.12 'Great Vibes',cursive;color:var(--deep);white-space:normal;text-wrap:balance;overflow-wrap:break-word;word-break:normal;hyphens:none;max-width:100%;width:100%;text-align:center}
 .t9 .rl{font:600 2.6cqw Cinzel,serif;letter-spacing:.25em;color:#b8862b;margin-top:1.2cqw}
 .t9 .lb{font:italic 500 3.4cqw 'Cormorant Garamond',serif}
-.t9 .pa{font:700 4.2cqw 'Cormorant Garamond',serif;color:#2b1c04;line-height:1.15}
-.t9 .ad{font:500 3.2cqw 'Cormorant Garamond',serif;color:#3d2a06;line-height:1.15}
+.t9 .pa{font:700 clamp(12.5px,4cqw,18px)/1.2 'Cormorant Garamond',serif;color:#2b1c04;max-width:100%;text-wrap:balance;overflow-wrap:break-word}
+.t9 .ad{font:500 clamp(11px,3cqw,15px)/1.2 'Cormorant Garamond',serif;color:#3d2a06;max-width:100%;text-wrap:balance;overflow-wrap:break-word}
 .t9 .sc{position:relative;width:64cqw;height:24cqw;border-radius:2cqw;background:linear-gradient(#fffaf0,#f6e6bb);border:.5cqw solid var(--gold);box-shadow:0 1.5cqw 4cqw rgba(0,0,0,.25);display:grid;place-items:center;overflow:hidden;flex:none;cursor:pointer}
 .t9 .sc canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transition:opacity 1s;cursor:grab}
 .t9 .sc.rv canvas{opacity:0;pointer-events:none}
@@ -434,7 +436,7 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
               <div class="col">
                 <div class="rg"><div class="ph">${c.photo ? `<img src="${esc(c.photo)}" alt="${esc(c.name)}" loading="eager" decoding="async" onerror="this.remove()">` : ''}${esc(c.name.charAt(0).toUpperCase() || '♥')}</div></div>
                 <div class="rl">${c.role}</div>
-                <div class="nm">${esc(c.name)}</div>
+                <div class="nm-slot"><div class="nm" ${getCoupleNameAttrs(c.name)}>${esc(c.name)}</div></div>
                 ${c.parents ? `<div class="lb">${c.lb}</div><div class="pa">${esc(c.parents)}</div>` : ''}
                 ${c.addr ? `<div class="ad">${esc(c.addr)}</div>` : ''}
               </div>
@@ -581,19 +583,21 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
 
   /* 1. Batched Auto-fit couple & guest names */
   function fit() {
-    const els = $$('.nm,.cn,#gn').filter(el => el && el.style);
-    if (!els.length) return;
-    for (const el of els) el.style.fontSize = '';
-    const updates = [];
-    for (const el of els) {
-      const mw = el.parentElement?.clientWidth || 280;
-      const sw = el.scrollWidth;
-      if (sw > mw && mw > 0) {
-        const s = win && typeof win.getComputedStyle === 'function' ? parseFloat(win.getComputedStyle(el).fontSize || '16') : 16;
-        updates.push({ el, next: Math.max(10, s * (mw / sw) * 0.98) });
+    const els = $$('.cn,#gn').filter(el => el && el.style);
+    if (els.length) {
+      for (const el of els) el.style.fontSize = '';
+      const updates = [];
+      for (const el of els) {
+        const mw = el.parentElement?.clientWidth || 280;
+        const sw = el.scrollWidth;
+        if (sw > mw && mw > 0) {
+          const s = win && typeof win.getComputedStyle === 'function' ? parseFloat(win.getComputedStyle(el).fontSize || '16') : 16;
+          updates.push({ el, next: Math.max(10, s * (mw / sw) * 0.98) });
+        }
       }
+      for (const u of updates) u.el.style.fontSize = `${u.next}px`;
     }
-    for (const u of updates) u.el.style.fontSize = `${u.next}px`;
+    fitCoupleNames(host, '.cp .nm', { maxLines: 2, minPx: 14 });
   }
 
   /* 2. Music (defers to global player inside index.html; standalone fallback otherwise) */

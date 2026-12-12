@@ -882,6 +882,21 @@ function getTodayIsoString() {
   return `${year}-${month}-${day}`;
 }
 
+function resolveEventThumbSrc(imgVal, eventName = '') {
+  const raw = String(imgVal || '').trim();
+  const cleanName = String(eventName || '').trim();
+  if (raw && (/^https?:\/\//i.test(raw) || raw.startsWith('data:image/'))) {
+    return raw;
+  }
+  if (cleanName) {
+    return `../assets/${getEventImage(cleanName)}`;
+  }
+  if (!raw) return '../assets/reception.webp';
+  if (raw.startsWith('../assets/')) return raw;
+  if (/^\.?\/?assets\//i.test(raw)) return `../assets/${raw.replace(/^\.?\/?assets\//i, '')}`;
+  return `../assets/${raw}`;
+}
+
 function renderEvents() {
   if (!eventRows.length) {
     eventList.innerHTML = '<p class="event-empty">No programme events yet. Add at least one event to continue.</p>';
@@ -891,13 +906,14 @@ function renderEvents() {
   eventList.innerHTML = eventRows.map((event, index) => {
     const curName = (event.event_name || '').trim();
     const isCustom = Boolean(curName && !STANDARDIZED_EVENTS.some(se => se.name.toLowerCase() === curName.toLowerCase()));
-    const eventImg = event.image || getEventImage(curName);
+    const thumbSrc = resolveEventThumbSrc(event.image, curName);
 
     const options = [
       '<option value="">-- Select Event Name --</option>',
       ...STANDARDIZED_EVENTS.map(se => {
         const sel = se.name.toLowerCase() === curName.toLowerCase() ? ' selected' : '';
-        return `<option value="${escapeHtml(se.name)}"${sel}>${escapeHtml(se.name)} (${escapeHtml(se.tradition)})</option>`;
+        const optionText = se.label || se.name;
+        return `<option value="${escapeHtml(se.name)}"${sel}>${escapeHtml(optionText)} (${escapeHtml(se.tradition)})</option>`;
       }),
       `<option value="__custom__"${isCustom ? ' selected' : ''}>✍ Custom Type / Enter Your Own...</option>`
     ].join('');
@@ -912,7 +928,7 @@ function renderEvents() {
           <input class="event-custom-input" aria-label="Custom event name" data-event-index="${index}" data-event-field="custom_name" value="${isCustom ? escapeHtml(curName) : ''}" maxlength="100" placeholder="Enter custom ceremony name..." ${isCustom ? '' : 'style="display:none;"'}>
         </div>
         <div class="event-thumb-preview" title="Linked ceremony image">
-          <img src="../assets/${escapeHtml(eventImg)}" alt="" class="event-thumb-img" onerror="this.src='../assets/template-06-phere.jpg'">
+          <img src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(curName || 'Ceremony')} preview" class="event-thumb-img" onerror="this.onerror=null;this.src='../assets/reception.webp'">
         </div>
         <button type="button" class="event-action" data-move="${index}" data-direction="-1" aria-label="Move event up" ${index === 0 ? 'disabled' : ''}>↑</button>
         <button type="button" class="event-action" data-move="${index}" data-direction="1" aria-label="Move event down" ${index === eventRows.length - 1 ? 'disabled' : ''}>↓</button>
@@ -1480,13 +1496,20 @@ eventList.addEventListener('change', e => {
       customInput.style.display = 'block';
       customInput.focus();
     }
+    const customName = customInput?.value.trim() || '';
+    const matchedImg = getEventImage(customName);
+    if (thumbImg) thumbImg.src = resolveEventThumbSrc('', customName);
+    if (eventRows[idx]) {
+      eventRows[idx].event_name = customName;
+      eventRows[idx].image = matchedImg;
+    }
   } else {
     if (customInput) {
       customInput.style.display = 'none';
       customInput.value = '';
     }
     const matchedImg = getEventImage(select.value);
-    if (thumbImg) thumbImg.src = `../assets/${matchedImg}`;
+    if (thumbImg) thumbImg.src = resolveEventThumbSrc('', select.value);
     if (eventRows[idx]) {
       eventRows[idx].event_name = select.value;
       eventRows[idx].image = matchedImg;
@@ -1500,7 +1523,7 @@ eventList.addEventListener('input', e => {
   const idx = Number(custom.dataset.eventIndex);
   const thumbImg = eventList.querySelector(`[data-event-card="${idx}"] .event-thumb-img`);
   const matchedImg = getEventImage(custom.value);
-  if (thumbImg) thumbImg.src = `../assets/${matchedImg}`;
+  if (thumbImg) thumbImg.src = resolveEventThumbSrc('', custom.value);
   if (eventRows[idx]) {
     eventRows[idx].event_name = custom.value;
     eventRows[idx].image = matchedImg;

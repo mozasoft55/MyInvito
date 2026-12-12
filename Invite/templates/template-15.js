@@ -8,6 +8,7 @@
    - Circular Bride & Groom photos from existing onboarding photo uploads.
    ========================================================================== */
 import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
+import { getCoupleNameAttrs, bindCoupleNameFit } from './couple-layout.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ESC[c]);
@@ -488,17 +489,22 @@ h2.t15-h2 {
   border-radius: 3.5cqw;
   padding: 4.5cqw 3.5cqw;
   width: 88cqw;
+  max-height: 92cqh;
+  overflow-y: auto;
+  scrollbar-width: none;
   margin-top: 1cqw;
   box-shadow: 0 2cqw 6cqw rgba(0, 0, 0, 0.5), inset 0 0 2cqw rgba(255, 255, 255, 0.5);
 }
 .t15-cols {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 3cqw;
   margin-top: 3.5cqw;
+  align-items: start;
 }
 .t15-col {
   min-width: 0;
+  width: 100%;
   font-size: 3.2cqw;
 }
 .t15-col .t15-role {
@@ -526,16 +532,33 @@ h2.t15-h2 {
   color: var(--t15-maroon);
   overflow: hidden;
 }
+.t15-nm-slot {
+  width: 100%;
+  min-height: clamp(36px, 13cqw, 60px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 .t15-nm {
-  font-size: 7cqw;
-  line-height: 1.25;
-  white-space: nowrap;
+  font-size: calc(clamp(15px, 6.6cqw, 30px) * var(--nm-scale, 1));
+  line-height: 1.14;
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+  max-width: 100%;
+  width: 100%;
+  text-align: center;
   color: #50101e;
 }
 .t15-col small {
   display: block;
   opacity: 0.88;
-  line-height: 1.3;
+  line-height: 1.28;
+  max-width: 100%;
+  text-wrap: balance;
+  overflow-wrap: break-word;
 }
 .t15-col .t15-kin-label {
   font-weight: 700;
@@ -724,7 +747,7 @@ ${PRIME_FOOTER_CSS}
               ${!(isBrideFirst ? bridePhoto : groomPhoto) ? esc((isBrideFirst ? brideName : groomName).charAt(0)) : ''}
             </div>
           </div>
-          <div class="t15-nm t15-script" id="t15-first-nm">${esc(isBrideFirst ? brideName : groomName)}</div>
+          <div class="t15-nm-slot"><div class="t15-nm t15-script" id="t15-first-nm" ${getCoupleNameAttrs(isBrideFirst ? brideName : groomName)}>${esc(isBrideFirst ? brideName : groomName)}</div></div>
           ${(isBrideFirst ? brideFather : groomFather) ? `
             <small class="t15-cinzel t15-kin-label">${isBrideFirst ? 'D/O' : 'S/O'}</small>
             <small>${esc(isBrideFirst ? brideFather : groomFather)}</small>
@@ -742,7 +765,7 @@ ${PRIME_FOOTER_CSS}
               ${!(isBrideFirst ? groomPhoto : bridePhoto) ? esc((isBrideFirst ? groomName : brideName).charAt(0)) : ''}
             </div>
           </div>
-          <div class="t15-nm t15-script" id="t15-second-nm">${esc(isBrideFirst ? groomName : brideName)}</div>
+          <div class="t15-nm-slot"><div class="t15-nm t15-script" id="t15-second-nm" ${getCoupleNameAttrs(isBrideFirst ? groomName : brideName)}>${esc(isBrideFirst ? groomName : brideName)}</div></div>
           ${(isBrideFirst ? groomFather : brideFather) ? `
             <small class="t15-cinzel t15-kin-label">${isBrideFirst ? 'S/O' : 'D/O'}</small>
             <small>${esc(isBrideFirst ? groomFather : brideFather)}</small>
@@ -1329,8 +1352,11 @@ export function mount(root, options = {}) {
 
   if (p5) petObserver.observe(p5);
 
+  const stopCoupleFit = bindCoupleNameFit(root, '#t15-p2 .t15-nm', { maxLines: 2, minPx: 14 });
+
   // Cleanup Function
   return function cleanup() {
+    stopCoupleFit();
     timeouts.forEach(t => clearTimeout(t));
     window.removeEventListener('resize', layoutCover);
     window.removeEventListener('keydown', onKeydown, true);

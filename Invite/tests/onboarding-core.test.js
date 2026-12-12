@@ -1,12 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   AVAILABLE_TEMPLATES,
   buildUpiUri,
+  DEFAULT_EVENTS,
   DEFAULT_STYLES,
   DEFAULT_THEMES,
   formatINR,
+  getEventImage,
   parseGuestCsv,
+  STANDARDIZED_EVENTS,
   validateCashRequest,
   validateOnboarding
 } from '../onboarding-core.js';
@@ -172,4 +177,37 @@ test('preserves custom invocation and ceremony title across all religious tradit
   assert.equal(result.valid, true);
   assert.equal(result.value.invocation, '|| শ্রী শ্রী প্রজাপতয়ে নমঃ ||');
   assert.equal(result.value.ceremony_title, 'Shubho Bibaho');
+});
+
+test('all onboarding standardized/default events resolve to valid existing non-Bengali-mismatched assets and support Mehndi/Mehdi', () => {
+  const assetsDir = path.join(process.cwd(), 'assets');
+
+  for (const ev of [...STANDARDIZED_EVENTS, ...DEFAULT_EVENTS]) {
+    assert.ok(ev.image, `Missing image for event ${ev.name || ev.event_name}`);
+    assert.ok(fs.existsSync(path.join(assetsDir, ev.image)), `Asset does not exist: assets/${ev.image}`);
+  }
+
+  assert.equal(getEventImage('Haldi'), 'haldi.webp');
+  assert.equal(getEventImage('Mehdi'), 'mehendi.webp');
+  assert.equal(getEventImage('Mehndi'), 'mehendi.webp');
+  assert.equal(getEventImage('Mehendi'), 'mehendi.webp');
+  assert.equal(getEventImage('Phere / Varmala'), 'phere.webp');
+  assert.equal(getEventImage('Reception'), 'reception.webp');
+  assert.equal(getEventImage('Walima'), 'walima.webp');
+  assert.equal(getEventImage('Nikah'), 'nikah.webp');
+  assert.equal(getEventImage('Bidaai / Rukhsati'), 'bidaai.webp');
+  assert.equal(getEventImage('Rukhsati'), 'bidaai.webp');
+  assert.equal(getEventImage('Barat'), 'baraat.webp');
+  assert.equal(getEventImage('Ring Ceremony / Engagement'), 'jaimala.jpg');
+  assert.equal(getEventImage('Gaye Holud'), 'template-06-gaye-holud.webp');
+  assert.equal(getEventImage('Biye / Shubho Bibaho'), 'template-06-shubho-bibaho.webp');
+
+  const mehndiPrimary = fs.readFileSync(path.join(assetsDir, 'mehendi.webp'));
+  const mehndiT06 = fs.readFileSync(path.join(assetsDir, 'template-06-mehendi.webp'));
+  assert.ok(mehndiPrimary.equals(mehndiT06), 'template-06-mehendi.webp should stay synced with updated mehendi.webp');
+
+  const onboardApp = fs.readFileSync(path.join(process.cwd(), 'onboard/app.js'), 'utf8');
+  assert.match(onboardApp, /function resolveEventThumbSrc\(/);
+  assert.match(onboardApp, /resolveEventThumbSrc\('', customName\)/);
+  assert.match(onboardApp, /resolveEventThumbSrc\('', select\.value\)/);
 });

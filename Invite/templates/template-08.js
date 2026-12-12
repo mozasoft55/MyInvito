@@ -17,6 +17,7 @@
      gallery: [https urls]
    ========================================================================== */
 import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
+import { computeNameScale, bindCoupleNameFit } from './couple-layout.js';
 
 /* ---------- helpers ---------- */
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -301,13 +302,14 @@ const STYLE = `
 .t8-hero-img.t8-on{opacity:1}
 .t8-arch-img:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);background-size:250% 100%;animation:t8-gloss 6s ease-in-out infinite;pointer-events:none}
 @keyframes t8-gloss{0%{background-position:150% 0}60%,100%{background-position:-60% 0}}
-.t8-names{font:400 clamp(54px,15vw,112px)/1 var(--f-script);margin:clamp(14px,2.4vh,26px) 0 0;padding:0 .1em .12em;filter:drop-shadow(0 6px 18px rgba(var(--g-rgb),.25))}
+.t8-names{font:400 calc(clamp(32px,11vw,100px) * var(--nm-scale, 1))/1.12 var(--f-script);max-width:100%;text-wrap:balance;overflow-wrap:break-word;margin:clamp(14px,2.4vh,26px) 0 0;padding:0 .1em .12em;filter:drop-shadow(0 6px 18px rgba(var(--g-rgb),.25))}
 .t8-names span{display:block;font:400 .3em var(--f-cinzel);letter-spacing:.3em;margin:2px 0}
-.t8-parents-line{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.6em;margin:clamp(4px,1vh,10px) auto clamp(4px,1vh,12px);font:400 clamp(13px,1.8vw,16px) var(--f-serif);color:#e2d4b7}
+.t8-parents-line{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.4em .6em;margin:clamp(4px,1vh,10px) auto clamp(4px,1vh,12px);font:400 clamp(13px,1.8vw,16px)/1.25 var(--f-serif);color:#e2d4b7;max-width:100%;text-wrap:balance;overflow-wrap:break-word}
 .t8-parents-line small{font-style:italic;color:#caa969;margin-right:.25em}
 .t8-parents-line strong{font-weight:600;color:#fff}
 .t8-parents-line em{font-style:normal;font-size:.9em;color:#caa969;opacity:.85}
 .t8-parents-sep{color:var(--g);opacity:.7}
+@media(max-width:520px){.t8-parents-line{flex-direction:column;gap:4px}.t8-parents-sep{display:none}}
 .t8-hero-copy{max-width:420px;margin:10px auto 0;font:italic 500 17px/1.6 var(--f-serif);color:rgba(246,239,224,.82)}
 .t8-datebar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;max-width:430px;margin:clamp(16px,3vh,26px) auto 0}
 .t8-datebar>div{font:500 11px var(--f-cinzel);letter-spacing:.28em;text-transform:uppercase;color:var(--gl);border-top:1px solid var(--g);border-bottom:1px solid var(--g);padding:9px 0}
@@ -571,7 +573,7 @@ export default function render({ guest, wedding, events = [] } = {}) {
         <div class="t8-eyebrow" style="--i:1">Together with their families</div>
         <div class="t8-arch" style="--i:2"><i class="t8-orbit"></i><i class="t8-orbit t8-o2"></i>
           <div class="t8-arch-tilt t8-shine" data-tilt="12" data-arch><div class="t8-arch-img t8-ph"><i class="t8-hero-img"></i></div></div></div>
-        <h1 class="t8-names" style="--i:3">${first} <span class="t8-silvertx">&amp;</span> ${second}</h1>
+        <h1 class="t8-names" data-couple-name="1" style="--i:3;--nm-scale:${computeNameScale(`${first} ${second}`, { minScale: 0.58 })}">${first} <span class="t8-silvertx">&amp;</span> ${second}</h1>
         ${(brideParents || groomParents) ? `
           <div class="t8-parents-line" style="--i:3.5">
             ${brideFirst ? `
@@ -1028,6 +1030,8 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
     });
     undo.push(() => audio.pause());
   }
+
+  undo.push(bindCoupleNameFit(host, '.t8-names', { maxLines: 3, minPx: 24 }));
 
   const cleanup = () => {
     dead = true;

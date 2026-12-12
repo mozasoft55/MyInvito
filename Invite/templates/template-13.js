@@ -42,6 +42,7 @@
      - "✨ REPLAY LIGHTS & PHULJHARI" button.
    ========================================================================== */
 import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
+import { getCoupleNameAttrs, fitCoupleNames } from './couple-layout.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ESC[c]);
@@ -129,7 +130,7 @@ function getFatherOnly(str, fallback) {
 
 const CEREMONY_IMAGES = [
   { re: /gaye\s*holud|haldi/i, img: './assets/template-06-gaye-holud.webp' },
-  { re: /mehendi|mehndi|sangeet/i, img: './assets/template-06-mehendi.webp' },
+  { re: /mehdi|mehendi|mehndi|henna|sangeet/i, img: './assets/template-06-mehendi.webp' },
   { re: /bibaho|wedding|biye|shaadi/i, img: './assets/template-06-shubho-bibaho.webp' },
   { re: /reception|bou\s*bhat/i, img: './assets/template-06-reception.webp' }
 ];
@@ -595,7 +596,8 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
 .t13-page-couple {
   background: #3a2410;
   position: relative;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 .t13-bgz {
   position: absolute;
@@ -634,10 +636,10 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
   position: relative;
   z-index: 2;
   width: 100%;
-  height: 100%;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: space-evenly;
+  justify-content: safe space-evenly;
   align-items: center;
   padding-top: calc(16px + 2cqw);
   padding-bottom: calc(72px + env(safe-area-inset-bottom, 16px));
@@ -696,7 +698,7 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
 /* Couple Columns Grid (Left Bride, Right Groom) */
 .t13-couple-row {
   display: grid;
-  grid-template-columns: 1fr 6cqw 1fr;
+  grid-template-columns: minmax(0, 1fr) clamp(20px, 6cqw, 30px) minmax(0, 1fr);
   align-items: start;
   width: 100%;
   margin: 0.8cqw 0 1.2cqw;
@@ -706,6 +708,7 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
   flex-direction: column;
   align-items: center;
   min-width: 0;
+  width: 100%;
   padding: 0 0.5cqw;
 }
 .t13-couple-amp {
@@ -766,18 +769,30 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
   text-shadow: 0 0 1.2cqw rgba(255, 248, 236, 0.95);
   text-transform: uppercase;
 }
-.t13-person-name {
+.t13-nm-slot {
+  width: 100%;
+  min-height: clamp(38px, 13.5cqw, 64px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-top: 0.8cqw;
+}
+.t13-person-name {
   max-width: 100%;
-  white-space: nowrap;
-  font: 700 7.8cqw 'Great Vibes', cursive;
+  width: 100%;
+  text-align: center;
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+  font: 700 calc(clamp(16px, 7.2cqw, 34px) * var(--nm-scale, 1))/1.12 'Great Vibes', cursive;
   color: #1a0b02;
-  line-height: 1.12;
   text-shadow: 0 0 1.4cqw rgba(255, 248, 236, 0.95);
 }
 .t13-rel-label {
   margin-top: 1cqw;
-  font: 700 2.4cqw 'Cinzel', serif;
+  font: 700 clamp(9.5px, 2.4cqw, 12px) 'Cinzel', serif;
   letter-spacing: 0.22em;
   color: #5c3b08;
   padding-left: 0.22em;
@@ -787,19 +802,22 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
 .t13-father-name {
   margin-top: 0.5cqw;
   max-width: 100%;
-  font: 700 4.2cqw 'Cormorant Garamond', serif;
+  font: 700 clamp(12.5px, 4cqw, 18px)/1.2 'Cormorant Garamond', serif;
   color: #1a1004;
-  line-height: 1.15;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  word-break: normal;
   text-shadow: 0 0 1.2cqw rgba(255, 248, 236, 0.95);
 }
 .t13-address {
   margin-top: 1cqw;
-  max-width: 27cqw;
-  font: 700 3.2cqw 'Cormorant Garamond', serif;
+  max-width: 100%;
+  font: 700 clamp(11px, 3.1cqw, 14.5px)/1.22 'Cormorant Garamond', serif;
   color: #38240f;
-  line-height: 1.22;
   text-shadow: 0 0 1.2cqw rgba(255, 248, 236, 0.95);
   text-wrap: balance;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 /* Footer Tagline on Screen 1 */
@@ -1317,10 +1335,10 @@ ${PRIME_FOOTER_CSS}
               </div>
             </div>
             <div class="t13-role-badge">Groom</div>
-            <div class="t13-person-name" data-fit="1">${esc(groomName)}</div>
+            <div class="t13-nm-slot"><div class="t13-person-name" ${getCoupleNameAttrs(groomName)}>${esc(groomName)}</div></div>
             ${groomParents ? `
               <div class="t13-rel-label">s/o</div>
-              <div class="t13-father-name" data-fit="1">${esc(groomParents)}</div>
+              <div class="t13-father-name">${esc(groomParents)}</div>
             ` : ''}
             ${groomAddr ? `<div class="t13-address">${formatAddress(groomAddr)}</div>` : ''}
           </div>
@@ -1337,10 +1355,10 @@ ${PRIME_FOOTER_CSS}
               </div>
             </div>
             <div class="t13-role-badge">Bride</div>
-            <div class="t13-person-name" data-fit="1">${esc(brideName)}</div>
+            <div class="t13-nm-slot"><div class="t13-person-name" ${getCoupleNameAttrs(brideName)}>${esc(brideName)}</div></div>
             ${brideParents ? `
               <div class="t13-rel-label">d/o</div>
-              <div class="t13-father-name" data-fit="1">${esc(brideParents)}</div>
+              <div class="t13-father-name">${esc(brideParents)}</div>
             ` : ''}
             ${brideAddr ? `<div class="t13-address">${formatAddress(brideAddr)}</div>` : ''}
           </div>
@@ -1354,10 +1372,10 @@ ${PRIME_FOOTER_CSS}
               </div>
             </div>
             <div class="t13-role-badge">Bride</div>
-            <div class="t13-person-name" data-fit="1">${esc(brideName)}</div>
+            <div class="t13-nm-slot"><div class="t13-person-name" ${getCoupleNameAttrs(brideName)}>${esc(brideName)}</div></div>
             ${brideParents ? `
               <div class="t13-rel-label">d/o</div>
-              <div class="t13-father-name" data-fit="1">${esc(brideParents)}</div>
+              <div class="t13-father-name">${esc(brideParents)}</div>
             ` : ''}
             ${brideAddr ? `<div class="t13-address">${formatAddress(brideAddr)}</div>` : ''}
           </div>
@@ -1374,10 +1392,10 @@ ${PRIME_FOOTER_CSS}
               </div>
             </div>
             <div class="t13-role-badge">Groom</div>
-            <div class="t13-person-name" data-fit="1">${esc(groomName)}</div>
+            <div class="t13-nm-slot"><div class="t13-person-name" ${getCoupleNameAttrs(groomName)}>${esc(groomName)}</div></div>
             ${groomParents ? `
               <div class="t13-rel-label">s/o</div>
-              <div class="t13-father-name" data-fit="1">${esc(groomParents)}</div>
+              <div class="t13-father-name">${esc(groomParents)}</div>
             ` : ''}
             ${groomAddr ? `<div class="t13-address">${formatAddress(groomAddr)}</div>` : ''}
           </div>
@@ -2216,18 +2234,20 @@ export function initTemplate13(container) {
   function fitAll() {
     if (typeof document === 'undefined' || typeof window === 'undefined' || typeof window.getComputedStyle !== 'function') return;
     const list = [...stage.querySelectorAll('[data-fit]')].filter(e => e && e.style && e.parentNode);
-    if (!list.length) return;
-    for (const e of list) e.style.fontSize = '';
-    const updates = [];
-    for (const e of list) {
-      const max = e.parentNode.clientWidth - 4;
-      const sw = e.scrollWidth;
-      if (sw > max && max > 0) {
-        const size = parseFloat(window.getComputedStyle(e).fontSize || '16');
-        updates.push({ e, next: Math.max(7, size * (max / sw) * 0.98) });
+    if (list.length) {
+      for (const e of list) e.style.fontSize = '';
+      const updates = [];
+      for (const e of list) {
+        const max = e.parentNode.clientWidth - 4;
+        const sw = e.scrollWidth;
+        if (sw > max && max > 0) {
+          const size = parseFloat(window.getComputedStyle(e).fontSize || '16');
+          updates.push({ e, next: Math.max(7, size * (max / sw) * 0.98) });
+        }
       }
+      for (const u of updates) u.e.style.fontSize = `${u.next}px`;
     }
-    for (const u of updates) u.e.style.fontSize = `${u.next}px`;
+    fitCoupleNames(stage, '.t13-person-name', { maxLines: 2, minPx: 14 });
   }
 
   if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {

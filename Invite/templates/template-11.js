@@ -35,6 +35,7 @@
      - Replay Lights & Phuljhari
    ========================================================================== */
 import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
+import { getCoupleNameAttrs, bindCoupleNameFit } from './couple-layout.js';
 
 /* ---------- Helpers & Sanitizers ---------- */
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -122,7 +123,7 @@ function getFatherOnly(str, fallback) {
 
 const CEREMONY_IMAGES = [
   { re: /gaye\s*holud|holud|haldi/i, img: './assets/template-06-gaye-holud.webp' },
-  { re: /mehndi|mehendi/i, img: './assets/template-06-sangeet.webp' },
+  { re: /mehdi|mehndi|mehendi|henna/i, img: './assets/mehendi.webp' },
   { re: /sangeet|musical/i, img: './assets/template-06-sangeet.webp' },
   { re: /reception/i, img: './assets/template-06-reception.webp' },
   { re: /bou\s*bhat|boubhat|walima/i, img: './assets/template-06-boubhat.webp' },
@@ -324,13 +325,15 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-evenly;
+  justify-content: safe space-evenly;
   text-align: center;
   color: #140b02;
   opacity: 0;
   transition: opacity 1.4s ease;
   box-sizing: border-box;
   padding: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
 }
 .t11-hero-header {
   display: flex;
@@ -377,15 +380,15 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
   text-shadow: 0 1px 2px rgba(255, 255, 255, 0.95);
 }
 .t11-couple {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 3.5cqw;
   width: 100%;
-  justify-content: center;
-  align-items: flex-start;
+  align-items: start;
   margin: 0;
 }
 .t11-side {
-  flex: 1;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -415,38 +418,57 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
   margin-top: 1cqw;
   text-transform: uppercase;
 }
+.t11-nm-slot {
+  width: 100%;
+  min-height: clamp(36px, 12cqw, 58px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.4cqw;
+}
 .t11-name {
   font-family: 'Great Vibes', cursive;
-  font-size: 6.8cqw;
+  font-size: calc(clamp(15px, 6.4cqw, 30px) * var(--nm-scale, 1));
   font-weight: 700;
   color: #140b02;
-  margin-top: 0.4cqw;
-  line-height: 1.1;
+  line-height: 1.12;
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+  max-width: 100%;
+  width: 100%;
+  text-align: center;
   text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
 }
 .t11-rel {
   font-family: 'Cinzel', serif;
   font-weight: 800;
-  font-size: 2.1cqw;
+  font-size: clamp(9px, 2.1cqw, 11.5px);
   letter-spacing: 0.22em;
   color: #7a0918;
   margin-top: 0.6cqw;
   text-transform: lowercase;
 }
 .t11-par {
-  font-size: 2.7cqw;
+  font-size: clamp(11.5px, 2.8cqw, 15px);
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.25;
   margin-top: 0.4cqw;
   color: #140b02;
+  max-width: 100%;
+  text-wrap: balance;
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 .t11-addr {
-  font-size: 2.0cqw;
+  font-size: clamp(10px, 2.1cqw, 13px);
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.25;
   margin-top: 0.3cqw;
   color: #2b1704;
-  max-width: 27cqw;
+  max-width: 100%;
   text-wrap: balance;
   word-break: normal;
   overflow-wrap: break-word;
@@ -1220,7 +1242,7 @@ ${PRIME_FOOTER_CSS}
               ${groomPhoto ? '' : esc(groomName.charAt(0) || 'G')}
             </div>
             <div class="t11-role-badge">Groom</div>
-            <div class="t11-name">${esc(groomName)}</div>
+            <div class="t11-nm-slot"><div class="t11-name" ${getCoupleNameAttrs(groomName)}>${esc(groomName)}</div></div>
             ${groomParents ? `
               <div class="t11-rel">s/o</div>
               <div class="t11-par">${esc(groomParents)}</div>
@@ -1233,7 +1255,7 @@ ${PRIME_FOOTER_CSS}
               ${bridePhoto ? '' : esc(brideName.charAt(0) || 'B')}
             </div>
             <div class="t11-role-badge">Bride</div>
-            <div class="t11-name">${esc(brideName)}</div>
+            <div class="t11-nm-slot"><div class="t11-name" ${getCoupleNameAttrs(brideName)}>${esc(brideName)}</div></div>
             ${brideParents ? `
               <div class="t11-rel">d/o</div>
               <div class="t11-par">${esc(brideParents)}</div>
@@ -1247,7 +1269,7 @@ ${PRIME_FOOTER_CSS}
               ${bridePhoto ? '' : esc(brideName.charAt(0) || 'B')}
             </div>
             <div class="t11-role-badge">Bride</div>
-            <div class="t11-name">${esc(brideName)}</div>
+            <div class="t11-nm-slot"><div class="t11-name" ${getCoupleNameAttrs(brideName)}>${esc(brideName)}</div></div>
             ${brideParents ? `
               <div class="t11-rel">d/o</div>
               <div class="t11-par">${esc(brideParents)}</div>
@@ -1260,7 +1282,7 @@ ${PRIME_FOOTER_CSS}
               ${groomPhoto ? '' : esc(groomName.charAt(0) || 'G')}
             </div>
             <div class="t11-role-badge">Groom</div>
-            <div class="t11-name">${esc(groomName)}</div>
+            <div class="t11-nm-slot"><div class="t11-name" ${getCoupleNameAttrs(groomName)}>${esc(groomName)}</div></div>
             ${groomParents ? `
               <div class="t11-rel">s/o</div>
               <div class="t11-par">${esc(groomParents)}</div>
@@ -1899,9 +1921,11 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
 
   updateCountdown();
   const cdInterval = setInterval(updateCountdown, 1000);
+  const stopCoupleFit = bindCoupleNameFit(stage, '.t11-name', { maxLines: 2, minPx: 14 });
 
   // Return Cleanup Function
   return () => {
+    stopCoupleFit();
     timers.forEach(t => clearTimeout(t));
     clearInterval(cdInterval);
     if (animId) cancelAnimationFrame(animId);

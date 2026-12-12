@@ -1,48 +1,51 @@
 export const STANDARDIZED_EVENTS = Object.freeze([
-  { name: 'Gaye Holud', tradition: 'Bengali Hindu', image: 'template-06-gaye-holud.jpg', time: '10:00' },
-  { name: 'Aashirbad', tradition: 'Bengali Hindu', image: 'template-06-ashirbad.jpg', time: '12:00' },
-  { name: 'Biye / Shubho Bibaho', tradition: 'Bengali Hindu', image: 'template-06-shubho-bibaho.jpg', time: '19:30' },
-  { name: 'Bou Bhaat', tradition: 'Bengali Hindu', image: 'template-06-boubhat.jpg', time: '19:00' },
-  { name: 'Haldi', tradition: 'Hindu / North Indian', image: 'template-06-haldi.jpg', time: '10:00' },
-  { name: 'Mehdi', tradition: 'Hindu / Muslim', image: 'template-06-mehendi.jpg', time: '17:00' },
-  { name: 'Sangeet', tradition: 'Hindu / North Indian', image: 'template-06-sangeet.jpg', time: '19:00' },
-  { name: 'Milaad Sharif', tradition: 'Muslim', image: 'template-06-milad-sharif.jpg', time: '18:00' },
-  { name: 'Nikah', tradition: 'Muslim', image: 'template-06-milad-sharif.jpg', time: '20:00' },
-  { name: 'Walima', tradition: 'Muslim', image: 'template-06-reception.jpg', time: '19:30' },
-  { name: 'Barat', tradition: 'Hindu / Muslim', image: 'template-06-baraat.jpg', time: '18:30' },
-  { name: 'Phere / Varmala', tradition: 'Hindu', image: 'template-06-phere.jpg', time: '20:30' },
-  { name: 'Reception', tradition: 'Universal', image: 'template-06-reception.jpg', time: '19:30' },
-  { name: 'Ring Ceremony / Engagement', tradition: 'Universal', image: 'template-06-jaimala.jpg', time: '18:00' },
-  { name: 'Cocktail Evening', tradition: 'Modern', image: 'template-06-sangeet.jpg', time: '20:00' },
-  { name: 'Anand Karaj', tradition: 'Sikh', image: 'template-06-jaimala.jpg', time: '10:30' }
+  { name: 'Gaye Holud', tradition: 'Bengali Hindu', image: 'template-06-gaye-holud.webp', time: '10:00' },
+  { name: 'Aashirbad', tradition: 'Bengali Hindu', image: 'template-06-ashirbad.webp', time: '12:00' },
+  { name: 'Biye / Shubho Bibaho', tradition: 'Bengali Hindu', image: 'template-06-shubho-bibaho.webp', time: '19:30' },
+  { name: 'Bou Bhaat', tradition: 'Bengali Hindu', image: 'template-06-boubhat.webp', time: '19:00' },
+  { name: 'Haldi', tradition: 'Hindu / North Indian', image: 'haldi.webp', time: '10:00' },
+  { name: 'Mehdi', label: 'Mehndi / Mehdi', tradition: 'Hindu / Muslim', image: 'mehendi.webp', time: '17:00' },
+  { name: 'Sangeet', tradition: 'Hindu / North Indian', image: 'template-06-sangeet.webp', time: '19:00' },
+  { name: 'Milaad Sharif', tradition: 'Muslim', image: 'template-06-milad-sharif.webp', time: '18:00' },
+  { name: 'Nikah', tradition: 'Muslim', image: 'nikah.webp', time: '20:00' },
+  { name: 'Walima', tradition: 'Muslim', image: 'walima.webp', time: '19:30' },
+  { name: 'Bidaai / Rukhsati', tradition: 'Hindu / Muslim', image: 'bidaai.webp', time: '11:00' },
+  { name: 'Barat', tradition: 'Hindu / Muslim', image: 'baraat.webp', time: '18:30' },
+  { name: 'Phere / Varmala', tradition: 'Hindu', image: 'phere.webp', time: '20:30' },
+  { name: 'Reception', tradition: 'Universal', image: 'reception.webp', time: '19:30' },
+  { name: 'Ring Ceremony / Engagement', tradition: 'Universal', image: 'jaimala.jpg', time: '18:00' },
+  { name: 'Cocktail Evening', tradition: 'Modern', image: 'template-06-sangeet.webp', time: '20:00' },
+  { name: 'Anand Karaj', tradition: 'Sikh', image: 'jaimala.jpg', time: '10:30' }
 ]);
 
 export function getEventImage(eventName) {
-  if (!eventName) return 'template-06-phere.jpg';
+  if (!eventName) return 'reception.webp';
   const cleanName = String(eventName).trim().toLowerCase();
   const match = STANDARDIZED_EVENTS.find(e => e.name.toLowerCase() === cleanName);
   if (match) return match.image;
-  if (/gaye|holud/i.test(cleanName)) return 'template-06-gaye-holud.jpg';
-  if (/ashirbad|aashirbad/i.test(cleanName)) return 'template-06-ashirbad.jpg';
-  if (/biye|bibaho|vivah|wedding|shaadi/i.test(cleanName)) return 'template-06-shubho-bibaho.jpg';
-  if (/bou\s*bhaat|boubhat/i.test(cleanName)) return 'template-06-boubhat.jpg';
-  if (/haldi|ubtan|pithi/i.test(cleanName)) return 'template-06-haldi.jpg';
-  if (/mehdi|mehendi|henna/i.test(cleanName)) return 'template-06-mehendi.jpg';
-  if (/sangeet|garba|dandiya/i.test(cleanName)) return 'template-06-sangeet.jpg';
-  if (/milaad|milad|nikah/i.test(cleanName)) return 'template-06-milad-sharif.jpg';
-  if (/walima/i.test(cleanName)) return 'template-06-reception.jpg';
-  if (/barat|baraat/i.test(cleanName)) return 'template-06-baraat.jpg';
-  if (/phere|saat\s*paak|sindoor/i.test(cleanName)) return 'template-06-phere.jpg';
-  if (/reception|preeti\s*bhoj|dinner/i.test(cleanName)) return 'template-06-reception.jpg';
-  if (/ring|engagement|sagai/i.test(cleanName)) return 'template-06-jaimala.jpg';
-  return 'template-06-phere.jpg';
+  if (/gaye|holud/i.test(cleanName)) return 'template-06-gaye-holud.webp';
+  if (/ashirbad|aashirbad/i.test(cleanName)) return 'template-06-ashirbad.webp';
+  if (/biye|bibaho|shubho/i.test(cleanName)) return 'template-06-shubho-bibaho.webp';
+  if (/bou\s*bhat|bou\s*bhaat|boubhat/i.test(cleanName)) return 'template-06-boubhat.webp';
+  if (/haldi|ubtan|pithi/i.test(cleanName)) return 'haldi.webp';
+  if (/mehdi|mehendi|mehndi|henna/i.test(cleanName)) return 'mehendi.webp';
+  if (/sangeet|garba|dandiya|cocktail/i.test(cleanName)) return 'template-06-sangeet.webp';
+  if (/nikah|nikha/i.test(cleanName)) return 'nikah.webp';
+  if (/milaad|milad/i.test(cleanName)) return 'template-06-milad-sharif.webp';
+  if (/walima/i.test(cleanName)) return 'walima.webp';
+  if (/bidaai|bidai|rukhsati|ruksati/i.test(cleanName)) return 'bidaai.webp';
+  if (/reception|preeti\s*bhoj|dinner/i.test(cleanName)) return 'reception.webp';
+  if (/barat|baraat/i.test(cleanName)) return 'baraat.webp';
+  if (/phere|phera|saat\s*paak|sindoor|vivah|wedding|shaadi/i.test(cleanName)) return 'phere.webp';
+  if (/ring|engagement|sagai|jaimala|varmala|anand\s*karaj/i.test(cleanName)) return 'jaimala.jpg';
+  return 'reception.webp';
 }
 
 export const DEFAULT_EVENTS = Object.freeze([
-  { event_name: 'Haldi', event_time: '10:00', image: 'template-06-haldi.jpg' },
-  { event_name: 'Mehdi', event_time: '17:00', image: 'template-06-mehendi.jpg' },
-  { event_name: 'Biye / Shubho Bibaho', event_time: '19:30', image: 'template-06-shubho-bibaho.jpg' },
-  { event_name: 'Reception', event_time: '19:30', image: 'template-06-reception.jpg' }
+  { event_name: 'Haldi', event_time: '10:00', image: 'haldi.webp' },
+  { event_name: 'Mehdi', event_time: '17:00', image: 'mehendi.webp' },
+  { event_name: 'Biye / Shubho Bibaho', event_time: '19:30', image: 'template-06-shubho-bibaho.webp' },
+  { event_name: 'Reception', event_time: '19:30', image: 'reception.webp' }
 ]);
 
 export const AVAILABLE_TEMPLATES = Object.freeze([

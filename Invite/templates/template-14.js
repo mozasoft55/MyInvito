@@ -50,6 +50,7 @@
      - "✨ REPLAY ENTRANCE & LIGHTS" button.
    ========================================================================== */
 import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
+import { getCoupleNameAttrs, bindCoupleNameFit } from './couple-layout.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ESC[c]);
@@ -137,7 +138,7 @@ function getFatherOnly(str, fallback) {
 
 const CEREMONY_IMAGES = [
   { re: /gaye\s*holud|haldi/i, img: './assets/template-06-gaye-holud.webp' },
-  { re: /mehendi|mehndi|sangeet/i, img: './assets/template-06-mehendi.webp' },
+  { re: /mehdi|mehndi|mehendi|henna|sangeet/i, img: './assets/template-06-mehendi.webp' },
   { re: /bibaho|wedding|biye|shaadi/i, img: './assets/template-06-shubho-bibaho.webp' },
   { re: /reception|bou\s*bhat/i, img: './assets/template-06-reception.webp' }
 ];
@@ -636,12 +637,14 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-evenly;
+  justify-content: safe space-evenly;
   color: #1a1004;
   font-weight: 700;
   z-index: 2;
   text-align: center;
   padding: 1cqw 2cqw;
+  overflow-y: auto;
+  scrollbar-width: none;
 }
 .t14-it {
   opacity: 0;
@@ -705,23 +708,24 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
 
 /* Couple Columns Grid (Left Bride, Right Groom) */
 .t14-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(20px, 6cqw, 30px) minmax(0, 1fr);
   width: 100%;
-  justify-content: space-between;
-  align-items: flex-start;
+  align-items: start;
   margin: 0.6cqw 0;
 }
 .t14-col {
-  width: 44%;
+  width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
 }
 .t14-amp {
-  width: 10%;
+  width: 100%;
   text-align: center;
-  font: 400 9cqw 'Great Vibes', cursive;
+  font: 400 8.5cqw 'Great Vibes', cursive;
   color: #801428;
   margin-top: 6cqw;
   line-height: 1;
@@ -763,20 +767,32 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
   margin-top: 0.6cqw;
   text-transform: uppercase;
 }
+.t14-nm-slot {
+  width: 100%;
+  min-height: clamp(36px, 13cqw, 60px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.3cqw;
+}
 .t14-nm {
-  width: max-content;
+  width: 100%;
   max-width: 100%;
   font-family: 'Great Vibes', cursive;
   font-weight: 700;
-  font-size: 7.2cqw;
+  font-size: calc(clamp(16px, 6.8cqw, 32px) * var(--nm-scale, 1));
   color: #0b1740;
-  line-height: 1.1;
-  white-space: nowrap;
-  margin-top: 0.3cqw;
+  line-height: 1.12;
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+  text-align: center;
   text-shadow: 0 0 1.2cqw rgba(255, 248, 236, 0.95);
 }
 .t14-lb {
-  font: 700 2.4cqw 'Cinzel', serif;
+  font: 700 clamp(9.5px, 2.4cqw, 12px) 'Cinzel', serif;
   letter-spacing: 0.18em;
   color: #4a3006;
   margin-top: 0.8cqw;
@@ -784,18 +800,24 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
 }
 .t14-fa {
   font-weight: 700;
-  font-size: 3.8cqw;
+  font-size: clamp(12px, 3.6cqw, 16.5px);
   color: #1a1004;
-  line-height: 1.15;
+  line-height: 1.2;
   margin-top: 0.3cqw;
+  max-width: 100%;
+  text-wrap: balance;
+  overflow-wrap: break-word;
   text-shadow: 0 0 1.2cqw rgba(255, 248, 236, 0.95);
 }
 .t14-ad {
   font-weight: 700;
-  font-size: 3cqw;
+  font-size: clamp(10.5px, 2.8cqw, 14px);
   color: #38240f;
   line-height: 1.22;
   margin-top: 0.6cqw;
+  max-width: 100%;
+  text-wrap: balance;
+  overflow-wrap: break-word;
   text-shadow: 0 0 1.2cqw rgba(255, 248, 236, 0.95);
 }
 
@@ -1358,7 +1380,7 @@ ${PRIME_FOOTER_CSS}
               </div>
             </div>
             <div class="t14-role">GROOM</div>
-            <div class="t14-nm">${esc(groomName)}</div>
+            <div class="t14-nm-slot"><div class="t14-nm" ${getCoupleNameAttrs(groomName)}>${esc(groomName)}</div></div>
             ${groomParents ? `
               <div class="t14-lb">s/o</div>
               <div class="t14-fa">${esc(groomParents)}</div>
@@ -1376,7 +1398,7 @@ ${PRIME_FOOTER_CSS}
               </div>
             </div>
             <div class="t14-role">BRIDE</div>
-            <div class="t14-nm">${esc(brideName)}</div>
+            <div class="t14-nm-slot"><div class="t14-nm" ${getCoupleNameAttrs(brideName)}>${esc(brideName)}</div></div>
             ${brideParents ? `
               <div class="t14-lb">d/o</div>
               <div class="t14-fa">${esc(brideParents)}</div>
@@ -1392,7 +1414,7 @@ ${PRIME_FOOTER_CSS}
               </div>
             </div>
             <div class="t14-role">BRIDE</div>
-            <div class="t14-nm">${esc(brideName)}</div>
+            <div class="t14-nm-slot"><div class="t14-nm" ${getCoupleNameAttrs(brideName)}>${esc(brideName)}</div></div>
             ${brideParents ? `
               <div class="t14-lb">d/o</div>
               <div class="t14-fa">${esc(brideParents)}</div>
@@ -1410,7 +1432,7 @@ ${PRIME_FOOTER_CSS}
               </div>
             </div>
             <div class="t14-role">GROOM</div>
-            <div class="t14-nm">${esc(groomName)}</div>
+            <div class="t14-nm-slot"><div class="t14-nm" ${getCoupleNameAttrs(groomName)}>${esc(groomName)}</div></div>
             ${groomParents ? `
               <div class="t14-lb">s/o</div>
               <div class="t14-fa">${esc(groomParents)}</div>
@@ -2150,8 +2172,11 @@ export function initTemplate14(container) {
     });
   }
 
+  const stopCoupleFit = bindCoupleNameFit(stage, '.t14-nm', { maxLines: 2, minPx: 14 });
+
   /* Cleanup Callback */
   return function cleanup() {
+    stopCoupleFit();
     timers.forEach(clearTimeout);
     timers = [];
     stopFireworks();

@@ -6,6 +6,7 @@
  * non-overlapping couple typography, and 100% full-screen mobile HD optimization under 200 KB.
  */
 import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
+import { getCoupleNameAttrs, fitCoupleNames } from './couple-layout.js';
 
 function escapeHtml(str) {
   if (str == null) return '';
@@ -25,8 +26,11 @@ function getEventArtwork(eventName = '') {
   if (n.includes('sangeet') || n.includes('dance') || n.includes('music') || n.includes('cocktail')) {
     return 'assets/template-06-sangeet.webp';
   }
-  if (n.includes('mehndi') || n.includes('mehendi') || n.includes('milad') || n.includes('henna')) {
+  if (n.includes('milad') || n.includes('milaad')) {
     return 'assets/template-06-milad-sharif.webp';
+  }
+  if (n.includes('mehdi') || n.includes('mehndi') || n.includes('mehendi') || n.includes('henna')) {
+    return 'assets/mehendi.webp';
   }
   if (n.includes('phere') || n.includes('nikah') || n.includes('shaadi') || n.includes('vow') || n.includes('wedding ceremony') || n.includes('ceremony')) {
     return 'assets/template-06-phere.webp';
@@ -45,6 +49,7 @@ function safeImg(val) {
   const s = cleanField(val);
   if (!s || /^javascript:/i.test(s)) return '';
   if (/^(https?:|data:image\/|blob:|\.\/|\/|assets\/)/i.test(s)) return s;
+  if (/^[a-z0-9_-]+\.(jpg|jpeg|png|webp|svg|avif)$/i.test(s)) return `assets/${s}`;
   return '';
 }
 
@@ -276,8 +281,12 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   margin: -0.2cqh 0;
 }
 .pa {
-  font: 700 clamp(14px, min(4.4cqw, 3cqh), 20px) 'Cormorant Garamond', serif;
+  font: 700 clamp(12.5px, min(4cqw, 2.8cqh), 19px)/1.2 'Cormorant Garamond', serif;
   color: #2b1c04;
+  max-width: 100%;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 .sm {
   font: italic 500 clamp(12.5px, min(3.6cqw, 2.5cqh), 17px) 'Cormorant Garamond', serif;
@@ -517,8 +526,10 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: safe space-between;
   text-align: center;
+  overflow-y: auto;
+  scrollbar-width: none;
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: transform 0.25s;
 }
@@ -569,13 +580,15 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   text-shadow: 0 0 3cqw rgba(255, 200, 80, 0.8);
 }
 .cp {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   width: 100%;
-  justify-content: space-between;
-  gap: 2cqw;
+  gap: clamp(8px, 2.5cqw, 14px);
+  align-items: start;
 }
 .col {
-  width: 48%;
+  width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -611,20 +624,38 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   display: block;
   border-radius: 50%;
 }
-.nm {
-  font: 400 clamp(24px, min(8.8cqw, 5.8cqh), 38px)/1.1 'Great Vibes';
-  color: var(--deep);
-  white-space: nowrap;
-  line-height: 1.1;
+.nm-slot {
+  width: 100%;
+  min-height: clamp(42px, min(14.5cqw, 10cqh), 72px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-top: 0.5cqh;
+}
+.nm {
+  font: 400 calc(clamp(16px, min(8.2cqw, 5.4cqh), 36px) * var(--nm-scale, 1))/1.12 'Great Vibes';
+  color: var(--deep);
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+  max-width: 100%;
+  width: 100%;
+  text-align: center;
+  line-height: 1.12;
 }
 .lb {
   font: 600 clamp(10px, 2.6cqw, 13px) Cinzel, serif;
   letter-spacing: 0.2em;
 }
 .ad {
-  font: 500 clamp(12px, 3.3cqw, 16px)/1.2 'Cormorant Garamond';
+  font: 500 clamp(11.5px, 3.1cqw, 15px)/1.22 'Cormorant Garamond';
   color: #3d2a06;
+  max-width: 100%;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 /* ============================================================
@@ -992,7 +1023,7 @@ ${PRIME_FOOTER_CSS}
                   <img class="t05-photo-img" src="${escapeHtml(bridePhoto)}" alt="${escapeHtml(brideName)}" loading="eager" decoding="async" onerror="this.onerror=null;this.src='./assets/template-06-bride.webp';" />
                 </div>
               </div>
-              <div class="nm">${escapeHtml(brideName)}</div>
+              <div class="nm-slot"><div class="nm" ${getCoupleNameAttrs(brideName)}>${escapeHtml(brideName)}</div></div>
               <div class="lb">D/O</div>
               <div class="pa">${escapeHtml(brideParents || 'Loving Family')}</div>
               ${brideAddress ? `<div class="ad">${escapeHtml(brideAddress)}</div>` : ''}
@@ -1005,7 +1036,7 @@ ${PRIME_FOOTER_CSS}
                   <img class="t05-photo-img" src="${escapeHtml(groomPhoto)}" alt="${escapeHtml(groomName)}" loading="eager" decoding="async" onerror="this.onerror=null;this.src='./assets/template-06-groom.webp';" />
                 </div>
               </div>
-              <div class="nm">${escapeHtml(groomName)}</div>
+              <div class="nm-slot"><div class="nm" ${getCoupleNameAttrs(groomName)}>${escapeHtml(groomName)}</div></div>
               <div class="lb">S/O</div>
               <div class="pa">${escapeHtml(groomParents || 'Loving Family')}</div>
               ${groomAddress ? `<div class="ad">${escapeHtml(groomAddress)}</div>` : ''}
@@ -1239,7 +1270,7 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
 
   // Batched text fitting to prevent layout thrashing
   function fit() {
-    const els = [...root.querySelectorAll('.nm, .cn, #gn')].filter(e => e && e.style);
+    const els = [...root.querySelectorAll('.cn, #gn')].filter(e => e && e.style);
     for (const e of els) e.style.fontSize = '';
     const updates = [];
     for (const e of els) {
@@ -1252,6 +1283,8 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
       }
     }
     for (const u of updates) u.el.style.fontSize = u.next + 'px';
+
+    fitCoupleNames(root, '.cp .nm', { maxLines: 2, minPx: 14 });
 
     // Clearance check: Ensure groom name does not overlap the medallion/seam
     const c2 = root.querySelector('#c2');

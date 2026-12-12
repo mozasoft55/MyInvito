@@ -6,6 +6,7 @@
    Mobile-Optimized Edge-to-Edge HD Fullscreen & Single Unified Soundtrack.
    ========================================================================== */
 import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
+import { getCoupleNameAttrs, fitCoupleNames } from './couple-layout.js';
 
 const ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ESC_MAP[ch]);
@@ -140,7 +141,7 @@ function buildGCalUrl({ title, start, end, details, location }) {
 
 const CEREMONY_IMAGES = [
   { re: /gaye\s*holud|holud|haldi/i, img: './assets/template-06-gaye-holud.webp' },
-  { re: /mehndi|mehendi/i, img: './assets/template-06-sangeet.webp' },
+  { re: /mehdi|mehndi|mehendi|henna/i, img: './assets/mehendi.webp' },
   { re: /sangeet|musical|dance/i, img: './assets/template-06-sangeet.webp' },
   { re: /reception|dinner|banquet/i, img: './assets/template-06-reception.webp' },
   { re: /bou\s*bhat|boubhat|walima/i, img: './assets/template-06-boubhat.webp' },
@@ -564,7 +565,7 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
 
 .pair {
   display: grid;
-  grid-template-columns: 1fr 6cqw 1fr;
+  grid-template-columns: minmax(0, 1fr) clamp(24px, 6cqw, 34px) minmax(0, 1fr);
   align-items: start;
   width: 100%;
 }
@@ -573,6 +574,7 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   flex-direction: column;
   align-items: center;
   min-width: 0;
+  width: 100%;
 }
 .amp {
   font: 400 9cqw/1 'Great Vibes', cursive;
@@ -636,13 +638,26 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   text-transform: uppercase;
   margin-bottom: .3cqw;
 }
-.nm {
-  font: 400 clamp(28px, 7.8cqw, 42px)/1.15 'Great Vibes', cursive;
-  color: #3d0714;
-  white-space: nowrap;
-  max-width: 100%;
-  filter: drop-shadow(0 .2cqw .25cqw rgba(140, 93, 25, 0.5));
+.nm-slot {
+  width: 100%;
+  min-height: clamp(44px, 14.5cqw, 76px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-bottom: .3cqw;
+}
+.nm {
+  font: 400 calc(clamp(17px, 7.6cqw, 40px) * var(--nm-scale, 1))/1.12 'Great Vibes', cursive;
+  color: #3d0714;
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+  max-width: 100%;
+  width: 100%;
+  text-align: center;
+  filter: drop-shadow(0 .2cqw .25cqw rgba(140, 93, 25, 0.5));
 }
 .t {
   text-align: center;
@@ -656,19 +671,23 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   margin-bottom: .2cqw;
 }
 .fa {
-  font: 700 clamp(14px, 3.6cqw, 18px)/1.25 'Cormorant Garamond', serif;
+  font: 700 clamp(12.5px, 3.5cqw, 18px)/1.22 'Cormorant Garamond', serif;
   color: #2b1204;
   max-width: 100%;
-  overflow-wrap: anywhere;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  word-break: normal;
   margin-bottom: .25cqw;
   display: block;
   visibility: visible;
 }
 .ad {
-  font: 600 clamp(12.5px, 3cqw, 16px)/1.25 'Cormorant Garamond', serif;
+  font: 600 clamp(11.5px, 3cqw, 15.5px)/1.22 'Cormorant Garamond', serif;
   color: #4a1c0d;
   max-width: 100%;
-  overflow-wrap: anywhere;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  word-break: normal;
   display: block;
   visibility: visible;
 }
@@ -1300,12 +1319,12 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
     width: 65% !important;
   }
   .pair {
-    grid-template-columns: 1fr 34px 1fr !important;
+    grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) !important;
     gap: 4px !important;
     width: 100% !important;
   }
   .amp {
-    font-size: 38px !important;
+    font-size: 32px !important;
     padding-top: 32px !important;
   }
   .ph {
@@ -1319,18 +1338,21 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
     margin-bottom: 3px !important;
     letter-spacing: .2em !important;
   }
+  .nm-slot {
+    min-height: 48px !important;
+    margin-bottom: 3px !important;
+  }
   .nm {
-    font-size: 32px !important;
-    margin-bottom: 4px !important;
-    line-height: 1.15 !important;
+    font-size: calc(clamp(17px, 6.8vw, 30px) * var(--nm-scale, 1));
+    line-height: 1.12 !important;
   }
   .rel {
     font-size: 10.5px !important;
     margin-bottom: 2px !important;
   }
   .fa {
-    font-size: 15px !important;
-    line-height: 1.25 !important;
+    font-size: clamp(12.5px, 3.6vw, 15px) !important;
+    line-height: 1.22 !important;
     margin-bottom: 3px !important;
     color: #2b1204 !important;
     display: block !important;
@@ -1338,8 +1360,8 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
     font-weight: 700 !important;
   }
   .ad {
-    font-size: 13px !important;
-    line-height: 1.25 !important;
+    font-size: clamp(11.5px, 3.1vw, 13.5px) !important;
+    line-height: 1.22 !important;
     color: #4a1c0d !important;
     display: block !important;
     visibility: visible !important;
@@ -1873,7 +1895,7 @@ ${PRIME_FOOTER_CSS}
                   </div>
                 </div>
                 <div class="role-lbl">BRIDE</div>
-                <div class="nm">${esc(brideName)}</div>
+                <div class="nm-slot"><div class="nm" ${getCoupleNameAttrs(brideName)}>${esc(brideName)}</div></div>
                 ${brideParents ? `<div class="rel">d/o</div><div class="fa t">${esc(brideParents)}</div>` : ''}
                 ${brideAddress ? `<div class="ad t">📍 ${esc(brideAddress)}</div>` : ''}
               </div>
@@ -1886,7 +1908,7 @@ ${PRIME_FOOTER_CSS}
                   </div>
                 </div>
                 <div class="role-lbl">GROOM</div>
-                <div class="nm">${esc(groomName)}</div>
+                <div class="nm-slot"><div class="nm" ${getCoupleNameAttrs(groomName)}>${esc(groomName)}</div></div>
                 ${groomParents ? `<div class="rel">s/o</div><div class="fa t">${esc(groomParents)}</div>` : ''}
                 ${groomAddress ? `<div class="ad t">📍 ${esc(groomAddress)}</div>` : ''}
               </div>
@@ -1899,7 +1921,7 @@ ${PRIME_FOOTER_CSS}
                   </div>
                 </div>
                 <div class="role-lbl">GROOM</div>
-                <div class="nm">${esc(groomName)}</div>
+                <div class="nm-slot"><div class="nm" ${getCoupleNameAttrs(groomName)}>${esc(groomName)}</div></div>
                 ${groomParents ? `<div class="rel">s/o</div><div class="fa t">${esc(groomParents)}</div>` : ''}
                 ${groomAddress ? `<div class="ad t">📍 ${esc(groomAddress)}</div>` : ''}
               </div>
@@ -1912,7 +1934,7 @@ ${PRIME_FOOTER_CSS}
                   </div>
                 </div>
                 <div class="role-lbl">BRIDE</div>
-                <div class="nm">${esc(brideName)}</div>
+                <div class="nm-slot"><div class="nm" ${getCoupleNameAttrs(brideName)}>${esc(brideName)}</div></div>
                 ${brideParents ? `<div class="rel">d/o</div><div class="fa t">${esc(brideParents)}</div>` : ''}
                 ${brideAddress ? `<div class="ad t">📍 ${esc(brideAddress)}</div>` : ''}
               </div>
@@ -2199,8 +2221,8 @@ export function mount(root, { guest, wedding, events } = {}) {
     root.querySelectorAll('.nmI').forEach(el => specs.push({ el, lim: 78, minFrac: .05 }));
     root.querySelectorAll('.gI').forEach(el => specs.push({ el, lim: 60, minFrac: .03 }));
     root.querySelectorAll('.pI').forEach(el => specs.push({ el, lim: 60, minFrac: .026 }));
-    root.querySelectorAll('.nm').forEach(el => specs.push({ el, lim: 38, minFrac: .04 }));
     batchFitTo(specs);
+    fitCoupleNames(root, '.pair .nm', { maxLines: 2, minPx: 15 });
   };
   const scheduleFitAll = () => {
     if (typeof requestAnimationFrame === 'function') {

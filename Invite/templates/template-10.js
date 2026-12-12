@@ -24,6 +24,7 @@
      export function mount(root, { guest, wedding, events }) -> cleanup()
    ========================================================================== */
 import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
+import { getCoupleNameAttrs, fitCoupleNames } from './couple-layout.js';
 
 /* ---------- Sanitization & Formatting Helpers ---------- */
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -148,7 +149,7 @@ function parseWhen(dv, tv, offset = '+05:30') {
 const EVENT_STYLES = [
   { re: /mata|ganesh|puja|pujan|ashirbad|aashirbaad|tilak|sagai|engagement/i, ic: '🪔', img: './assets/template-06-ashirbad.webp', dress: 'Traditional', sw: ['#e6d3ab'], a: '#f6ead3', b: '#e8d2a6' },
   { re: /haldi|ubtan|pithi|gaye\s*holud|holud/i, ic: '🌼', img: './assets/haldi.webp', dress: 'Wear yellow', sw: ['#f2c230'], a: '#fdeaa0', b: '#f8c94a' },
-  { re: /mehendi|mehndi|henna/i, ic: '🌿', img: './assets/mehendi.webp', dress: 'Wear green', sw: ['#5d8a4a'], a: '#dcedc9', b: '#9ec680' },
+  { re: /mehdi|mehendi|mehndi|henna/i, ic: '🌿', img: './assets/mehendi.webp', dress: 'Wear green', sw: ['#5d8a4a'], a: '#dcedc9', b: '#9ec680' },
   { re: /milad/i, ic: '🌙', img: './assets/template-06-milad-sharif.webp', dress: 'Traditional', sw: ['#c9a45c'], a: '#f6ead3', b: '#e8d2a6' },
   { re: /sangeet|cocktail|music|garba|dandiya|dj/i, ic: '💃', img: './assets/template-06-sangeet.webp', dress: 'Indo-western', sw: ['#7b3fa0', '#e66fa0'], a: '#ebcaf3', b: '#f7b3cd' },
   { re: /phere|pheras|nikah|wedding|vivah|shaadi|biye|bibaho|ceremony|saptapadi/i, ic: '🔥', img: './assets/phere.webp', dress: 'Festive', sw: ['#b3202f', '#c9a45c'], a: '#f6bba8', b: '#dcab4c' },
@@ -242,10 +243,11 @@ const STYLE = `
 /* Page 1: Shubh_Vivaah Palace Arch + Pari-Param Bride/Groom Arched Portrait Frames */
 .t10 #p1{height:auto;min-height:100svh;padding:0;display:flex;align-items:center;justify-content:center;background:#fadfce}
 .t10 #p1 .scene{background:var(--arch) center/100% 100%}
-.t10 .inv{position:absolute;left:10.5%;right:10.5%;top:22%;bottom:10%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.8cqw;color:#7d0c22;font-family:'Cormorant Garamond',serif;font-weight:600}
+.t10 .inv{position:absolute;left:10.5%;right:10.5%;top:22%;bottom:10%;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:1.8cqw;color:#7d0c22;font-family:'Cormorant Garamond',serif;font-weight:600;overflow-y:auto;scrollbar-width:none}
+.t10 .inv::-webkit-scrollbar{display:none}
 .t10 .inv .fam{font-size:3.2cqw;letter-spacing:.12em;color:#8c4a12;text-transform:uppercase}
-.t10 .duo{display:grid;grid-template-columns:1fr 1fr;column-gap:5.5cqw;width:100%;position:relative;text-align:center;align-items:start}
-.t10 .person{display:flex;flex-direction:column;align-items:center;min-width:0}
+.t10 .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(16px,5.5cqw,26px);width:100%;position:relative;text-align:center;align-items:start}
+.t10 .person{display:flex;flex-direction:column;align-items:center;min-width:0;width:100%}
 .t10 .person .role{font:600 2.5cqw Montserrat,sans-serif;letter-spacing:.24em;color:#855f22;margin-bottom:2cqw;text-transform:uppercase}
 .t10 .frame{position:relative;width:24cqw;height:31cqw;padding:1.1cqw;border:.4cqw solid #b08a45;border-radius:50% 50% 2.2cqw 2.2cqw/32% 32% 2.2cqw 2.2cqw;background:linear-gradient(135deg,#fff3c9,#c79b4a 45%,#fff0bd 70%,#a77b32);box-shadow:0 2.5cqw 5cqw rgba(110,60,10,.26)}
 .t10 .frame>.shot{width:100%;height:100%;border-radius:inherit;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fffaf0,#f2dcb8);border:.3cqw solid #8d6728;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8cqw}
@@ -253,10 +255,11 @@ const STYLE = `
 .t10 .frame .shot em{font:italic 600 10cqw 'Cormorant Garamond',serif;color:#b08a45;line-height:1}
 .t10 .frame .shot small{font:500 2.1cqw Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#80603a}
 .t10 .crest{position:absolute;left:50%;top:-2.8cqw;width:10.5cqw;height:4cqw;transform:translate(-50%);color:#b08a45}
-.t10 .inv .nm{font:700 8cqw/1.08 'Cormorant Garamond',serif;color:#860a22;margin-top:2cqw;white-space:nowrap;max-width:100%}
-.t10 .inv .of{font:500 2.3cqw/1.3 Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8c4a12;margin-top:.8cqw}
-.t10 .inv .pr{font:600 3.3cqw/1.2 'Cormorant Garamond',serif;color:#4a2a30;overflow-wrap:anywhere}
-.t10 .inv .addr{font:400 2.4cqw/1.25 Montserrat,sans-serif;color:#74504f;margin-top:.5cqw;overflow-wrap:anywhere}
+.t10 .nm-slot{width:100%;min-height:clamp(38px,14cqw,62px);display:flex;align-items:center;justify-content:center;margin-top:1.6cqw}
+.t10 .inv .nm{font:700 calc(clamp(15px,6.8cqw,32px) * var(--nm-scale, 1))/1.14 'Cormorant Garamond',serif;color:#860a22;margin:0;white-space:normal;text-wrap:balance;overflow-wrap:break-word;word-break:normal;hyphens:none;max-width:100%;width:100%;text-align:center}
+.t10 .inv .of{font:500 clamp(9px,2.3cqw,11.5px)/1.3 Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8c4a12;margin-top:.8cqw}
+.t10 .inv .pr{font:600 clamp(12px,3.2cqw,16px)/1.2 'Cormorant Garamond',serif;color:#4a2a30;max-width:100%;text-wrap:balance;overflow-wrap:break-word}
+.t10 .inv .addr{font:400 clamp(10.5px,2.4cqw,13px)/1.25 Montserrat,sans-serif;color:#74504f;margin-top:.5cqw;max-width:100%;text-wrap:balance;overflow-wrap:break-word}
 .t10 .duo .amp{position:absolute;left:50%;top:19cqw;transform:translate(-50%);font:italic 600 8cqw 'Playfair Display',serif;color:#b98428;pointer-events:none}
 .t10 .inv .iv{font:italic 500 4.1cqw/1.3 'Playfair Display',serif;color:#7d0c22;max-width:92%;margin-top:1cqw}
 .t10 .ar{color:#860a22;font-size:4.2cqw;animation:t10-bn 1.4s infinite;margin-top:.4cqw}
@@ -552,7 +555,7 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
                     ? `<img src="${esc(c.photo)}" alt="${esc(c.name)}" style="object-position:50% 20%" loading="lazy" decoding="async" onerror="this.parentNode.innerHTML='<em>${esc(c.name[0] || '')}</em><small>${esc(c.role)} photo</small>'">`
                     : `<em>${esc(c.name[0] || '')}</em><small>${esc(c.role)}'s photo</small>`}</div>
                 </div>
-                <h1 class="nm t10-fit">${esc(c.name)}</h1>
+                <div class="nm-slot"><h1 class="nm t10-fit" ${getCoupleNameAttrs(c.name)}>${esc(c.name)}</h1></div>
                 ${c.parents ? `<div class="of">${esc(c.rel)}</div><div class="pr">${esc(c.parents)}</div>` : ''}
                 ${c.addr ? `<div class="addr">${esc(c.addr)}</div>` : ''}
               </div>
@@ -679,19 +682,21 @@ export function mount(root) {
 
   /* 1. Batched single-pass name fitting (cover & couple names) */
   function fitAllNames() {
-    const els = $$('.t10-fit').filter(el => el && el.style);
-    if (!els.length) return;
-    for (const el of els) el.style.fontSize = '';
-    const updates = [];
-    for (const el of els) {
-      const mw = el.parentElement?.clientWidth || el.clientWidth || 240;
-      const sw = el.scrollWidth;
-      if (sw > mw && mw > 0) {
-        const cur = win && typeof win.getComputedStyle === 'function' ? parseFloat(win.getComputedStyle(el).fontSize || '28') : 28;
-        updates.push({ el, next: Math.max(12, cur * (mw / sw) * 0.94) });
+    const els = $$('.t10-fit:not(.nm)').filter(el => el && el.style);
+    if (els.length) {
+      for (const el of els) el.style.fontSize = '';
+      const updates = [];
+      for (const el of els) {
+        const mw = el.parentElement?.clientWidth || el.clientWidth || 240;
+        const sw = el.scrollWidth;
+        if (sw > mw && mw > 0) {
+          const cur = win && typeof win.getComputedStyle === 'function' ? parseFloat(win.getComputedStyle(el).fontSize || '28') : 28;
+          updates.push({ el, next: Math.max(12, cur * (mw / sw) * 0.94) });
+        }
       }
+      for (const u of updates) u.el.style.fontSize = `${u.next}px`;
     }
-    for (const u of updates) u.el.style.fontSize = `${u.next}px`;
+    fitCoupleNames(host, '#duo .nm', { maxLines: 2, minPx: 14 });
   }
   on(win, 'resize', fitAllNames);
   if (doc?.fonts?.ready && typeof doc.fonts.ready.then === 'function') {

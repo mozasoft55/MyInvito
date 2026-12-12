@@ -3,6 +3,7 @@
 // ZERO TIMEZONE SHIFT • SUPPORTS "27-Oct-2026" & "YYYY-MM-DD" • 100dvh ZERO SCROLL
 // ============================================================================
 import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
+import { computeNameScale, bindCoupleNameFit } from './couple-layout.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
   '&': '&amp;',
@@ -256,7 +257,8 @@ export default function render({ guest, wedding: rawWedding, events = [] } = {})
   const contacts = lines(wedding.rsvp_contacts);
   const map = safeUrl(wedding.map_url);
 
-  const names = `<span class="sc" style="font-size:1.9em;white-space:nowrap">${bride}<span class="amp"> &amp; </span>${groom}</span>`;
+  const coverNameScale = computeNameScale(`${bride} & ${groom}`, { minScale: 0.6 });
+  const names = `<span class="sc" data-couple-name="1" style="--nm-scale:${coverNameScale};font-size:calc(clamp(1.2em, 5.4vw, 1.9em) * var(--nm-scale, 1));white-space:normal;text-wrap:balance;line-height:1.15;display:inline-block;max-width:100%">${bride}<span class="amp"> &amp; </span>${groom}</span>`;
   const msg = (wedding.message && String(wedding.message).trim())
     ? esc(wedding.message)
     : `With immense joy, we invite you to celebrate the wedding union of ${names}`;
@@ -288,14 +290,14 @@ export default function render({ guest, wedding: rawWedding, events = [] } = {})
 .sp.on{visibility:visible;opacity:1;transform:none;z-index:5}.sp.out{opacity:0;transform:scale(1.02) translateY(-8px)}.sp[data-index="0"]{cursor:pointer}
 .sp:before{content:"";position:absolute;inset:6px;border:2px solid #b78a2f;border-radius:inherit;box-shadow:inset 0 0 0 4px #faf0dc,inset 0 0 0 6px #cfab55;pointer-events:none}
 .sp:after{content:"";position:absolute;inset:16px;border:1px dashed rgba(183,138,47,.45);border-radius:inherit;pointer-events:none}
-.bd{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;overflow-y:auto;scrollbar-width:none;padding-top:.4em}.bd::-webkit-scrollbar{display:none}
+.bd{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:safe space-evenly;align-items:center;overflow-y:auto;scrollbar-width:none;padding-top:.4em}.bd::-webkit-scrollbar{display:none}
 .bd.t{padding-top:2.2em}
 .dots{display:flex;gap:.5em;margin:.2em 0 .3em;flex-shrink:0;z-index:10}.dots i,.dot-btn{width:.55em;height:.55em;border-radius:50%;background:rgba(183,138,47,.35);border:none;padding:0;cursor:pointer;transition:.3s;-webkit-tap-highlight-color:transparent}.dots i.on,.dot-btn.on{width:1.8em;border-radius:.3em;background:var(--gold)}.dot-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .cap{font-family:'Cinzel',serif;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ox)}
-.sc{font-family:'Great Vibes',cursive;color:var(--ox);line-height:1.1;font-weight:400}.amp{font-family:'Lora',serif;font-size:.5em;font-style:italic;vertical-align:middle}
-.nm{font-family:'Playfair Display',serif;font-weight:700;color:var(--ox);line-height:1.2}
+.sc{font-family:'Great Vibes',cursive;color:var(--ox);line-height:1.12;font-weight:400}.amp{font-family:'Lora',serif;font-size:.5em;font-style:italic;vertical-align:middle}
+.nm{font-family:'Playfair Display',serif;font-weight:700;color:var(--ox);line-height:1.18;max-width:100%;text-wrap:balance;overflow-wrap:break-word;word-break:normal}
 .tx{font-weight:500;line-height:1.5}.it{font-style:italic}small{display:block;font-size:.86em;opacity:.85}
-.t02-parents{font-size:.92em;color:#4a3215;margin-top:.15em;letter-spacing:.02em}.t02-parents strong{font-weight:600;color:#2c1808}.t02-parents .it{font-style:italic;color:#8b6818}.t02-addr{font-size:.88em;color:#6b5030}
+.t02-parents{font-size:clamp(12px,.92em,16px);color:#4a3215;margin-top:.15em;letter-spacing:.02em;max-width:100%;text-wrap:balance;overflow-wrap:break-word;line-height:1.25}.t02-parents strong{font-weight:600;color:#2c1808}.t02-parents .it{font-style:italic;color:#8b6818}.t02-addr{font-size:.88em;color:#6b5030;overflow-wrap:break-word}
 .btn{flex-shrink:0;margin-top:.5em;width:100%;max-width:19em;min-height:3em;border:1.5px solid var(--gold);border-radius:99px;background:linear-gradient(135deg,var(--ox),var(--ox2));color:var(--gl);font:700 .78em 'Cinzel',serif;letter-spacing:.16em;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;gap:.7em;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35)}
 .btn:active{transform:scale(.97)}.btn svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:2}
 .deck{display:flex;align-items:center;justify-content:center;gap:.8em}.deck .l{font:700 .78em/1.35 'Cinzel',serif;letter-spacing:.08em;color:var(--ink)}.deck .v{width:1.5px;height:2.6em;background:var(--gold)}
@@ -333,10 +335,10 @@ ${P(1, `<div>${crest(ini, 4.6)}<div class="cap" style="font-size:1.1em;margin-to
    <div class="tx" style="font-size:1.02em">${esc(w.host_address || w.address || '')}</div>${contacts.map(c => `<div class="tx" style="font-weight:600;font-size:1.02em">${esc(c)}</div>`).join('')}</div>`, next(2, 'The Ceremony'))}
 ${P(2, `<div><div class="it tx" style="font-size:1.02em;max-width:85%;margin:0 auto">${esc(w.invocation || 'In the name of Allah the most beneficent & merciful')}</div>${fl(10)}<div class="cap" style="font-size:1.25em">${esc(w.ceremony_title || 'Marriage Ceremony')}</div></div>
   <div><div class="it tx" style="font-size:1.05em">has great pleasure to invite you to attend the wedding of their daughter</div>
-   <div class="nm" style="font-size:1.95em;margin-top:.2em">${brideFull}</div>
+   <div class="nm" data-couple-name="1" style="--nm-scale:${computeNameScale(brideFull)};font-size:calc(clamp(1.25em, 6vw, 1.95em) * var(--nm-scale, 1));margin-top:.2em">${brideFull}</div>
    ${brideParents ? `<div class="t02-parents"><small class="it">Daughter of </small><strong>${esc(brideParents)}</strong>${brideAddr ? `<span class="t02-addr">, ${esc(brideAddr)}</span>` : ''}</div>` : ''}
    <div class="sc" style="font-size:2.6em">Weds</div>
-   <div class="nm" style="font-size:1.95em">${groomFull}</div>
+   <div class="nm" data-couple-name="1" style="--nm-scale:${computeNameScale(groomFull)};font-size:calc(clamp(1.25em, 6vw, 1.95em) * var(--nm-scale, 1))">${groomFull}</div>
    ${groomParents ? `<div class="t02-parents"><small class="it">Son of </small><strong>${esc(groomParents)}</strong>${groomAddr ? `<span class="t02-addr">, ${esc(groomAddr)}</span>` : ''}</div>` : ''}</div>
   <div style="border-top:1px solid rgba(183,138,47,.45);width:92%;padding-top:.6em"><div class="cap" style="font-size:.72em">With Best Compliments From</div>
    <div class="nm" style="font-size:1.3em">${esc(w.compliments || '')}</div><div class="cap" style="font-size:.72em;margin-top:.5em">R.S.V.P.</div>${contacts.map(c => `<div class="tx" style="font-weight:600">${esc(c)}</div>`).join('')}</div>`, next(3, 'View Programme'), 't')}
@@ -528,7 +530,10 @@ export function mount(root, { guest, wedding: rawWedding, events = [] } = {}) {
     cs.onclick = () => sm.classList.remove('on');
   }
 
+  const stopCoupleFit = bindCoupleNameFit(root, '[data-couple-name]', { maxLines: 2, minPx: 15 });
+
   return () => {
+    stopCoupleFit();
     if (iv) clearInterval(iv);
     if (au) {
       try { au.pause(); } catch (_) {}

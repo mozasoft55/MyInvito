@@ -17,6 +17,7 @@
      export function mount(root, { guest, wedding, events }) -> cleanup()
    ========================================================================== */
 import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
+import { getCoupleNameAttrs, fitCoupleNames } from './couple-layout.js';
 
 /* ---------- Sanitization & Formatting Helpers ---------- */
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -189,7 +190,7 @@ function renderSwayLayers(pageNum, ox = 0, pred = () => true) {
 /* ---------- Bilingual Helpers & Event Artwork Lookup ---------- */
 const EVENT_ART = [
   { re: /haldi|ubtan|pithi|gaye\s*holud/i, src: './assets/template-06-gaye-holud.webp', bn: 'গায়ে হলুদ', icon: '🌼' },
-  { re: /mehendi|mehndi|henna/i, src: './assets/template-06-mehendi.webp', bn: 'মেহেন্দি', icon: '🌿' },
+  { re: /mehdi|mehendi|mehndi|henna/i, src: './assets/template-06-mehendi.webp', bn: 'মেহেন্দি', icon: '🌿' },
   { re: /milad/i, src: './assets/template-06-milad-sharif.webp', bn: 'মিলাদ শরীফ', icon: '🌙' },
   { re: /sangeet|cocktail|music|garba|dandiya/i, src: './assets/template-06-sangeet.webp', bn: 'সংগীত সন্ধ্যা', icon: '🎶' },
   { re: /baraat|barat|procession/i, src: './assets/baraat.webp', bn: 'বরযাত্রা', icon: '🐎' },
@@ -247,7 +248,7 @@ const STYLE = `
 @keyframes t07-sg{from{transform:rotate(calc(var(--a)*-1))}to{transform:rotate(var(--a))}}
 .t07-root .gw{position:absolute;width:22cqw;height:22cqw;margin:-11cqw;border-radius:50%;background:radial-gradient(circle,rgba(255,205,100,.75),rgba(255,150,40,.25) 40%,transparent 68%);mix-blend-mode:screen;pointer-events:none;z-index:1;animation:t07-fk 1.4s ease-in-out infinite}
 @keyframes t07-fk{0%,100%{opacity:.5;transform:scale(.88)}30%{opacity:1;transform:scale(1.1)}60%{opacity:.65;transform:scale(.94)}}
-.t07-root .in{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5cqw;text-align:center;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s;overflow-y:auto;scrollbar-width:none;z-index:2}
+.t07-root .in{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:1.5cqw;text-align:center;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s;overflow-y:auto;scrollbar-width:none;z-index:2}
 .t07-root .in::-webkit-scrollbar{display:none}
 .t07-root .in.a{left:21cqw;right:21cqw;top:35cqw;bottom:29cqw;gap:.9cqw}
 .t07-root .in.b{left:17cqw;right:17cqw;top:19cqw;bottom:33cqw}
@@ -260,19 +261,20 @@ const STYLE = `
 .t07-root .dv{width:44cqw;height:.4cqw;background:linear-gradient(90deg,transparent,var(--gold),transparent);position:relative;overflow:hidden;flex:none}
 .t07-root .dv::after{content:"";position:absolute;inset:0;width:28%;background:linear-gradient(90deg,transparent,#fff,transparent);animation:t07-sl 2.8s ease-in-out infinite}
 @keyframes t07-sl{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
-.t07-root .cp{display:flex;width:100%;justify-content:space-between;gap:1.5cqw}
-.t07-root .col{width:28cqw;display:flex;flex-direction:column;align-items:center;gap:.55cqw}
+.t07-root .cp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%;gap:2cqw;align-items:start}
+.t07-root .col{width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:.55cqw}
 .t07-root .rg{border-radius:50%;padding:.8cqw;background:conic-gradient(from var(--a),#b8862b,#fff0b0,#b8862b,#8a5f12,#f6dc8a,#b8862b);animation:t07-rot 6s linear infinite,t07-flt 3.4s ease-in-out infinite alternate;box-shadow:0 1.5cqw 3cqw rgba(60,10,10,.35);flex:none}
 .t07-root .col+.col .rg{animation-delay:0s,-1.7s}
 @keyframes t07-rot{to{--a:360deg}}
 .t07-root .ph{width:16.5cqw;height:16.5cqw;border-radius:50%;background:#f7e8c4 center/cover no-repeat;display:grid;place-items:center;font:700 8cqw var(--fn);color:var(--cr);overflow:hidden;position:relative}
 .t07-root .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.t07-root .nm{font:7.4cqw var(--fn);color:var(--cr);white-space:nowrap;line-height:1.15;max-width:100%}
-.t07-root .en{font:600 2.4cqw var(--fb);letter-spacing:.2em;color:#8a5f12}
+.t07-root .nm-slot{width:100%;min-height:clamp(36px,12cqw,56px);display:flex;align-items:center;justify-content:center}
+.t07-root .nm{font:calc(clamp(14px,6.8cqw,32px) * var(--nm-scale, 1))/1.14 var(--fn);color:var(--cr);white-space:normal;text-wrap:balance;overflow-wrap:break-word;word-break:normal;hyphens:none;max-width:100%;width:100%;text-align:center}
+.t07-root .en{font:600 clamp(9.5px,2.4cqw,12px)/1.2 var(--fb);letter-spacing:.14em;color:#8a5f12;max-width:100%;text-wrap:balance;overflow-wrap:break-word}
 .t07-root .rl{font:600 2.6cqw var(--fh);color:#b8862b;margin-top:.4cqw}
 .t07-root .lb{font:500 2.6cqw var(--fh)}
-.t07-root .pa{font:600 3.6cqw var(--fh);color:#2e1507;line-height:1.15}
-.t07-root .ad{font:500 2.7cqw var(--fh);color:#5a3414;line-height:1.2}
+.t07-root .pa{font:600 clamp(12px,3.4cqw,17px)/1.2 var(--fh);color:#2e1507;max-width:100%;text-wrap:balance;overflow-wrap:break-word}
+.t07-root .ad{font:500 clamp(10.5px,2.6cqw,14px)/1.22 var(--fh);color:#5a3414;max-width:100%;text-wrap:balance;overflow-wrap:break-word}
 .t07-root .sc{position:relative;width:56cqw;height:21cqw;border-radius:2cqw;background:linear-gradient(#fffaf0,#f6e6bb);border:.45cqw solid var(--gold);box-shadow:0 1.2cqw 3cqw rgba(60,10,10,.25);display:grid;place-items:center;overflow:hidden;flex:none;cursor:pointer}
 .t07-root .sc canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transition:opacity 1s;cursor:grab}
 .t07-root .sc.rv canvas{opacity:0;pointer-events:none}
@@ -480,7 +482,7 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
               <div class="col">
                 <div class="rg"><div class="ph">${c.photo ? `<img src="${esc(c.photo)}" alt="${esc(c.name)}" loading="lazy" decoding="async" onerror="this.remove()">` : ''}${esc([...c.name][0] || '♥')}</div></div>
                 <div class="rl">${esc(c.role)}</div>
-                <div class="nm">${esc(c.name)}</div>
+                <div class="nm-slot"><div class="nm" ${getCoupleNameAttrs(c.name)}>${esc(c.name)}</div></div>
                 ${c.en ? `<div class="en">${esc(c.en.toUpperCase())}</div>` : ''}
                 ${c.parents ? `${bi('div', 'lb', c.lbBn, c.lbEn)}<div class="pa">${esc(c.parents)}</div>` : ''}
                 ${c.addr ? `<div class="ad">${esc(c.addr)}</div>` : ''}
@@ -628,19 +630,21 @@ export function mount(root) {
 
   /* 1. Batched auto-fit to shrink long Bengali/Latin couple & guest names without layout thrash */
   function fit() {
-    const els = $$('.nm,.cn:not(.g)').filter(el => el && el.style);
-    if (!els.length) return;
-    for (const el of els) el.style.fontSize = '';
-    const updates = [];
-    for (const el of els) {
-      const mw = el.parentElement?.clientWidth || 260;
-      const sw = el.scrollWidth;
-      if (sw > mw && mw > 0) {
-        const s = win && typeof win.getComputedStyle === 'function' ? parseFloat(win.getComputedStyle(el).fontSize || '16') : 16;
-        updates.push({ el, next: Math.max(9, s * (mw / sw) * 0.96) });
+    const els = $$('.cn:not(.g)').filter(el => el && el.style);
+    if (els.length) {
+      for (const el of els) el.style.fontSize = '';
+      const updates = [];
+      for (const el of els) {
+        const mw = el.parentElement?.clientWidth || 260;
+        const sw = el.scrollWidth;
+        if (sw > mw && mw > 0) {
+          const s = win && typeof win.getComputedStyle === 'function' ? parseFloat(win.getComputedStyle(el).fontSize || '16') : 16;
+          updates.push({ el, next: Math.max(9, s * (mw / sw) * 0.96) });
+        }
       }
+      for (const upd of updates) upd.el.style.fontSize = `${upd.next}px`;
     }
-    for (const upd of updates) upd.el.style.fontSize = `${upd.next}px`;
+    fitCoupleNames(host, '.cp .nm', { maxLines: 2, minPx: 14 });
   }
 
   /* 2. Music (delegates to global dock audio when available; standalone fallback otherwise) */

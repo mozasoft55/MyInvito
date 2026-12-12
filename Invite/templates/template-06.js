@@ -16,6 +16,7 @@
    - Shehnai / Music audio player toggle
    ========================================================================== */
 import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
+import { getCoupleNameAttrs, bindCoupleNameFit } from './couple-layout.js';
 
 /* ---------- Helpers ---------- */
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -248,7 +249,7 @@ const KINDS = [
   { re: /haldi|ubtan|pithi/i, icon: 'flower', asset: 'template-06-haldi.webp', dress: { en: 'Yellow & Marigold', bn: 'হলুদ ও গাঁদা রঙ' }, c: '#f4c542' },
   { re: /phere|saat\s*paak|sampradan|sindoor|vivah|wedding|ceremony|kanyadan/i, icon: 'kalash', asset: 'template-06-phere.webp', dress: { en: 'Red, White & Gold', bn: 'লাল, সাদা ও সোনালি' }, c: '#b5121b' },
   { re: /reception|dinner|bhoj|feast/i, icon: 'feast', asset: 'template-06-reception.webp', dress: { en: 'Banarasi & Formal Elegance', bn: 'জমকালো আনুষ্ঠানিক পোশাক' }, c: '#8e2a45' },
-  { re: /mehendi|mehndi|henna/i, icon: 'leaf', asset: 'template-06-mehendi.webp', dress: { en: 'Green & Pastels', bn: 'সবুজ ও হালকা রঙ' }, c: '#3f8f3a' },
+  { re: /mehdi|mehendi|mehndi|henna/i, icon: 'leaf', asset: 'template-06-mehendi.webp', dress: { en: 'Green & Pastels', bn: 'সবুজ ও হালকা রঙ' }, c: '#3f8f3a' },
   { re: /sangeet|cocktail|music|dhak|dandiya|garba/i, icon: 'music', asset: 'template-06-sangeet.webp', dress: { en: 'Festive & Colourful', bn: 'উৎসবের রঙিন পোশাক' }, c: '#7a2a6a' },
   { re: /milaad|milad|nikah/i, icon: 'lamp', asset: 'template-06-milad-sharif.webp', dress: { en: 'Traditional Islamic', bn: 'ঐতিহ্যবাহী পোশাক' }, c: '#2e7d32' },
   { re: /walima/i, icon: 'feast', asset: 'template-06-boubhat.webp', dress: { en: 'Royal Reception', bn: 'ওয়ালিমা উৎসব' }, c: '#8e2a45' },
@@ -581,7 +582,7 @@ const STYLE = `
 @keyframes t9-star-twinkle{0%{transform:translate(-50%,-50%) rotate(var(--angle,0deg)) translateY(0) scale(0) rotate(0);opacity:1}50%{transform:translate(-50%,-50%) rotate(var(--angle,0deg)) translateY(calc(var(--dist,140px)*-0.7)) scale(1.3) rotate(180deg);opacity:1}100%{transform:translate(-50%,-50%) rotate(var(--angle,0deg)) translateY(calc(var(--dist,140px)*-1)) scale(0) rotate(360deg);opacity:0}}
 
 /* HERO SECTION (PAGE 2): FULL WINDOW SIZE, 100VH VIEWPORT FIT */
-.t9-hero{position:relative;width:100%;height:100vh;height:100svh;max-height:100vh;max-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;padding:clamp(10px,2vh,24px) 16px clamp(12px,2.5vh,28px);box-sizing:border-box}
+.t9-hero{position:relative;width:100%;min-height:100vh;min-height:100svh;height:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;padding:clamp(14px,2.5vh,28px) clamp(16px,4vw,24px) clamp(58px,8vh,86px);box-sizing:border-box}
 
 /* Banana Tree Pillars & Animated Jhumkas: Full Screen Height Top-to-Bottom */
 .t9-hero-pillars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:hidden;box-sizing:border-box}
@@ -607,6 +608,7 @@ const STYLE = `
   .t9-pillar-img{object-fit:fill}
   .t9-jhumka-sway{top:3.9%;width:44%}
   .t9-jhumka-right{width:44%}
+  .t9-hero-in{max-width:calc(100% - 76px)}
 }
 
 .t9-frieze{position:absolute;left:0;right:0;bottom:0;height:clamp(50px,7vh,80px);overflow:hidden;z-index:3}
@@ -632,13 +634,14 @@ const STYLE = `
 /* Subtitle, Names, Invite Message */
 .t9-sub{margin:0;font:700 clamp(11px,1.5vh,13.5px) var(--f-body);letter-spacing:.3em;text-transform:uppercase;color:var(--p)}
 .t9[data-lang="bn"] .t9-sub{letter-spacing:.06em;text-transform:none;font-size:15px}
-.t9-names{font:700 clamp(28px,4.8vh,44px)/1.15 var(--f-head);color:var(--p);margin:0}
+.t9-names{font:700 calc(clamp(20px,4.4vh,42px) * var(--nm-scale, 1))/1.16 var(--f-head);color:var(--p);margin:0;max-width:100%;text-wrap:balance;overflow-wrap:break-word;word-break:normal}
 .t9-names i{display:inline-block;font:italic 500 .62em var(--f-head);color:var(--a);margin:0 5px}
-.t9-parents-line{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.6em;margin:clamp(3px,0.8vh,8px) auto clamp(4px,1vh,10px);font:500 clamp(12.5px,1.8vh,15.5px) var(--f-head);color:#5d1522}
+.t9-parents-line{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.4em .6em;margin:clamp(3px,0.8vh,8px) auto clamp(4px,1vh,10px);font:500 clamp(12.5px,1.8vh,15.5px)/1.25 var(--f-head);color:#5d1522;max-width:100%;text-wrap:balance;overflow-wrap:break-word}
 .t9-parents-line small{font-style:italic;color:#8f2d3e;margin-right:.25em}
 .t9-parents-line strong{font-weight:700;color:#3b1016}
 .t9-parents-line em{font-style:normal;font-size:.9em;color:#8f2d3e;opacity:.85}
 .t9-parents-sep{color:var(--a);opacity:.7}
+@media(max-width:520px){.t9-parents-line{flex-direction:column;gap:4px}.t9-parents-sep{display:none}}
 .t9-hero-copy{max-width:520px;margin:0 auto;font:italic 500 clamp(13px,1.9vh,16.5px)/1.45 var(--f-head);color:var(--muted)}
 
 /* Hero Royal Person & Family Invited Box (matching Template 2) */
@@ -1263,7 +1266,7 @@ export default function render({ guest, wedding, events = [] } = {}) {
           <div class="t9-ph"><img class="t9-fi" src="${esc(heroImg)}" alt="${esc(`${fEn} & ${sEn}`)}" loading="lazy" decoding="async"></div>
         </div>
         <p class="t9-sub">${t('weddingOf')}</p>
-        <h2 class="t9-names">${namesLine}</h2>
+        <h2 class="t9-names" ${getCoupleNameAttrs(`${fEn} & ${sEn}`, { minScale: 0.62 })}>${namesLine}</h2>
         ${(brideParents || groomParents) ? `
           <div class="t9-parents-line t9-rv">
             ${brideFirst ? `
@@ -1936,6 +1939,7 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
 
   applyLang(lang);
   onScroll(true);
+  undo.push(bindCoupleNameFit(host, '.t9-names', { maxLines: 2, minPx: 18 }));
 
   /* Live dynamic photo update listener from onboard page */
   if (typeof win !== 'undefined' && win.addEventListener) {
