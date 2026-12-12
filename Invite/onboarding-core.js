@@ -13,9 +13,9 @@ export const STANDARDIZED_EVENTS = Object.freeze([
   { name: 'Barat', tradition: 'Hindu / Muslim', image: 'baraat.webp', time: '18:30' },
   { name: 'Phere / Varmala', tradition: 'Hindu', image: 'phere.webp', time: '20:30' },
   { name: 'Reception', tradition: 'Universal', image: 'reception.webp', time: '19:30' },
-  { name: 'Ring Ceremony / Engagement', tradition: 'Universal', image: 'jaimala.jpg', time: '18:00' },
+  { name: 'Ring Ceremony / Engagement', tradition: 'Universal', image: 'jaimala.webp', time: '18:00' },
   { name: 'Cocktail Evening', tradition: 'Modern', image: 'template-06-sangeet.webp', time: '20:00' },
-  { name: 'Anand Karaj', tradition: 'Sikh', image: 'jaimala.jpg', time: '10:30' }
+  { name: 'Anand Karaj', tradition: 'Sikh', image: 'jaimala.webp', time: '10:30' }
 ]);
 
 export function getEventImage(eventName) {
@@ -37,7 +37,7 @@ export function getEventImage(eventName) {
   if (/reception|preeti\s*bhoj|dinner/i.test(cleanName)) return 'reception.webp';
   if (/barat|baraat/i.test(cleanName)) return 'baraat.webp';
   if (/phere|phera|saat\s*paak|sindoor|vivah|wedding|shaadi/i.test(cleanName)) return 'phere.webp';
-  if (/ring|engagement|sagai|jaimala|varmala|anand\s*karaj/i.test(cleanName)) return 'jaimala.jpg';
+  if (/ring|engagement|sagai|jaimala|varmala|anand\s*karaj/i.test(cleanName)) return 'jaimala.webp';
   return 'reception.webp';
 }
 

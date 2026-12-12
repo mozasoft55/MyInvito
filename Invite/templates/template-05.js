@@ -73,6 +73,7 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   const groomParents = cleanField(w.groom_parents || w.groom_father || '');
   const brideAddress = cleanField(w.bride_address || w.bride_city || '');
   const groomAddress = cleanField(w.groom_address || w.groom_city || '');
+  const formatCoupleAddr = addr => (addr ? (/^address\s*:/i.test(addr) ? addr : `Address: ${addr}`) : '');
 
   const customBridePhoto = safeImg(
     w.bride_photo
@@ -183,7 +184,7 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   justify-content: center;
   background: #03100a;
   overflow: hidden;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
   color: var(--ink);
   position: relative;
   -webkit-font-smoothing: antialiased;
@@ -281,7 +282,10 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   margin: -0.2cqh 0;
 }
 .pa {
-  font: 700 clamp(12.5px, min(4cqw, 2.8cqh), 19px)/1.2 'Cormorant Garamond', serif;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(12px, min(3.7cqw, 2.4cqh), 17px);
+  line-height: 1.25;
   color: #2b1c04;
   max-width: 100%;
   text-wrap: balance;
@@ -289,7 +293,11 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   word-break: normal;
 }
 .sm {
-  font: italic 500 clamp(12.5px, min(3.6cqw, 2.5cqh), 17px) 'Cormorant Garamond', serif;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(12px, min(3.4cqw, 2.3cqh), 16px);
+  line-height: 1.3;
   color: #3d2a06;
 }
 .seam {
@@ -550,7 +558,11 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   color: var(--deep);
 }
 .fam {
-  font: italic 500 clamp(14px, min(4.2cqw, 2.8cqh), 20px)/1.25 'Cormorant Garamond';
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(13.5px, min(4cqw, 2.6cqh), 19px);
+  line-height: 1.3;
   color: var(--ink);
 }
 .dv {
@@ -579,12 +591,36 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   color: var(--gold);
   text-shadow: 0 0 3cqw rgba(255, 200, 80, 0.8);
 }
+.t05-in-couple {
+  justify-content: safe space-between;
+}
+.t05-couple-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(4px, 0.75cqh, 8px);
+  width: 100%;
+  flex: none;
+  margin-bottom: clamp(16px, 3.4cqh, 28px);
+}
+.t05-couple-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(3px, 0.65cqh, 7px);
+  width: 100%;
+  flex: none;
+  margin-top: clamp(12px, 2.4cqh, 22px);
+  padding-bottom: clamp(2px, 0.5cqh, 6px);
+}
 .cp {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   width: 100%;
-  gap: clamp(8px, 2.5cqw, 14px);
+  padding-inline: clamp(4px, 1.5cqw, 10px);
+  gap: clamp(10px, 3.2cqw, 18px);
   align-items: start;
+  margin-block: auto;
 }
 .col {
   width: 100%;
@@ -592,7 +628,7 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.7cqh;
+  gap: clamp(3px, 0.65cqh, 6px);
 }
 .rg {
   border-radius: 50%;
@@ -626,11 +662,11 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 }
 .nm-slot {
   width: 100%;
-  min-height: clamp(42px, min(14.5cqw, 10cqh), 72px);
+  min-height: clamp(44px, min(14cqw, 9.5cqh), 68px);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 0.5cqh;
+  margin-top: clamp(9px, 1.8cqh, 16px);
 }
 .nm {
   font: 400 calc(clamp(16px, min(8.2cqw, 5.4cqh), 36px) * var(--nm-scale, 1))/1.12 'Great Vibes';
@@ -648,14 +684,19 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 .lb {
   font: 600 clamp(10px, 2.6cqw, 13px) Cinzel, serif;
   letter-spacing: 0.2em;
+  margin-top: clamp(2px, 0.4cqh, 4px);
 }
 .ad {
-  font: 500 clamp(11.5px, 3.1cqw, 15px)/1.22 'Cormorant Garamond';
+  font-family: 'Playfair Display', serif;
+  font-weight: 500;
+  font-size: clamp(10.5px, min(2.9cqw, 1.9cqh), 13.5px);
+  line-height: 1.28;
   color: #3d2a06;
   max-width: 100%;
   text-wrap: balance;
   overflow-wrap: break-word;
   word-break: normal;
+  margin-top: clamp(1px, 0.35cqh, 4px);
 }
 
 /* ============================================================
@@ -750,7 +791,8 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   width: 58cqw;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  font: 600 2.6cqw 'Cormorant Garamond';
+  font: 600 2.6cqw 'Playfair Display', Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
   color: #2b1c04;
 }
 .cal .h {
@@ -851,11 +893,15 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   letter-spacing: 0.05em;
 }
 .t05-event-details span {
-  font: 600 clamp(12px, 3.4cqw, 15px)/1.25 'Cormorant Garamond', serif;
+  font: 500 clamp(12px, 3.3cqw, 15px)/1.28 'Playfair Display', Georgia, serif;
   color: #3d2a06;
 }
 .t05-event-comment {
-  font: italic 500 clamp(11px, 3cqw, 14px)/1.25 'Cormorant Garamond', serif;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(11px, 3cqw, 14px);
+  line-height: 1.28;
   color: #4a1c0d;
   padding-top: 0.3cqw;
   border-top: 1px dashed rgba(217, 169, 63, 0.4);
@@ -1009,11 +1055,13 @@ ${PRIME_FOOTER_CSS}
         <div class="t05-jhumar-lantern right-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
         <div class="t05-jhumar-lantern center-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
 
-        <div class="in">
-          <div class="k">TWO HEARTS · ONE DESTINY</div>
-          <div class="fam">Together with their Families</div>
-          <div class="dv"></div>
-          <div class="sm">The Journey of Love &amp; Togetherness</div>
+        <div class="in t05-in-couple">
+          <div class="t05-couple-header">
+            <div class="k">TWO HEARTS · ONE DESTINY</div>
+            <div class="fam">Together with their Families</div>
+            <div class="dv"></div>
+            <div class="sm">The Journey of Love &amp; Togetherness</div>
+          </div>
 
           <div class="cp">
             <!-- Bride -->
@@ -1026,7 +1074,7 @@ ${PRIME_FOOTER_CSS}
               <div class="nm-slot"><div class="nm" ${getCoupleNameAttrs(brideName)}>${escapeHtml(brideName)}</div></div>
               <div class="lb">D/O</div>
               <div class="pa">${escapeHtml(brideParents || 'Loving Family')}</div>
-              ${brideAddress ? `<div class="ad">${escapeHtml(brideAddress)}</div>` : ''}
+              ${brideAddress ? `<div class="ad">${escapeHtml(formatCoupleAddr(brideAddress))}</div>` : ''}
             </div>
 
             <!-- Groom -->
@@ -1039,14 +1087,16 @@ ${PRIME_FOOTER_CSS}
               <div class="nm-slot"><div class="nm" ${getCoupleNameAttrs(groomName)}>${escapeHtml(groomName)}</div></div>
               <div class="lb">S/O</div>
               <div class="pa">${escapeHtml(groomParents || 'Loving Family')}</div>
-              ${groomAddress ? `<div class="ad">${escapeHtml(groomAddress)}</div>` : ''}
+              ${groomAddress ? `<div class="ad">${escapeHtml(formatCoupleAddr(groomAddress))}</div>` : ''}
             </div>
           </div>
 
-          <div class="dv"></div>
-          <div class="orn">❖</div>
-          <div class="fam" style="white-space: pre-line;">Two hearts, two families,
+          <div class="t05-couple-footer">
+            <div class="dv"></div>
+            <div class="orn">❖</div>
+            <div class="fam" style="white-space: pre-line;">Two hearts, two families,
 one beautiful beginning.</div>
+          </div>
         </div>
       </section>
 

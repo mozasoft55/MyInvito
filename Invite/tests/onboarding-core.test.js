@@ -198,7 +198,7 @@ test('all onboarding standardized/default events resolve to valid existing non-B
   assert.equal(getEventImage('Bidaai / Rukhsati'), 'bidaai.webp');
   assert.equal(getEventImage('Rukhsati'), 'bidaai.webp');
   assert.equal(getEventImage('Barat'), 'baraat.webp');
-  assert.equal(getEventImage('Ring Ceremony / Engagement'), 'jaimala.jpg');
+  assert.equal(getEventImage('Ring Ceremony / Engagement'), 'jaimala.webp');
   assert.equal(getEventImage('Gaye Holud'), 'template-06-gaye-holud.webp');
   assert.equal(getEventImage('Biye / Shubho Bibaho'), 'template-06-shubho-bibaho.webp');
 

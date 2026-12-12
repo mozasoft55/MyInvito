@@ -1059,7 +1059,7 @@ export default function render({ guest, wedding, events = [] } = {}) {
     || safeImg(w.image4)
     || safeImg(w.banquet)
     || safeImg(storedVenue)
-    || `${assetBase}template-06-palace.jpg`;
+    || `${assetBase}template-06-palace.webp`;
   const cardArtImg = safeImg(w.card_image) || `${assetBase}template-06-card-clean.webp`;
   const story = readStory(w.story);
   const gallery = readGallery(w.gallery);
