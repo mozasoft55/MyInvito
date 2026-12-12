@@ -547,7 +547,10 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: safe space-between;
+  justify-content: space-between;
+  gap: clamp(8px, 1.4cqh, 14px);
+  padding-block: clamp(4px, 0.8cqh, 10px);
+  padding-inline: clamp(4px, 1.5cqw, 10px);
   text-align: center;
   overflow-y: auto;
   scrollbar-width: none;
@@ -608,7 +611,15 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   text-shadow: 0 0 3cqw rgba(255, 200, 80, 0.8);
 }
 .t05-in-couple {
-  justify-content: safe space-between;
+  justify-content: space-between;
+}
+.t05-section-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(6px, 1.1cqh, 10px);
+  width: 100%;
+  flex: none;
 }
 .t05-couple-header {
   display: flex;
@@ -722,7 +733,7 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
    PAGE 2: SCRATCH CARD & MUHURAT - GUARANTEED UNBLUR & REVEAL
    ============================================================ */
 .t05-in-dates {
-  justify-content: safe space-between;
+  justify-content: space-between;
   gap: clamp(8px, 1.5cqh, 16px);
 }
 .t05-dates-header {
@@ -969,9 +980,52 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 }
 
 /* PAGE 4: BANQUET & SIGNATURE */
+.t05-events-list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.8cqh, 16px);
+  width: 100%;
+  margin-block: auto;
+  padding-block: clamp(4px, 0.9cqh, 10px);
+}
+.t05-in-venue {
+  justify-content: space-between;
+}
+.t05-venue-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(7px, 1.35cqh, 13px);
+  width: 100%;
+  margin-block: auto;
+}
+.t05-venue-hero .t2 {
+  margin-top: clamp(4px, 0.8cqh, 8px);
+}
+.t05-venue-addr {
+  max-width: 92%;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.t05-venue-hero .btn {
+  margin-top: clamp(4px, 0.8cqh, 8px);
+  margin-bottom: 0;
+}
+.t05-venue-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(5px, 0.95cqh, 9px);
+  width: 100%;
+  flex: none;
+  margin-top: clamp(6px, 1.2cqh, 12px);
+}
+.t05-venue-footer .prime-ecard-footer--compact {
+  padding: clamp(4px, 0.7cqh, 8px) 4px 0;
+}
 .bq {
-  width: clamp(200px, 56cqw, 280px);
-  height: clamp(140px, 38cqw, 195px);
+  width: clamp(190px, 54cqw, 270px);
+  height: clamp(124px, 34cqw, 185px);
   padding: 0.9cqw;
   border-radius: 25cqw 25cqw 2cqw 2cqw;
   background: conic-gradient(from var(--a), #b8862b, #fff0b0, #b8862b, #8a5f12, #f6dc8a, #b8862b);
@@ -1085,6 +1139,9 @@ body:has(.royal-dock-wrap) .t05-dock,
   }
   .in.t05-in-dates {
     bottom: max(15cqh, 98px) !important;
+  }
+  .in.t05-in-venue {
+    bottom: max(14.5cqh, 88px) !important;
   }
   .t05-dates-header {
     padding-inline: clamp(8px, 3cqw, 16px) !important;
@@ -1223,10 +1280,12 @@ one beautiful beginning.</div>
         <div class="t05-jhumar-lantern right-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
 
         <div class="in">
-          <div class="k">WEDDING PROGRAMME</div>
-          <div class="dv"></div>
+          <div class="t05-section-header">
+            <div class="k">WEDDING PROGRAMME</div>
+            <div class="dv"></div>
+          </div>
 
-          <div class="tl" style="display: flex; flex-direction: column; gap: 1.8cqh; width: 100%;">
+          <div class="tl t05-events-list">
             ${normalizedEvents.map(ev => `
               <div class="t05-event-card">
                 <div class="t05-event-photo-wrap">
@@ -1253,25 +1312,31 @@ one beautiful beginning.</div>
         <div class="t05-jhumar-lantern left-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
         <div class="t05-jhumar-lantern right-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
 
-        <div class="in">
-          <div class="k">THE BANQUET</div>
-          <div class="dv"></div>
-
-          <div class="bq">
-            <div class="bq-inner">
-              <img class="t05-banquet-img" src="${escapeHtml(venuePhoto)}" alt="${escapeHtml(venueName)}" loading="eager" decoding="async" onerror="this.onerror=null;this.src='./assets/template-06-shubho-bibaho.webp';" />
-            </div>
+        <div class="in t05-in-venue">
+          <div class="t05-section-header">
+            <div class="k">THE BANQUET</div>
+            <div class="dv"></div>
           </div>
 
-          <div class="t2">${escapeHtml(venueName)}</div>
-          <div class="sm">${escapeHtml(venueAddress)}</div>
+          <div class="t05-venue-hero">
+            <div class="bq">
+              <div class="bq-inner">
+                <img class="t05-banquet-img" src="${escapeHtml(venuePhoto)}" alt="${escapeHtml(venueName)}" loading="eager" decoding="async" onerror="this.onerror=null;this.src='./assets/template-06-shubho-bibaho.webp';" />
+              </div>
+            </div>
 
-          <a class="btn" target="_blank" rel="noopener" href="${escapeHtml(mapUrl)}">VIEW LOCATION</a>
+            <div class="t2">${escapeHtml(venueName)}</div>
+            <div class="sm t05-venue-addr">${escapeHtml(venueAddress)}</div>
 
-          <div class="dv"></div>
-          <div class="fam">With love, affection, and best wishes,</div>
-          <div class="sg">The ${escapeHtml(brideName)} &amp; ${escapeHtml(groomName)} Families</div>
-          ${renderPrimeFooter({ compact: true, color: '#3b1a1f' })}
+            <a class="btn" target="_blank" rel="noopener" href="${escapeHtml(mapUrl)}">VIEW LOCATION</a>
+          </div>
+
+          <div class="t05-venue-footer">
+            <div class="dv"></div>
+            <div class="fam">With love, affection, and best wishes,</div>
+            <div class="sg">The ${escapeHtml(brideName)} &amp; ${escapeHtml(groomName)} Families</div>
+            ${renderPrimeFooter({ compact: true, color: '#3b1a1f' })}
+          </div>
         </div>
       </section>
 
@@ -1292,8 +1357,8 @@ one beautiful beginning.</div>
       <!-- Top Flap -->
       <div class="h t">
         <div class="full">
-          <div class="ct" style="top: 13.5cqh; height: 26.5cqh; justify-content: center; gap: 0.35cqh;">
-            <div class="k" style="margin-bottom: 0.3cqh;">THE WEDDING OF</div>
+          <div class="ct" style="top: 13.5cqh; height: 26.5cqh; justify-content: center; gap: 0.65cqh;">
+            <div class="k" style="margin-bottom: 0.45cqh;">THE WEDDING OF</div>
             <div class="cn" id="c1">${escapeHtml(brideName)}</div>
             <div class="amp">&amp;</div>
             <div class="cn" id="c2">${escapeHtml(groomName)}</div>
