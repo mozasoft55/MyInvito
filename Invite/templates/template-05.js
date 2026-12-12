@@ -269,7 +269,11 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 
 /* COUPLE TYPOGRAPHY - Sized and spaced cleanly across Desktop & Mobile */
 .cn {
-  font: 400 clamp(24px, min(11.5cqw, 7.6cqh), 46px)/1.05 'Great Vibes', cursive;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(20px, min(8.2cqw, 5.4cqh), 36px);
+  line-height: 1.15;
   color: var(--deep);
   text-shadow: 0 0.25cqw 0 rgba(255, 255, 255, 0.45);
   white-space: nowrap;
@@ -277,9 +281,13 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   overflow: visible;
 }
 .amp {
-  font: 400 clamp(16px, min(6cqw, 4cqh), 24px)/0.85 'Great Vibes', cursive;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(14px, min(4.8cqw, 3.2cqh), 21px);
+  line-height: 0.95;
   color: #b8862b;
-  margin: -0.2cqh 0;
+  margin: 0.1cqh 0;
 }
 .pa {
   font-family: 'Playfair Display', Georgia, serif;
@@ -374,7 +382,12 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 }
 .sl-txt {
   display: block;
-  font: 600 clamp(15px, min(6.6cqw, 4.4cqh), 26px)/1 'Great Vibes', cursive;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(14px, min(5.4cqw, 3.6cqh), 22px);
+  line-height: 1;
+  letter-spacing: 0.06em;
   color: var(--deep);
   transform: translateY(-0.1cqw);
   pointer-events: none;
@@ -652,7 +665,7 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   overflow: hidden;
   display: grid;
   place-items: center;
-  font: 700 10cqw 'Great Vibes';
+  font: italic 500 9cqw 'Playfair Display', serif;
   color: var(--deep);
 }
 .t05-photo-img {
@@ -672,7 +685,11 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   margin-top: clamp(9px, 1.8cqh, 16px);
 }
 .nm {
-  font: 400 calc(clamp(16px, min(8.2cqw, 5.4cqh), 36px) * var(--nm-scale, 1))/1.12 'Great Vibes';
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: calc(clamp(15px, min(6.2cqw, 4.1cqh), 26px) * var(--nm-scale, 1));
+  line-height: 1.18;
   color: var(--deep);
   white-space: normal;
   text-wrap: balance;
@@ -682,7 +699,6 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   max-width: 100%;
   width: 100%;
   text-align: center;
-  line-height: 1.12;
 }
 .lb {
   font: 600 clamp(10px, 2.6cqw, 13px) Cinzel, serif;
@@ -980,7 +996,13 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   display: block;
 }
 .sg {
-  font: clamp(24px, min(9.5cqw, 6cqh), 38px)/1.1 'Great Vibes', cursive;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(17px, min(5.4cqw, 3.5cqh), 26px);
+  line-height: 1.25;
+  max-width: 92%;
+  text-wrap: balance;
   color: var(--deep);
 }
 
