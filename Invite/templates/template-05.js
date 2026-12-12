@@ -553,9 +553,12 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 }
 
 .t2 {
-  font: 600 clamp(16px, min(4.6cqw, 3.1cqh), 24px)/1.2 Cinzel, serif;
-  letter-spacing: 0.12em;
+  font: 600 clamp(13px, min(3.75cqw, 2.5cqh), 21px)/1.22 Cinzel, serif;
+  letter-spacing: 0.08em;
   color: var(--deep);
+  max-width: 100%;
+  padding-inline: clamp(6px, 2cqw, 14px);
+  text-wrap: balance;
 }
 .fam {
   font-family: 'Playfair Display', serif;
@@ -702,11 +705,31 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 /* ============================================================
    PAGE 2: SCRATCH CARD & MUHURAT - GUARANTEED UNBLUR & REVEAL
    ============================================================ */
+.t05-in-dates {
+  justify-content: safe space-between;
+  gap: clamp(8px, 1.5cqh, 16px);
+}
+.t05-dates-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(5px, 0.95cqh, 10px);
+  width: 100%;
+  padding-inline: clamp(6px, 2.2cqw, 14px);
+  margin-bottom: clamp(4px, 0.9cqh, 10px);
+  flex: none;
+}
+.t05-dates-header .sm {
+  max-width: 92%;
+  line-height: 1.35;
+}
 .sc {
   position: relative;
-  width: 62cqw;
-  height: 22cqw;
-  border-radius: 2cqw;
+  width: min(68cqw, 276px);
+  min-height: clamp(98px, min(26.5cqw, 16.5cqh), 124px);
+  height: auto;
+  padding: clamp(10px, 2.4cqw, 15px) clamp(14px, 3.5cqw, 22px);
+  border-radius: 2.2cqw;
   background: linear-gradient(#fffaf0, #f6e6bb);
   border: 0.5cqw solid var(--gold);
   box-shadow: 0 1.5cqw 4cqw rgba(0, 0, 0, 0.25);
@@ -729,21 +752,34 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   opacity: 0 !important;
   pointer-events: none !important;
 }
+.dt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(2px, 0.45cqh, 5px);
+  line-height: 1.15;
+}
 .dt b {
   display: block;
-  font: 600 11cqw Cinzel, serif;
+  font: 600 clamp(30px, min(9.8cqw, 5.8cqh), 42px)/0.95 'Playfair Display', Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--deep);
-  line-height: 1;
+  margin: 1px 0;
 }
 .dt span {
-  font: 600 3.2cqw Cinzel, serif;
-  letter-spacing: 0.18em;
+  font: 600 clamp(10.5px, 2.85cqw, 13px)/1.2 Cinzel, serif;
+  letter-spacing: 0.16em;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .dt i {
   display: block;
-  font-size: 3.6cqw;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(11.5px, 3cqw, 14px);
+  line-height: 1.2;
   color: #3d2a06;
-  font-style: normal;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* Locked section - starts blurred, unlocks after scratch */
@@ -754,7 +790,10 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2cqw;
+  justify-content: space-between;
+  flex: 1 1 auto;
+  gap: clamp(10px, 2cqh, 18px);
+  margin-top: clamp(6px, 1.4cqh, 14px);
   width: 100%;
 }
 .lk.rvd,
@@ -767,11 +806,13 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 
 .cd {
   display: flex;
-  gap: 2.2cqw;
+  justify-content: center;
+  gap: clamp(7px, 2.2cqw, 12px);
+  width: 100%;
 }
 .cd div {
-  width: 14cqw;
-  padding: 1.4cqw 0;
+  width: clamp(54px, 14.5cqw, 68px);
+  padding: clamp(7px, 1.8cqw, 11px) 4px;
   border-radius: 1.6cqw;
   background: linear-gradient(160deg, #14573a, #07241a);
   border: 0.35cqw solid var(--gold);
@@ -780,18 +821,21 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 }
 .cd b {
   display: block;
-  font: 600 5.4cqw Cinzel, serif;
+  font: 600 clamp(17px, 5cqw, 23px)/1.1 'Playfair Display', Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  margin-bottom: 2px;
 }
 .cd span {
-  font: 2.2cqw Cinzel, serif;
-  letter-spacing: 0.15em;
+  font: 600 clamp(8.5px, 2.1cqw, 10px)/1.1 Cinzel, serif;
+  letter-spacing: 0.14em;
   color: #e8c878;
 }
 .cal {
-  width: 58cqw;
+  width: min(66cqw, 265px);
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  font: 600 2.6cqw 'Playfair Display', Georgia, serif;
+  row-gap: 1px;
+  font: 600 clamp(11px, 2.75cqw, 13px)/1.2 'Playfair Display', Georgia, serif;
   font-variant-numeric: lining-nums tabular-nums;
   color: #2b1c04;
 }
@@ -801,14 +845,14 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   height: auto;
   overflow: visible;
   grid-column: 1 / 8;
-  font: 600 3.2cqw Cinzel, serif;
-  letter-spacing: 0.15em;
+  font: 600 clamp(11.5px, 3.1cqw, 14.5px)/1.2 Cinzel, serif;
+  letter-spacing: 0.16em;
   color: var(--deep);
-  margin-bottom: 1cqw;
+  margin-bottom: clamp(4px, 0.9cqh, 8px);
   text-align: center;
 }
 .cal span {
-  height: 3.9cqw;
+  height: clamp(20px, 4.4cqw, 24px);
   display: grid;
   place-items: center;
 }
@@ -825,9 +869,9 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 }
 .btn {
   display: inline-block;
-  padding: 2cqw 7cqw;
+  padding: clamp(9px, 2.2cqw, 12px) clamp(24px, 7cqw, 34px);
   border-radius: 9cqw;
-  font: 600 3cqw Cinzel, serif;
+  font: 600 clamp(11px, 2.9cqw, 13.5px)/1.1 Cinzel, serif;
   letter-spacing: 0.15em;
   color: var(--lt);
   text-decoration: none;
@@ -835,6 +879,7 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   border: 0.4cqw solid var(--gold);
   box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, 0.35), inset 0 0 2cqw rgba(255, 210, 100, 0.3);
   cursor: pointer;
+  margin-bottom: clamp(2px, 0.6cqh, 6px);
   transition: transform 0.25s ease;
 }
 .btn:hover {
@@ -1016,6 +1061,12 @@ body:has(.royal-dock-wrap) .t05-dock,
     left: 11cqw !important;
     right: 11cqw !important;
   }
+  .in.t05-in-dates {
+    bottom: max(15cqh, 98px) !important;
+  }
+  .t05-dates-header {
+    padding-inline: clamp(8px, 3cqw, 16px) !important;
+  }
   .t05-event-card {
     padding: 10px 12px !important;
     gap: 12px !important;
@@ -1105,10 +1156,12 @@ one beautiful beginning.</div>
         <div class="t05-jhumar-lantern left-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
         <div class="t05-jhumar-lantern right-top" aria-hidden="true"><div class="t05-jhumar-light"></div></div>
 
-        <div class="in">
-          <div class="k">AUSPICIOUS WEDDING MUHURAT</div>
-          <div class="t2">The Sacred Wedding Date</div>
-          <div class="sm" style="max-width: 72cqw;">Scratch below to reveal our sacred wedding date, followed by live countdown &amp; calendar</div>
+        <div class="in t05-in-dates">
+          <div class="t05-dates-header">
+            <div class="k">AUSPICIOUS WEDDING MUHURAT</div>
+            <div class="t2">The Sacred Wedding Date</div>
+            <div class="sm">Scratch below to reveal our sacred wedding date, followed by live countdown &amp; calendar</div>
+          </div>
 
           <div class="sc" id="t05-sc" title="Scratch or tap to reveal">
             <div class="dt">
