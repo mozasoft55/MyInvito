@@ -47,13 +47,17 @@ test('template-04 renders butterfly entrance, stage, couple portraits, and progr
   assert.match(html, /SON OF/);
   assert.match(html, /DAUGHTER OF/);
 
-  // Subsequent Pages: Programme, Muhurat/Date, Venue
+  // Page 2 ornamental motif & Subsequent Pages: Programme, Pull-to-Reveal Date, Venue
+  assert.match(html, /class="p2-crest rv"/);
   assert.match(html, /WEDDING PROGRAMME/);
   assert.match(html, /Nikah Ceremony/);
   assert.match(html, /AUSPICIOUS WEDDING MUHURAT/);
   assert.match(html, /Grand Imperial Palace/);
-  assert.match(html, /id="t04-scratch-canvas"/);
-  assert.match(html, /t04-scratch-btn/);
+  assert.match(html, /id="t04-scroll-reveal"/);
+  assert.match(html, /id="t04-tassel-handle"/);
+  assert.match(html, /class="t04-rose-corner tl"/);
+  assert.match(html, /id="t04-after-reveal" aria-hidden="true"/);
+  assert.match(html, /Add to Calendar/);
   assert.match(html, /data-restart>Start Again ↻/);
 });
 
@@ -90,4 +94,81 @@ test('template-04 mount initializes safely and returns cleanup function', () => 
 
   assert.equal(typeof cleanup, 'function');
   assert.doesNotThrow(() => cleanup());
+});
+
+test('template-04 Pull-to-Reveal scroll reveals date, countdown and Add to Calendar on tap or drag', () => {
+  const createNode = (id = '', classes = []) => {
+    const classSet = new Set(classes);
+    const attrs = {};
+    const listeners = {};
+    const node = {
+      id,
+      innerHTML: '',
+      dataset: {},
+      style: { setProperty() {} },
+      classList: {
+        add(...cs) { cs.forEach(c => classSet.add(c)); },
+        remove(...cs) { cs.forEach(c => classSet.delete(c)); },
+        contains(c) { return classSet.has(c); }
+      },
+      setAttribute(k, v) { attrs[k] = String(v); },
+      getAttribute(k) { return attrs[k]; },
+      removeAttribute(k) { delete attrs[k]; },
+      appendChild() {},
+      addEventListener(evt, fn) {
+        listeners[evt] = listeners[evt] || [];
+        listeners[evt].push(fn);
+      },
+      removeEventListener(evt, fn) {
+        if (listeners[evt]) listeners[evt] = listeners[evt].filter(f => f !== fn);
+      },
+      dispatch(evt, payload = {}) {
+        (listeners[evt] || []).forEach(fn => fn(payload));
+      }
+    };
+    return node;
+  };
+
+  const dateCard = createNode('date-card');
+  const scrollWrap = createNode('t04-scroll-reveal');
+  const scrollBody = createNode('t04-scroll-body');
+  const tassel = createNode('t04-tassel-handle');
+  const afterReveal = createNode('t04-after-reveal');
+  afterReveal.setAttribute('aria-hidden', 'true');
+  const calBtn = createNode('t04-calendar');
+  calBtn.setAttribute('tabindex', '-1');
+
+  const els = {
+    '#date-card': dateCard,
+    '#t04-scroll-reveal': scrollWrap,
+    '#t04-scroll-body': scrollBody,
+    '#t04-tassel-handle': tassel,
+    '#t04-after-reveal': afterReveal,
+    '#t04-calendar': calBtn
+  };
+
+  const root = {
+    classList: { add() {}, remove() {}, contains() { return false; } },
+    dataset: {},
+    style: { setProperty() {} },
+    querySelector(sel) { return els[sel] || null; },
+    querySelectorAll() { return []; },
+    addEventListener() {},
+    removeEventListener() {}
+  };
+
+  const cleanup = mount(root, { guest: { name: 'Shamim' }, wedding: { bride_name: 'Pari', groom_name: 'Param', date: '2026-12-25' }, events: [] });
+  assert.equal(scrollWrap.classList.contains('is-revealed'), false);
+  assert.equal(afterReveal.getAttribute('aria-hidden'), 'true');
+  assert.equal(calBtn.getAttribute('tabindex'), '-1');
+
+  tassel.dispatch('click');
+
+  assert.equal(scrollWrap.classList.contains('is-revealed'), true);
+  assert.equal(dateCard.classList.contains('is-revealed'), true);
+  assert.equal(afterReveal.classList.contains('is-revealed'), true);
+  assert.equal(afterReveal.getAttribute('aria-hidden'), 'false');
+  assert.equal(tassel.getAttribute('aria-expanded'), 'true');
+  assert.equal(calBtn.getAttribute('tabindex'), undefined);
+  cleanup();
 });

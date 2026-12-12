@@ -245,6 +245,19 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   ];
   const eventList = (Array.isArray(events) && events.length) ? events : defaultEvents;
 
+  const buildRoseCorner = pos => `
+    <svg class="t04-rose-corner ${pos}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <path d="M4 44 C4 22, 16 10, 40 4" stroke="#b8892b" stroke-width="1.35" stroke-linecap="round"/>
+      <path d="M10 38 C14 28, 22 20, 32 16" stroke="#c9a24a" stroke-width="1" stroke-dasharray="2 2"/>
+      <ellipse cx="22" cy="11" rx="5.5" ry="2.4" transform="rotate(-18 22 11)" fill="#4d7c4f" opacity="0.72"/>
+      <ellipse cx="11" cy="23" rx="2.4" ry="5.5" transform="rotate(-18 11 23)" fill="#4d7c4f" opacity="0.72"/>
+      <circle cx="13" cy="13" r="6.2" fill="#b92b45"/>
+      <circle cx="11.8" cy="12" r="4.2" fill="#d94e67"/>
+      <path d="M10.5 11.5 C12 9.5, 15 10.5, 14.5 13 C14 14.8, 11.2 14.8, 10.8 12.8" stroke="#ffe7ec" stroke-width="1.15" fill="none" stroke-linecap="round"/>
+      <circle cx="28" cy="8.5" r="2.2" fill="#d94e67"/>
+      <circle cx="8.5" cy="29" r="2.2" fill="#d94e67"/>
+    </svg>`;
+
   // Family Signoff & Signature format: "The Pari & Param Families"
   const defaultFamilyName = (brideName && groomName && brideName !== 'Bride' && groomName !== 'Groom')
     ? `The ${brideName} & ${groomName} Families`
@@ -352,10 +365,10 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   position: absolute;
   left: 6%;
   right: 6%;
-  top: max(5cqh, 24px);
-  bottom: max(14cqh, 88px);
+  top: max(4.5cqh, 22px);
+  bottom: max(14cqh, 90px);
   border-radius: 3.5cqw;
-  background: linear-gradient(160deg, rgba(255, 252, 244, 0.75), rgba(255, 244, 222, 0.55) 55%, rgba(255, 250, 240, 0.70));
+  background: linear-gradient(160deg, rgba(255, 252, 244, 0.78), rgba(255, 244, 222, 0.58) 55%, rgba(255, 250, 240, 0.74));
   backdrop-filter: blur(7px) saturate(1.15);
   -webkit-backdrop-filter: blur(7px) saturate(1.15);
   box-shadow: inset 0 0 0 0.25cqw rgba(201, 162, 74, 0.85),
@@ -365,10 +378,10 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  padding: clamp(14px, 4cqw, 20px);
+  justify-content: space-evenly;
+  padding: clamp(14px, 3.2cqh, 22px) clamp(14px, 4cqw, 20px);
   text-align: center;
-  gap: clamp(8px, 1.6cqh, 14px);
+  gap: clamp(6px, 1.2cqh, 12px);
   overflow-y: auto;
   scrollbar-width: none;
   z-index: 2;
@@ -434,13 +447,41 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   box-shadow: 0 0 1.5cqw rgba(255, 214, 110, 0.9);
 }
 
+.p2-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(3px, 0.7cqh, 6px);
+  width: 100%;
+  flex-shrink: 0;
+}
+.p2-crest {
+  width: clamp(150px, 46cqw, 212px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin: clamp(1px, 0.5cqh, 5px) auto;
+  filter: drop-shadow(0 2px 6px rgba(184, 137, 43, 0.25));
+}
+.p2-crest svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+@media (max-height: 700px) {
+  .p2-crest { width: clamp(128px, 38cqw, 166px); margin: 0 auto; }
+  .ph { width: 22cqw; height: 22cqw; }
+  .nm-slot { min-height: clamp(34px, 11cqw, 52px); }
+}
+
 .pair {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(26px, 7.5cqw, 34px) minmax(0, 1fr);
   gap: 1.5cqw;
   width: 100%;
   align-items: start;
-  margin-block: auto;
+  margin: clamp(2px, 0.6cqh, 6px) 0;
 }
 .col {
   width: 100%;
@@ -552,16 +593,24 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   line-height: 1;
 }
 .p2-quote-text {
-  font: 500 italic 3.2cqw/1.35 'Cormorant Garamond', serif;
+  font: 500 italic clamp(12.5px, 3.2cqw, 15.5px)/1.35 'Cormorant Garamond', serif;
   color: #5a3a08;
   text-align: center;
 }
-.t04-scratch-tagline {
+.t04-pull-tagline {
   font: 500 italic clamp(11.5px, 3cqw, 14.5px)/1.32 'Cormorant Garamond', serif;
   color: #5a3a08;
-  max-width: 90%;
+  max-width: 92%;
   margin: 0.2cqw auto;
   text-align: center;
+}
+.p3-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(3px, 0.7cqh, 6px);
+  width: 100%;
+  flex-shrink: 0;
 }
 .cd-section-title {
   font: 700 clamp(10.5px, 2.5cqw, 13px)/1.1 Cinzel, serif;
@@ -714,113 +763,324 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   transition: all .2s;
 }
 
-/* Interactive Royal Scratch Card for Date & Muhurat */
-.t04-scratch-wrap {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.5cqw;
-  margin: 1cqw 0;
-}
-.t04-scratch-box {
-  position: relative;
-  width: min(72cqw, 280px);
-  max-width: 100%;
-  min-height: clamp(98px, 26cqw, 126px);
-  height: auto;
-  border-radius: 2.5cqw;
-  overflow: hidden;
-  box-shadow: 0 1cqw 3cqw rgba(90, 58, 8, 0.25);
-  border: 1.5px solid #c9a24a;
-  background: #fff;
-}
-.t04-scratch-unveiled {
-  position: relative;
-  min-height: clamp(96px, 26cqw, 124px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+/* Royal Golden Rod & Pull-to-Reveal Scroll for Save the Date */
+#date-card {
   justify-content: center;
-  padding: clamp(10px, 2.5cqw, 16px);
-  gap: clamp(3px, 0.6cqh, 6px);
-  background: linear-gradient(135deg, #fffdf8, #fdf4df);
+  gap: clamp(10px, 2.2cqh, 18px);
+}
+#date-card.is-revealed {
+  justify-content: space-evenly;
+  gap: clamp(6px, 1.4cqh, 12px);
+}
+.t04-scroll-wrap {
+  position: relative;
+  width: min(86cqw, 330px);
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 2px auto;
+}
+.t04-rod {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 16px;
+}
+.t04-finial {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: radial-gradient(circle at 35% 30%, #fff7cf, #d4a736 55%, #7c530e);
+  border: 1px solid rgba(122, 78, 12, 0.7);
+  box-shadow: 0 2px 6px rgba(90, 58, 8, 0.4);
+}
+.t04-rod-bar {
+  flex: 1;
+  height: 11px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #fff5c8 0%, #c99d3b 42%, #855910 85%, #d6af50 100%);
+  box-shadow: 0 3px 8px rgba(70, 42, 6, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+.t04-roll-edge {
+  flex: 1;
+  height: 13px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #efe0ba 0%, #fffaf0 42%, #d4b06b 82%, #9a6f1c 100%);
+  border-top: 1px solid rgba(201, 162, 74, 0.85);
+  border-bottom: 1.5px solid #9a6f1c;
+  box-shadow: 0 4px 10px rgba(80, 48, 8, 0.32);
+}
+.t04-scroll-body {
+  width: 90%;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform-origin: top center;
+  transition: max-height 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+  will-change: max-height, opacity;
+  position: relative;
+  z-index: 3;
+}
+.t04-scroll-wrap.is-revealed .t04-scroll-body {
+  max-height: clamp(195px, 44cqh, 270px);
+  opacity: 1;
+}
+.t04-scroll-parchment {
+  padding: clamp(7px, 2cqw, 10px);
+  background: linear-gradient(180deg, #efdaa8 0%, #fffbf2 10%, #fdf4dd 90%, #ead198 100%);
+  box-shadow: inset 0 7px 12px rgba(120, 80, 12, 0.14),
+              inset 0 -7px 12px rgba(120, 80, 12, 0.14),
+              0 6px 16px rgba(90, 58, 8, 0.18);
+}
+.t04-scroll-inner-border {
+  position: relative;
+  border: 1.5px solid #c9a24a;
+  outline: 1px solid rgba(201, 162, 74, 0.45);
+  outline-offset: -5px;
+  padding: clamp(18px, 4.5cqw, 26px) clamp(16px, 4.5cqw, 24px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(4px, 0.8cqh, 7px);
+  background: rgba(255, 253, 246, 0.7);
   text-align: center;
 }
+.t04-rose-corner {
+  position: absolute;
+  width: clamp(24px, 6.2cqw, 30px);
+  height: clamp(24px, 6.2cqw, 30px);
+  pointer-events: none;
+}
+.t04-rose-corner.tl { top: 2px; left: 2px; }
+.t04-rose-corner.tr { top: 2px; right: 2px; transform: scaleX(-1); }
+.t04-rose-corner.bl { bottom: 2px; left: 2px; transform: scaleY(-1); }
+.t04-rose-corner.br { bottom: 2px; right: 2px; transform: scale(-1); }
 .t04-scratch-icon { font-size: clamp(16px, 4.5cqw, 22px); line-height: 1; }
+.t04-scroll-kicker {
+  font: 700 clamp(9.5px, 2.2cqw, 11.5px)/1 Cinzel, serif;
+  letter-spacing: .22em;
+  color: #8c5d19;
+  text-transform: uppercase;
+}
 .t04-scratch-date {
-  font: 700 clamp(13.5px, 3.8cqw, 18px)/1.18 Cinzel, serif;
+  font: 700 clamp(14px, 4cqw, 19px)/1.18 Cinzel, serif;
   color: #6b0f1a;
-  letter-spacing: .08cqw;
+  letter-spacing: .06cqw;
 }
 .t04-scratch-time {
-  font: 600 clamp(12px, 3cqw, 15px)/1.25 'Cormorant Garamond', serif;
+  font: 600 clamp(12px, 3.1cqw, 15px)/1.25 'Cormorant Garamond', serif;
   color: #5a3a08;
 }
 .t04-scratch-badge {
-  font: 700 clamp(10px, 2.2cqw, 12px)/1.1 Cinzel, serif;
-  letter-spacing: .14cqw;
-  color: #b8892b;
+  font: 700 clamp(9.5px, 2.2cqw, 11.5px)/1.1 Cinzel, serif;
+  letter-spacing: .12cqw;
+  color: #9a6f1c;
   text-transform: uppercase;
 }
-.t04-scratch-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  cursor: grab;
-  touch-action: none;
-  z-index: 2;
-}
-.t04-scratch-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1.2cqw;
-  padding: clamp(8px, 1.8cqw, 11px) clamp(16px, 4cqw, 22px);
-  border-radius: 50px;
-  background: linear-gradient(135deg, #b8892b, #e0be6c 50%, #9a6f1c);
-  color: #fff;
-  font: 700 clamp(10.5px, 2.4cqw, 12.5px)/1.1 Cinzel, serif;
-  letter-spacing: .18cqw;
-  border: 1px solid rgba(255, 235, 170, 0.6);
-  box-shadow: 0 .6cqw 2cqw rgba(90, 58, 8, 0.25);
-  cursor: pointer;
-  text-transform: uppercase;
-  transition: transform .15s;
-}
-.t04-scratch-btn:active { transform: scale(0.96); }
-
-/* Date Hero & Countdown */
-.countdown-grid {
-  display: flex;
-  gap: clamp(6px, 2cqw, 12px);
-  width: 100%;
-  justify-content: center;
-  margin: 1cqw 0;
-}
-.cd-box {
-  flex: 1;
-  max-width: clamp(56px, 16cqw, 72px);
-  padding: clamp(7px, 2cqw, 12px) 4px;
-  border-radius: 2cqw;
-  background: rgba(255, 255, 255, 0.75);
-  border: 1px solid rgba(201, 162, 74, 0.6);
-  box-shadow: 0 .6cqw 1.8cqw rgba(90, 58, 8, 0.12);
+.t04-scroll-bottom {
+  position: relative;
+  z-index: 4;
+  width: 96%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: .4cqw;
+  margin-top: -3px;
 }
-.cd-val {
-  font: 700 clamp(17px, 5.2cqw, 24px)/1 Cinzel, serif;
+.t04-tassel-handle {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  background: none;
+  border: 0;
+  padding: 0 22px 6px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.t04-tassel-handle:active { cursor: grabbing; }
+.t04-tassel-cord {
+  width: 3px;
+  height: clamp(12px, 2.8cqh, 18px);
+  background: linear-gradient(90deg, #9a6f1c, #f7e08a, #855910);
+  border-radius: 2px;
+}
+.t04-tassel-bead {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3b8, #c99d3b 60%, #7a1220);
+  border: 1px solid #8a5a10;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+.t04-tassel-skirt {
+  display: flex;
+  gap: 2px;
+  padding-top: 1px;
+  transform-origin: top center;
+  animation: t04TasselSway 2.8s ease-in-out infinite;
+}
+.t04-tassel-skirt i {
+  display: block;
+  width: 2.5px;
+  height: clamp(16px, 3.6cqh, 22px);
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(180deg, #9a1b2b, #5a0a14);
+}
+.t04-tassel-skirt i:nth-child(even) {
+  background: linear-gradient(180deg, #f0d072, #b8892b);
+  height: clamp(18px, 4cqh, 24px);
+}
+@keyframes t04TasselSway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+.t04-pull-cta {
+  margin-top: 7px;
+  padding: clamp(6px, 1.5cqw, 9px) clamp(14px, 3.6cqw, 20px);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #b8892b, #e2c16e 50%, #9a6f1c);
+  color: #fff;
+  font: 700 clamp(10px, 2.3cqw, 12px)/1.1 Cinzel, serif;
+  letter-spacing: .14cqw;
+  border: 1px solid rgba(255, 235, 170, 0.78);
+  box-shadow: 0 4px 12px rgba(90, 58, 8, 0.26);
+  text-transform: uppercase;
+}
+.t04-scroll-wrap.is-revealed .t04-tassel-handle {
+  cursor: default;
+  padding-bottom: 2px;
+}
+.t04-scroll-wrap.is-revealed .t04-pull-cta,
+.t04-scroll-wrap.is-revealed .t04-pull-finger {
+  display: none !important;
+}
+.t04-pull-finger {
+  position: absolute;
+  left: calc(50% + clamp(36px, 11cqw, 50px));
+  top: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  z-index: 6;
+  animation: t04FingerPull 1.6s ease-in-out infinite;
+}
+.t04-finger-icon {
+  font-size: clamp(19px, 5cqw, 24px);
+  line-height: 1;
+  transform: rotate(180deg);
+  filter: drop-shadow(0 2px 5px rgba(90, 58, 8, 0.3));
+}
+.t04-finger-trail {
+  width: 2px;
+  height: 14px;
+  margin-top: 2px;
+  background: linear-gradient(180deg, rgba(184, 137, 43, 0.85), transparent);
+}
+@keyframes t04FingerPull {
+  0% { opacity: 0; transform: translateY(-4px); }
+  25% { opacity: 1; transform: translateY(0); }
+  75% { opacity: 1; transform: translateY(20px); }
+  100% { opacity: 0; transform: translateY(24px); }
+}
+
+/* Petal & Confetti Burst Layer */
+.t04-burst-layer {
+  position: absolute;
+  inset: -20px -16px;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 12;
+}
+.t04-burst-piece {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  pointer-events: none;
+  animation: t04BurstParticle var(--dur, 1.9s) cubic-bezier(0.16, 0.85, 0.35, 1) forwards;
+}
+.t04-burst-piece.petal {
+  width: 11px;
+  height: 14px;
+  border-radius: 75% 0 75% 25%;
+  box-shadow: inset 0 0 4px rgba(255, 255, 255, 0.35);
+}
+.t04-burst-piece.confetti {
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+}
+@keyframes t04BurstParticle {
+  0% { opacity: 1; transform: translate(-50%, -50%) rotate(0deg) scale(0.6); }
+  72% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) rotate(var(--rot)) scale(1.05); }
+}
+
+/* Hidden Until Date Is Revealed: One-Line Live Countdown + Add to Calendar */
+.t04-after-reveal {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.4cqh, 12px);
+  max-height: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
+  transform: translateY(10px);
+  transition: max-height 0.55s ease, opacity 0.48s ease 0.16s, transform 0.48s ease 0.16s;
+}
+.t04-after-reveal.is-revealed {
+  max-height: 150px;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  margin-top: clamp(2px, 0.8cqh, 6px);
+}
+.countdown-line {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  max-width: 100%;
+  gap: clamp(4px, 1.4cqw, 9px);
+  padding: clamp(7px, 1.6cqw, 10px) clamp(12px, 3cqw, 18px);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(201, 162, 74, 0.65);
+  box-shadow: 0 4px 12px rgba(90, 58, 8, 0.12);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: #5a3a08;
+}
+.cd-unit {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2.5px;
+}
+.cd-unit strong {
+  font-family: Cinzel, serif;
+  font-weight: 700;
+  font-size: clamp(12.5px, 3.5cqw, 16px);
   color: #6b0f1a;
 }
-.cd-lbl {
-  font: 600 clamp(9.5px, 2.2cqw, 11.5px)/1 Cinzel, serif;
-  letter-spacing: .12cqw;
+.cd-unit small {
+  font-size: clamp(10.5px, 2.6cqw, 13px);
+  font-weight: 600;
   color: #5a3a08;
-  text-transform: uppercase;
+}
+.cd-dot {
+  color: #b8892b;
+  font-weight: 700;
+  font-size: clamp(12px, 3cqw, 15px);
 }
 
 /* Venue Showcase */
@@ -978,20 +1238,23 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   text-align: center;
   pointer-events: none;
   transform: translateY(-50%);
-  max-width: 88cqw;
+  max-width: 78cqw;
   margin: 0 auto;
-  white-space: nowrap;
+  white-space: normal;
+  text-wrap: balance;
+  line-height: 1.15;
 }
 .tx span { display: inline-block; }
 
 #tW {
-  top: 7.5%;
-  font: 700 5.4cqw/1 Cinzel, serif;
-  color: #6b0f1a;
-  letter-spacing: .7cqw;
+  top: 7.2%;
+  font: 700 clamp(15px, 4.9cqw, 22px)/1.1 Cinzel, serif;
+  color: #520812;
+  letter-spacing: .55cqw;
+  text-shadow: 0 1px 0 rgba(255, 252, 244, 0.96), 0 0 10px rgba(255, 248, 232, 0.9);
 }
-#tW span, .nmL span, #tN span {
-  background: linear-gradient(100deg, #5a0a14 0%, #8c1426 38%, #e3b04a 50%, #8c1426 62%, #5a0a14 100%) 0 0/260% 100%;
+#tW span, .nmL span {
+  background: linear-gradient(100deg, #4f0812 0%, #8c1426 38%, #c98f22 50%, #8c1426 62%, #4f0812 100%) 0 0/260% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -1003,45 +1266,62 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   0%, 35% { background-position: 100% 0; }
   80%, 100% { background-position: 0 0; }
 }
-#tW, .nmL, #tN {
-  filter: drop-shadow(0 .25cqw .35cqw rgba(214, 170, 70, 0.55));
+#tW, .nmL {
+  filter: drop-shadow(0 1px 1px rgba(255, 250, 236, 0.95)) drop-shadow(0 .2cqw .3cqw rgba(160, 118, 32, 0.45));
 }
 #tC {
-  top: 12.2%;
-  font: 600 clamp(10.5px, 2.8cqw, 13px)/1 Cinzel, serif;
-  color: #5a3a08;
-  letter-spacing: .38cqw;
+  top: 11.4%;
+  font: 700 clamp(10.5px, 2.7cqw, 12.5px)/1.15 Cinzel, serif;
+  color: #462b04;
+  letter-spacing: .3cqw;
+  text-shadow: 0 1px 0 rgba(255, 252, 244, 0.96), 0 0 8px rgba(255, 248, 232, 0.92);
 }
 .nmL {
-  font: 7.2cqw/1 'Great Vibes', cursive;
-  color: #7a1220;
+  font: clamp(22px, 6.8cqw, 33px)/1.08 'Great Vibes', cursive;
+  color: #6b0f1a;
 }
-#tG { top: 17.8%; }
+#tG { top: 16.5%; }
 #tA {
-  top: 23.2%;
-  font: 6.8cqw/1 'Great Vibes', cursive;
-  color: #b8892b;
-  text-shadow: 0 0 1cqw rgba(255, 230, 150, 0.9);
+  top: 20.6%;
+  font: clamp(18px, 5.8cqw, 28px)/1 'Great Vibes', cursive;
+  color: #9e6f19;
+  text-shadow: 0 1px 0 rgba(255, 252, 244, 0.96), 0 0 10px rgba(255, 244, 200, 0.95);
 }
-#tB { top: 28.2%; }
+#tB { top: 24.8%; }
 #tI {
-  top: 35.0%;
-  font: 600 clamp(10.5px, 2.7cqw, 13px)/1 Cinzel, serif;
-  color: #5a3a08;
-  letter-spacing: .38cqw;
+  top: 30.0%;
+  font: 700 clamp(10px, 2.6cqw, 12.5px)/1.15 Cinzel, serif;
+  color: #462b04;
+  letter-spacing: .32cqw;
+  text-shadow: 0 1px 0 rgba(255, 252, 244, 0.96), 0 0 8px rgba(255, 248, 232, 0.92);
 }
 #tN {
-  top: 40.2%;
-  font: 700 italic 5.8cqw/1.1 'Cormorant Garamond', serif;
-  color: #6b0f1a;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  top: 34.4%;
+  width: fit-content;
+  max-width: 76cqw;
+  font: 700 italic clamp(15px, 4.6cqw, 21px)/1.15 'Cormorant Garamond', serif;
+  color: #520812;
+  padding: clamp(3px, 0.9cqw, 6px) clamp(12px, 3.8cqw, 20px);
+  border-radius: 999px;
+  background: rgba(255, 251, 242, 0.88);
+  border: 1px solid rgba(201, 162, 74, 0.55);
+  box-shadow: 0 2px 10px rgba(90, 58, 8, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+#tN span {
+  color: #520812;
+  text-shadow: 0 1px 0 rgba(255, 252, 244, 0.9);
+  padding: 0 .2cqw;
 }
 #tP {
-  top: 45.0%;
-  font: 600 clamp(10.5px, 2.8cqw, 13px)/1 Cinzel, serif;
-  color: #4a2c06;
-  letter-spacing: .3cqw;
+  top: 44.8%;
+  width: fit-content;
+  font: 700 clamp(10px, 2.6cqw, 12px)/1.15 Cinzel, serif;
+  color: #462b04;
+  letter-spacing: .24cqw;
+  padding: 2px clamp(10px, 3cqw, 14px);
+  border-radius: 999px;
+  background: rgba(255, 251, 242, 0.82);
+  text-shadow: 0 1px 0 rgba(255, 252, 244, 0.95);
 }
 #pill {
   position: absolute;
@@ -1083,6 +1363,21 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   --a: 58deg;
 }
 .bf.dead { pointer-events: none; }
+.bf.landed {
+  left: auto;
+  right: clamp(12px, 5cqw, 22px);
+  top: max(3.6cqh, 18px);
+  width: clamp(46px, 16cqw, 66px);
+  height: clamp(38px, 13cqw, 54px);
+  transform: rotate(-16deg) translateZ(0);
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: none !important;
+  z-index: 6;
+  --fl: 3.8s;
+  --a: 22deg;
+  filter: drop-shadow(0 4px 10px rgba(90, 58, 8, 0.32));
+}
 .bf i {
   position: absolute;
   top: 0;
@@ -1153,68 +1448,67 @@ ${PRIME_FOOTER_CSS}
         <div class="glow" style="left:8.8%;top:72.3%"></div>
         <div class="glow" style="left:91.5%;top:72%"></div>
         <div class="card" id="card">
-          <div class="kick rv" style="--i:0">TWO HEARTS · ONE DESTINY</div>
-          <div class="sub-kick rv" style="--i:0.4">Together with their Families</div>
-          <div class="journey-tag rv" style="--i:0.8">The Journey of Love &amp; Togetherness</div>
-          <div class="div rv" style="--i:1"></div>
+          <div class="p2-header">
+            <div class="kick rv" style="--i:0">TWO HEARTS · ONE DESTINY</div>
+            <div class="sub-kick rv" style="--i:0.4">Together with their Families</div>
+            <div class="journey-tag rv" style="--i:0.8">The Journey of Love &amp; Togetherness</div>
+            <div class="div rv" style="--i:1"></div>
+          </div>
+          <div class="p2-crest rv" style="--i:1.3" aria-hidden="true">
+            <svg viewBox="0 0 240 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M14 34 C44 10, 84 6, 120 20 C156 6, 196 10, 226 34" stroke="#c9a24a" stroke-width="1.35" stroke-linecap="round"/>
+              <path d="M36 32 C66 18, 92 18, 120 27 C148 18, 174 18, 204 32" stroke="#b8892b" stroke-width="0.9" stroke-dasharray="2.5 2.5"/>
+              <ellipse cx="64" cy="18" rx="7" ry="2.6" transform="rotate(-14 64 18)" fill="#5c8a5e" opacity="0.72"/>
+              <ellipse cx="176" cy="18" rx="7" ry="2.6" transform="rotate(14 176 18)" fill="#5c8a5e" opacity="0.72"/>
+              <circle cx="84" cy="15" r="4.2" fill="#c94b63"/>
+              <circle cx="84" cy="15" r="2" fill="#fde3e8"/>
+              <circle cx="156" cy="15" r="4.2" fill="#c94b63"/>
+              <circle cx="156" cy="15" r="2" fill="#fde3e8"/>
+              <circle cx="115" cy="20" r="8.5" stroke="#b8892b" stroke-width="1.6"/>
+              <circle cx="125" cy="20" r="8.5" stroke="#7a1220" stroke-width="1.4" opacity="0.9"/>
+              <path d="M120 7 L123.2 10.5 L120 14 L116.8 10.5 Z" fill="#d9a841"/>
+              <circle cx="24" cy="29" r="2.2" fill="#c9a24a"/>
+              <circle cx="216" cy="29" r="2.2" fill="#c9a24a"/>
+            </svg>
+          </div>
           <div class="pair rv" style="--i:2">
-            ${brideFirst ? `
-            <!-- Bride Column -->
-            <div class="col" style="--i:0">
+            ${(() => {
+              const brideCol = {
+                role: 'BRIDE',
+                name: brideName,
+                init: brideInit,
+                photo: bridePhoto,
+                rel: 'D/O <span class="rel-full">(DAUGHTER OF)</span>',
+                parents: brideParents,
+                address: brideAddress
+              };
+              const groomCol = {
+                role: 'GROOM',
+                name: groomName,
+                init: groomInit,
+                photo: groomPhoto,
+                rel: 'S/O <span class="rel-full">(SON OF)</span>',
+                parents: groomParents,
+                address: groomAddress
+              };
+              const cols = brideFirst ? [brideCol, groomCol] : [groomCol, brideCol];
+              const renderCol = (c, idx) => `
+            <div class="col" style="--i:${idx}">
               <div class="ph">
                 <div>
-                  <img src="${bridePhoto}" alt="${esc(brideName)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='${brideInit}';" />
+                  <img src="${c.photo}" alt="${esc(c.name)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='${c.init}';" />
                 </div>
               </div>
-              <div class="role-lbl">BRIDE</div>
-              <div class="nm-slot"><div class="nm" ${getCoupleNameAttrs(brideName)}>${esc(brideName)}</div></div>
-              <div class="rel">D/O <span class="rel-full">(DAUGHTER OF)</span></div>
-              ${brideParents ? `<div class="fa">${esc(brideParents)}</div>` : ''}
-              ${brideAddress ? `<div class="ad">📍 ${esc(brideAddress)}</div>` : ''}
-            </div>
+              <div class="role-lbl">${c.role}</div>
+              <div class="nm-slot"><div class="nm" ${getCoupleNameAttrs(c.name)}>${esc(c.name)}</div></div>
+              <div class="rel">${c.rel}</div>
+              ${c.parents ? `<div class="fa">${esc(c.parents)}</div>` : ''}
+              ${c.address ? `<div class="ad">📍 ${esc(c.address)}</div>` : ''}
+            </div>`;
+              return `${renderCol(cols[0], 0)}
             <div class="amp">&amp;</div>
-            <!-- Groom Column -->
-            <div class="col" style="--i:1">
-              <div class="ph">
-                <div>
-                  <img src="${groomPhoto}" alt="${esc(groomName)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='${groomInit}';" />
-                </div>
-              </div>
-              <div class="role-lbl">GROOM</div>
-              <div class="nm-slot"><div class="nm" ${getCoupleNameAttrs(groomName)}>${esc(groomName)}</div></div>
-              <div class="rel">S/O <span class="rel-full">(SON OF)</span></div>
-              ${groomParents ? `<div class="fa">${esc(groomParents)}</div>` : ''}
-              ${groomAddress ? `<div class="ad">📍 ${esc(groomAddress)}</div>` : ''}
-            </div>
-            ` : `
-            <!-- Groom Column -->
-            <div class="col" style="--i:0">
-              <div class="ph">
-                <div>
-                  <img src="${groomPhoto}" alt="${esc(groomName)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='${groomInit}';" />
-                </div>
-              </div>
-              <div class="role-lbl">GROOM</div>
-              <div class="nm-slot"><div class="nm" ${getCoupleNameAttrs(groomName)}>${esc(groomName)}</div></div>
-              <div class="rel">S/O <span class="rel-full">(SON OF)</span></div>
-              ${groomParents ? `<div class="fa">${esc(groomParents)}</div>` : ''}
-              ${groomAddress ? `<div class="ad">📍 ${esc(groomAddress)}</div>` : ''}
-            </div>
-            <div class="amp">&amp;</div>
-            <!-- Bride Column -->
-            <div class="col" style="--i:1">
-              <div class="ph">
-                <div>
-                  <img src="${bridePhoto}" alt="${esc(brideName)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='${brideInit}';" />
-                </div>
-              </div>
-              <div class="role-lbl">BRIDE</div>
-              <div class="nm-slot"><div class="nm" ${getCoupleNameAttrs(brideName)}>${esc(brideName)}</div></div>
-              <div class="rel">D/O <span class="rel-full">(DAUGHTER OF)</span></div>
-              ${brideParents ? `<div class="fa">${esc(brideParents)}</div>` : ''}
-              ${brideAddress ? `<div class="ad">📍 ${esc(brideAddress)}</div>` : ''}
-            </div>
-            `}
+            ${renderCol(cols[1], 1)}`;
+            })()}
           </div>
           <div class="p2-quote rv" style="--i:3">
             <div class="p2-ornament">❖</div>
@@ -1223,44 +1517,88 @@ ${PRIME_FOOTER_CSS}
         </div>
       </section>
 
-      <!-- Page 3: Auspicious Wedding Muhurat & Scratch Card Date Reveal -->
+      <!-- Page 3: Save the Date — Interactive Pull-to-Reveal Royal Scroll -->
       <section class="pg paper" id="p3">
         <div class="bd l"></div>
         <div class="bd r"></div>
         <div class="card-paper" id="date-card">
-          <div class="kick">AUSPICIOUS WEDDING MUHURAT</div>
-          <div class="sub-kick">The Sacred Wedding Date</div>
-          <p class="t04-scratch-tagline">Scratch below to reveal our sacred wedding date, followed by live countdown &amp; calendar</p>
-          <div class="div"></div>
+          <div class="p3-header">
+            <div class="kick">AUSPICIOUS WEDDING MUHURAT</div>
+            <div class="sub-kick">SAVE THE DATE</div>
+            <p class="t04-pull-tagline">Pull the golden tassel down or tap to unroll our sacred wedding date</p>
+            <div class="div"></div>
+          </div>
 
-          <!-- Interactive Scratch Card -->
-          <div class="t04-scratch-wrap">
-            <div class="t04-scratch-box" id="t04-scratch-box">
-              <div class="t04-scratch-unveiled">
-                <span class="t04-scratch-icon">💍</span>
-                <div class="t04-scratch-date">${esc(dateLong)}</div>
-                <div class="t04-scratch-time">⏰ Auspicious Muhurat: ${esc(timeStr)}</div>
-                <div class="t04-scratch-badge">✦ Shubh Vivah · Sacred Union ✦</div>
-              </div>
-              <canvas id="t04-scratch-canvas" class="t04-scratch-canvas" aria-label="Scratch to reveal the wedding date"></canvas>
+          <!-- Royal Golden Rod & Pull-to-Reveal Scroll -->
+          <div class="t04-scroll-wrap" id="t04-scroll-reveal">
+            <div class="t04-rod t04-rod-top" aria-hidden="true">
+              <span class="t04-finial"></span>
+              <span class="t04-rod-bar"></span>
+              <span class="t04-finial"></span>
             </div>
-            <button type="button" class="t04-scratch-btn" id="t04-scratch-btn">
-              <span>✨</span> Scratch or Tap to Reveal
-            </button>
+
+            <div class="t04-scroll-body" id="t04-scroll-body">
+              <div class="t04-scroll-parchment">
+                <div class="t04-scroll-inner-border">
+                  ${buildRoseCorner('tl')}
+                  ${buildRoseCorner('tr')}
+                  ${buildRoseCorner('bl')}
+                  ${buildRoseCorner('br')}
+                  <span class="t04-scratch-icon">💍</span>
+                  <div class="t04-scroll-kicker">Save The Date</div>
+                  <div class="t04-scratch-date">${esc(dateLong)}</div>
+                  <div class="t04-scratch-time">⏰ Auspicious Muhurat: ${esc(timeStr)}</div>
+                  <div class="t04-scratch-badge">✦ Shubh Vivah · Sacred Union ✦</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="t04-scroll-bottom">
+              <div class="t04-rod t04-rod-bot" aria-hidden="true">
+                <span class="t04-finial"></span>
+                <span class="t04-roll-edge"></span>
+                <span class="t04-finial"></span>
+              </div>
+
+              <button
+                type="button"
+                class="t04-tassel-handle"
+                id="t04-tassel-handle"
+                aria-label="Pull or tap tassel to reveal the wedding date"
+                aria-expanded="false"
+                aria-controls="t04-after-reveal"
+              >
+                <span class="t04-tassel-cord" aria-hidden="true"></span>
+                <span class="t04-tassel-bead" aria-hidden="true"></span>
+                <span class="t04-tassel-skirt" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                <span class="t04-pull-cta">↕ Pull Down or Tap</span>
+              </button>
+
+              <div class="t04-pull-finger" id="t04-pull-finger" aria-hidden="true">
+                <span class="t04-finger-icon">👆</span>
+                <span class="t04-finger-trail"></span>
+              </div>
+            </div>
+
+            <div class="t04-burst-layer" id="t04-burst-layer" aria-hidden="true"></div>
           </div>
 
-          <!-- Live Countdown Timer -->
-          <div class="cd-section-title">COUNT DOWN DATE</div>
-          <div class="countdown-grid" id="t04-countdown" data-target="${countdownTarget}">
-            <div class="cd-box"><span class="cd-val" data-cd="days">00</span><span class="cd-lbl">Days</span></div>
-            <div class="cd-box"><span class="cd-val" data-cd="hours">00</span><span class="cd-lbl">Hours</span></div>
-            <div class="cd-box"><span class="cd-val" data-cd="minutes">00</span><span class="cd-lbl">Mins</span></div>
-            <div class="cd-box"><span class="cd-val" data-cd="seconds">00</span><span class="cd-lbl">Secs</span></div>
-          </div>
+          <!-- Hidden Until Date Is Revealed: One-Line Live Countdown + Add to Calendar -->
+          <div class="t04-after-reveal" id="t04-after-reveal" aria-hidden="true">
+            <div class="countdown-line" id="t04-countdown" data-target="${countdownTarget}">
+              <span class="cd-unit"><strong data-cd="days">00</strong> <small>days</small></span>
+              <span class="cd-dot" aria-hidden="true">·</span>
+              <span class="cd-unit"><strong data-cd="hours">00</strong> <small>hrs</small></span>
+              <span class="cd-dot" aria-hidden="true">·</span>
+              <span class="cd-unit"><strong data-cd="minutes">00</strong> <small>min</small></span>
+              <span class="cd-dot" aria-hidden="true">·</span>
+              <span class="cd-unit"><strong data-cd="seconds">00</strong> <small>sec</small></span>
+            </div>
 
-          <a href="${gcalUrl}" target="_blank" rel="noopener noreferrer" class="gold-btn-sm" id="t04-calendar">
-            📅 Save Date
-          </a>
+            <a href="${gcalUrl}" target="_blank" rel="noopener noreferrer" class="gold-btn-sm" id="t04-calendar" tabindex="-1">
+              📅 Add to Calendar
+            </a>
+          </div>
         </div>
       </section>
 
@@ -1383,7 +1721,7 @@ export function mount(root, { guest, wedding, events } = {}) {
     const specs = [];
     ['tW', 'tC', 'tG', 'tB', 'tI', 'tN', 'tP'].forEach(id => {
       const el = root.querySelector('#' + id);
-      if (el) specs.push({ el, box: el.firstElementChild || el, mx: 82 * clientW / 100, minPx: 11 });
+      if (el) specs.push({ el, box: el.firstElementChild || el, mx: 74 * clientW / 100, minPx: 11 });
     });
     if (!specs.length) return;
 
@@ -1496,9 +1834,16 @@ export function mount(root, { guest, wedding, events } = {}) {
     }
   }
 
-  // 3. Butterfly Flight & Unveiling Sequence
+  // 3. Butterfly Flight & Unveiling Sequence (stays visibly perched on #p2 after landing)
   const tf = (x, y, r, s) => `translate(${x}cqw, ${y}cqh) rotate(${r}deg) scale(${s})`;
   let started = false;
+  const timers = [];
+  const later = (fn, ms) => {
+    const id = setTimeout(fn, ms);
+    timers.push(id);
+    return id;
+  };
+  cleanups.push(() => timers.forEach(id => clearTimeout(id)));
 
   const start = () => {
     if (started) return;
@@ -1514,57 +1859,70 @@ export function mount(root, { guest, wedding, events } = {}) {
 
     if (intro && intro.style) intro.style.pointerEvents = 'none';
     if (!bf || !intro) return;
-    bf.classList.add('fast');
-    spawn(40, true);
+    bf.classList.add('fast', 'dead');
+    if (bf.style) bf.style.pointerEvents = 'none';
+    if (typeof bf.setAttribute === 'function') bf.setAttribute('aria-hidden', 'true');
+    spawn(36, true);
 
-    setTimeout(() => {
+    // Compute exact px landing offset onto Page 2 upper-right corner when DOM metrics exist
+    let landTransform = tf(32, -48, -16, 0.28);
+    let midArcA = tf(16, -24, 14, 0.78);
+    let midArcB = tf(-6, -42, -18, 0.48);
+    if (st && typeof st.getBoundingClientRect === 'function' && typeof bf.getBoundingClientRect === 'function') {
+      const sr = st.getBoundingClientRect();
+      const br = bf.getBoundingClientRect();
+      if (sr.width > 0 && br.width > 0) {
+        const curCx = (br.left - sr.left) + br.width / 2;
+        const curCy = (br.top - sr.top) + br.height / 2;
+        const targetW = Math.min(66, Math.max(46, sr.width * 0.16));
+        const targetH = targetW * 0.82;
+        const targetCx = sr.width - Math.min(22, Math.max(12, sr.width * 0.05)) - targetW / 2;
+        const targetCy = Math.max(18, sr.height * 0.036) + targetH / 2;
+        const dx = targetCx - curCx;
+        const dy = targetCy - curCy;
+        const endScale = targetW / br.width;
+        midArcA = `translate(${Math.round(dx * 0.42)}px, ${Math.round(dy * 0.45)}px) rotate(16deg) scale(${((1 + endScale) * 0.55).toFixed(2)})`;
+        midArcB = `translate(${Math.round(dx * 0.12)}px, ${Math.round(dy * 0.85)}px) rotate(-18deg) scale(${(endScale * 1.45).toFixed(2)})`;
+        landTransform = `translate(${Math.round(dx)}px, ${Math.round(dy)}px) rotate(-16deg) scale(${endScale.toFixed(3)})`;
+      }
+    }
+
+    later(() => {
       setTrail(true);
       if (typeof bf.animate === 'function') {
         bf.animate([
           { transform: 'none', opacity: 1, offset: 0 },
-          { transform: tf(-3, -14, -5, 1.02), opacity: 1, offset: .2 },
-          { transform: tf(-20, -30, -16, .95), opacity: 1, offset: .45 },
-          { transform: tf(-34, -42, -26, .86), opacity: 1, offset: .68 },
-          { transform: tf(-52, -62, -30, .78), opacity: .9, offset: .88 },
-          { transform: tf(-65, -75, -28, .72), opacity: 0, offset: 1 }
-        ], { duration: 3400, easing: 'cubic-bezier(.42,.08,.36,1)', fill: 'forwards' });
+          { transform: 'translate(2cqw, -10cqh) rotate(-8deg) scale(0.95)', opacity: 1, offset: 0.18 },
+          { transform: midArcA, opacity: 1, offset: 0.46 },
+          { transform: midArcB, opacity: 1, offset: 0.74 },
+          { transform: landTransform, opacity: 1, offset: 1 }
+        ], { duration: 3200, easing: 'cubic-bezier(.32,.08,.24,1)', fill: 'forwards' });
       }
-    }, 250);
+    }, 180);
 
-    setTimeout(() => intro.classList.add('out'), 2700);
+    later(() => intro.classList.add('out'), 1600);
+    later(() => { if (p2) p2.classList.add('show', 'on'); }, 2200);
 
-    setTimeout(() => {
+    later(() => {
+      setTrail(false);
+      bf.classList.remove('fast');
+      bf.classList.add('landed');
       if (typeof bf.getAnimations === 'function') {
         bf.getAnimations().forEach(a => a.cancel());
       }
-      bf.classList.add('dead');
-      if (typeof bf.animate === 'function') {
-        bf.animate([
-          { transform: tf(-65, -75, -28, .72), opacity: 0, offset: 0 },
-          { transform: tf(-55, -60, -26, .6), opacity: 1, offset: .12 },
-          { transform: tf(-44, -48, -14, .46), opacity: 1, offset: .45 },
-          { transform: tf(-38, -60, -6, .36), opacity: 1, offset: .78 },
-          { transform: tf(-35, -67, -12, .28), opacity: 1, offset: 1 }
-        ], { duration: 3000, easing: 'cubic-bezier(.3,.1,.25,1)', fill: 'forwards' });
+      if (p2 && bf.parentNode !== p2 && typeof p2.appendChild === 'function') {
+        p2.appendChild(bf);
       }
-    }, 3650);
-
-    setTimeout(() => {
-      setTrail(false);
-      bf.classList.remove('fast');
-    }, 6300);
-
-    setTimeout(() => {
-      if (p2) p2.classList.add('show', 'on');
-    }, 5000);
-
-    setTimeout(() => {
+      if (bf.style) {
+        bf.style.opacity = '1';
+        bf.style.visibility = 'visible';
+        bf.style.pointerEvents = 'none';
+        bf.style.zIndex = '6';
+      }
       if (intro) intro.remove();
       if (sc) sc.classList.remove('lock');
-      bf.style.zIndex = '4';
-      if (p2) p2.appendChild(bf);
       fitAll();
-    }, 7000);
+    }, 3550);
   };
 
   const onStart = () => { start(); };
@@ -1609,114 +1967,172 @@ export function mount(root, { guest, wedding, events } = {}) {
     scheduleFitAll();
   }
 
-  // 4. Interactive Scratch Card Controller
-  const scratchCanvas = root.querySelector('#t04-scratch-canvas');
-  const scratchBtn = root.querySelector('#t04-scratch-btn');
-  if (scratchCanvas && typeof scratchCanvas.getContext === 'function') {
-    const sCtx = scratchCanvas.getContext('2d');
-    let scratchDone = false;
-    let isScratching = false;
+  // 4. Interactive Pull-to-Reveal Scroll Controller (drag or tap tassel)
+  const dateCard = root.querySelector('#date-card');
+  const scrollWrap = root.querySelector('#t04-scroll-reveal');
+  const scrollBody = root.querySelector('#t04-scroll-body');
+  const tasselHandle = root.querySelector('#t04-tassel-handle');
+  const afterReveal = root.querySelector('#t04-after-reveal');
+  const gcalBtn = root.querySelector('#t04-calendar');
+  const burstLayer = root.querySelector('#t04-burst-layer');
 
-    function paintScratch() {
-      if (!scratchCanvas || !sCtx || scratchDone) return;
-      const dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1;
-      const r = scratchCanvas.getBoundingClientRect();
-      const w = Math.max(1, Math.floor((r.width || 280) * dpr));
-      const h = Math.max(1, Math.floor((r.height || 120) * dpr));
-      scratchCanvas.width = w;
-      scratchCanvas.height = h;
-      if (sCtx.scale) sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const rw = r.width || 280;
-      const rh = r.height || 120;
-
-      // Rich royal gold & crimson foil gradient
-      const grad = sCtx.createLinearGradient(0, 0, rw, rh);
-      grad.addColorStop(0, '#8c1426');
-      grad.addColorStop(0.3, '#d4af37');
-      grad.addColorStop(0.5, '#f7e08a');
-      grad.addColorStop(0.7, '#d4af37');
-      grad.addColorStop(1, '#5a0a14');
-      sCtx.fillStyle = grad;
-      sCtx.fillRect(0, 0, rw, rh);
-
-      // Gold border
-      sCtx.lineWidth = 3;
-      sCtx.strokeStyle = '#ffe082';
-      sCtx.strokeRect(2, 2, rw - 4, rh - 4);
-
-      // Scratch prompt text
-      sCtx.font = "bold 13px 'Cinzel', Georgia, serif";
-      sCtx.fillStyle = '#ffffff';
-      sCtx.textAlign = 'center';
-      sCtx.textBaseline = 'middle';
-      sCtx.shadowColor = 'rgba(0, 0, 0, 0.7)';
-      sCtx.shadowBlur = 6;
-      sCtx.fillText('✦ SCRATCH TO REVEAL ✦', rw / 2, rh / 2);
+  function triggerPetalConfettiBurst() {
+    if (typeof window !== 'undefined' && window.RoyalScratchCracker && tasselHandle && typeof tasselHandle.getBoundingClientRect === 'function') {
+      const r = tasselHandle.getBoundingClientRect();
+      try {
+        window.RoyalScratchCracker.triggerFirecrackerCelebration(r.left + r.width / 2, r.top);
+      } catch (_) {}
     }
-
-    function revealScratch() {
-      if (scratchDone) return;
-      scratchDone = true;
-      if (typeof window !== 'undefined' && window.RoyalScratchCracker) {
-        const r = scratchCanvas.getBoundingClientRect();
-        window.RoyalScratchCracker.triggerFirecrackerCelebration(r.left + r.width / 2, r.top + r.height / 2);
-      }
-      if (scratchCanvas) {
-        scratchCanvas.style.transition = 'opacity 0.6s ease';
-        scratchCanvas.style.opacity = '0';
-        scratchCanvas.style.pointerEvents = 'none';
-        setTimeout(() => { if (scratchCanvas) scratchCanvas.style.display = 'none'; }, 600);
-      }
-      if (scratchBtn) scratchBtn.style.display = 'none';
+    if (!burstLayer || typeof document === 'undefined' || typeof document.createElement !== 'function') return;
+    const petalPalette = ['#c92a49', '#e55c78', '#f4a4b8', '#b81d38', '#f7e08a', '#d4a736'];
+    const total = 34;
+    for (let i = 0; i < total; i++) {
+      const piece = document.createElement('span');
+      const isPetal = i % 2 === 0;
+      piece.className = `t04-burst-piece ${isPetal ? 'petal' : 'confetti'}`;
+      const angle = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.35;
+      const dist = 55 + Math.random() * 125;
+      const tx = Math.round(Math.cos(angle) * dist);
+      const ty = Math.round(Math.sin(angle) * dist * 0.85 + 24);
+      const rot = `${Math.round((Math.random() - 0.5) * 520)}deg`;
+      const dur = `${(1.35 + Math.random() * 0.8).toFixed(2)}s`;
+      piece.style.backgroundColor = petalPalette[i % petalPalette.length];
+      piece.style.setProperty('--tx', `${tx}px`);
+      piece.style.setProperty('--ty', `${ty}px`);
+      piece.style.setProperty('--rot', rot);
+      piece.style.setProperty('--dur', dur);
+      burstLayer.appendChild(piece);
     }
+    later(() => {
+      if (burstLayer) burstLayer.innerHTML = '';
+    }, 2400);
+  }
 
-    let scratchedCount = 0;
-    function scratchAt(clientX, clientY) {
-      if (scratchDone || !scratchCanvas || !sCtx) return;
-      const rect = scratchCanvas.getBoundingClientRect();
-      const x = clientX - rect.left;
-      const y = clientY - rect.top;
-
-      sCtx.save();
-      sCtx.globalCompositeOperation = 'destination-out';
-      sCtx.beginPath();
-      sCtx.arc(x, y, 22, 0, Math.PI * 2);
-      sCtx.fill();
-      sCtx.restore();
-
-      if (typeof window !== 'undefined' && window.RoyalScratchCracker) {
-        window.RoyalScratchCracker.emitPhuljhariSparks(clientX, clientY, 8);
-      }
-
-      scratchedCount++;
-      if (scratchedCount > 28) {
-        revealScratch();
-      }
+  let scrollRevealed = false;
+  function revealScroll() {
+    if (scrollRevealed) return;
+    scrollRevealed = true;
+    if (scrollBody && scrollBody.style) {
+      scrollBody.style.transition = '';
+      scrollBody.style.maxHeight = '';
+      scrollBody.style.opacity = '';
     }
+    if (tasselHandle && tasselHandle.style) {
+      tasselHandle.style.transition = '';
+      tasselHandle.style.transform = '';
+    }
+    if (scrollWrap && scrollWrap.classList) scrollWrap.classList.add('is-revealed');
+    if (dateCard && dateCard.classList) dateCard.classList.add('is-revealed');
+    if (afterReveal) {
+      if (afterReveal.classList) afterReveal.classList.add('is-revealed');
+      if (typeof afterReveal.setAttribute === 'function') afterReveal.setAttribute('aria-hidden', 'false');
+    }
+    if (tasselHandle && typeof tasselHandle.setAttribute === 'function') {
+      tasselHandle.setAttribute('aria-expanded', 'true');
+    }
+    if (gcalBtn && typeof gcalBtn.removeAttribute === 'function') {
+      gcalBtn.removeAttribute('tabindex');
+    }
+    triggerPetalConfettiBurst();
+  }
 
-    setTimeout(paintScratch, 100);
+  if (tasselHandle) {
+    let dragging = false;
+    let startY = 0;
+    let lastDy = 0;
+    let activePointerId = null;
+
+    const getClientY = (e) => {
+      if (!e) return 0;
+      if (e.touches && e.touches[0]) return e.touches[0].clientY;
+      if (e.changedTouches && e.changedTouches[0]) return e.changedTouches[0].clientY;
+      return typeof e.clientY === 'number' ? e.clientY : 0;
+    };
+
+    const startPull = (e) => {
+      if (scrollRevealed) return;
+      dragging = true;
+      startY = getClientY(e);
+      lastDy = 0;
+      if (e && e.pointerId !== undefined) activePointerId = e.pointerId;
+      if (scrollBody && scrollBody.style) scrollBody.style.transition = 'none';
+      if (tasselHandle.style) tasselHandle.style.transition = 'none';
+    };
+
+    const movePull = (e) => {
+      if (!dragging || scrollRevealed) return;
+      const dy = Math.max(0, Math.min(140, getClientY(e) - startY));
+      lastDy = dy;
+      if (scrollBody && scrollBody.style) {
+        scrollBody.style.maxHeight = `${Math.round(dy * 1.45)}px`;
+        scrollBody.style.opacity = dy > 3 ? String(Math.min(1, 0.25 + dy / 52)) : '0';
+      }
+      if (tasselHandle.style) {
+        tasselHandle.style.transform = `translateY(${Math.min(24, Math.round(dy * 0.28))}px)`;
+      }
+      if (dy >= 48) {
+        dragging = false;
+        revealScroll();
+      }
+    };
+
+    const endPull = () => {
+      if (!dragging) return;
+      dragging = false;
+      activePointerId = null;
+      if (scrollRevealed) return;
+      if (lastDy < 8 || lastDy >= 38) {
+        revealScroll();
+      } else {
+        if (scrollBody && scrollBody.style) {
+          scrollBody.style.transition = '';
+          scrollBody.style.maxHeight = '';
+          scrollBody.style.opacity = '';
+        }
+        if (tasselHandle.style) {
+          tasselHandle.style.transition = '';
+          tasselHandle.style.transform = '';
+        }
+      }
+    };
+
+    const onTasselClick = () => { revealScroll(); };
+    const onTasselKey = (e) => {
+      if (e && (e.key === 'Enter' || e.key === ' ')) {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        revealScroll();
+      }
+    };
+
+    tasselHandle.addEventListener('click', onTasselClick);
+    tasselHandle.addEventListener('keydown', onTasselKey);
+    tasselHandle.addEventListener('mousedown', startPull);
+    tasselHandle.addEventListener('touchstart', startPull, { passive: true });
+    cleanups.push(() => {
+      tasselHandle.removeEventListener('click', onTasselClick);
+      tasselHandle.removeEventListener('keydown', onTasselKey);
+      tasselHandle.removeEventListener('mousedown', startPull);
+      tasselHandle.removeEventListener('touchstart', startPull);
+    });
+
     if (typeof window !== 'undefined') {
-      window.addEventListener('resize', paintScratch, { passive: true });
-      cleanups.push(() => window.removeEventListener('resize', paintScratch));
-    }
-
-    scratchCanvas.addEventListener('mousedown', e => { isScratching = true; scratchAt(e.clientX, e.clientY); });
-    scratchCanvas.addEventListener('mousemove', e => { if (isScratching) scratchAt(e.clientX, e.clientY); });
-    scratchCanvas.addEventListener('mouseup', () => { isScratching = false; });
-    scratchCanvas.addEventListener('mouseleave', () => { isScratching = false; });
-
-    scratchCanvas.addEventListener('touchstart', e => {
-      isScratching = true;
-      if (e.touches && e.touches[0]) scratchAt(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: true });
-    scratchCanvas.addEventListener('touchmove', e => {
-      if (isScratching && e.touches && e.touches[0]) scratchAt(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: true });
-    scratchCanvas.addEventListener('touchend', () => { isScratching = false; });
-
-    if (scratchBtn) {
-      scratchBtn.addEventListener('click', revealScratch);
+      const onWinMove = (e) => {
+        if (activePointerId === null || e.pointerId === undefined || e.pointerId === activePointerId) {
+          movePull(e);
+        }
+      };
+      window.addEventListener('mousemove', onWinMove);
+      window.addEventListener('touchmove', movePull, { passive: true });
+      window.addEventListener('mouseup', endPull);
+      window.addEventListener('touchend', endPull);
+      window.addEventListener('touchcancel', endPull);
+      cleanups.push(() => {
+        window.removeEventListener('mousemove', onWinMove);
+        window.removeEventListener('touchmove', movePull);
+        window.removeEventListener('mouseup', endPull);
+        window.removeEventListener('touchend', endPull);
+        window.removeEventListener('touchcancel', endPull);
+      });
     }
   }
 
