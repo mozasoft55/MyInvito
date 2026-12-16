@@ -236,11 +236,11 @@ const STYLE = `
 .t8-orn:before,.t8-orn:after{content:"";height:1px;width:64px;background:linear-gradient(90deg,transparent,var(--g))}
 .t8-orn:after{transform:scaleX(-1)}
 .t8-ph{background:linear-gradient(135deg,var(--card),var(--bg2))}
-.t8 img.t8-fi{opacity:0;transition:opacity .9s ease}
+.t8.t8-js img.t8-fi{opacity:0;transition:opacity .9s ease}
 .t8 img.t8-fi.t8-loaded{opacity:1}
 .t8 img.t8-failed{opacity:0!important}
-.t8-reveal{opacity:0;transform:translateY(34px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
-.t8-reveal.t8-in{opacity:1;transform:none}
+.t8.t8-js .t8-reveal{opacity:0;transform:translateY(34px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.t8 .t8-reveal.t8-in{opacity:1;transform:none}
 .t8-foil{border:1px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--gold) border-box;background-size:100% 100%,250% 100%}
 .t8-shine{position:relative}
 .t8-shine:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.2),transparent 55%);mix-blend-mode:overlay}
@@ -261,7 +261,8 @@ const STYLE = `
 .t8-door-l svg{left:0}.t8-door-r svg{left:-100%}
 .t8-open .t8-door-l{transform:rotateY(-104deg)}
 .t8-open .t8-door-r{transform:rotateY(104deg)}
-.t8-gate-ui{position:relative;z-index:3;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(8px,2vh,20px);text-align:center;padding:20px;overflow-y:auto;transition:opacity .6s ease,transform .9s var(--ease)}
+.t8-gate-ui{position:relative;z-index:3;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(8px,2vh,20px);text-align:center;padding:20px;overflow-y:auto;scrollbar-width:none;transition:opacity .6s ease,transform .9s var(--ease)}
+.t8-gate-ui::-webkit-scrollbar{display:none}
 .t8-boot .t8-gate-ui{opacity:1;transform:none}
 .t8-open .t8-gate-ui{opacity:0;pointer-events:none}
 .t8-kicker{font:500 10px var(--f-sans);letter-spacing:.44em;color:var(--sl)}
@@ -298,7 +299,8 @@ const STYLE = `
 @keyframes t8-orbit{from{transform:rotateX(72deg) rotateZ(0)}to{transform:rotateX(72deg) rotateZ(360deg)}}
 .t8-arch-tilt{position:relative;z-index:1;padding:7px;border-radius:calc(var(--aw)/2) calc(var(--aw)/2) 6px 6px;background:var(--gold);background-size:250% 100%;animation:t8-shine 7s linear infinite;box-shadow:0 0 70px rgba(var(--g-rgb),.3),0 34px 60px rgba(0,0,0,.65)}
 .t8-arch-img{position:relative;aspect-ratio:3/4;overflow:hidden;background:var(--card);border-radius:calc(var(--aw)/2 - 7px) calc(var(--aw)/2 - 7px) 2px 2px}
-.t8-hero-img{position:absolute;inset:-6% 0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.6s ease;transform:translate3d(0,0,0) scale(1.08);will-change:transform}
+.t8-hero-img{position:absolute;inset:-6% 0;background-size:cover;background-position:center;opacity:1;transition:opacity 1.6s ease;transform:translate3d(0,0,0) scale(1.08);will-change:transform}
+.t8.t8-js .t8-hero-img:not(.t8-on){opacity:0}
 .t8-hero-img.t8-on{opacity:1}
 .t8-arch-img:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);background-size:250% 100%;animation:t8-gloss 6s ease-in-out infinite;pointer-events:none}
 @keyframes t8-gloss{0%{background-position:150% 0}60%,100%{background-position:-60% 0}}
@@ -438,10 +440,6 @@ const STYLE = `
 .t8-end h3{font:400 clamp(32px,7vw,46px)/1.2 var(--f-script);margin:0 0 8px}
 .t8-end p{font:500 10px var(--f-sans);letter-spacing:.3em;color:rgba(246,239,224,.6);margin:8px 0 0;text-transform:uppercase}
 .t8-end .t8-tag{font:italic 500 18px var(--f-serif);letter-spacing:.02em;text-transform:none;color:var(--gl)}
-.t8-music{display:none;position:fixed;z-index:60;right:16px;bottom:16px;width:46px;height:46px;border-radius:50%;border:1px solid var(--g);background:rgba(var(--bg-rgb),.9);color:var(--gl);font-size:17px;box-shadow:0 8px 22px rgba(0,0,0,.5)}
-.t8-js .t8-music.t8-has{display:block}
-.t8-music[aria-pressed="true"]{background:var(--gold);color:#1a1304}
-body.invitation-unveiled .t8 .t8-music,body:has(.royal-dock-wrap) .t8 .t8-music{display:none!important}
 @media(max-width:380px){
   .t8-datebar{gap:10px}
   .t8-datebar>div{letter-spacing:.14em;font-size:10px}
@@ -464,7 +462,7 @@ body.invitation-unveiled .t8 .t8-music,body:has(.royal-dock-wrap) .t8 .t8-music{
 }
 @media(max-width:360px){.t8-wrap{padding:0 16px}.t8-cd div{min-width:54px}.t8-cd{gap:6px}}
 @media(prefers-reduced-motion:reduce){.t8 *,.t8 *:before,.t8 *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.t8-js .t8-reveal{opacity:1!important;transform:none!important}}
-@media print{.t8-progress,.t8-gate,.t8-music,.t8-cue,.t8-fx{display:none!important}.t8-js .t8-reveal{opacity:1!important;transform:none!important}.t8-js img.t8-fi{opacity:1!important}}
+@media print{.t8-progress,.t8-gate,.t8-cue,.t8-fx{display:none!important}.t8-js .t8-reveal{opacity:1!important;transform:none!important}.t8-js img.t8-fi{opacity:1!important}}
 `;
 
 /* ---------- render ---------- */
@@ -699,8 +697,6 @@ export default function render({ guest, wedding, events = [] } = {}) {
       </footer>
     </div>
   </main>
-
-  <button class="t8-music" type="button" aria-label="Toggle music" aria-pressed="false">♫</button>
 </div>`;
 }
 
@@ -739,9 +735,8 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
   };
   const unlock = () => {
     if (!locked) return; locked = false;
-    html.style.overflow = 'auto';
-    body.style.overflow = 'visible';
-    if (typeof win.scrollTo === 'function') win.scrollTo(0, 0);
+    html.style.overflow = '';
+    body.style.overflow = '';
   };
   host.classList.add('t8-js');
   host.classList.remove('t8-boot');
@@ -820,38 +815,48 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
     for (let i = 0; i < count; i++) P.push(ambient());
     const frame = () => {
       if (dead) return;
+      if (doc.hidden) { raf = 0; return; }
       cx.clearRect(0, 0, W, H);
-      if (!doc.hidden) {
-        for (let i = P.length - 1; i >= 0; i--) {
-          const p = P[i];
-          p.x += p.vx; p.y += p.vy;
-          let al;
-          if (p.burst) {
-            p.vx *= .96; p.vy = p.vy * .96 + .06; p.life--;
-            if (p.life <= 0) { P.splice(i, 1); continue; }
-            al = Math.min(1, p.life / 50);
-          } else {
-            p.a += p.sp;
-            if (p.y < -10) { p.y = H + 10; p.x = rand(0, W); }
-            if (p.x < -10) p.x = W + 10; else if (p.x > W + 10) p.x = -10;
-            al = .15 + .6 * Math.abs(Math.sin(p.a));
-          }
-          cx.globalAlpha = al; cx.fillStyle = p.c;
-          if (p.star) star(p.x, p.y, p.r); else { cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill(); }
+      for (let i = P.length - 1; i >= 0; i--) {
+        const p = P[i];
+        p.x += p.vx; p.y += p.vy;
+        let al;
+        if (p.burst) {
+          p.vx *= .96; p.vy = p.vy * .96 + .06; p.life--;
+          if (p.life <= 0) { P.splice(i, 1); continue; }
+          al = Math.min(1, p.life / 50);
+        } else {
+          p.a += p.sp;
+          if (p.y < -10) { p.y = H + 10; p.x = rand(0, W); }
+          if (p.x < -10) p.x = W + 10; else if (p.x > W + 10) p.x = -10;
+          al = .15 + .6 * Math.abs(Math.sin(p.a));
         }
-        cx.globalAlpha = 1;
+        cx.globalAlpha = al; cx.fillStyle = p.c;
+        if (p.star) star(p.x, p.y, p.r); else { cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill(); }
       }
+      cx.globalAlpha = 1;
       raf = win.requestAnimationFrame(frame);
     };
-    raf = win.requestAnimationFrame(frame);
+    const startParticles = () => {
+      if (!dead && !doc.hidden && !raf) raf = win.requestAnimationFrame(frame);
+    };
+    startParticles();
+    on(doc, 'visibilitychange', () => {
+      if (doc.hidden) {
+        if (raf) { win.cancelAnimationFrame(raf); raf = 0; }
+      } else {
+        startParticles();
+      }
+    });
   }
 
-  /* 3D tilt (pointer) + gyro on the hero arch */
+  /* 3D tilt (pointer) + optional gyro on the hero arch after explicit user open */
   $$('[data-tilt]').forEach(el => {
     const max = Number(el.dataset.tilt) || 10;
     on(el, 'pointermove', e => {
       if (reduce) return;
       const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
       const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
       el.style.setProperty('--mx', (px * 100).toFixed(1) + '%'); el.style.setProperty('--my', (py * 100).toFixed(1) + '%');
       el.style.transform = `perspective(900px) rotateX(${((.5 - py) * max).toFixed(2)}deg) rotateY(${((px - .5) * max).toFixed(2)}deg)`;
@@ -859,22 +864,48 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
     on(el, 'pointerleave', () => { el.style.transform = ''; });
   });
   const archEl = $('[data-arch]');
-  if (archEl && !reduce) {
+  let gyroBound = false;
+  let gyroRaf = 0;
+  const bindArchGyro = () => {
+    if (gyroBound || !archEl || reduce) return;
+    gyroBound = true;
+    let pending = null;
     on(win, 'deviceorientation', e => {
-      if (e.gamma == null || e.beta == null) return;
-      const ry = Math.max(-14, Math.min(14, e.gamma * .45)), rx = Math.max(-12, Math.min(12, (45 - e.beta) * .3));
-      archEl.style.transform = `perspective(900px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
+      if (dead || doc.hidden || !e || e.gamma == null || e.beta == null) return;
+      pending = e;
+      if (!gyroRaf) {
+        gyroRaf = win.requestAnimationFrame(() => {
+          gyroRaf = 0;
+          if (!dead && pending && !doc.hidden) {
+            const ry = Math.max(-14, Math.min(14, pending.gamma * .45)), rx = Math.max(-12, Math.min(12, (45 - pending.beta) * .3));
+            archEl.style.transform = `perspective(900px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
+          }
+        });
+      }
     });
-  }
+  };
 
   /* gate open sequence */
   const gate = $('.t8-gate'), seal = $('[data-open]'), note = $('.t8-entry-note'), hero = $('[data-hero]');
   let opened = false;
   const open = () => {
     if (opened) return; opened = true;
+    try {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().then(res => {
+          if (res === 'granted') bindArchGyro();
+        }).catch(() => 0);
+      } else {
+        bindArchGyro();
+      }
+    } catch {}
     if (typeof win !== 'undefined') {
-      if (typeof win.__startWeddingMusic === 'function') {
-        try { win.__startWeddingMusic(true); } catch {}
+      let mutedStored = false;
+      try { mutedStored = typeof sessionStorage !== 'undefined' && sessionStorage.getItem('guest_music_muted') === 'true'; } catch {}
+      const isMuted = mutedStored
+        || (typeof win.__isMusicMutedByUser === 'function' && win.__isMusicMutedByUser());
+      if (!isMuted && typeof win.__startWeddingMusic === 'function') {
+        try { win.__startWeddingMusic(false); } catch {}
       }
       if (typeof win.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
         try { win.dispatchEvent(new CustomEvent('invitation-unveiled')); } catch {}
@@ -972,7 +1003,7 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
       });
     };
     const req = () => { if (!rt) { rt = true; win.requestAnimationFrame(upd); } };
-    on(rail, 'scroll', req, { passive: true }); on(win, 'resize', req);
+    on(rail, 'scroll', req, { passive: true }); on(win, 'resize', req, { passive: true });
     later(upd, 300); later(upd, 1200);
     $$('[data-rail-nav]').forEach(b => on(b, 'click', () => {
       const step = (cards[0]?.getBoundingClientRect().width || 300) + 18;
@@ -987,7 +1018,7 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
     const set = (k, v) => {
       const el = $(`[data-u="${k}"]`, cdBox); if (!el) return;
       const t = pad(v);
-      if (el.textContent !== t) { el.textContent = t; if (!reduce) { el.classList.remove('t8-tick'); void el.offsetWidth; el.classList.add('t8-tick'); } }
+      if (el.textContent !== t) { el.textContent = t; if (!reduce) el.classList.add('t8-tick'); }
     };
     let id;
     const step = () => {
@@ -1026,24 +1057,12 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
     });
   }
 
-  /* optional music */
-  const musicBtn = $('.t8-music'), musicUrl = host.dataset.music;
-  if (musicBtn && musicUrl) {
-    const audio = new Audio(musicUrl); audio.loop = true; audio.preload = 'none';
-    musicBtn.classList.add('t8-has');
-    on(musicBtn, 'click', () => {
-      const play = audio.paused;
-      (play ? audio.play() : Promise.resolve(audio.pause())).catch(() => {});
-      musicBtn.setAttribute('aria-pressed', String(play)); musicBtn.textContent = play ? '♪' : '♫';
-    });
-    undo.push(() => audio.pause());
-  }
-
   undo.push(bindCoupleNameFit(host, '.t8-names', { maxLines: 3, minPx: 24 }));
 
   const cleanup = () => {
     dead = true;
     if (raf) win.cancelAnimationFrame(raf);
+    if (gyroRaf) win.cancelAnimationFrame(gyroRaf);
     timers.forEach(t => { clearTimeout(t); clearInterval(t); });
     undo.forEach(f => f());
     closeLb();

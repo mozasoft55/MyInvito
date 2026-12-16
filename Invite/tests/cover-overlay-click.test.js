@@ -690,7 +690,7 @@ test('RoyalEnvelope: clicking or pressing Enter/Space anywhere on .envelope-stag
   }
 });
 
-test('Template 09: updated brooch/ribbon design renders dynamic data and opens on full cover click/tap/key', async () => {
+test('Template 09: updated crystal glass doves & hourglass design renders dynamic data and opens on full cover click/tap/key', async () => {
   const mod = await import('../templates/template-09.js');
   const html = mod.default({
     guest: { name: 'Aarav Sen', persons: 3, with_family: false },
@@ -709,13 +709,11 @@ test('Template 09: updated brooch/ribbon design renders dynamic data and opens o
     events: [{ event_name: 'Nikah', event_date: '2027-02-20', event_time: '7:00 PM', note: 'Dinner follows' }]
   });
 
-  assert.match(html, /template-09-cover\.webp/);
-  assert.match(html, /template-09-page\.webp/);
-  assert.match(html, /template-09-ribbon\.webp/);
-  assert.match(html, /template-09-brooch\.webp/);
+  assert.match(html, /template-09-v2-cover\.webp/);
+  assert.match(html, /template-09-v2-arch\.webp/);
+  assert.match(html, /template-09-v2-hourglass\.webp/);
   assert.match(html, /id="cv" class="t9-cv t9-gate"/);
-  assert.match(html, /id="sl"/);
-  assert.match(html, /id="t9-sc"/);
+  assert.match(html, /id="std-hg"/);
   assert.match(html, /id="open-rsvp-modal-btn"/);
   assert.match(html, /Aarav Sen/);
   assert.match(html, /3 Persons/);
@@ -724,12 +722,9 @@ test('Template 09: updated brooch/ribbon design renders dynamic data and opens o
   withMockEnv(({ dispatchedEvents, musicStartCalls }) => {
     const host = createMockElement('host', ['t9', 't9-locked']);
     const cv = createMockElement('cv', ['t9-cv', 't9-gate']);
-    const sl = createMockElement('sl');
-    const sc = createMockElement('t9-sc');
-    const lk = createMockElement('t9-lk');
-    const p2 = createMockElement('dates-section');
-    p2.appendChild(lk);
-    const map = { '#cv': cv, '.t9-gate': cv, '#sl': sl, '#t9-sc': sc, '#t9-lk': lk, '#dates-section': p2 };
+    const card = createMockElement('card');
+    const stdHg = createMockElement('std-hg');
+    const map = { '#cv': cv, '.t9-gate': cv, '#card': card, '#std-hg': stdHg };
     host.querySelector = sel => map[sel] || null;
     host.querySelectorAll = () => [];
 

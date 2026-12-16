@@ -43,6 +43,7 @@
    ========================================================================== */
 import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
 import { getCoupleNameAttrs, bindCoupleNameFit } from './couple-layout.js';
+import { createSmoothScratchSurface } from '../utils/scratch-cracker.js';
 
 /* ---------- Helpers & Sanitizers ---------- */
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -50,16 +51,16 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ESC[c]);
 const clean = v => String(v ?? '').trim();
 const safeUrl = u => (/^https?:\/\//i.test(clean(u)) ? esc(clean(u)) : '');
 const safeImg = u => {
-  const s = clean(u);
+  const s = clean(u).replace(/['"<>`;\r\n]/g, '');
   if (!s) return '';
   if (/^https?:\/\//i.test(s)) return s;
   if (/^blob:/i.test(s)) return s;
-  if (s.startsWith('data:image/')) return s;
-  if (/^\.?\/?assets\//i.test(s)) return s;
+  if (/^data:image\/(png|jpeg|jpg|webp|gif|avif|svg\+xml);/i.test(s)) return s;
+  if (/^\.?\/?assets\/[a-z0-9_\-\/.]+\.(jpg|jpeg|png|webp|svg|gif|avif)(\?.*)?$/i.test(s)) return s;
   if (/^[a-z0-9_\-\/.]+\.(jpg|jpeg|png|webp|svg|gif|avif)$/i.test(s)) {
     return s.startsWith('.') || s.startsWith('/') ? s : `./assets/${s}`;
   }
-  return s;
+  return '';
 };
 
 const getStoredPhoto = (...keys) => {
@@ -324,7 +325,9 @@ export default function renderTemplate12({ guest = {}, wedding = {}, events = []
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
+  height: 100vh;
   height: 100dvh;
+  min-height: 100vh;
   min-height: 100dvh;
   background: var(--t12-navy);
   overflow-x: hidden;
@@ -335,9 +338,10 @@ export default function renderTemplate12({ guest = {}, wedding = {}, events = []
 
 #t12-stage.t12-unlocked {
   overflow-y: auto;
-  scroll-snap-type: y mandatory;
+  scroll-snap-type: none;
   overscroll-behavior: contain;
   scrollbar-width: none;
+  touch-action: pan-y;
 }
 #t12-stage::-webkit-scrollbar { display: none; }
 
@@ -587,9 +591,10 @@ export default function renderTemplate12({ guest = {}, wedding = {}, events = []
   height: 100%;
   overflow-y: hidden;
   overflow-x: hidden;
-  scroll-snap-type: y mandatory;
+  scroll-snap-type: none;
   overscroll-behavior: contain;
   scrollbar-width: none;
+  touch-action: pan-y;
 }
 .t12-pages::-webkit-scrollbar { display: none; }
 .t12-stage.t12-unlocked .t12-pages {
@@ -598,14 +603,18 @@ export default function renderTemplate12({ guest = {}, wedding = {}, events = []
 .t12-page {
   position: relative;
   width: 100%;
+  min-height: 100vh;
   min-height: 100dvh;
+  height: 100vh;
   height: 100dvh;
   scroll-snap-align: start;
-  scroll-snap-stop: always;
   overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
   box-sizing: border-box;
 }
+.t12-page::-webkit-scrollbar { display: none; }
 
 /* ==========================================================================
    SCREEN 1 (2nd Image): ROYAL COUPLE & LINEAGE (Palace Backdrop)
@@ -615,6 +624,7 @@ export default function renderTemplate12({ guest = {}, wedding = {}, events = []
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
+  justify-content: safe space-evenly;
   align-items: center;
   padding-top: calc(40px + 6cqw);
   padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
@@ -642,6 +652,7 @@ export default function renderTemplate12({ guest = {}, wedding = {}, events = []
   flex-direction: column;
   align-items: center;
   justify-content: space-evenly;
+  justify-content: safe space-evenly;
   gap: 1.5cqh;
   min-height: 100%;
 }
@@ -863,6 +874,7 @@ export default function renderTemplate12({ guest = {}, wedding = {}, events = []
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
+  justify-content: safe space-evenly;
   align-items: center;
   overflow: hidden;
   padding-top: calc(34px + 5cqw);
@@ -887,11 +899,13 @@ export default function renderTemplate12({ guest = {}, wedding = {}, events = []
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-evenly;
+  justify-content: safe space-evenly;
   gap: clamp(8px, 1.8cqh, 14px);
 }
 .t12-framed-content::-webkit-scrollbar { display: none; }
@@ -1492,7 +1506,7 @@ ${PRIME_FOOTER_CSS}
             <div class="t12-event-card">
               ${evImg ? `
                 <div class="t12-ev-img-wrap">
-                  <img src="${esc(evImg)}" alt="${esc(ev.event_name || 'Ceremony')}" class="t12-ev-img" loading="lazy" />
+                  <img src="${esc(evImg)}" alt="${esc(ev.event_name || 'Ceremony')}" class="t12-ev-img" loading="lazy" decoding="async" />
                 </div>
               ` : ''}
               <div class="t12-ev-body">
@@ -1550,14 +1564,9 @@ ${PRIME_FOOTER_CSS}
           <div class="t12-rsvp-guest">${esc(guestDisplayName)}</div>
           <div class="t12-rsvp-meta">Cordially inviting you ${isFamily ? 'and your family' : ''} (${esc(partyBadge)})</div>
 
-          <div style="display:flex;justify-content:center;width:100%;margin:1.4cqw 0 0.8cqw">
-            <button type="button" class="royal-rsvp-launch-btn" id="open-rsvp-modal-btn" data-trigger-rsvp="true" aria-label="Respond to Invitation RSVP">
-              <span class="royal-rsvp-icon">💌</span>
-              <span class="royal-rsvp-content">
-                <span class="royal-rsvp-title">Respond to Invitation · RSVP</span>
-                <span class="royal-rsvp-hint">${esc(guestDisplayName)} · Click to RSVP &amp; choose ceremonies</span>
-              </span>
-              <span class="royal-rsvp-arrow">➔</span>
+          <div class="royal-standalone-rsvp-row" style="margin:clamp(14px, 3cqw, 22px) auto clamp(12px, 2.4cqw, 18px);">
+            <button type="button" class="royal-rsvp-launch-btn royal-venue-rsvp-btn" id="open-rsvp-modal-btn" data-trigger-rsvp="true" aria-label="Respond to Invitation RSVP">
+              <span class="royal-rsvp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8.5-5.4-8.5-11.2A4.8 4.8 0 0 1 12 7.1a4.8 4.8 0 0 1 8.5 2.7C20.5 15.6 12 21 12 21z"/></svg></span> Respond · RSVP
             </button>
           </div>
 
@@ -1690,7 +1699,11 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
   }
 
   /* 2. Web Audio Synthesis for Sparklers & Crackers */
+  const isUserMutedNow = () => (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('guest_music_muted') === 'true')
+    || (typeof window !== 'undefined' && typeof window.__isMusicMutedByUser === 'function' && window.__isMusicMutedByUser());
+
   function playSparklerAudio() {
+    if (isUserMutedNow()) return;
     try {
       const win = typeof window !== 'undefined' ? window : null;
       if (!win) return;
@@ -1904,12 +1917,14 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
       }
 
       if (parts.length > 2200) parts.splice(0, parts.length - 2200);
-      if (typeof requestAnimationFrame === 'function') {
+      if (typeof requestAnimationFrame === 'function' && !(typeof document !== 'undefined' && document.hidden)) {
         animId = requestAnimationFrame(frameLoop);
+      } else {
+        animId = null;
       }
     }
 
-    if (typeof requestAnimationFrame === 'function') {
+    if (typeof requestAnimationFrame === 'function' && !(typeof document !== 'undefined' && document.hidden)) {
       animId = requestAnimationFrame(frameLoop);
     }
   }
@@ -1932,8 +1947,8 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
 
     const win = typeof window !== 'undefined' ? window : null;
     if (win) {
-      if (typeof win.__startWeddingMusic === 'function') {
-        try { win.__startWeddingMusic(true); } catch {}
+      if (!isUserMutedNow() && typeof win.__startWeddingMusic === 'function') {
+        try { win.__startWeddingMusic(false); } catch {}
       }
       if (typeof win.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
         try {
@@ -1976,7 +1991,7 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
     }, 8500);
   }
 
-  function unveilSuite() {
+  function unveilSuite(fromSkip = false) {
     isDone = true;
     busy = false;
     if (intro) {
@@ -1993,8 +2008,8 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
     }
     if (win) {
       win._invitationUnveiled = true;
-      if (typeof win.__startWeddingMusic === 'function') {
-        try { win.__startWeddingMusic(true); } catch {}
+      if (fromSkip && !isUserMutedNow() && typeof win.__startWeddingMusic === 'function') {
+        try { win.__startWeddingMusic(false); } catch {}
       }
       if (typeof win.__updateRoyalDockVisibility === 'function') {
         win.__updateRoyalDockVisibility();
@@ -2010,7 +2025,7 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
     timers = [];
     stopSparkler();
     glows.forEach(g => { if (g && g.classList) g.classList.add('on'); });
-    unveilSuite();
+    unveilSuite(true);
   }
 
   function replayIntro() {
@@ -2028,7 +2043,11 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
       intro.className = 't12-intro ready';
     }
     glows.forEach(g => { if (g && g.classList) g.classList.remove('on'); });
-    if (stage && stage.classList) stage.classList.remove('t12-done');
+    if (stage && stage.classList) stage.classList.remove('t12-done', 't12-unlocked');
+    if (typeof document !== 'undefined' && document.body?.classList) document.body.classList.remove('invitation-unveiled');
+    if (typeof window !== 'undefined' && typeof window.__updateRoyalDockVisibility === 'function') {
+      try { window.__updateRoyalDockVisibility(); } catch {}
+    }
     if (pagesEl) pagesEl.scrollTop = 0;
 
     startIntro();
@@ -2064,132 +2083,39 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
   }
 
   /* 5. Scratch & Reveal Wedding Date Card */
+  /* 5. Gold Foil Scratch Card Engine */
   const scratchBox = stage.querySelector('#t12-scratch-box');
   const scratchCanvas = stage.querySelector('#t12-scratch-canvas');
   const scratchBtn = stage.querySelector('#t12-scratch-btn');
-  let scratchScratched = false;
-
-  function initScratchCard() {
-    if (!scratchCanvas || !scratchBox || typeof scratchCanvas.getContext !== 'function') return;
-    const ctx = scratchCanvas.getContext('2d');
-    if (!ctx) return;
-
-    const w = scratchBox.clientWidth || 280;
-    const h = scratchBox.clientHeight || 140;
-    const win = typeof window !== 'undefined' ? window : null;
-    const dpr = (win && win.devicePixelRatio) || 1;
-    scratchCanvas.width = Math.round(w * dpr);
-    scratchCanvas.height = Math.round(h * dpr);
-    if (ctx.scale) ctx.scale(dpr, dpr);
-
-    // Draw gold shimmer foil cover
-    if (ctx.createLinearGradient) {
-      const grad = ctx.createLinearGradient(0, 0, w, h);
-      grad.addColorStop(0, '#f2d888');
-      grad.addColorStop(0.25, '#c59a35');
-      grad.addColorStop(0.5, '#fff0aa');
-      grad.addColorStop(0.75, '#b08422');
-      grad.addColorStop(1, '#e3c267');
-      ctx.fillStyle = grad;
-      if (ctx.fillRect) ctx.fillRect(0, 0, w, h);
-    }
-
-    // Scratch instruction text
-    if (ctx.fillText) {
-      ctx.font = "bold 13px 'Cinzel', serif";
-      ctx.fillStyle = '#4a2505';
-      ctx.textAlign = 'center';
-      ctx.fillText('✦ SCRATCH TO REVEAL DATE ✦', w / 2, h / 2 - 4);
-      ctx.font = "italic 11px 'Cormorant Garamond', Georgia, serif";
-      ctx.fillStyle = '#6e3c0c';
-      ctx.fillText('Swipe or tap to uncover sacred wedding date', w / 2, h / 2 + 15);
-    }
-
-    let isDrawing = false;
-    let scratchedPixels = 0;
-
-    function scratchAt(x, y) {
-      ctx.globalCompositeOperation = 'destination-out';
-      if (ctx.beginPath) {
-        ctx.beginPath();
-        ctx.arc(x, y, 22, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      if (typeof window !== 'undefined' && window.RoyalScratchCracker) {
-        const rect = (scratchCanvas.getBoundingClientRect && scratchCanvas.getBoundingClientRect()) || { left: 0, top: 0 };
-        window.RoyalScratchCracker.emitPhuljhariSparks(rect.left + x, rect.top + y, 8);
-      }
-
-      scratchedPixels += 1;
-      if (scratchedPixels > 24 && !scratchScratched) {
-        checkScratchPercentage();
-      }
-    }
-
-    function checkScratchPercentage() {
-      try {
-        if (!ctx.getImageData) return;
-        const imgData = ctx.getImageData(0, 0, scratchCanvas.width, scratchCanvas.height);
-        const data = imgData.data;
-        let clear = 0;
-        const total = data.length / 4;
-        for (let i = 3; i < data.length; i += 16) {
-          if (data[i] === 0) clear++;
+  if (scratchCanvas && scratchBox && typeof scratchCanvas.getContext === 'function') {
+    const scratchCtrl12 = createSmoothScratchSurface(scratchCanvas, {
+      threshold: 0.64,
+      sizeTarget: scratchBox,
+      fallbackBtn: scratchBtn,
+      paintFoil: (ctx, w, h) => {
+        if (ctx.createLinearGradient) {
+          const grad = ctx.createLinearGradient(0, 0, w, h);
+          grad.addColorStop(0, '#f2d888');
+          grad.addColorStop(0.25, '#c59a35');
+          grad.addColorStop(0.5, '#fff0aa');
+          grad.addColorStop(0.75, '#b08422');
+          grad.addColorStop(1, '#e3c267');
+          ctx.fillStyle = grad;
+          ctx.fillRect?.(0, 0, w, h);
         }
-        if (clear / (total / 4) > 0.38) {
-          revealScratchCard();
+        if (ctx.fillText) {
+          ctx.font = "bold 13px 'Cinzel', serif";
+          ctx.fillStyle = '#4a2505';
+          ctx.textAlign = 'center';
+          ctx.fillText('✦ SCRATCH TO REVEAL DATE ✦', w / 2, h / 2 - 4);
+          ctx.font = "italic 11px 'Cormorant Garamond', Georgia, serif";
+          ctx.fillStyle = '#6e3c0c';
+          ctx.fillText('Swipe or tap to uncover sacred wedding date', w / 2, h / 2 + 15);
         }
-      } catch {
-        revealScratchCard();
       }
-    }
-
-    function getCoords(e) {
-      const rect = (scratchCanvas.getBoundingClientRect && scratchCanvas.getBoundingClientRect()) || { left: 0, top: 0 };
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return [clientX - rect.left, clientY - rect.top];
-    }
-
-    function onDown(e) {
-      isDrawing = true;
-      const [x, y] = getCoords(e);
-      scratchAt(x, y);
-    }
-    function onMove(e) {
-      if (!isDrawing) return;
-      const [x, y] = getCoords(e);
-      scratchAt(x, y);
-    }
-    function onUp() { isDrawing = false; }
-
-    scratchCanvas.addEventListener('mousedown', onDown);
-    scratchCanvas.addEventListener('mousemove', onMove);
-    if (win) win.addEventListener('mouseup', onUp);
-    scratchCanvas.addEventListener('touchstart', onDown, { passive: true });
-    scratchCanvas.addEventListener('touchmove', onMove, { passive: true });
-    if (win) win.addEventListener('touchend', onUp);
-
-    function revealScratchCard() {
-      scratchScratched = true;
-      if (typeof window !== 'undefined' && window.RoyalScratchCracker) {
-        const rect = (scratchCanvas.getBoundingClientRect && scratchCanvas.getBoundingClientRect()) || null;
-        const cx = rect ? rect.left + rect.width / 2 : null;
-        const cy = rect ? rect.top + rect.height / 2 : null;
-        window.RoyalScratchCracker.triggerFirecrackerCelebration(cx, cy);
-      }
-      if (scratchCanvas.style) {
-        scratchCanvas.style.opacity = '0';
-        setTimeout(() => {
-          scratchCanvas.style.display = 'none';
-        }, 600);
-      }
-      if (scratchBtn && scratchBtn.style) scratchBtn.style.display = 'none';
-    }
-
-    if (scratchBtn) scratchBtn.addEventListener('click', revealScratchCard);
+    });
+    scratchCanvas._t12CleanupWin = scratchCtrl12.destroy;
   }
-  initScratchCard();
 
   /* 6. Live Countdown Timer */
   const cdDays = stage.querySelector('#t12-cd-days');
@@ -2250,25 +2176,37 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
   }
   fitAll();
   const win = typeof window !== 'undefined' ? window : null;
-  if (win) win.addEventListener('resize', fitAll);
+  if (typeof document !== 'undefined' && document.fonts?.ready && typeof document.fonts.ready.then === 'function') {
+    document.fonts.ready.then(fitAll).catch(() => {});
+  }
+  if (win) win.addEventListener('resize', fitAll, { passive: true });
   const stopCoupleFit = bindCoupleNameFit(stage, '.t12-person-name', { maxLines: 2, minPx: 14 });
 
   /* 8. Global RSVP Trigger Buttons Wiring */
   const rsvpTriggers = stage.querySelectorAll('[data-trigger-rsvp]');
   rsvpTriggers.forEach(btn => {
     btn.addEventListener('click', () => {
+      if (typeof window !== 'undefined' && typeof window.__openRoyalRsvpModal === 'function') {
+        window.__openRoyalRsvpModal();
+        return;
+      }
       const doc = typeof document !== 'undefined' ? document : null;
       if (!doc) return;
+      const dockRsvp = doc.getElementById('royalDockRsvp');
+      if (dockRsvp) {
+        dockRsvp.click();
+        return;
+      }
       const modal = doc.getElementById('royalRsvpModal');
       if (modal && modal.classList) modal.classList.remove('hidden');
-      const dockRsvp = doc.getElementById('royalDockRsvp');
-      if (dockRsvp && dockRsvp.classList) dockRsvp.classList.add('active');
+      if (doc.body && doc.body.classList) doc.body.classList.add('royal-modal-open');
     });
   });
 
   /* 9. Clean Teardown on Template Swap */
   return () => {
     stopCoupleFit();
+    stage.querySelector('#t12-scratch-canvas')?._t12CleanupWin?.();
     timers.forEach(clearTimeout);
     timers = [];
     clearInterval(cdInterval);

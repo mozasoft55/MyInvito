@@ -96,7 +96,10 @@ export function fitCoupleNames(root, selector = '[data-couple-name]', options = 
 
 export function bindCoupleNameFit(root, selector = '[data-couple-name]', options = {}) {
   let raf = 0;
-  const run = () => fitCoupleNames(root, selector, options);
+  const run = () => {
+    if (!root || root.isConnected === false) return;
+    fitCoupleNames(root, selector, options);
+  };
   const schedule = () => {
     if (typeof requestAnimationFrame === 'function') {
       if (raf) cancelAnimationFrame(raf);
@@ -111,7 +114,7 @@ export function bindCoupleNameFit(root, selector = '[data-couple-name]', options
 
   run();
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-    window.addEventListener('resize', schedule);
+    window.addEventListener('resize', schedule, { passive: true });
   }
   if (typeof document !== 'undefined' && document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
     document.fonts.ready.then(schedule).catch(() => {});

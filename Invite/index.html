@@ -50,7 +50,7 @@
             'template-05': './assets/template-05-cover.webp',
             'template-06': './assets/bengali-entry-complete-bg.webp',
             'template-07': './assets/template-07-v6-1.avif',
-            'template-09': './assets/template-09-cover.webp',
+            'template-09': './assets/template-09-v2-cover.webp',
             'template-10': './assets/template-10-cover.webp',
             'template-11': './assets/template-11-cover.webp',
             'template-12': './assets/template-12-cover.webp',
@@ -175,6 +175,34 @@
       user-select: text !important;
     }
 
+    /* Progressive Below-the-Fold Lazy Loading */
+    .prime-lazy-section {
+      contain: layout style;
+    }
+    .prime-lazy-img {
+      opacity: 0;
+      transition: opacity 0.42s ease;
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.08) 25%, rgba(212, 175, 55, 0.2) 50%, rgba(212, 175, 55, 0.08) 75%);
+      background-size: 200% 100%;
+    }
+    .prime-lazy-img.is-lazy-loaded {
+      opacity: 1;
+      background: none;
+    }
+    .prime-lazy-card {
+      opacity: 0.01;
+      transform: translateY(14px);
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .prime-lazy-card.is-lazy-visible {
+      opacity: 1;
+      transform: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .prime-lazy-card { opacity: 1; transform: none; transition: none; }
+      .prime-lazy-img { opacity: 1; transition: none; }
+    }
+
     /* Fixed single-screen slide templates (e.g. template-01, template-02, template-04, template-05) */
     html.fixed-template,
     body.fixed-template {
@@ -237,7 +265,6 @@
     .royal-dock-wrap {
       position: fixed;
       bottom: max(16px, env(safe-area-inset-bottom, 16px));
-      inset-x: 0;
       left: 0;
       right: 0;
       z-index: 10000;
@@ -274,6 +301,7 @@
     }
 
     .royal-dock-btn {
+      position: relative;
       flex: 1;
       min-height: 48px;
       padding: 6px 10px;
@@ -293,6 +321,57 @@
       font-size: 13.5px;
       line-height: 1;
       letter-spacing: 0.5px;
+    }
+
+    /* Bottom Dock RSVP-Only Heartbeat Icon & Tiny Golden Glow Line */
+    @keyframes royalRsvpHeartbeat {
+      0% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(212, 175, 55, 0)); }
+      8% { transform: scale(1.2); filter: drop-shadow(0 0 6px rgba(255, 214, 102, 0.78)); }
+      16% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(212, 175, 55, 0)); }
+      24% { transform: scale(1.13); filter: drop-shadow(0 0 5px rgba(255, 214, 102, 0.58)); }
+      32%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(212, 175, 55, 0)); }
+    }
+    @keyframes royalRsvpGlowLine {
+      0%, 32%, 100% { opacity: 0; }
+      8%, 24% { opacity: 1; }
+    }
+    #royalDockRsvp .royal-rsvp-beat-icon,
+    .royal-rsvp-launch-btn .royal-rsvp-icon,
+    #open-rsvp-modal-btn .royal-rsvp-icon,
+    .royal-rsvp-rem-btn .royal-rsvp-icon {
+      display: inline-block;
+      transform-origin: center;
+      animation: royalRsvpHeartbeat 3.7s ease-in-out infinite;
+      will-change: transform;
+    }
+    #royalDockRsvp::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 3px;
+      width: 26px;
+      height: 3px;
+      margin-left: -13px;
+      border-radius: 3px;
+      background: radial-gradient(ellipse, rgba(212, 175, 55, 0.92), rgba(212, 175, 55, 0) 72%);
+      animation: royalRsvpGlowLine 3.7s ease-in-out infinite;
+      pointer-events: none;
+    }
+    body.rsvp-open #royalDockRsvp .royal-rsvp-beat-icon,
+    body.rsvp-done #royalDockRsvp .royal-rsvp-beat-icon,
+    body.rsvp-open .royal-rsvp-launch-btn .royal-rsvp-icon,
+    body.rsvp-done .royal-rsvp-launch-btn .royal-rsvp-icon,
+    body.rsvp-open #open-rsvp-modal-btn .royal-rsvp-icon,
+    body.rsvp-done #open-rsvp-modal-btn .royal-rsvp-icon,
+    body.rsvp-open .royal-rsvp-rem-btn .royal-rsvp-icon,
+    body.rsvp-done .royal-rsvp-rem-btn .royal-rsvp-icon {
+      animation: none !important;
+      filter: none !important;
+    }
+    body.rsvp-open #royalDockRsvp::after,
+    body.rsvp-done #royalDockRsvp::after {
+      animation: none !important;
+      opacity: 0 !important;
     }
 
     .royal-dock-btn:hover {
@@ -401,6 +480,11 @@
       transition: opacity 0.28s ease, visibility 0.28s ease;
     }
 
+    body.royal-modal-open {
+      overflow: hidden !important;
+      touch-action: none;
+    }
+
     .royal-modal-overlay.hidden {
       opacity: 0;
       visibility: hidden;
@@ -421,6 +505,121 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      transform: translateY(0);
+      transition: transform 0.44s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .royal-modal-overlay.hidden .royal-rsvp-box {
+      transform: translateY(36px);
+    }
+    @media (max-width: 600px) {
+      #royalRsvpModal {
+        align-items: flex-end;
+        padding: 0;
+      }
+      #royalRsvpModal .royal-rsvp-box,
+      #royalRsvpModal .royal-rsvp-box .royal-modal-inner {
+        max-width: 480px;
+        border-radius: 24px 24px 0 0;
+        border-bottom: none;
+      }
+      #royalRsvpModal.hidden .royal-rsvp-box {
+        transform: translateY(100%);
+      }
+    }
+
+    /* One-Time Scroll-Gated Soft RSVP Reminder */
+    .royal-rsvp-reminder {
+      position: fixed;
+      left: 50%;
+      bottom: calc(max(16px, env(safe-area-inset-bottom, 16px)) + 78px);
+      transform: translate(-50%, 14px);
+      width: min(88vw, 340px);
+      padding: 18px 16px 16px;
+      text-align: center;
+      background: #FFFDF8;
+      border: 1.5px solid #D4AF37;
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(32, 6, 12, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      z-index: 10002;
+      color: #3E1F26;
+    }
+    .royal-rsvp-reminder.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+    .royal-rsvp-reminder h4 {
+      font: 700 21px/1.15 'Cormorant Garamond', Georgia, serif;
+      color: #6b0f1f;
+      margin: 0 0 4px;
+    }
+    .royal-rsvp-reminder p {
+      margin: 0 0 12px;
+      font: 500 12.5px/1.45 'Plus Jakarta Sans', system-ui, sans-serif;
+      color: #5D3A40;
+    }
+    .royal-rem-close {
+      position: absolute;
+      top: 4px;
+      right: 10px;
+      background: none;
+      border: 0;
+      font-size: 20px;
+      line-height: 1.2;
+      color: #5D3A40;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .royal-rsvp-rem-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1.5px solid #D4AF37;
+      background: linear-gradient(180deg, #8a1428, #4a0913);
+      color: #f6dfba;
+      font: 600 12px/1 'Montserrat', 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    /* Thank-You Pop State Inside RSVP Sheet */
+    .royal-rsvp-thanks {
+      padding: 28px 22px calc(26px + env(safe-area-inset-bottom, 0px));
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .royal-rsvp-thanks[hidden],
+    #royalRsvpForm[hidden] {
+      display: none !important;
+    }
+    .royal-thanks-pop {
+      font-size: 46px;
+      line-height: 1.1;
+      animation: royalThanksPop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1);
+    }
+    @keyframes royalThanksPop {
+      from { transform: scale(0.3); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #royalDockRsvp .royal-rsvp-beat-icon,
+      #royalDockRsvp::after,
+      .royal-rsvp-launch-btn .royal-rsvp-icon,
+      #open-rsvp-modal-btn .royal-rsvp-icon,
+      .royal-rsvp-rem-btn .royal-rsvp-icon { animation: none !important; }
+      .royal-rsvp-reminder, .royal-modal-box, .royal-modal-overlay { transition: none !important; }
+      .royal-thanks-pop { animation: none !important; }
     }
 
     .royal-modal-inner {
@@ -440,8 +639,8 @@
       top: 12px;
       right: 12px;
       z-index: 30;
-      width: 32px;
-      height: 32px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       background: #F7ECEE;
       color: #7B1828;
@@ -675,6 +874,12 @@
       outline: none;
       box-sizing: border-box;
       transition: all 0.2s ease;
+    }
+
+    @media (max-width: 600px) {
+      .royal-input, .royal-select, .royal-textarea {
+        font-size: 16px !important;
+      }
     }
 
     .royal-textarea:focus {
@@ -1130,8 +1335,61 @@
       transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
     .royal-rsvp-launch-btn:hover {
-      transform: translateY(-2px);
       box-shadow: 0 12px 28px rgba(123, 24, 40, 0.45), 0 0 0 3px rgba(212, 175, 55, 0.3);
+    }
+    .royal-standalone-rsvp-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      margin: 16px auto 6px;
+      padding: 0 10px;
+      box-sizing: border-box;
+      position: relative;
+      z-index: 4;
+    }
+    .royal-rsvp-launch-btn.royal-venue-rsvp-btn {
+      font-family: 'Montserrat', 'Cinzel', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #f6dfba;
+      background: linear-gradient(180deg, #8a1428 0%, #4a0913 100%);
+      border: 1px solid #d4af37;
+      box-shadow:
+        0 0 0 3px #7a1223 inset,
+        0 0 0 4px rgba(212, 175, 55, 0.6) inset,
+        0 8px 18px rgba(107, 15, 31, 0.35);
+      border-radius: 999px;
+      min-height: 44px;
+      padding: 12px 24px;
+      gap: 9px;
+      margin: 0 auto;
+      max-width: 100%;
+      white-space: nowrap;
+    }
+    .royal-rsvp-launch-btn.royal-venue-rsvp-btn:hover {
+      box-shadow:
+        0 0 0 3px #7a1223 inset,
+        0 0 0 4px rgba(212, 175, 55, 0.78) inset,
+        0 10px 22px rgba(107, 15, 31, 0.45);
+    }
+    .royal-rsvp-launch-btn.royal-venue-rsvp-btn .royal-rsvp-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      font-size: 16px;
+      line-height: 1;
+      flex: none;
+    }
+    .royal-rsvp-launch-btn.royal-venue-rsvp-btn .royal-rsvp-icon svg {
+      width: 17px;
+      height: 17px;
+      fill: #f2d27a;
+      display: block;
     }
     .royal-rsvp-launch-btn:active {
       transform: scale(0.98);
@@ -1176,27 +1434,16 @@
       transform: translateX(4px);
     }
 
-    /* Highlight on scroll: soft gold glow & gentle pulse */
+    /* Highlight on scroll: subtle golden aura ONLY (size and border never shift) */
     @keyframes royalRsvpGlowPulse {
       0% {
-        box-shadow: 0 16px 36px rgba(123, 24, 40, 0.4), 0 0 0 0 rgba(212, 175, 55, 0.85);
-        transform: scale(1);
+        box-shadow: 0 8px 24px rgba(123, 24, 40, 0.35), 0 0 0 0 rgba(212, 175, 55, 0.65);
       }
-      30% {
-        box-shadow: 0 22px 50px rgba(123, 24, 40, 0.55), 0 0 32px 10px rgba(212, 175, 55, 0.95);
-        transform: scale(1.035);
-      }
-      60% {
-        box-shadow: 0 16px 36px rgba(123, 24, 40, 0.4), 0 0 18px 4px rgba(212, 175, 55, 0.6);
-        transform: scale(1.01);
-      }
-      80% {
-        box-shadow: 0 22px 48px rgba(123, 24, 40, 0.5), 0 0 26px 8px rgba(212, 175, 55, 0.85);
-        transform: scale(1.025);
+      50% {
+        box-shadow: 0 12px 30px rgba(123, 24, 40, 0.45), 0 0 22px 6px rgba(212, 175, 55, 0.72);
       }
       100% {
-        box-shadow: 0 16px 36px rgba(123, 24, 40, 0.4), 0 0 0 3px rgba(212, 175, 55, 0.25);
-        transform: scale(1);
+        box-shadow: 0 8px 24px rgba(123, 24, 40, 0.35), 0 0 0 2px rgba(212, 175, 55, 0.2);
       }
     }
     .royal-rsvp-highlight-pulse {
@@ -1324,11 +1571,61 @@
           'font-size: 12px; color: #f5e2b8; line-height: 1.5;'
         );
       } catch (_) {}
+
+      // 5. Global Blank-Screen Watchdog (catches ES module load stalls / early Safari WebView errors)
+      window.__INVITE_BOOT_COMPLETE = false;
+      var escapeErr = function(v) {
+        return String(v || '').replace(/[&<>"']/g, function(ch) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+        });
+      };
+      window.__SHOW_FATAL_RETRY = function(msg, allowRetry) {
+        try {
+          var l = document.getElementById('luxury-loader');
+          if (l && l.parentNode) l.parentNode.removeChild(l);
+          var m = document.getElementById('app-mount');
+          if (!m || m.querySelector('[role="alert"]')) return;
+          m.innerHTML =
+            '<section role="alert" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;color:#ECC880;background:radial-gradient(circle at center,#260710 0%,#120104 100%);font-family:Georgia,serif;z-index:99999;">' +
+              '<div style="font-size:3rem;margin-bottom:12px;">📡</div>' +
+              '<h1 style="font-family:Georgia,serif;font-size:1.6rem;color:#f3d692;margin-bottom:12px;">Connection Interrupted</h1>' +
+              '<p style="font-size:1.05rem;line-height:1.6;color:#fdf4dc;max-width:440px;margin-bottom:24px;">' + escapeErr(msg || 'Slow or unstable internet prevented the invitation from loading. Please tap Try Again.') + '</p>' +
+              '<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">' +
+                (allowRetry !== false ? '<button type="button" onclick="window.__retryInviteLoad ? window.__retryInviteLoad() : window.location.reload()" style="cursor:pointer;padding:12px 26px;border:1px solid #D4AF37;border-radius:24px;background:#D4AF37;color:#1a0307;font-weight:700;font:inherit;">Try Again</button>' : '') +
+                '<a href="../" style="display:inline-block;padding:12px 26px;border:1px solid #D4AF37;border-radius:24px;background:#3a040d;color:#ECC880;text-decoration:none;font:inherit;">Return to Home</a>' +
+              '</div>' +
+            '</section>';
+        } catch (_) {}
+      };
+      window.addEventListener('error', function(ev) {
+        var m = document.getElementById('app-mount');
+        if (!window.__INVITE_BOOT_COMPLETE && !window.__INVITE_BOOTSTRAP_ACTIVE && m && !m.firstElementChild) {
+          window.__SHOW_FATAL_RETRY('We could not finish loading the invitation assets on this connection. Please tap Try Again.', true);
+        }
+      });
+      window.addEventListener('unhandledrejection', function(ev) {
+        var m = document.getElementById('app-mount');
+        if (!window.__INVITE_BOOT_COMPLETE && !window.__INVITE_BOOTSTRAP_ACTIVE && m && !m.firstElementChild) {
+          window.__SHOW_FATAL_RETRY('Network connection dropped while loading this invitation. Please tap Try Again.', true);
+        }
+      });
+      window.__ARM_BOOT_WATCHDOG = function() {
+        if (window.__INVITE_BOOT_WATCHDOG) {
+          clearTimeout(window.__INVITE_BOOT_WATCHDOG);
+        }
+        window.__INVITE_BOOT_WATCHDOG = setTimeout(function() {
+          var m = document.getElementById('app-mount');
+          if (!window.__INVITE_BOOT_COMPLETE && m && !m.firstElementChild) {
+            window.__SHOW_FATAL_RETRY('Taking longer than expected on a slow network. Tap Try Again to reload cleanly.', true);
+          }
+        }, 18000);
+      };
+      window.__ARM_BOOT_WATCHDOG();
     })();
   </script>
 
   <script type="module">
-    import { fetchInvitationByCode, submitRsvp, trackInviteOpen, buildMapEmbedUrl, buildNavigateUrl } from './api.js';
+    import { fetchInvitationByCode, submitRsvp, trackInviteOpen, buildMapEmbedUrl, buildNavigateUrl, clearInvitationCache } from './api.js';
 
     // Performance Instrumentation: Real User Monitoring (FCP, LCP, CLS, TTFB, Frame Render)
     window.__PERF_METRICS = { fcp: null, lcp: null, cls: 0, ttfb: null, dom_mounted: null, first_frame: null };
@@ -1362,7 +1659,16 @@
       }
     } catch (_) {}
 
+    function markBootComplete() {
+      window.__INVITE_BOOT_COMPLETE = true;
+      if (window.__INVITE_BOOT_WATCHDOG) {
+        clearTimeout(window.__INVITE_BOOT_WATCHDOG);
+        window.__INVITE_BOOT_WATCHDOG = null;
+      }
+    }
+
     function removeLoader() {
+      markBootComplete();
       const loader = document.getElementById('luxury-loader');
       if (!loader || loader._dismissed) return;
       loader._dismissed = true;
@@ -1379,21 +1685,29 @@
       setTimeout(() => { if (loader && loader.parentNode) loader.remove(); }, 260);
     }
 
+    function escapeErrorHtml(v) {
+      return String(v ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
     function showPageError(message, isRetryable = false) {
+      markBootComplete();
       const mount = document.getElementById('app-mount');
+      if (!mount) return;
       const isCancelled = (message && (message.includes('cancelled') || message.includes('withdrawn')));
       const title = isCancelled ? 'Invitation Withdrawn' : (isRetryable ? 'Connection Timeout' : 'Invitation unavailable');
       const displayMsg = isCancelled
         ? 'Sorry, your invitation card is cancelled or withdrawn. Please confirm.'
-        : message;
+        : (message || 'We could not load this invitation. Please try again.');
 
       mount.innerHTML = `
         <section role="alert" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;color:#ECC880;background:radial-gradient(circle at center, #260710 0%, #120104 100%);font-family:Georgia,serif;z-index:99999;">
           <div style="font-size:3rem;margin-bottom:12px;">${isCancelled ? '✉️🚫' : (isRetryable ? '📡' : '⚜️')}</div>
-          <h1 style="font-family:Georgia,serif;font-size:1.6rem;color:#f3d692;margin-bottom:12px;">${title}</h1>
-          <p style="font-size:1.05rem;line-height:1.6;color:#fdf4dc;max-width:440px;margin-bottom:24px;">${displayMsg}</p>
+          <h1 style="font-family:Georgia,serif;font-size:1.6rem;color:#f3d692;margin-bottom:12px;">${escapeErrorHtml(title)}</h1>
+          <p style="font-size:1.05rem;line-height:1.6;color:#fdf4dc;max-width:440px;margin-bottom:24px;">${escapeErrorHtml(displayMsg)}</p>
           <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
-            ${isRetryable ? '<button onclick="window.location.reload()" style="cursor:pointer;padding:12px 26px;border:1px solid #D4AF37;border-radius:24px;background:#D4AF37;color:#1a0307;font-weight:700;font:inherit;">Try Again</button>' : ''}
+            ${isRetryable ? '<button type="button" onclick="window.__retryInviteLoad ? window.__retryInviteLoad() : window.location.reload()" style="cursor:pointer;padding:12px 26px;border:1px solid #D4AF37;border-radius:24px;background:#D4AF37;color:#1a0307;font-weight:700;font:inherit;">Try Again</button>' : ''}
             <a href="../" style="display:inline-block;padding:12px 26px;border:1px solid #D4AF37;border-radius:24px;background:#3a040d;color:#ECC880;text-decoration:none;font:inherit;">Return to Home</a>
           </div>
         </section>`;
@@ -1449,8 +1763,30 @@
       let toastTimeout = null;
       let isMusicPlaying = false;
       let isUserMuted = false;
+      let pendingUnlockPlay = false;
+      let playAttemptInFlight = false;
+      let fallbackAudioTried = false;
+      let lastToastState = null;
+
+      function getMusicMuteContext() {
+        try {
+          const qs = new URLSearchParams(window.location.search);
+          return (qs.get('code') || qs.get('template') || 'default').trim().toUpperCase();
+        } catch {
+          return 'DEFAULT';
+        }
+      }
+
       try {
-        isUserMuted = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('guest_music_muted') === 'true');
+        if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('guest_music_muted') === 'true') {
+          const savedCtx = sessionStorage.getItem('guest_music_muted_ctx');
+          if (!savedCtx || savedCtx === getMusicMuteContext()) {
+            isUserMuted = true;
+          } else {
+            sessionStorage.removeItem('guest_music_muted');
+            sessionStorage.removeItem('guest_music_muted_ctx');
+          }
+        }
       } catch (_) {}
       const melodyNotes = [261.63, 329.63, 392.00, 493.88, 523.25, 493.88, 392.00, 329.63];
       let noteStep = 0;
@@ -1551,110 +1887,219 @@
         }
       }
 
-      function startMusic(force = false) {
-        if (!force && isUserMuted) return;
+      function isMutedByUser() {
+        if (isUserMuted) return true;
         try {
-          if (!force && typeof sessionStorage !== 'undefined' && sessionStorage.getItem('guest_music_muted') === 'true') {
-            isUserMuted = true;
-            return;
-          }
-        } catch (_) {}
-
-        const currentWedding = window.__CURRENT_WEDDING || wedding || {};
-        const isMuted = (currentWedding.music_url === 'none' || currentWedding.music_disabled);
-        if (isMuted) return;
-
-        isMusicPlaying = true;
-        try {
-          // Priority: DB/resolved wedding.music_url -> order-scoped choice -> (preview-only global fallback) -> default
-          const resolvedMusic = normalizeSongUrl(currentWedding.music_url || currentWedding.audio_url || '');
-          const orderScopedChoice = (typeof localStorage !== 'undefined' && currentWedding.order_reference)
-            ? normalizeSongUrl(localStorage.getItem('wedding_music_url_' + currentWedding.order_reference))
-            : '';
-          let musicSrc = (resolvedMusic && resolvedMusic !== 'none')
-            ? resolvedMusic
-            : ((orderScopedChoice && orderScopedChoice !== 'none') ? orderScopedChoice : './invitation.mp3');
-          musicSrc = normalizeSongUrl(musicSrc) || './invitation.mp3';
-
-          if (!bgAudio) {
-            bgAudio = new Audio(musicSrc);
-            bgAudio.loop = true;
-            bgAudio.preload = 'metadata';
-            bgAudio.setAttribute('playsinline', '');
-            bgAudio.setAttribute('webkit-playsinline', '');
-            bgAudio.volume = 0.35; // Plays softly when guests open invite
-          } else {
-            const currentFull = bgAudio.src;
-            let targetFull = musicSrc;
-            try {
-              targetFull = new URL(musicSrc, window.location.href).href;
-            } catch (_) {}
-            if (currentFull !== targetFull) {
-              bgAudio.pause();
-              bgAudio.src = musicSrc;
-              bgAudio.preload = 'metadata';
+          if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('guest_music_muted') === 'true') {
+            const savedCtx = sessionStorage.getItem('guest_music_muted_ctx');
+            if (!savedCtx || savedCtx === getMusicMuteContext()) {
+              isUserMuted = true;
+              return true;
             }
           }
+        } catch (_) {}
+        return false;
+      }
+
+      function resolveEffectiveMusicUrl() {
+        const currentWedding = window.__CURRENT_WEDDING || wedding || {};
+        if (currentWedding.music_url === 'none' || currentWedding.music_disabled) {
+          return 'none';
+        }
+        const resolvedMusic = normalizeSongUrl(currentWedding.music_url || currentWedding.audio_url || '');
+        if (resolvedMusic && resolvedMusic !== 'none') return resolvedMusic;
+
+        let orderScopedChoice = '';
+        let globalPreviewChoice = '';
+        try {
+          if (typeof localStorage !== 'undefined') {
+            if (currentWedding.order_reference) {
+              orderScopedChoice = normalizeSongUrl(localStorage.getItem('wedding_music_url_' + currentWedding.order_reference));
+            }
+            if (!orderScopedChoice && isPreviewMode) {
+              globalPreviewChoice = normalizeSongUrl(localStorage.getItem('wedding-music-url'));
+            }
+          }
+        } catch (_) {}
+        if (orderScopedChoice && orderScopedChoice !== 'none') return orderScopedChoice;
+        if (globalPreviewChoice && globalPreviewChoice !== 'none') return globalPreviewChoice;
+        return './music/din-shagna-da.mp3';
+      }
+
+      function ensureBgAudio(musicSrc) {
+        if (!musicSrc || musicSrc === 'none') return null;
+        if (!bgAudio) {
+          bgAudio = new Audio(musicSrc);
+          bgAudio.loop = true;
+          bgAudio.preload = 'metadata';
+          bgAudio.setAttribute('playsinline', '');
+          bgAudio.setAttribute('webkit-playsinline', '');
+          bgAudio.volume = 0.35; // Plays softly when guests open invite
+          bgAudio.addEventListener('error', () => {
+            if (!fallbackAudioTried && bgAudio && bgAudio.src && !bgAudio.src.includes('din-shagna-da.mp3')) {
+              fallbackAudioTried = true;
+              const wasActive = isMusicPlaying || pendingUnlockPlay || playAttemptInFlight;
+              bgAudio.src = './music/din-shagna-da.mp3';
+              bgAudio.preload = 'metadata';
+              if (wasActive && !isMutedByUser()) {
+                bgAudio.play().then(() => {
+                  isMusicPlaying = true;
+                  pendingUnlockPlay = false;
+                  updateMusicUi(true);
+                }).catch(() => {});
+              }
+            }
+          });
+        } else {
+          const currentFull = bgAudio.src;
+          let targetFull = musicSrc;
+          try {
+            targetFull = new URL(musicSrc, window.location.href).href;
+          } catch (_) {}
+          if (currentFull !== targetFull) {
+            try { bgAudio.pause(); } catch (_) {}
+            fallbackAudioTried = false;
+            bgAudio.src = musicSrc;
+            bgAudio.preload = 'metadata';
+          }
+        }
+        return bgAudio;
+      }
+
+      function prepareWeddingAudio() {
+        const src = resolveEffectiveMusicUrl();
+        if (src && src !== 'none') {
+          try { ensureBgAudio(src); } catch (_) {}
+        }
+      }
+
+      function startMusic(force = false) {
+        if (isUserMuted || isMutedByUser()) return;
+
+        const musicSrc = resolveEffectiveMusicUrl();
+        if (!musicSrc || musicSrc === 'none') return;
+
+        try {
+          const player = ensureBgAudio(musicSrc);
+          if (!player) return;
+
+          if (!player.paused && !player.ended) {
+            isMusicPlaying = true;
+            pendingUnlockPlay = false;
+            detachMobileAudioUnlock();
+            stopSynthesizer();
+            updateMusicUi(true);
+            return;
+          }
+
+          if (playAttemptInFlight) return;
 
           if (audioCtx && audioCtx.state === 'suspended') {
             try { audioCtx.resume(); } catch (_) {}
           }
 
-          const p = bgAudio.play();
-          if (p && typeof p.catch === 'function') {
+          const p = player.play();
+          if (p && typeof p.then === 'function') {
+            playAttemptInFlight = true;
             p.then(() => {
+              playAttemptInFlight = false;
+              if (isUserMuted || isMutedByUser()) {
+                try { player.pause(); } catch (_) {}
+                return;
+              }
+              isMusicPlaying = true;
+              pendingUnlockPlay = false;
+              detachMobileAudioUnlock();
               stopSynthesizer();
               updateMusicUi(true);
-            }).catch(() => {
-              // If browser autoplay policy temporarily holds playback, trigger on first user touch/click
+            }).catch(err => {
+              playAttemptInFlight = false;
+              if (isUserMuted || isMutedByUser()) return;
+              const isMediaError = Boolean((err && (err.name === 'NotSupportedError' || err.name === 'NotFoundError')) || player.error);
+              if (isMediaError && !fallbackAudioTried && musicSrc !== './music/din-shagna-da.mp3') {
+                fallbackAudioTried = true;
+                player.src = './music/din-shagna-da.mp3';
+                player.preload = 'metadata';
+                player.play().then(() => {
+                  if (isUserMuted || isMutedByUser()) {
+                    try { player.pause(); } catch (_) {}
+                    return;
+                  }
+                  isMusicPlaying = true;
+                  pendingUnlockPlay = false;
+                  detachMobileAudioUnlock();
+                  stopSynthesizer();
+                  updateMusicUi(true);
+                }).catch(() => {
+                  pendingUnlockPlay = true;
+                  isMusicPlaying = false;
+                  updateMusicUi(false, true);
+                  attachMobileAudioUnlock();
+                });
+                return;
+              }
+              if (isMediaError) {
+                isMusicPlaying = true;
+                pendingUnlockPlay = false;
+                startSynthesizer();
+                updateMusicUi(true);
+                return;
+              }
+              // Autoplay blocked cleanly (e.g. mobile touchend before click): retry on immediate trusted tap
+              pendingUnlockPlay = true;
+              isMusicPlaying = false;
+              updateMusicUi(false, true);
               attachMobileAudioUnlock();
             });
           } else {
+            isMusicPlaying = true;
+            pendingUnlockPlay = false;
+            detachMobileAudioUnlock();
             stopSynthesizer();
             updateMusicUi(true);
           }
         } catch {
+          isMusicPlaying = true;
           startSynthesizer();
+          updateMusicUi(true);
         }
-        updateMusicUi(true);
       }
 
       let mobileAudioUnlockAttached = false;
+      const UNLOCK_EVENTS = ['click', 'pointerup', 'touchend'];
+      const onNextInteraction = () => {
+        if (isMutedByUser() || (!isMusicPlaying && !pendingUnlockPlay)) {
+          detachMobileAudioUnlock();
+          return;
+        }
+        if (bgAudio && bgAudio.paused && !playAttemptInFlight) {
+          startMusic();
+        }
+      };
+
       function attachMobileAudioUnlock() {
-        if (mobileAudioUnlockAttached) return;
+        if (mobileAudioUnlockAttached || isMutedByUser() || (!isMusicPlaying && !pendingUnlockPlay)) return;
         mobileAudioUnlockAttached = true;
-
-        const UNLOCK_EVENTS = ['touchend', 'click', 'pointerup'];
-        const onNextInteraction = () => {
-          if (!isUserMuted && isMusicPlaying && bgAudio && bgAudio.paused) {
-            if (audioCtx && audioCtx.state === 'suspended') {
-              try { audioCtx.resume(); } catch (_) {}
-            }
-            bgAudio.play().then(() => {
-              stopSynthesizer();
-              updateMusicUi(true);
-              UNLOCK_EVENTS.forEach(evt => {
-                document.removeEventListener(evt, onNextInteraction, true);
-                window.removeEventListener(evt, onNextInteraction, true);
-              });
-              mobileAudioUnlockAttached = false;
-            }).catch(() => {});
-          } else if (!isUserMuted && !bgAudio) {
-            startMusic(true);
-          }
-        };
-
         UNLOCK_EVENTS.forEach(evt => {
           document.addEventListener(evt, onNextInteraction, { capture: true, passive: true });
           window.addEventListener(evt, onNextInteraction, { capture: true, passive: true });
         });
       }
 
-      // Pre-arm mobile audio unlock capture listeners immediately
-      attachMobileAudioUnlock();
+      function detachMobileAudioUnlock() {
+        if (!mobileAudioUnlockAttached) return;
+        mobileAudioUnlockAttached = false;
+        UNLOCK_EVENTS.forEach(evt => {
+          document.removeEventListener(evt, onNextInteraction, true);
+          window.removeEventListener(evt, onNextInteraction, true);
+        });
+      }
 
       function stopMusic() {
         isMusicPlaying = false;
+        pendingUnlockPlay = false;
+        playAttemptInFlight = false;
+        detachMobileAudioUnlock();
         if (bgAudio) {
           try { bgAudio.pause(); } catch {}
         }
@@ -1665,8 +2110,10 @@
       window.__startWeddingMusic = startMusic;
       window.__stopWeddingMusic = stopMusic;
       window.__isWeddingMusicPlaying = () => isMusicPlaying;
+      window.__isMusicMutedByUser = isMutedByUser;
+      window.__prepareWeddingAudio = prepareWeddingAudio;
 
-      function updateMusicUi(isOn) {
+      function updateMusicUi(isOn, silentToast = false) {
         const musicBtn = document.getElementById('royalDockMusic');
         const toast = document.getElementById('royalMusicToast');
         if (musicBtn) {
@@ -1676,7 +2123,8 @@
           const lbl = musicBtn.querySelector('.music-label');
           if (lbl) lbl.textContent = isOn ? 'Music On' : 'Music';
         }
-        if (toast) {
+        if (toast && !silentToast && lastToastState !== isOn) {
+          lastToastState = isOn;
           const toastText = toast.querySelector('.toast-text');
           const toastDot = toast.querySelector('.toast-dot');
           if (toastText) toastText.textContent = isOn ? 'Wedding Music: ON' : 'Wedding Music: OFF';
@@ -1720,7 +2168,7 @@
         <nav aria-label="Wedding Quick Navigation" class="royal-dock-wrap">
           <div class="royal-dock-pill">
             <button type="button" id="royalDockRsvp" class="royal-dock-btn" aria-label="Open RSVP Modal">
-              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M3.5 7l8.5 6 8.5-6"/></svg>
+              <svg class="royal-rsvp-beat-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M3.5 7l8.5 6 8.5-6"/></svg>
               <span>RSVP</span>
             </button>
             <button type="button" id="royalDockMap" class="royal-dock-btn" aria-label="Open Map & Directions">
@@ -1787,6 +2235,16 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <!-- Soft One-Time Scroll-Gated RSVP Reminder -->
+        <div id="royalRsvpReminder" class="royal-rsvp-reminder" role="status" aria-live="polite">
+          <button type="button" class="royal-rem-close" id="royalRemClose" aria-label="Dismiss reminder">×</button>
+          <h4>Your Presence Matters!</h4>
+          <p>Kindly let us know if you’ll be joining our celebration.</p>
+          <button type="button" class="royal-rsvp-rem-btn" id="royalRemCta">
+            <span class="royal-rsvp-icon" aria-hidden="true">💌</span> Respond · RSVP
+          </button>
         </div>
 
         <!-- Royal RSVP Pop-Up Modal ("Will you join us?") -->
@@ -1931,6 +2389,17 @@
                   </button>
                 </div>
               </form>
+
+              <!-- Thank-You Pop View -->
+              <div id="royalRsvpThanks" class="royal-rsvp-thanks" hidden>
+                <div class="royal-thanks-pop" aria-hidden="true">💖</div>
+                <h3 class="royal-rsvp-heading" style="margin:6px 0 4px;">Thank you!</h3>
+                <p class="royal-rsvp-subtitle" style="margin:0 0 16px;">Your response has been received.</p>
+                <div class="royal-action-row" style="width:100%;max-width:280px;justify-content:center;">
+                  <button type="button" class="royal-btn-secondary" id="closeRsvpThanksBtn">Close</button>
+                  <button type="button" class="royal-btn-secondary" id="royalRsvpEditBtn" style="border-color:#D4AF37;">Update</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1981,11 +2450,12 @@
       window.__updateRoyalDockVisibility = updateDockVisibility;
 
       function unveilInvitation() {
+        const alreadyUnveiled = Boolean(window._invitationUnveiled);
         window._invitationUnveiled = true;
         document.body.classList.add('invitation-unveiled');
         updateDockVisibility();
-        if (!isMusicPlaying && !isUserMuted) {
-          startMusic(true);
+        if (!alreadyUnveiled && !isMusicPlaying && !isUserMuted && !isMutedByUser()) {
+          startMusic();
         }
       }
 
@@ -1999,12 +2469,14 @@
         '#t14-intro, #t14-hit-open, #t14-open-btn, #t14-carpet-tap, .t14-op, .t14-obtn, .t14-hit, .t14-skip-intro, .t14-skip-btn, #t14-skip-btn, ' +
         '.t15-stage.locked #t15-p1, #t15-open, .t15-open-btn, .open-btn, .sp[data-index="0"].on, ' +
         '.t7-obtn, #t7-open-btn, .t7-hit, ' +
-        '#pill, #bf, .bf, [aria-label*="Open"], [aria-label*="open"], ' +
+        '#pill, #bf, .bf, ' +
         '[id*="hit-open"], [id*="open-btn"], [id*="skip-btn"], [class*="skip-btn"]';
 
       const handleTriggerUnveil = e => {
+        if (window._invitationUnveiled) return;
         if (!e || !e.target || typeof e.target.closest !== 'function') return;
         if (e.target.closest('.t9-lang, [data-setlang]')) return;
+        if (e.target.closest('.royal-dock-wrap, #royalRsvpModal, #royalMapModal')) return;
         const trigger = e.target.closest(openTriggerSelector);
         if (trigger) {
           unveilInvitation();
@@ -2028,6 +2500,32 @@
       const rsvpModal = document.getElementById('royalRsvpModal');
       const mapModal = document.getElementById('royalMapModal');
 
+      const reminderEl = document.getElementById('royalRsvpReminder');
+      const remCloseBtn = document.getElementById('royalRemClose');
+      const remCtaBtn = document.getElementById('royalRemCta');
+      const thanksEl = document.getElementById('royalRsvpThanks');
+      const closeRsvpThanksBtn = document.getElementById('closeRsvpThanksBtn');
+      const rsvpEditBtn = document.getElementById('royalRsvpEditBtn');
+      const REM_KEY = 'primeecard_rsvp_rem_seen_' + String(inviteCode || wedding.order_reference || wedding.ref || 'global').toLowerCase();
+      let remSeenThisLoad = false;
+      let remAutoHideTimer = null;
+
+      function getRemSeen() {
+        try { return localStorage.getItem(REM_KEY) === '1'; } catch (_) { return false; }
+      }
+      function setRemSeen() {
+        remSeenThisLoad = true;
+        try { localStorage.setItem(REM_KEY, '1'); } catch (_) {}
+      }
+      function hideReminder(persist = true) {
+        if (remAutoHideTimer) {
+          clearTimeout(remAutoHideTimer);
+          remAutoHideTimer = null;
+        }
+        if (reminderEl) reminderEl.classList.remove('show');
+        if (persist) setRemSeen();
+      }
+
       function setActiveNav(tabKey) {
         ['rsvp', 'map', 'dates'].forEach(k => {
           const btn = document.getElementById(`royalDock${k.charAt(0).toUpperCase() + k.slice(1)}`);
@@ -2036,15 +2534,16 @@
       }
 
       function openRsvp() {
+        hideReminder(true);
         setActiveNav('rsvp');
-        document.body.classList.add('royal-modal-open');
+        document.body.classList.add('rsvp-open', 'royal-modal-open');
         if (mapModal) mapModal.classList.add('hidden');
         if (rsvpModal) rsvpModal.classList.remove('hidden');
       }
 
       function closeRsvp() {
         setActiveNav(null);
-        document.body.classList.remove('royal-modal-open');
+        document.body.classList.remove('rsvp-open', 'royal-modal-open');
         if (rsvpModal) rsvpModal.classList.add('hidden');
       }
 
@@ -2094,6 +2593,7 @@
           if (el) break;
         }
         if (el) {
+          if (typeof window.__hydrateLazySection === 'function') window.__hydrateLazySection(el);
           el.scrollIntoView({ behavior: 'smooth', block: 'start' });
           const scroller = document.querySelector('#scroller');
           if (scroller && typeof scroller.scrollTo === 'function') {
@@ -2125,6 +2625,7 @@
           if (el) break;
         }
         if (el) {
+          if (typeof window.__hydrateLazySection === 'function') window.__hydrateLazySection(el);
           el.scrollIntoView({ behavior: 'smooth', block: 'start' });
           const scroller = document.querySelector('#scroller');
           if (scroller && typeof scroller.scrollTo === 'function') {
@@ -2157,12 +2658,23 @@
         btnMusic.addEventListener('click', () => {
           if (isMusicPlaying) {
             isUserMuted = true;
-            try { sessionStorage.setItem('guest_music_muted', 'true'); } catch (_) {}
+            pendingUnlockPlay = false;
+            wasMusicPlayingBeforeHide = false;
+            try {
+              sessionStorage.setItem('guest_music_muted', 'true');
+              sessionStorage.setItem('guest_music_muted_ctx', getMusicMuteContext());
+            } catch (_) {}
             stopMusic();
           } else {
             isUserMuted = false;
-            try { sessionStorage.removeItem('guest_music_muted'); } catch (_) {}
-            startMusic(true);
+            pendingUnlockPlay = false;
+            wasMusicPlayingBeforeHide = false;
+            lastToastState = null;
+            try {
+              sessionStorage.removeItem('guest_music_muted');
+              sessionStorage.removeItem('guest_music_muted_ctx');
+            } catch (_) {}
+            startMusic();
           }
         });
       }
@@ -2291,7 +2803,7 @@
               response: normalizedStatus === 'maybe' ? 'tentative' : normalizedStatus,
               attendees: currentResponse === 'accepting' ? countVal : 0,
               wishesMessage: noteVal,
-              capacity: Math.max(Number(guest.persons || 1), countVal, 5),
+              capacity: Math.max(Number(guest.persons || guest.family_members || 1), 1),
               attendingEvents: selectedCeremoniesList
             });
           } catch (apiErr) {
@@ -2368,28 +2880,54 @@
             console.warn('Local storage save:', localErr);
           }
 
-          // 3. Response saved - confirmation view removed
-          if (statusMsg) {
-            statusMsg.textContent = '✓ Response saved successfully!';
-            statusMsg.style.color = '#2d6a4f';
-          }
+          // 3. Response saved — stop heartbeat & show pop Thank-You state
+          document.body.classList.add('rsvp-done');
+          hideReminder(true);
+          if (statusMsg) statusMsg.textContent = '';
           if (submitBtn) {
-            submitBtn.disabled = true;
-            submitBtn.textContent = '✓ Saved!';
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg> Save RSVP';
           }
-
-          setTimeout(() => {
-            closeRsvp();
-            if (submitBtn) {
-              submitBtn.disabled = false;
-              submitBtn.innerHTML = '<svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg> Save RSVP';
-            }
-            if (statusMsg) statusMsg.textContent = '';
-          }, 600);
+          if (form) form.hidden = true;
+          if (thanksEl) thanksEl.hidden = false;
         });
       }
 
-      // --- 8. Highlight on Scroll: Gentle shimmer / pulse when RSVP section enters viewport ---
+      if (closeRsvpThanksBtn) closeRsvpThanksBtn.addEventListener('click', closeRsvp);
+      if (rsvpEditBtn) {
+        rsvpEditBtn.addEventListener('click', () => {
+          if (thanksEl) thanksEl.hidden = true;
+          if (form) form.hidden = false;
+        });
+      }
+      if (remCloseBtn) remCloseBtn.addEventListener('click', () => hideReminder(true));
+      if (remCtaBtn) remCtaBtn.addEventListener('click', openRsvp);
+
+      // --- 8. Scroll-Gated Soft Reminder ("Your Presence Matters!") + Subtle Glow ---
+      let guestHasScrolled = false;
+      const markGuestScroll = () => {
+        if (window._invitationUnveiled || document.body.classList.contains('invitation-unveiled')) {
+          guestHasScrolled = true;
+        }
+      };
+      document.addEventListener('scroll', markGuestScroll, { capture: true, passive: true });
+      document.addEventListener('wheel', markGuestScroll, { passive: true });
+      document.addEventListener('touchmove', markGuestScroll, { passive: true });
+
+      function scheduleReminderTick() {
+        if (remSeenThisLoad || getRemSeen() || document.body.classList.contains('rsvp-done')) return;
+        if (document.body.classList.contains('rsvp-open') || !guestHasScrolled || !reminderEl) {
+          setTimeout(scheduleReminderTick, 2000);
+          return;
+        }
+        reminderEl.classList.add('show');
+        setRemSeen();
+        remAutoHideTimer = setTimeout(() => {
+          hideReminder(true);
+        }, 9000);
+      }
+      setTimeout(scheduleReminderTick, 6000);
+
       function initRsvpScrollHighlight() {
         if (typeof IntersectionObserver === 'undefined') return;
         const rsvpTargets = document.querySelectorAll(
@@ -2460,8 +2998,8 @@
         window._invitationUnveiled = true;
         document.body.classList.add('invitation-unveiled');
         runDeferredRsvp();
-        if (typeof window.__startWeddingMusic === 'function') {
-          try { window.__startWeddingMusic(true); } catch (_) {}
+        if (typeof window.__startWeddingMusic === 'function' && !(typeof window.__isMusicMutedByUser === 'function' && window.__isMusicMutedByUser())) {
+          try { window.__startWeddingMusic(false); } catch (_) {}
         }
       };
       window.addEventListener('invitation-unveiled', preMountUnveil, { once: true });
@@ -2469,10 +3007,62 @@
     }
 
     let bootstrapStarted = false;
+    let bootstrapInFlight = false;
+    let bootRetryCount = 0;
+
+    async function loadTemplateModuleSafe(templateId) {
+      try {
+        return await import(`./templates/${templateId}.js`);
+      } catch (firstErr) {
+        // Browsers cache rejected ES dynamic import promises; retry once with cache-bust query
+        try {
+          return await import(`./templates/${templateId}.js?retry=${Date.now()}`);
+        } catch (_) {
+          firstErr.isRetryable = true;
+          throw firstErr;
+        }
+      }
+    }
+
+    window.__retryInviteLoad = function() {
+      if (bootstrapInFlight) return;
+      bootRetryCount += 1;
+      if (bootRetryCount > 2) {
+        window.location.reload();
+        return;
+      }
+      if (typeof window.__ACTIVE_TEMPLATE_CLEANUP === 'function') {
+        try { window.__ACTIVE_TEMPLATE_CLEANUP(); } catch (_) {}
+        window.__ACTIVE_TEMPLATE_CLEANUP = null;
+      }
+      if (typeof window.__INVITE_SCROLL_CLEANUP === 'function') {
+        try { window.__INVITE_SCROLL_CLEANUP(); } catch (_) {}
+        window.__INVITE_SCROLL_CLEANUP = null;
+      }
+      if (typeof window.__INVITE_LAZY_CLEANUP === 'function') {
+        try { window.__INVITE_LAZY_CLEANUP(); } catch (_) {}
+        window.__INVITE_LAZY_CLEANUP = null;
+      }
+      bootstrapStarted = false;
+      window.__INVITE_BOOT_COMPLETE = false;
+      delete window.__EARLY_INVITE_PREFETCH;
+      try {
+        const retryCode = (new URLSearchParams(window.location.search).get('code') || '').trim();
+        if (retryCode) clearInvitationCache(retryCode);
+      } catch (_) {}
+      const mount = document.getElementById('app-mount');
+      if (mount) mount.innerHTML = '';
+      if (typeof window.__ARM_BOOT_WATCHDOG === 'function') {
+        window.__ARM_BOOT_WATCHDOG();
+      }
+      bootstrap();
+    };
 
     async function bootstrap() {
-      if (bootstrapStarted) return;
+      if (bootstrapStarted || bootstrapInFlight) return;
       bootstrapStarted = true;
+      bootstrapInFlight = true;
+      window.__INVITE_BOOTSTRAP_ACTIVE = true;
       const p = new URLSearchParams(window.location.search);
       const inviteCode = (p.get('code') || '').trim();
       const requestedLanguage = String(p.get('lang') || 'en').toLowerCase();
@@ -2483,13 +3073,13 @@
       const urlTemplate = (p.get('template') || '').trim();
 
       // Parallel optimization:
-      // 1. If language is non-English, start fetching i18n dictionary in parallel
-      const i18nPromise = language !== 'en' ? import('./i18n.js') : null;
+      // 1. If language is non-English, start fetching i18n dictionary in parallel (non-fatal fallback)
+      const i18nPromise = language !== 'en' ? import('./i18n.js').catch(() => null) : null;
 
       // 2. If template was explicitly provided in URL and is a known legacy template,
-      // preload the template module concurrently with the backend lookup
+      // preload the template module concurrently with the backend lookup (swallowing early unhandled rejection)
       const templatePreloadPromise = (urlTemplate && LEGACY_TEMPLATES.has(urlTemplate))
-        ? import(`./templates/${urlTemplate}.js`)
+        ? import(`./templates/${urlTemplate}.js`).catch(() => null)
         : null;
 
       const isPreviewMode = !inviteCode || inviteCode.toLowerCase() === 'preview' || inviteCode.toLowerCase().startsWith('preview-') || p.get('preview') === 'true';
@@ -2498,12 +3088,20 @@
         let weddingPayload;
         let localOrder = null;
         try {
-          weddingPayload = await fetchInvitationByCode(inviteCode);
+          weddingPayload = await fetchInvitationByCode(inviteCode, { skipCache: bootRetryCount > 0 });
         } catch (fetchErr) {
           if (!isPreviewMode) {
             // For published invitations, NEVER display incorrect fallback data (e.g. sample couple).
-            // Differentiate network timeouts/offline errors from non-existent invitations.
-            const isNetworkError = fetchErr && (fetchErr.name === 'AbortError' || /network|failed to fetch|timeout|timed out/i.test(fetchErr.message || ''));
+            // Differentiate network timeouts/offline errors (including iOS Safari 'Load failed') from non-existent invitations.
+            const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+            const isNetworkError = Boolean(isOffline || (fetchErr && (
+              fetchErr.name === 'AbortError' ||
+              fetchErr.name === 'TimeoutError' ||
+              fetchErr.isTimeout === true ||
+              fetchErr.status === 408 ||
+              (typeof fetchErr.status === 'number' && fetchErr.status >= 500) ||
+              /network|failed to fetch|fetch failed|load failed|timeout|timed out|abort|dynamically imported module/i.test(fetchErr.message || '')
+            )));
             const customErr = new Error(
               isNetworkError
                 ? 'We encountered a connection issue while loading your invitation. Please tap Try Again.'
@@ -2514,18 +3112,26 @@
           }
 
           console.warn('Backend lookup fallback to local order / preview:', fetchErr?.message || fetchErr);
+          let ordRefParam = '';
           try {
-            const ordRef = p.get('order');
+            ordRefParam = p.get('order') || '';
             localOrder = JSON.parse(
-              (ordRef ? localStorage.getItem('primeecard_order_' + ordRef) : null)
+              (ordRefParam ? localStorage.getItem('primeecard_order_' + ordRefParam) : null)
               || localStorage.getItem('primeecard_last_order')
               || localStorage.getItem('primeecard_onboard_draft')
               || 'null'
             );
           } catch (_) {}
+          const localOrderMatchesPreviewTpl = Boolean(
+            ordRefParam || !urlTemplate || !localOrder?.template_style || localOrder.template_style === urlTemplate
+          );
 
           const bride = localOrder?.bride_name || 'Sanjukta';
           const groom = localOrder?.groom_name || 'Purushottam';
+          const demoBrideParents = localOrder?.bride_parents || localOrder?.bride_father || (localOrder ? '' : 'Mrs. & Mr. Chatterjee');
+          const demoGroomParents = localOrder?.groom_parents || localOrder?.groom_father || (localOrder ? '' : 'Mrs. & Mr. Mukhopadhyay');
+          const demoBrideAddress = localOrder?.bride_address || (localOrder ? '' : 'Kolkata, West Bengal');
+          const demoGroomAddress = localOrder?.groom_address || (localOrder ? '' : 'Howrah, West Bengal');
           const venueName = localOrder?.venue || localOrder?.venue_name || localOrder?.banquet_name || (localOrder ? '' : 'Grand Heritage Palace Grounds');
           const eventDate = localOrder?.event_date || localOrder?.date || '2026-12-05';
           const ceremonyTime = localOrder?.ceremony_time || localOrder?.time || '7:00 PM';
@@ -2545,12 +3151,12 @@
               bride_name: bride,
               groom_name: groom,
               couple_name: `${bride} & ${groom}`,
-              bride_parents: localOrder?.bride_parents || localOrder?.bride_father || '',
-              groom_parents: localOrder?.groom_parents || localOrder?.groom_father || '',
-              bride_father: localOrder?.bride_parents || localOrder?.bride_father || '',
-              groom_father: localOrder?.groom_parents || localOrder?.groom_father || '',
-              bride_address: localOrder?.bride_address || '',
-              groom_address: localOrder?.groom_address || '',
+              bride_parents: demoBrideParents,
+              groom_parents: demoGroomParents,
+              bride_father: demoBrideParents,
+              groom_father: demoGroomParents,
+              bride_address: demoBrideAddress,
+              groom_address: demoGroomAddress,
               name_order: localOrder?.name_order || 'groom_first',
               event_date: eventDate,
               date: eventDate,
@@ -2565,20 +3171,14 @@
               venue_address: localOrder?.address || localOrder?.venue_address || localOrder?.location || '',
               city: localOrder?.city || '',
               map_url: localOrder?.map_url || '',
-              bride_parents: localOrder?.bride_parents || localOrder?.bride_father || '',
-              groom_parents: localOrder?.groom_parents || localOrder?.groom_father || '',
-              bride_father: localOrder?.bride_parents || localOrder?.bride_father || '',
-              groom_father: localOrder?.groom_parents || localOrder?.groom_father || '',
-              bride_address: localOrder?.bride_address || '',
-              groom_address: localOrder?.groom_address || '',
               rsvp_phone: phone,
               phone: phone,
-              bride_photo: localOrder?.bride_photo || '',
-              groom_photo: localOrder?.groom_photo || '',
-              couple_photo: localOrder?.couple_photo || localOrder?.hero_image || '',
-              venue_photo: localOrder?.venue_photo || localOrder?.venue_image || '',
-              hero_image: localOrder?.couple_photo || localOrder?.hero_image || '',
-              venue_image: localOrder?.venue_photo || localOrder?.venue_image || '',
+              bride_photo: (localOrderMatchesPreviewTpl && localOrder?.bride_photo) || '',
+              groom_photo: (localOrderMatchesPreviewTpl && localOrder?.groom_photo) || '',
+              couple_photo: (localOrderMatchesPreviewTpl && (localOrder?.couple_photo || localOrder?.hero_image)) || '',
+              venue_photo: (localOrderMatchesPreviewTpl && (localOrder?.venue_photo || localOrder?.venue_image)) || '',
+              hero_image: (localOrderMatchesPreviewTpl && (localOrder?.couple_photo || localOrder?.hero_image)) || '',
+              venue_image: (localOrderMatchesPreviewTpl && (localOrder?.venue_photo || localOrder?.venue_image)) || '',
               music_url: chosenMusicUrl,
               music_title: chosenMusicTitle,
               music_id: chosenMusicId,
@@ -2617,6 +3217,10 @@
         wedding.template_id = templateId;
         const isLegacyTemplate = LEGACY_TEMPLATES.has(templateId);
 
+        const currentTpl = templateId || wedding.template_id || 'template-02';
+        const selectedTpl = getStored('selected_invitation_template') || localOrder?.template_style || '';
+        const isSelectedTemplate = !selectedTpl || selectedTpl === currentTpl;
+
         let orderRef = wedding.order_reference || wedding.ref || p.get('order') || '';
         if (!orderRef && typeof localStorage !== 'undefined') {
           if (inviteCode) {
@@ -2634,10 +3238,12 @@
               }
             } catch (_) {}
           }
-          if (!orderRef) {
+          // Live published invitations (!isPreviewMode) and unselected template previews must NEVER inherit
+          // a previous customer's browser-wide orderRef from customer-dashboard-order / primeecard_last_order.
+          if (isPreviewMode && isSelectedTemplate && !orderRef) {
             orderRef = localStorage.getItem('customer-dashboard-order') || '';
           }
-          if (!orderRef) {
+          if (isPreviewMode && isSelectedTemplate && !orderRef) {
             try {
               const lastOrd = JSON.parse(localStorage.getItem('primeecard_last_order') || '{}');
               if (lastOrd.reference) orderRef = lastOrd.reference;
@@ -2648,10 +3254,6 @@
           wedding.order_reference = orderRef;
           wedding.ref = orderRef;
         }
-
-        const currentTpl = templateId || wedding.template_id || 'template-02';
-        const selectedTpl = getStored('selected_invitation_template') || localOrder?.template_style || '';
-        const isSelectedTemplate = !selectedTpl || selectedTpl === currentTpl;
 
         let orderMetadata = null;
         if (orderRef && typeof localStorage !== 'undefined') {
@@ -2837,6 +3439,243 @@
         weddingPayload.wedding.music_url = wedding.music_url;
         weddingPayload.wedding.music_title = wedding.music_title;
         window.__CURRENT_WEDDING = wedding;
+        if (typeof window.__prepareWeddingAudio === 'function') {
+          try { window.__prepareWeddingAudio(); } catch (_) {}
+        }
+
+        function initUniversalScrollEnhancer(mountEl) {
+          if (typeof window.__INVITE_SCROLL_CLEANUP === 'function') {
+            try { window.__INVITE_SCROLL_CLEANUP(); } catch (_) {}
+            window.__INVITE_SCROLL_CLEANUP = null;
+          }
+          if (!mountEl || typeof document === 'undefined' || typeof window === 'undefined') return;
+
+          const EDGE_TOL = 6;
+          const scrollerSelectors = [
+            '#sc', '#scroller', '.scroller', '.scroll',
+            '#t11-pages', '.t12-pages', '#t12-stage', '.t13-pages', '.t14-pages', '.t15-stage'
+          ];
+
+          const isScrollableY = (el) => {
+            if (!el || typeof window.getComputedStyle !== 'function') return false;
+            const oy = window.getComputedStyle(el).overflowY;
+            return (oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + EDGE_TOL;
+          };
+
+          const isAtEdge = (el, dy, tol = EDGE_TOL) => {
+            if (!el) return true;
+            if (dy < 0) return el.scrollTop <= 2;
+            return el.scrollTop + el.clientHeight >= el.scrollHeight - tol;
+          };
+
+          const findPageScroller = () => {
+            for (const sel of scrollerSelectors) {
+              const el = mountEl.querySelector(sel);
+              if (isScrollableY(el)) return el;
+            }
+            const docScroller = document.scrollingElement || document.documentElement;
+            return (docScroller && docScroller.scrollHeight > docScroller.clientHeight + EDGE_TOL) ? docScroller : null;
+          };
+
+          const findInnerScroller = (target, pageScroller) => {
+            let node = target && target.nodeType === 1 ? target : null;
+            while (node && node !== pageScroller && node !== document.body) {
+              if (isScrollableY(node)) return node;
+              node = node.parentElement;
+            }
+            return null;
+          };
+
+          const isModalOpen = () => Boolean(document.querySelector('#royalRsvpModal:not(.hidden), #royalMapModal:not(.hidden), .royal-modal.open, #rsvpModal.open, .t9-rsvp-modal.open, .t15-modal.open'));
+
+          const onWheel = (e) => {
+            if (!e || e.ctrlKey || !e.deltaY || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+            if (isModalOpen()) return;
+
+            const pageScroller = findPageScroller();
+            if (!pageScroller) return;
+
+            const inner = findInnerScroller(e.target, pageScroller);
+            if (inner) {
+              if (!isAtEdge(inner, e.deltaY)) return;
+              e.preventDefault();
+              pageScroller.scrollTop += e.deltaY;
+              return;
+            }
+
+            if (!pageScroller.contains(e.target)) {
+              e.preventDefault();
+              pageScroller.scrollTop += e.deltaY;
+            }
+          };
+
+          let touchActive = false;
+          let lastTouchY = 0;
+
+          const isInteractiveTouchTarget = (target) => {
+            if (!target || typeof target.closest !== 'function') return false;
+            return Boolean(target.closest('canvas, input, textarea, select, [data-scratch], #t04-tassel-handle, .t04-tassel-handle, .t9-scratch-card, .car, #ts, #std-hg, .t8-rail, .t9-flow'));
+          };
+
+          const onTouchStart = (e) => {
+            if (!e || !e.touches || e.touches.length !== 1 || isInteractiveTouchTarget(e.target)) {
+              touchActive = false;
+              return;
+            }
+            touchActive = true;
+            lastTouchY = e.touches[0].clientY;
+          };
+
+          const onTouchMove = (e) => {
+            if (!touchActive || !e || !e.touches || e.touches.length !== 1 || isModalOpen()) return;
+            const curY = e.touches[0].clientY;
+            const dy = lastTouchY - curY;
+            lastTouchY = curY;
+            if (Math.abs(dy) < 0.5) return;
+
+            const pageScroller = findPageScroller();
+            if (!pageScroller) return;
+
+            const inner = findInnerScroller(e.target, pageScroller);
+            if (inner) {
+              if (!isAtEdge(inner, dy)) return;
+              if (!isAtEdge(pageScroller, dy, 2)) {
+                e.preventDefault();
+                pageScroller.scrollTop += dy;
+              }
+              return;
+            }
+
+            if (!pageScroller.contains(e.target) && !isAtEdge(pageScroller, dy, 2)) {
+              e.preventDefault();
+              pageScroller.scrollTop += dy;
+            }
+          };
+
+          const onTouchEnd = () => { touchActive = false; };
+
+          document.addEventListener('wheel', onWheel, { passive: false });
+          document.addEventListener('touchstart', onTouchStart, { passive: true });
+          document.addEventListener('touchmove', onTouchMove, { passive: false });
+          document.addEventListener('touchend', onTouchEnd, { passive: true });
+          document.addEventListener('touchcancel', onTouchEnd, { passive: true });
+          window.__INVITE_SCROLL_CLEANUP = () => {
+            document.removeEventListener('wheel', onWheel, { passive: false });
+            document.removeEventListener('touchstart', onTouchStart);
+            document.removeEventListener('touchmove', onTouchMove, { passive: false });
+            document.removeEventListener('touchend', onTouchEnd);
+            document.removeEventListener('touchcancel', onTouchEnd);
+          };
+        }
+
+        function initProgressiveLazyLoader(mountEl) {
+          if (typeof window.__INVITE_LAZY_CLEANUP === 'function') {
+            try { window.__INVITE_LAZY_CLEANUP(); } catch (_) {}
+            window.__INVITE_LAZY_CLEANUP = null;
+          }
+          if (!mountEl || typeof document === 'undefined' || typeof window === 'undefined') return;
+
+          const PLACEHOLDER_GIF = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+          const hydrateNode = (el) => {
+            if (!el) return;
+            if (el.dataset && el.dataset.lazySrcset) {
+              el.setAttribute('srcset', el.dataset.lazySrcset);
+              delete el.dataset.lazySrcset;
+            }
+            if (el.dataset && el.dataset.lazySrc) {
+              const targetSrc = el.dataset.lazySrc;
+              delete el.dataset.lazySrc;
+              if (el.tagName === 'IMG') {
+                const done = () => el.classList.add('is-lazy-loaded');
+                el.addEventListener('load', done, { once: true });
+                el.addEventListener('error', done, { once: true });
+                el.src = targetSrc;
+                if (el.complete) done();
+              } else {
+                el.src = targetSrc;
+              }
+            }
+            if (el.dataset && el.dataset.lazyBg) {
+              el.style.backgroundImage = el.dataset.lazyBg;
+              delete el.dataset.lazyBg;
+            }
+            if (el.classList && el.classList.contains('prime-lazy-card')) {
+              el.classList.add('is-lazy-visible');
+            }
+          };
+
+          window.__hydrateLazySection = (sectionEl) => {
+            if (!sectionEl) return;
+            hydrateNode(sectionEl);
+            sectionEl.querySelectorAll('[data-lazy-srcset], [data-lazy-src], [data-lazy-bg], .prime-lazy-card').forEach(hydrateNode);
+          };
+
+          const sections = Array.from(mountEl.querySelectorAll('section, .pg, .t11-page, .t12-page, .t13-page, .t14-page, .t15-section'))
+            .filter((sec) => !sec.closest('#intro, #cv, #cov, .t9-entry, .t8-gate, .t10-gate, #t11-gate, #t12-intro, #t13-intro, #t14-intro') && sec.id !== 't15-p1');
+
+          const toObserve = [];
+          sections.forEach((sec, idx) => {
+            if (idx < 1) return; // Keep Couple / initial content screen eager
+            sec.classList.add('prime-lazy-section');
+
+            sec.querySelectorAll('picture source[srcset]').forEach((srcEl) => {
+              const curSet = srcEl.getAttribute('srcset');
+              if (!curSet) return;
+              srcEl.dataset.lazySrcset = curSet;
+              srcEl.removeAttribute('srcset');
+              toObserve.push(srcEl);
+            });
+
+            sec.querySelectorAll('img[src], iframe[src]').forEach((media) => {
+              const cur = media.getAttribute('src');
+              if (!cur || cur.startsWith('data:image/gif')) return;
+              media.dataset.lazySrc = cur;
+              if (media.tagName === 'IMG') {
+                media.setAttribute('loading', 'lazy');
+                media.setAttribute('decoding', 'async');
+                media.classList.add('prime-lazy-img');
+                media.setAttribute('src', PLACEHOLDER_GIF);
+              } else {
+                media.setAttribute('src', 'about:blank');
+              }
+              toObserve.push(media);
+            });
+
+            sec.querySelectorAll('[style*="background-image"]').forEach((bgEl) => {
+              if (bgEl.style && bgEl.style.backgroundImage && bgEl.style.backgroundImage.includes('url(')) {
+                bgEl.dataset.lazyBg = bgEl.style.backgroundImage;
+                bgEl.style.backgroundImage = 'none';
+                toObserve.push(bgEl);
+              }
+            });
+
+            sec.querySelectorAll('.prog-item, .prog-card-majestic, .t9-evcard, .t8-ev').forEach((card) => {
+              card.classList.add('prime-lazy-card');
+              toObserve.push(card);
+            });
+          });
+
+          if (!toObserve.length) return;
+          if (typeof IntersectionObserver !== 'function') {
+            toObserve.forEach(hydrateNode);
+            return;
+          }
+
+          const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              hydrateNode(entry.target);
+              observer.unobserve(entry.target);
+            });
+          }, { rootMargin: '260px 180px', threshold: 0.01 });
+
+          toObserve.forEach((node) => observer.observe(node));
+          window.__INVITE_LAZY_CLEANUP = () => {
+            observer.disconnect();
+            window.__hydrateLazySection = null;
+          };
+        }
 
         if (isLegacyTemplate) {
           // --- High-Speed Legacy Template Pipeline (template-01..template-14) ---
@@ -2845,9 +3684,10 @@
           document.documentElement.classList.toggle('fixed-template', isFixed);
           document.body.classList.toggle('fixed-template', isFixed);
 
-          const templateModule = (templatePreloadPromise && urlTemplate === templateId)
+          const preloadedModule = (templatePreloadPromise && urlTemplate === templateId)
             ? await templatePreloadPromise
-            : await import(`./templates/${templateId}.js`);
+            : null;
+          const templateModule = preloadedModule || await loadTemplateModuleSafe(templateId);
 
           const i18nModule = i18nPromise ? await i18nPromise : null;
           const rawHtml = templateModule.default({
@@ -2860,16 +3700,31 @@
             ? i18nModule.localizeHtml(rawHtml, language)
             : rawHtml;
 
+          if (typeof window.__ACTIVE_TEMPLATE_CLEANUP === 'function') {
+            try { window.__ACTIVE_TEMPLATE_CLEANUP(); } catch (_) {}
+            window.__ACTIVE_TEMPLATE_CLEANUP = null;
+          }
+
           const mount = document.getElementById('app-mount');
           mount.innerHTML = localizedHtml;
 
           if (typeof templateModule.mount === 'function') {
-            templateModule.mount(mount, {
-              guest,
-              wedding: weddingPayload.wedding,
-              events: weddingPayload.events || []
-            });
+            try {
+              const maybeCleanup = templateModule.mount(mount, {
+                guest,
+                wedding: weddingPayload.wedding,
+                events: weddingPayload.events || []
+              });
+              if (typeof maybeCleanup === 'function') {
+                window.__ACTIVE_TEMPLATE_CLEANUP = maybeCleanup;
+              }
+            } catch (mountErr) {
+              console.warn('Template mount recovered gracefully:', mountErr?.message || mountErr);
+              document.body.classList.add('invitation-unveiled');
+            }
           }
+          initUniversalScrollEnhancer(mount);
+          initProgressiveLazyLoader(mount);
 
           // Mark critical render visible & dismiss loader before mounting secondary RSVP/Map modal DOM
           try {
@@ -2984,10 +3839,11 @@
           // 2. Ambient Wedding Music Controller (invitation.mp3 or chosen song)
           let audio = null;
           try {
+            const scopedOrderRef = wedding.order_reference || wedding.ref || '';
             let musicSrc = wedding.music_url
               || wedding.audio_url
-              || getStored('wedding_music_url_' + (wedding.order_reference || ''))
-              || getStored('wedding-music-url')
+              || (scopedOrderRef ? getStored('wedding_music_url_' + scopedOrderRef) : '')
+              || (isPreviewMode ? getStored('wedding-music-url') : '')
               || './invitation.mp3';
             if (musicSrc.startsWith('../music/')) musicSrc = './music/' + musicSrc.slice(9);
             if (wedding.music_url !== 'none' && !wedding.music_disabled) {
@@ -2995,8 +3851,10 @@
                 audioSrc: musicSrc,
                 loop: true,
                 volume: 0.35,
+                autoRender: !document.getElementById('royalDockMusic'),
                 label: wedding.music_title || 'Wedding Music'
               });
+              window.__royalTokenAudio = audio;
             }
           } catch (e) {
             console.warn('Audio controller init:', e);
@@ -3010,7 +3868,7 @@
               crest: '⚜️',
               initiallyOpen: false,
               onUnveil: () => {
-                if (audio) audio.play().catch(() => {});
+                if (audio && !isMutedByUser()) audio.play().catch(() => {});
               }
             });
           }
@@ -3036,6 +3894,8 @@
             performance.mark('invitation_visible');
           } catch (_) {}
           removeLoader();
+          initUniversalScrollEnhancer(mount);
+          initProgressiveLazyLoader(mount);
 
           scheduleDeferredRsvpMount(mount, weddingPayload, guest.invite_code, language);
         }
@@ -3059,7 +3919,10 @@
           }
           import('./utils/scratch-cracker.js')
             .then(({ initUniversalScratchCracker }) => {
-              initUniversalScratchCracker(document);
+              if (typeof window.__universalScratchCleanup === 'function') {
+                try { window.__universalScratchCleanup(); } catch (_) {}
+              }
+              window.__universalScratchCleanup = initUniversalScratchCracker(document);
             })
             .catch(e => console.warn('Scratch cracker init error:', e));
         };
@@ -3069,9 +3932,17 @@
           setTimeout(initDeferredExtras, 350);
         }
       } catch (err) {
-        console.error('Invitation loading error:', err);
-        showPageError(err.message || 'We could not load this invitation. Please try again.', Boolean(err.isRetryable));
+        console.error('Invitation loading error:', err?.message || 'Unknown error');
+        const isNetErr = Boolean(err && (
+          err.isRetryable ||
+          err.name === 'AbortError' ||
+          err.name === 'TimeoutError' ||
+          /network|failed to fetch|load failed|timeout|dynamically imported module/i.test(err.message || '')
+        ));
+        showPageError(err?.message || 'We could not load this invitation. Please try again.', isNetErr);
       } finally {
+        bootstrapInFlight = false;
+        window.__INVITE_BOOTSTRAP_ACTIVE = false;
         removeLoader();
       }
     }

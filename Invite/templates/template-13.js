@@ -43,22 +43,23 @@
    ========================================================================== */
 import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
 import { getCoupleNameAttrs, fitCoupleNames } from './couple-layout.js';
+import { createSmoothScratchSurface } from '../utils/scratch-cracker.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ESC[c]);
 const clean = v => String(v ?? '').trim();
 const safeUrl = u => (/^https?:\/\//i.test(clean(u)) ? esc(clean(u)) : '');
 const safeImg = u => {
-  const s = clean(u);
+  const s = clean(u).replace(/['"<>`;\r\n]/g, '');
   if (!s) return '';
   if (/^https?:\/\//i.test(s)) return s;
   if (/^blob:/i.test(s)) return s;
-  if (s.startsWith('data:image/')) return s;
-  if (/^\.?\/?assets\//i.test(s)) return s;
+  if (/^data:image\/(png|jpeg|jpg|webp|gif|avif|svg\+xml);/i.test(s)) return s;
+  if (/^\.?\/?assets\/[a-z0-9_\-\/.]+\.(jpg|jpeg|png|webp|svg|gif|avif)(\?.*)?$/i.test(s)) return s;
   if (/^[a-z0-9_\-\/.]+\.(jpg|jpeg|png|webp|svg|gif|avif)$/i.test(s)) {
     return s.startsWith('.') || s.startsWith('/') ? s : `./assets/${s}`;
   }
-  return s;
+  return '';
 };
 
 const getStoredPhoto = (...keys) => {
@@ -308,6 +309,7 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
   position: relative;
   overflow: hidden;
   container-type: size;
+  height: 100vh;
   height: 100dvh;
   width: 100%;
   max-width: 480px;
@@ -570,9 +572,10 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
   height: 100%;
   overflow-y: hidden;
   overflow-x: hidden;
-  scroll-snap-type: y mandatory;
+  scroll-snap-type: none;
   overscroll-behavior: contain;
   scrollbar-width: none;
+  touch-action: pan-y;
 }
 .t13-pages::-webkit-scrollbar { display: none; }
 .t13-stage.t13-unlocked .t13-pages {
@@ -581,14 +584,18 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
 .t13-page {
   position: relative;
   width: 100%;
+  min-height: 100vh;
   min-height: 100dvh;
+  height: 100vh;
   height: 100dvh;
   scroll-snap-align: start;
-  scroll-snap-stop: always;
   overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
   box-sizing: border-box;
 }
+.t13-page::-webkit-scrollbar { display: none; }
 
 /* ==========================================================================
    SCREEN 1 (2nd Image): ROYAL COUPLE & LINEAGE (Palace Backdrop)
@@ -598,7 +605,9 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
   position: relative;
   overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-width: none;
 }
+.t13-page-couple::-webkit-scrollbar { display: none; }
 .t13-bgz {
   position: absolute;
   inset: 0;
@@ -641,6 +650,7 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
+  justify-content: safe space-evenly;
   gap: 1.4cqh;
   align-items: center;
   padding-top: max(4cqh, calc(16px + 2cqw));
@@ -648,6 +658,7 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
   padding-left: 10cqw;
   padding-right: 10cqw;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   text-align: center;
 }
@@ -870,6 +881,7 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
+  justify-content: safe space-evenly;
   align-items: center;
   padding-top: calc(20px + 2cqw);
   padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
@@ -910,10 +922,12 @@ export default function renderTemplate13({ guest = {}, wedding = {}, events = []
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
+  justify-content: safe space-evenly;
   gap: clamp(8px, 1.5cqh, 14px);
   align-items: center;
 }
@@ -1490,14 +1504,14 @@ ${PRIME_FOOTER_CSS}
           ${rawEvents.map((ev, i) => `
             <div class="t13-event-card">
               <div class="t13-event-thumb">
-                <img src="${getEventPhoto(ev)}" alt="${esc(ev.event_name || 'Ceremony')}" loading="lazy" decoding="async" onerror="this.src='./assets/template-06-shubho-bibaho.webp';" />
+                <img src="${esc(getEventPhoto(ev))}" alt="${esc(ev.event_name || 'Ceremony')}" loading="lazy" decoding="async" onerror="this.src='./assets/template-06-shubho-bibaho.webp';" />
               </div>
               <div class="t13-event-info">
                 <span class="t13-event-ribbon">${formatRibbonDate(ev.event_date, ev.event_time)}</span>
                 <span class="t13-event-name">${esc(ev.event_name || `Ceremony ${i + 1}`)}</span>
                 <span class="t13-event-venue">📍 ${esc(ev.venue || venueName)}</span>
                 ${clean(ev.note || ev.comment || ev.description || ev.event_comment) ? `<span class="t13-event-note" style="display:block;font-size:12px;color:#5c3b08;margin-top:2px;">💬 ${esc(clean(ev.note || ev.comment || ev.description || ev.event_comment))}</span>` : ''}
-                <button class="t13-event-rsvp" data-trigger-rsvp="true" onclick="window.__openRoyalRsvpModal &amp;&amp; window.__openRoyalRsvpModal();">RSVP for Ceremony &rarr;</button>
+                <button type="button" class="t13-event-rsvp" data-trigger-rsvp="true">RSVP for Ceremony &rarr;</button>
               </div>
             </div>
           `).join('')}
@@ -1520,7 +1534,7 @@ ${PRIME_FOOTER_CSS}
 
         <div class="t13-venue-card">
           <div class="t13-venue-img-wrap">
-            <img src="${banquetPhoto}" alt="${esc(venueName)}" loading="lazy" decoding="async" onerror="this.src='./assets/template-13-page.webp';" />
+            <img src="${esc(banquetPhoto)}" alt="${esc(venueName)}" loading="lazy" decoding="async" onerror="this.src='./assets/template-13-page.webp';" />
           </div>
           <div class="t13-venue-name">${esc(venueName)}</div>
           <div class="t13-venue-address">📍 ${esc(venueAddr)}</div>
@@ -1550,14 +1564,9 @@ ${PRIME_FOOTER_CSS}
           <span class="t13-board-party">${esc(partyBadge)}</span>
         </div>
 
-        <div style="display:flex;justify-content:center;width:100%;margin:1.4cqw 0 0.8cqw">
-          <button type="button" class="royal-rsvp-launch-btn" id="open-rsvp-modal-btn" data-trigger-rsvp="true" aria-label="Respond to Invitation RSVP">
-            <span class="royal-rsvp-icon">💌</span>
-            <span class="royal-rsvp-content">
-              <span class="royal-rsvp-title">Respond to Invitation · RSVP</span>
-              <span class="royal-rsvp-hint">${esc(guestDisplayName)} · Click to RSVP &amp; choose ceremonies</span>
-            </span>
-            <span class="royal-rsvp-arrow">➔</span>
+        <div class="royal-standalone-rsvp-row" style="margin:clamp(14px, 3cqw, 22px) auto clamp(12px, 2.4cqw, 18px);">
+          <button type="button" class="royal-rsvp-launch-btn royal-venue-rsvp-btn" id="open-rsvp-modal-btn" data-trigger-rsvp="true" aria-label="Respond to Invitation RSVP">
+            <span class="royal-rsvp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8.5-5.4-8.5-11.2A4.8 4.8 0 0 1 12 7.1a4.8 4.8 0 0 1 8.5 2.7C20.5 15.6 12 21 12 21z"/></svg></span> Respond · RSVP
           </button>
         </div>
 
@@ -1681,8 +1690,12 @@ export function initTemplate13(container) {
   }
 
   /* 2. Web Audio Synthesis for Sparklers & Crackers */
+  const isUserMutedNow = () => (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('guest_music_muted') === 'true')
+    || (typeof window !== 'undefined' && typeof window.__isMusicMutedByUser === 'function' && window.__isMusicMutedByUser());
+
   let audioCtx = null;
   function playSparklerAudio() {
+    if (isUserMutedNow()) return;
     try {
       const win = typeof window !== 'undefined' ? window : null;
       if (!win) return;
@@ -1923,12 +1936,14 @@ export function initTemplate13(container) {
       }
 
       if (parts.length > 2200) parts.splice(0, parts.length - 2200);
-      if (typeof requestAnimationFrame === 'function') {
+      if (typeof requestAnimationFrame === 'function' && !(typeof document !== 'undefined' && document.hidden)) {
         animId = requestAnimationFrame(frameLoop);
+      } else {
+        animId = null;
       }
     }
 
-    if (typeof requestAnimationFrame === 'function') {
+    if (typeof requestAnimationFrame === 'function' && !(typeof document !== 'undefined' && document.hidden)) {
       animId = requestAnimationFrame(frameLoop);
     }
   }
@@ -1951,8 +1966,8 @@ export function initTemplate13(container) {
 
     const win = typeof window !== 'undefined' ? window : null;
     if (win) {
-      if (typeof win.__startWeddingMusic === 'function') {
-        try { win.__startWeddingMusic(true); } catch {}
+      if (!isUserMutedNow() && typeof win.__startWeddingMusic === 'function') {
+        try { win.__startWeddingMusic(false); } catch {}
       }
       if (typeof win.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
         try {
@@ -2001,7 +2016,7 @@ export function initTemplate13(container) {
     }, 10500);
   }
 
-  function unveilSuite() {
+  function unveilSuite(fromSkip = false) {
     isDone = true;
     busy = false;
     if (intro) {
@@ -2021,8 +2036,8 @@ export function initTemplate13(container) {
     }
     if (win) {
       win._invitationUnveiled = true;
-      if (typeof win.__startWeddingMusic === 'function') {
-        try { win.__startWeddingMusic(true); } catch {}
+      if (fromSkip && !isUserMutedNow() && typeof win.__startWeddingMusic === 'function') {
+        try { win.__startWeddingMusic(false); } catch {}
       }
       if (typeof win.__updateRoyalDockVisibility === 'function') {
         win.__updateRoyalDockVisibility();
@@ -2038,7 +2053,7 @@ export function initTemplate13(container) {
     timers = [];
     stopSparkler();
     glows.forEach(g => { if (g && g.classList) g.classList.add('on'); });
-    unveilSuite();
+    unveilSuite(true);
   }
 
   function replayIntro() {
@@ -2057,7 +2072,11 @@ export function initTemplate13(container) {
     }
     glows.forEach(g => { if (g && g.classList) g.classList.remove('on'); });
     if (pCouple && pCouple.classList) pCouple.classList.remove('t13-zoom', 't13-p2-in');
-    if (stage && stage.classList) stage.classList.remove('t13-done');
+    if (stage && stage.classList) stage.classList.remove('t13-done', 't13-unlocked');
+    if (typeof document !== 'undefined' && document.body?.classList) document.body.classList.remove('invitation-unveiled');
+    if (typeof window !== 'undefined' && typeof window.__updateRoyalDockVisibility === 'function') {
+      try { window.__updateRoyalDockVisibility(); } catch {}
+    }
     if (pagesEl) pagesEl.scrollTop = 0;
 
     startIntro();
@@ -2095,128 +2114,46 @@ export function initTemplate13(container) {
   const scratchBox = stage.querySelector('#t13-scratch-box');
   const scratchCanvas = stage.querySelector('#t13-scratch-canvas');
   const scratchBtn = stage.querySelector('#t13-scratch-btn');
-  let scratchScratched = false;
+  if (scratchCanvas && typeof scratchCanvas.getContext === 'function') {
+    const scratchCtrl13 = createSmoothScratchSurface(scratchCanvas, {
+      threshold: 0.64,
+      fallbackBtn: scratchBtn,
+      paintFoil: (ctx, w, h) => {
+        if (ctx.createLinearGradient) {
+          const grad = ctx.createLinearGradient(0, 0, w, h);
+          grad.addColorStop(0, '#caa24c');
+          grad.addColorStop(0.3, '#fbe495');
+          grad.addColorStop(0.6, '#b88a22');
+          grad.addColorStop(1, '#ffd56b');
+          ctx.fillStyle = grad;
+          ctx.fillRect?.(0, 0, w, h);
+          ctx.strokeStyle = '#fff2bf';
+          ctx.lineWidth = 4;
+          ctx.strokeRect?.(2, 2, w - 4, h - 4);
 
-  function initScratchCard() {
-    if (!scratchCanvas || typeof scratchCanvas.getContext !== 'function') return;
-    const ctx = scratchCanvas.getContext('2d');
-    if (!ctx) return;
-
-    const w = scratchCanvas.width = scratchCanvas.offsetWidth || 280;
-    const h = scratchCanvas.height = scratchCanvas.offsetHeight || 120;
-
-    // Golden foil fill
-    if (ctx.createLinearGradient) {
-      const grad = ctx.createLinearGradient(0, 0, w, h);
-      grad.addColorStop(0, '#caa24c');
-      grad.addColorStop(0.3, '#fbe495');
-      grad.addColorStop(0.6, '#b88a22');
-      grad.addColorStop(1, '#ffd56b');
-      ctx.fillStyle = grad;
-      if (ctx.fillRect) ctx.fillRect(0, 0, w, h);
-
-      // Gold shimmer border
-      ctx.strokeStyle = '#fff2bf';
-      ctx.lineWidth = 4;
-      if (ctx.strokeRect) ctx.strokeRect(2, 2, w - 4, h - 4);
-
-      // Scratch prompt text
-      ctx.font = 'bold 15px "Cinzel", Georgia, serif';
-      ctx.fillStyle = '#422806';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      if (ctx.fillText) {
-        ctx.fillText('✦ SCRATCH TO REVEAL ✦', w / 2, h / 2 - 8);
-        ctx.font = 'italic 12px "Cormorant Garamond", serif';
-        ctx.fillStyle = '#6a4310';
-        ctx.fillText('Our Sacred Wedding Muhurat', w / 2, h / 2 + 14);
-      }
-    }
-
-    let isDrawing = false;
-    let scratchedPixels = 0;
-    const totalPixels = w * h;
-
-    function scratch(e) {
-      if (!isDrawing) return;
-      const rect = scratchCanvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      const x = clientX - rect.left;
-      const y = clientY - rect.top;
-
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.beginPath();
-      ctx.arc(x, y, 22, 0, Math.PI * 2);
-      ctx.fill();
-      if (typeof window !== 'undefined' && window.RoyalScratchCracker) {
-        window.RoyalScratchCracker.emitPhuljhariSparks(clientX, clientY, 8);
-      }
-
-      scratchedPixels += 1;
-      if (scratchedPixels > 35 && !scratchScratched) {
-        checkScratchPercent();
-      }
-    }
-
-    function checkScratchPercent() {
-      try {
-        const imgData = ctx.getImageData(0, 0, w, h);
-        let transparent = 0;
-        const data = imgData.data;
-        for (let i = 3; i < data.length; i += 16) {
-          if (data[i] === 0) transparent++;
+          ctx.font = 'bold 15px "Cinzel", Georgia, serif';
+          ctx.fillStyle = '#422806';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          if (ctx.fillText) {
+            ctx.fillText('✦ SCRATCH TO REVEAL ✦', w / 2, h / 2 - 8);
+            ctx.font = 'italic 12px "Cormorant Garamond", serif';
+            ctx.fillStyle = '#6a4310';
+            ctx.fillText('Our Sacred Wedding Muhurat', w / 2, h / 2 + 14);
+          }
         }
-        if (transparent / (data.length / 16) > 0.4) {
-          revealScratch();
-        }
-      } catch (_) {
-        revealScratch();
       }
-    }
-
-    function revealScratch() {
-      if (scratchScratched) return;
-      scratchScratched = true;
-      if (typeof window !== 'undefined' && window.RoyalScratchCracker) {
-        const rect = scratchCanvas ? scratchCanvas.getBoundingClientRect() : null;
-        const cx = rect ? rect.left + rect.width / 2 : null;
-        const cy = rect ? rect.top + rect.height / 2 : null;
-        window.RoyalScratchCracker.triggerFirecrackerCelebration(cx, cy);
-      }
-      if (scratchCanvas) {
-        scratchCanvas.style.transition = 'opacity 0.6s ease';
-        scratchCanvas.style.opacity = '0';
-        setTimeout(() => {
-          if (scratchCanvas.style) scratchCanvas.style.display = 'none';
-        }, 600);
-      }
-      if (scratchBtn) {
-        scratchBtn.style.display = 'none';
-      }
-    }
-
-    scratchCanvas.addEventListener('mousedown', e => { isDrawing = true; scratch(e); });
-    scratchCanvas.addEventListener('mousemove', scratch);
-    const win = typeof window !== 'undefined' ? window : null;
-    if (win) {
-      win.addEventListener('mouseup', () => { isDrawing = false; });
-    }
-    scratchCanvas.addEventListener('touchstart', e => { isDrawing = true; scratch(e); }, { passive: true });
-    scratchCanvas.addEventListener('touchmove', scratch, { passive: true });
-    scratchCanvas.addEventListener('touchend', () => { isDrawing = false; });
-
-    if (scratchBtn) {
-      scratchBtn.addEventListener('click', revealScratch);
-    }
+    });
+    scratchCanvas._t13CleanupWin = scratchCtrl13.destroy;
   }
-  initScratchCard();
 
   /* 6. Live Countdown Timer */
   const countdownEl = stage.querySelector('#t13-countdown');
   if (countdownEl) {
     const rawDate = countdownEl.getAttribute('data-date') || '2026-11-28';
-    const target = new Date(`${rawDate}T19:00:00`).getTime();
+    const parsedTarget = new Date(`${rawDate}T19:00:00`);
+    const fallbackTarget = new Date(String(rawDate).replace(/-/g, '/'));
+    const target = !isNaN(parsedTarget.getTime()) ? parsedTarget.getTime() : (!isNaN(fallbackTarget.getTime()) ? fallbackTarget.getTime() : Date.now());
     const dEl = stage.querySelector('#t13-cd-days');
     const hEl = stage.querySelector('#t13-cd-hours');
     const mEl = stage.querySelector('#t13-cd-mins');
@@ -2265,7 +2202,7 @@ export function initTemplate13(container) {
   }
   const win = typeof window !== 'undefined' ? window : null;
   if (win) {
-    win.addEventListener('resize', fitAll);
+    win.addEventListener('resize', fitAll, { passive: true });
   }
   fitAll();
 
@@ -2273,17 +2210,26 @@ export function initTemplate13(container) {
   const rsvpTriggers = stage.querySelectorAll('[data-trigger-rsvp]');
   rsvpTriggers.forEach(btn => {
     btn.addEventListener('click', () => {
+      if (typeof window !== 'undefined' && typeof window.__openRoyalRsvpModal === 'function') {
+        window.__openRoyalRsvpModal();
+        return;
+      }
       const doc = typeof document !== 'undefined' ? document : null;
       if (!doc) return;
+      const dockRsvp = doc.getElementById('royalDockRsvp');
+      if (dockRsvp) {
+        dockRsvp.click();
+        return;
+      }
       const modal = doc.getElementById('royalRsvpModal');
       if (modal && modal.classList) modal.classList.remove('hidden');
-      const dockRsvp = doc.getElementById('royalDockRsvp');
-      if (dockRsvp && dockRsvp.classList) dockRsvp.classList.add('active');
+      if (doc.body && doc.body.classList) doc.body.classList.add('royal-modal-open');
     });
   });
 
   /* 9. Clean Teardown on Template Swap */
   return () => {
+    stage.querySelector('#t13-scratch-canvas')?._t13CleanupWin?.();
     timers.forEach(clearTimeout);
     timers = [];
     stopSparkler();

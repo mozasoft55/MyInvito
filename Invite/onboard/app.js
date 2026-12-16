@@ -188,6 +188,51 @@ if (uploaderContainer) {
   }
 }
 
+function getOnboardUploadScope() {
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      let scope = sessionStorage.getItem('onboard_upload_scope');
+      if (scope && /^[A-Za-z0-9_-]{10,64}$/.test(scope)) return scope;
+      const rand = (typeof crypto !== 'undefined' && crypto.randomUUID)
+        ? crypto.randomUUID().replace(/-/g, '').slice(0, 16)
+        : (Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+      scope = 'ord_' + rand;
+      sessionStorage.setItem('onboard_upload_scope', scope);
+      return scope;
+    }
+  } catch (_) {}
+  return 'ord_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+}
+
+function dataUrlToUploadBlob(dataUrl) {
+  if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:')) return null;
+  try {
+    const commaIdx = dataUrl.indexOf(',');
+    if (commaIdx === -1) return null;
+    const header = dataUrl.slice(5, commaIdx);
+    const mimeMatch = header.match(/^([^;]+)/);
+    const mime = mimeMatch ? mimeMatch[1].toLowerCase() : 'image/webp';
+    const b64 = dataUrl.slice(commaIdx + 1);
+    const bin = atob(b64);
+    const len = bin.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: mime });
+  } catch (_) {
+    return null;
+  }
+}
+
+async function fetchUploadWithTimeout(url, options, timeoutMs = 20000) {
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    return await fetch(url, { ...options, signal: controller ? controller.signal : undefined });
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 async function uploadPhotoToSupabase(file, prefix = 'photo') {
   if (!file) return '';
 
@@ -195,7 +240,13 @@ async function uploadPhotoToSupabase(file, prefix = 'photo') {
   if (typeof file === 'string') {
     const trimmed = file.trim();
     if (/^https?:\/\//i.test(trimmed)) return trimmed;
-    return '';
+    if (trimmed.startsWith('data:image/')) {
+      const converted = dataUrlToUploadBlob(trimmed);
+      if (!converted) return '';
+      file = converted;
+    } else {
+      return '';
+    }
   }
 
   // 2. Check if component already cached uploaded URL
@@ -208,23 +259,37 @@ async function uploadPhotoToSupabase(file, prefix = 'photo') {
     || (ONBOARDING_CONFIG.onboardingEndpoint ? ONBOARDING_CONFIG.onboardingEndpoint.split('/functions/')[0] : '')
   ).replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
   const bucket = 'wedding-photos';
-  const cleanName = `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}.webp`;
+  const scope = getOnboardUploadScope();
+  const mimeLower = String(file.type || 'image/webp').toLowerCase();
+  const ext = mimeLower === 'image/jpeg' || mimeLower === 'image/jpg' ? 'jpg' : (mimeLower === 'image/png' ? 'png' : 'webp');
+  const contentType = mimeLower.startsWith('image/') ? mimeLower : 'image/webp';
+  const cleanName = `${scope}/${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const uploadUrl = `${supabaseBase}/storage/v1/object/${bucket}/${cleanName}`;
 
-  const res = await fetch(uploadUrl, {
-    method: 'POST',
-    headers: {
-      'apikey': ONBOARDING_CONFIG.publishableKey,
-      'Authorization': `Bearer ${ONBOARDING_CONFIG.publishableKey}`,
-      'Content-Type': 'image/webp',
-      'x-upsert': 'true'
-    },
-    body: file
-  });
+  let res = null;
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      res = await fetchUploadWithTimeout(uploadUrl, {
+        method: 'POST',
+        headers: {
+          'apikey': ONBOARDING_CONFIG.publishableKey,
+          'Authorization': `Bearer ${ONBOARDING_CONFIG.publishableKey}`,
+          'Content-Type': contentType,
+          'x-upsert': 'false'
+        },
+        body: file
+      });
+      if (res.ok || (res.status >= 400 && res.status < 500 && res.status !== 408)) break;
+    } catch (e) {
+      lastErr = e;
+    }
+    if (attempt < 2) await new Promise(r => setTimeout(r, 450));
+  }
 
-  if (!res.ok) {
-    const errText = await res.text().catch(() => '');
-    throw new Error(`Could not upload ${prefix} photo to cloud storage (HTTP ${res.status}${errText ? ': ' + errText.slice(0, 120) : ''}). Please retry.`);
+  if (!res || !res.ok) {
+    const errText = res ? await res.text().catch(() => '') : (lastErr?.message || 'Timeout');
+    throw new Error(`Could not upload ${prefix} photo to cloud storage (${res ? 'HTTP ' + res.status : errText}${res && errText ? ': ' + errText.slice(0, 120) : ''}). Please retry.`);
   }
 
   const publicUrl = `${supabaseBase}/storage/v1/object/public/${bucket}/${cleanName}`;
@@ -248,24 +313,40 @@ async function uploadAudioToSupabase(blobOrFile, prefix = 'custom-song') {
     || (ONBOARDING_CONFIG.onboardingEndpoint ? ONBOARDING_CONFIG.onboardingEndpoint.split('/functions/')[0] : '')
   ).replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
   const bucket = 'wedding-music';
-  const ext = blobOrFile.type && blobOrFile.type.includes('wav') ? 'wav' : 'mp3';
-  const cleanName = `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}.${ext}`;
+  const scope = getOnboardUploadScope();
+  const nameMatch = String(blobOrFile.name || '').match(/\.(mp3|m4a|aac|wav|ogg)$/i);
+  const extFromName = nameMatch ? nameMatch[1].toLowerCase() : '';
+  const typeLower = String(blobOrFile.type || '').toLowerCase();
+  const ext = extFromName
+    || (typeLower.includes('wav') ? 'wav' : typeLower.includes('ogg') ? 'ogg' : typeLower.includes('mp4') || typeLower.includes('m4a') ? 'm4a' : typeLower.includes('aac') ? 'aac' : 'mp3');
+  const contentType = blobOrFile.type || (ext === 'wav' ? 'audio/wav' : ext === 'ogg' ? 'audio/ogg' : ext === 'm4a' ? 'audio/mp4' : ext === 'aac' ? 'audio/aac' : 'audio/mpeg');
+  const cleanName = `${scope}/${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const uploadUrl = `${supabaseBase}/storage/v1/object/${bucket}/${cleanName}`;
 
-  const res = await fetch(uploadUrl, {
-    method: 'POST',
-    headers: {
-      'apikey': ONBOARDING_CONFIG.publishableKey,
-      'Authorization': `Bearer ${ONBOARDING_CONFIG.publishableKey}`,
-      'Content-Type': blobOrFile.type || 'audio/mpeg',
-      'x-upsert': 'true'
-    },
-    body: blobOrFile
-  });
+  let res = null;
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      res = await fetchUploadWithTimeout(uploadUrl, {
+        method: 'POST',
+        headers: {
+          'apikey': ONBOARDING_CONFIG.publishableKey,
+          'Authorization': `Bearer ${ONBOARDING_CONFIG.publishableKey}`,
+          'Content-Type': contentType,
+          'x-upsert': 'false'
+        },
+        body: blobOrFile
+      });
+      if (res.ok || (res.status >= 400 && res.status < 500 && res.status !== 408)) break;
+    } catch (e) {
+      lastErr = e;
+    }
+    if (attempt < 2) await new Promise(r => setTimeout(r, 450));
+  }
 
-  if (!res.ok) {
-    const errText = await res.text().catch(() => '');
-    throw new Error(`Could not upload custom song to cloud storage (HTTP ${res.status}${errText ? ': ' + errText.slice(0, 120) : ''}). Please retry.`);
+  if (!res || !res.ok) {
+    const errText = res ? await res.text().catch(() => '') : (lastErr?.message || 'Timeout');
+    throw new Error(`Could not upload custom song to cloud storage (${res ? 'HTTP ' + res.status : errText}${res && errText ? ': ' + errText.slice(0, 120) : ''}). Please retry.`);
   }
 
   return `${supabaseBase}/storage/v1/object/public/${bucket}/${cleanName}`;
@@ -614,8 +695,19 @@ function initMusicPicker() {
       upBtn.disabled = true;
       setMpMsg('Preparing and optimizing your song…');
 
+      let blob = null;
+      let usedFallbackOriginal = false;
       try {
-        const blob = await compressMpAudio(f);
+        blob = await compressMpAudio(f);
+      } catch (err) {
+        console.warn('Audio compression skipped, using original audio file:', err?.message || err);
+        if (f.size <= MP_MAX_INPUT) {
+          blob = f;
+          usedFallbackOriginal = true;
+        }
+      }
+
+      if (blob) {
         if (mpUpload && mpUpload.url) URL.revokeObjectURL(mpUpload.url);
         const url = URL.createObjectURL(blob);
         const cleanTitle = f.name.replace(/\.[^.]+$/, '');
@@ -633,9 +725,12 @@ function initMusicPicker() {
         mpSelId = 'upload';
         if (saveBtn) saveBtn.disabled = false;
         renderMpList();
-        setMpMsg(`Optimized: ${(f.size / 1024).toFixed(0)} KB reduced to ${Math.round(blob.size / 1024)} KB.`);
-      } catch (err) {
-        console.error('Audio compression failed:', err);
+        setMpMsg(
+          usedFallbackOriginal
+            ? `Ready: ${(blob.size / 1024).toFixed(0)} KB audio file attached.`
+            : `Optimized: ${(f.size / 1024).toFixed(0)} KB reduced to ${Math.round(blob.size / 1024)} KB.`
+        );
+      } else {
         setMpMsg('We could not read that file. Try another MP3 or WAV.', true);
       }
       upBtn.disabled = false;
@@ -1790,10 +1885,17 @@ form.addEventListener('submit', async event => {
     let venuePhoto = '';
 
     if (photoUploader) {
-      const groomFile = photoUploader.getFile('groom') || photoUploader.getResult('groom')?.blob;
-      const brideFile = photoUploader.getFile('bride') || photoUploader.getResult('bride')?.blob;
-      const coupleFile = photoUploader.getFile('couple') || photoUploader.getResult('couple')?.blob;
-      const venueFile = photoUploader.getFile('venue') || photoUploader.getResult('venue')?.blob;
+      const getSlotUploadSource = slot => (
+        photoUploader.getFile(slot)
+        || photoUploader.getResult(slot)?.blob
+        || photoUploader.getResult(slot)?.dataUrl
+        || sessionStorage.getItem(`onboard_session_${slot}_photo`)
+        || ''
+      );
+      const groomFile = getSlotUploadSource('groom');
+      const brideFile = getSlotUploadSource('bride');
+      const coupleFile = getSlotUploadSource('couple');
+      const venueFile = getSlotUploadSource('venue');
 
       [groomPhoto, bridePhoto, couplePhoto, venuePhoto] = await Promise.all([
         groomFile ? uploadPhotoToSupabase(groomFile, 'groom') : Promise.resolve(''),
@@ -1841,8 +1943,14 @@ form.addEventListener('submit', async event => {
     } else if (String(rawFormData.music_url || '').startsWith('blob:')) {
       rawFormData.music_url = '';
     }
-    const landingBg = rawFormData.landing_background || document.getElementById('t15-front-data')?.value || sessionStorage.getItem('onboard_session_template-15_front') || '';
-    const pageBg = rawFormData.page_background || document.getElementById('t15-page-data')?.value || sessionStorage.getItem('onboard_session_template-15_page') || '';
+    let landingBg = rawFormData.landing_background || document.getElementById('t15-front-data')?.value || sessionStorage.getItem('onboard_session_template-15_front') || '';
+    let pageBg = rawFormData.page_background || document.getElementById('t15-page-data')?.value || sessionStorage.getItem('onboard_session_template-15_page') || '';
+    if (landingBg && landingBg.startsWith('data:image/')) {
+      landingBg = await uploadPhotoToSupabase(landingBg, 't15-front');
+    }
+    if (pageBg && pageBg.startsWith('data:image/')) {
+      pageBg = await uploadPhotoToSupabase(pageBg, 't15-page');
+    }
     if (landingBg) rawFormData.landing_background = landingBg;
     if (pageBg) rawFormData.page_background = pageBg;
 
@@ -2041,7 +2149,7 @@ form.addEventListener('submit', async event => {
       sessionStorage.setItem('template_photo_template-15_page', rawFormData.page_background);
     }
 
-    // Clean up temporary session upload keys and purge any legacy un-scoped keys
+    // Clean up temporary session upload keys and purge legacy un-scoped keys so next customer starts cleanly isolated
     ['groom', 'bride', 'couple', 'venue'].forEach(s => {
       try {
         sessionStorage.removeItem(`onboard_session_${s}_photo`);
@@ -2051,11 +2159,21 @@ form.addEventListener('submit', async event => {
         sessionStorage.removeItem(`onboard-${s}-photo`);
       } catch (_) {}
     });
-    ['front', 'page'].forEach(s => {
+    ['front', 'page', 'landing'].forEach(s => {
       try {
         sessionStorage.removeItem(`onboard_session_template-15_${s}`);
+        localStorage.removeItem(`template_photo_template-15_${s}`);
+        sessionStorage.removeItem(`template_photo_template-15_${s}`);
       } catch (_) {}
     });
+    try {
+      sessionStorage.removeItem('onboard_upload_scope');
+      localStorage.removeItem('wedding-music-url');
+      localStorage.removeItem('wedding-music-title');
+      localStorage.removeItem('wedding-music-id');
+      sessionStorage.removeItem('wedding-music-url');
+      sessionStorage.removeItem('wedding-music-title');
+    } catch (_) {}
 
     applyPaymentStatusState(result.payment_status || 'Pending Verification', 0, result.order_status || '', Boolean(result.is_verified));
     stopPaymentStatusPolling();
@@ -2162,7 +2280,9 @@ async function checkPaymentStatus({ silent = false } = {}) {
       },
       body: JSON.stringify({
         p_order_reference: normalizedRef,
-        p_action: 'load'
+        p_action: 'load',
+        p_extra: {},
+        p_access_token: currentDashboardToken || ''
       }),
       cache: 'no-store'
     });
@@ -2499,7 +2619,8 @@ function initTrackOrderModal() {
           },
           body: JSON.stringify({
             p_order_reference: candidateRef,
-            p_action: 'load'
+            p_action: 'load',
+            p_extra: { auth_phone: candidatePhone }
           }),
           cache: 'no-store'
         });
@@ -2508,15 +2629,14 @@ function initTrackOrderModal() {
           const res = await response.json();
           const dash = res.dashboard || res;
           if (res.success && dash) {
-            const serverPhones = [
+            const ownerPhones = [
               dash.customer_phone,
               dash.phone,
               dash.customer && dash.customer.phone,
-              dash.wedding && dash.wedding.phone,
-              ...(Array.isArray(dash.guests) ? dash.guests.map(g => g.phone) : [])
+              dash.wedding && dash.wedding.phone
             ].map(p => normalizePhone10(p)).filter(Boolean);
 
-            const phoneMatched = serverPhones.includes(candidatePhone) ||
+            const phoneMatched = ownerPhones.includes(candidatePhone) ||
                                  (verifiedOrder && matchOrderCredentials(verifiedOrder, candidateRef, candidatePhone));
 
             if (phoneMatched) {
@@ -2675,32 +2795,58 @@ function blobToDataUrl(blob) {
 }
 
 async function compressT15Background(file, onProgress) {
-  const img = await loadT15Image(file);
-  const scale = Math.min(1, 800 / img.naturalWidth, 1200 / img.naturalHeight);
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-  canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
-  const ctx = canvas.getContext('2d');
-  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-  let lo = 0.5, hi = 0.92, best = null;
-  const TARGET = 100 * 1024;
-  for (let n = 0; n < 6; n++) {
-    const q = (lo + hi) / 2;
-    const b = await canvasToWebpBlob(canvas, q);
-    if (!b) throw new Error('WebP encoding not supported');
-    if (onProgress) onProgress((n + 1) / 6);
-    if (b.size <= TARGET) {
-      best = b;
-      lo = q;
-    } else {
-      hi = q;
-    }
-    if (!best && n === 5) {
-      best = await canvasToWebpBlob(canvas, 0.5);
-    }
+  let source = null;
+  let imgW = 0;
+  let imgH = 0;
+  let cleanupSource = () => {};
+  if (typeof window !== 'undefined' && typeof window.createImageBitmap === 'function') {
+    try {
+      const bmp = await window.createImageBitmap(file, { imageOrientation: 'from-image' });
+      source = bmp;
+      imgW = bmp.width;
+      imgH = bmp.height;
+      cleanupSource = () => bmp.close?.();
+    } catch (_) {}
   }
-  return { blob: best, width: canvas.width, height: canvas.height };
+  if (!source) {
+    const img = await loadT15Image(file);
+    source = img;
+    imgW = img.naturalWidth || img.width;
+    imgH = img.naturalHeight || img.height;
+  }
+  try {
+    const scale = Math.min(1, 800 / imgW, 1200 / imgH);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(imgW * scale));
+    canvas.height = Math.max(1, Math.round(imgH * scale));
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+
+    let lo = 0.5, hi = 0.92, best = null;
+    const TARGET = 100 * 1024;
+    for (let n = 0; n < 6; n++) {
+      const q = (lo + hi) / 2;
+      const b = await canvasToWebpBlob(canvas, q);
+      if (!b) throw new Error('WebP encoding not supported');
+      if (onProgress) onProgress((n + 1) / 6);
+      if (b.size <= TARGET) {
+        best = b;
+        lo = q;
+      } else {
+        hi = q;
+      }
+      if (!best && n === 5) {
+        best = await canvasToWebpBlob(canvas, 0.5);
+      }
+    }
+    const outW = canvas.width;
+    const outH = canvas.height;
+    canvas.width = 0;
+    canvas.height = 0;
+    return { blob: best, width: outW, height: outH };
+  } finally {
+    cleanupSource();
+  }
 }
 
 function setT15SlotImage(slotKey, dataUrl, metaText) {
@@ -2741,8 +2887,13 @@ function initTemplate15Uploads() {
 
     async function handleFile(file) {
       if (!file) return;
-      if (!ACCEPT.includes(file.type)) {
-        if (metaEl) metaEl.textContent = 'Please choose a JPG, PNG, or WebP image.';
+      const isExtOk = /\.(jpe?g|png|webp|avif|heic|heif)$/i.test(file.name || '');
+      if ((!ACCEPT.includes(file.type) && !isExtOk) || file.size === 0) {
+        if (metaEl) metaEl.textContent = 'Please choose a valid JPG, PNG, WebP, or AVIF image.';
+        return;
+      }
+      if (file.size > 25 * 1024 * 1024) {
+        if (metaEl) metaEl.textContent = 'Image exceeds 25 MB limit. Please choose a smaller file.';
         return;
       }
       try {

@@ -130,3 +130,97 @@ test('index.html declares localOrder in bootstrap scope to prevent ReferenceErro
   const catchPos = bootstrapBody.indexOf('catch (fetchErr)');
   assert.ok(localOrderDeclPos < catchPos, 'localOrder must be declared before catch block so it is in scope across bootstrap');
 });
+
+test('Template 10 shows monogram placeholder when photos are omitted and renders customer DB photos when provided', async () => {
+  const renderT10 = (await import('../templates/template-10.js')).default;
+  const emptyHtml = renderT10({
+    guest: { name: 'Respected Guest' },
+    wedding: { bride_name: 'Sanjukta', groom_name: 'Purushottam', date: '2026-12-05' }
+  });
+  assert.ok(emptyHtml.includes('<em>S</em>') || emptyHtml.includes('<em>P</em>'), 'Template 10 renders initial monogram when no customer photo exists');
+
+  const customHtml = renderT10({
+    guest: { name: 'Respected Guest' },
+    wedding: {
+      bride_name: 'Sita',
+      groom_name: 'Ram',
+      bride_photo: SAMPLE_CUSTOM_BRIDE,
+      groom_photo: SAMPLE_CUSTOM_GROOM,
+      venue_photo: SAMPLE_CUSTOM_VENUE,
+      date: '2026-12-05'
+    }
+  });
+  assert.ok(customHtml.includes(SAMPLE_CUSTOM_BRIDE), 'Template 10 must render customer DB bride photo');
+  assert.ok(customHtml.includes(SAMPLE_CUSTOM_GROOM), 'Template 10 must render customer DB groom photo');
+  assert.ok(customHtml.includes(SAMPLE_CUSTOM_VENUE), 'Template 10 must render customer DB venue photo');
+});
+
+test('Cross-customer photo & order isolation across all 15 templates and index.html/api.js', async () => {
+  const fs = await import('node:fs');
+  const prevStorage = global.localStorage;
+  const leakBride = 'https://example.com/customer-a-secret-bride.webp';
+  const leakGroom = 'https://example.com/customer-a-secret-groom.webp';
+  const leakLanding = 'https://example.com/customer-a-secret-landing.webp';
+  const leakPage = 'https://example.com/customer-a-secret-page.webp';
+  const leakEvent = 'Customer A Secret Sangeet';
+
+  global.localStorage = {
+    getItem(k) {
+      if (k === 'template_photo_template-15_bride') return leakBride;
+      if (k === 'template_photo_template-15_groom') return leakGroom;
+      if (k === 'template_photo_template-15_landing' || k === 'template_photo_template-15_page') return leakLanding;
+      if (k === 'wedding_bride_photo_ORD-CUST-A') return leakBride;
+      if (k === 'wedding_groom_photo_ORD-CUST-A') return leakGroom;
+      if (k === 'primeecard_last_order') {
+        return JSON.stringify({
+          reference: 'ORD-CUST-A',
+          bride_photo: leakBride,
+          groom_photo: leakGroom,
+          events: [{ event_name: leakEvent, event_date: '2026-12-10', event_time: '19:00', venue: 'Secret Hall' }]
+        });
+      }
+      if (k === 'primeecard_onboard_draft') {
+        return JSON.stringify({
+          events: [{ event_name: leakEvent, event_date: '2026-12-10', event_time: '19:00', venue: 'Secret Hall' }]
+        });
+      }
+      return null;
+    }
+  };
+
+  try {
+    for (let i = 1; i <= 15; i++) {
+      const id = `template-${String(i).padStart(2, '0')}`;
+      const mod = await import(`../templates/${id}.js`);
+      const custBHtml = mod.default({
+        guest: { name: 'Guest of Customer B' },
+        wedding: {
+          template_id: id,
+          order_reference: 'ORD-CUST-B',
+          bride_name: 'Nadia',
+          groom_name: 'Kabir',
+          date: '2027-01-15'
+        }
+      });
+      assert.ok(!custBHtml.includes(leakBride), `${id} must never leak Customer A bride photo`);
+      assert.ok(!custBHtml.includes(leakGroom), `${id} must never leak Customer A groom photo`);
+      assert.ok(!custBHtml.includes(leakLanding), `${id} must never leak Customer A landing/page photo`);
+      assert.ok(!custBHtml.includes(leakPage), `${id} must never leak Customer A page photo`);
+      assert.ok(!custBHtml.includes(leakEvent), `${id} must never leak Customer A local draft events`);
+    }
+  } finally {
+    if (prevStorage === undefined) delete global.localStorage;
+    else global.localStorage = prevStorage;
+  }
+
+  const indexHtml = fs.readFileSync('index.html', 'utf8');
+  assert.ok(
+    indexHtml.includes("if (isPreviewMode && isSelectedTemplate && !orderRef)"),
+    'index.html must guard customer-dashboard-order and primeecard_last_order orderRef fallback behind isPreviewMode && isSelectedTemplate'
+  );
+  const apiJs = fs.readFileSync('api.js', 'utf8');
+  assert.ok(
+    apiJs.includes("lastOrd.reference === ref || lastOrd.order_reference === ref"),
+    'api.js findLocalInvitation must not substitute mismatched primeecard_last_order'
+  );
+});

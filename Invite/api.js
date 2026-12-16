@@ -437,7 +437,11 @@ function findLocalInvitation(code) {
         const guest = guests.find(g => (g.invite_code && (g.invite_code === code || g.invite_code.toUpperCase() === upperCode)));
         if (guest) {
           const ref = key.replace('customer-dashboard-guests-', '');
-          const order = JSON.parse(localStorage.getItem('primeecard_order_' + ref) || localStorage.getItem('primeecard_last_order') || '{}');
+          const scopedOrder = JSON.parse(localStorage.getItem('primeecard_order_' + ref) || 'null');
+          const lastOrd = scopedOrder ? null : JSON.parse(localStorage.getItem('primeecard_last_order') || 'null');
+          const order = scopedOrder
+            || (lastOrd && (lastOrd.reference === ref || lastOrd.order_reference === ref) ? lastOrd : null)
+            || {};
           const wedding = order.wedding || order || {
             bride_name: 'Bride',
             groom_name: 'Groom',
@@ -515,17 +519,14 @@ function findLocalInvitation(code) {
 
           const musicUrl = wedding.music_url
             || order.music_url
-            || localStorage.getItem('wedding_music_url_' + ref)
-            || localStorage.getItem('wedding-music-url')
+            || (ref ? localStorage.getItem('wedding_music_url_' + ref) : '')
             || '';
           const musicTitle = wedding.music_title
             || order.music_title
-            || localStorage.getItem('wedding_music_title_' + ref)
-            || localStorage.getItem('wedding-music-title')
+            || (ref ? localStorage.getItem('wedding_music_title_' + ref) : '')
             || '';
           const musicId = wedding.music_id
             || order.music_id
-            || localStorage.getItem('wedding-music-id')
             || '';
 
           if (musicUrl) wedding.music_url = musicUrl;
@@ -577,8 +578,9 @@ async function findGuestByCodeFromRest(code, signal) {
   const trimmed = String(code || '').trim();
   if (!trimmed) return null;
   const filterOp = /[%_*]/.test(trimmed) ? 'eq' : 'ilike';
+  const safeGuestColumns = 'id,wedding_id,invite_code,guest_name,family_members,persons,phone,category,city_address,with_family,status,rsvp_status_manual';
   const rows = await supabaseRequest(
-    `guests?invite_code=${filterOp}.${encodeURIComponent(trimmed)}&select=*&limit=1`,
+    `guests?invite_code=${filterOp}.${encodeURIComponent(trimmed)}&select=${safeGuestColumns}&limit=1`,
     { method: 'GET', signal }
   );
   return Array.isArray(rows) && rows.length ? rows[0] : null;
@@ -856,9 +858,17 @@ export function fetchInvitationByCode(inviteCode, { signal, skipCache = false } 
     try {
       // Check if guest link was explicitly deleted / withdrawn from dashboard
       try {
-        const deletedCodes = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('primeecard_deleted_invite_codes') || '[]') : [];
-        if (deletedCodes.includes(code) || deletedCodes.includes(inflightKey)) {
-          throw new Error('Sorry, your invitation card is cancelled or withdrawn. Please confirm.');
+        if (typeof localStorage !== 'undefined') {
+          const urlOrder = typeof window !== 'undefined' ? new URLSearchParams(window.location?.search || '').get('order') : '';
+          const preKeys = urlOrder
+            ? ['primeecard_deleted_invite_codes_' + urlOrder, 'primeecard_deleted_invite_codes']
+            : ['primeecard_deleted_invite_codes'];
+          for (const key of preKeys) {
+            const deletedCodes = JSON.parse(localStorage.getItem(key) || '[]');
+            if (Array.isArray(deletedCodes) && (deletedCodes.includes(code) || deletedCodes.includes(inflightKey))) {
+              throw new Error('Sorry, your invitation card is cancelled or withdrawn. Please confirm.');
+            }
+          }
         }
       } catch (err) {
         if (err.message && err.message.includes('cancelled or withdrawn')) throw err;
@@ -1020,6 +1030,18 @@ export function fetchInvitationByCode(inviteCode, { signal, skipCache = false } 
           if (!dw.venue_photo && lw.venue_photo) dw.venue_photo = lw.venue_photo;
           if (!dw.landing_background && lw.landing_background) dw.landing_background = lw.landing_background;
           if (!dw.page_background && lw.page_background) dw.page_background = lw.page_background;
+        }
+      }
+
+      const resolvedOrderRef = String(data?.wedding?.order_reference || data?.wedding?.ref || '').trim();
+      if (resolvedOrderRef && typeof localStorage !== 'undefined') {
+        try {
+          const scopedDeleted = JSON.parse(localStorage.getItem('primeecard_deleted_invite_codes_' + resolvedOrderRef) || '[]');
+          if (Array.isArray(scopedDeleted) && (scopedDeleted.includes(code) || scopedDeleted.includes(inflightKey))) {
+            throw new Error('Sorry, your invitation card is cancelled or withdrawn. Please confirm.');
+          }
+        } catch (err) {
+          if (err.message && err.message.includes('cancelled or withdrawn')) throw err;
         }
       }
 

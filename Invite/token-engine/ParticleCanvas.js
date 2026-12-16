@@ -34,6 +34,7 @@ export class ParticleCanvas {
     this.particles = [];
     this.animationFrameId = null;
     this.isRunning = false;
+    this._pausedByVisibility = false;
     this.ctx = null;
     this.dpr = 1;
     this.width = 0;
@@ -203,14 +204,11 @@ export class ParticleCanvas {
           continue;
         }
 
-        // Draw Shimmering Gold Sparkle
+        // Draw Shimmering Gold Sparkle (without per-particle shadowBlur to avoid mobile GPU stalls)
         this.ctx.beginPath();
         this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         this.ctx.fillStyle = `rgba(${p.baseGold}, ${currentOpacity})`;
-        this.ctx.shadowColor = 'rgba(212, 175, 55, 0.6)';
-        this.ctx.shadowBlur = 4;
         this.ctx.fill();
-        this.ctx.shadowBlur = 0; // Reset shadow for performance
       }
     }
 
@@ -231,8 +229,12 @@ export class ParticleCanvas {
    */
   _handleVisibility() {
     if (document.hidden) {
-      this.pause();
-    } else if (this.isRunning) {
+      if (this.isRunning) {
+        this._pausedByVisibility = true;
+        this.pause();
+      }
+    } else if (this._pausedByVisibility) {
+      this._pausedByVisibility = false;
       this.start();
     }
   }

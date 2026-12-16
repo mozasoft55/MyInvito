@@ -41,7 +41,11 @@ export class AudioController {
     this.isUserMuted = false;
     try {
       if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('guest_music_muted') === 'true') {
-        this.isUserMuted = true;
+        const mutedCtx = sessionStorage.getItem('guest_music_muted_ctx') || '';
+        const currentCtx = typeof window !== 'undefined' ? String(window.location?.search || '').trim() : '';
+        if (!mutedCtx || !currentCtx || mutedCtx === currentCtx) {
+          this.isUserMuted = true;
+        }
       }
     } catch (_) {}
 
@@ -124,6 +128,19 @@ export class AudioController {
           this._updateWidgetState();
         }
       });
+
+      this._triedFallbackSrc = false;
+      this.audio.addEventListener('error', () => {
+        if (!this._triedFallbackSrc && this.audio && this.audioSrc !== './music/din-shagna-da.mp3') {
+          this._triedFallbackSrc = true;
+          const wasPlaying = this.isPlaying;
+          this.audio.src = './music/din-shagna-da.mp3';
+          try { this.audio.load(); } catch (_) {}
+          if (wasPlaying && !this.isUserMuted) {
+            this.play(false).catch(() => {});
+          }
+        }
+      });
     } catch (err) {
       console.warn('AudioController: Audio initialization skipped', err);
     }
@@ -193,6 +210,11 @@ export class AudioController {
    * @returns {Promise<boolean>}
    */
   async play(force = false) {
+    try {
+      if (!force && typeof sessionStorage !== 'undefined' && sessionStorage.getItem('guest_music_muted') === 'true') {
+        this.isUserMuted = true;
+      }
+    } catch (_) {}
     if (!force && this.isUserMuted) return false;
     if (!this.audio) return false;
     try {
@@ -226,12 +248,22 @@ export class AudioController {
   async toggle() {
     if (this.isPlaying) {
       this.isUserMuted = true;
-      try { sessionStorage.setItem('guest_music_muted', 'true'); } catch (_) {}
+      this._wasPlayingBeforeHide = false;
+      try {
+        sessionStorage.setItem('guest_music_muted', 'true');
+        if (typeof window !== 'undefined' && window.location?.search) {
+          sessionStorage.setItem('guest_music_muted_ctx', String(window.location.search).trim());
+        }
+      } catch (_) {}
       this.pause();
       return false;
     } else {
       this.isUserMuted = false;
-      try { sessionStorage.removeItem('guest_music_muted'); } catch (_) {}
+      this._wasPlayingBeforeHide = false;
+      try {
+        sessionStorage.removeItem('guest_music_muted');
+        sessionStorage.removeItem('guest_music_muted_ctx');
+      } catch (_) {}
       return await this.play(true);
     }
   }

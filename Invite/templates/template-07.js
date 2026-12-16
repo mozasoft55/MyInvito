@@ -18,6 +18,7 @@
    ========================================================================== */
 import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
 import { getCoupleNameAttrs, fitCoupleNames } from './couple-layout.js';
+import { createSmoothScratchSurface } from '../utils/scratch-cracker.js';
 
 /* ---------- Sanitization & Formatting Helpers ---------- */
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -228,10 +229,10 @@ const STYLE = `
 }
 .t07-root.t07-locked{height:100vh!important;height:100dvh!important;max-height:100vh!important;overflow:hidden!important}
 .t07-root .stage{position:relative;width:min(100vw,66.667vh);width:min(100vw,66.667dvh);height:min(150vw,100vh);height:min(150vw,100dvh);container-type:size;overflow:hidden;background:#efe0bd;perspective:150cqw;box-shadow:0 0 0 .3cqw rgba(201,151,47,.6),0 4cqw 12cqw rgba(0,0,0,.6);touch-action:pan-y}
-.t07-root .scroll{position:absolute;inset:0;overflow-y:hidden;scroll-snap-type:y mandatory;scrollbar-width:none}
+.t07-root .scroll{position:absolute;inset:0;overflow-y:hidden;scroll-snap-type:none;scrollbar-width:none;touch-action:pan-y}
 .t07-root .scroll::-webkit-scrollbar{display:none}
 .t07-root .scroll.on{overflow-y:auto}
-.t07-root .pg{height:100%;position:relative;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:var(--im) 0 0/100cqw 150cqw no-repeat #efe0bd}
+.t07-root .pg{height:100%;position:relative;scroll-snap-align:start;overflow:hidden;background:var(--im) 0 0/100cqw 150cqw no-repeat #efe0bd}
 .t07-root .pg::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(110deg,transparent 42%,rgba(255,236,170,.28) 50%,transparent 58%);transform:translateX(-100%);animation:t07-sh 8s ease-in-out infinite}
 @keyframes t07-sh{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
 .t07-root .sw{position:absolute;background:var(--im) no-repeat;background-size:100cqw 150cqw;pointer-events:none;will-change:transform;z-index:1;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(transparent,#000 10%,#000 90%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(transparent,#000 10%,#000 90%,transparent);mask-composite:intersect}
@@ -248,10 +249,10 @@ const STYLE = `
 @keyframes t07-sg{from{transform:rotate(calc(var(--a)*-1))}to{transform:rotate(var(--a))}}
 .t07-root .gw{position:absolute;width:22cqw;height:22cqw;margin:-11cqw;border-radius:50%;background:radial-gradient(circle,rgba(255,205,100,.75),rgba(255,150,40,.25) 40%,transparent 68%);mix-blend-mode:screen;pointer-events:none;z-index:1;animation:t07-fk 1.4s ease-in-out infinite}
 @keyframes t07-fk{0%,100%{opacity:.5;transform:scale(.88)}30%{opacity:1;transform:scale(1.1)}60%{opacity:.65;transform:scale(.94)}}
-.t07-root .in{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(6px,1.5cqw,10px);text-align:center;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s;overflow-y:auto;scrollbar-width:none;z-index:2}
+.t07-root .in{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:clamp(6px,1.5cqw,10px);text-align:center;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;z-index:2}
 .t07-root .in::-webkit-scrollbar{display:none}
-.t07-root .in.a{left:14cqw;right:14cqw;top:24cqw;bottom:22cqw;gap:clamp(4px,1.4cqw,8px)}
-.t07-root .in.b{left:13cqw;right:13cqw;top:15cqw;bottom:20cqw;gap:clamp(5px,1.4cqw,10px)}
+.t07-root .in.a{left:14.5cqw;right:14.5cqw;top:22cqw;bottom:calc(max(20cqw,80px) + env(safe-area-inset-bottom,0px));justify-content:space-between;justify-content:safe space-between;gap:clamp(6px,1.6cqh,12px)}
+.t07-root .in.b{left:13cqw;right:13cqw;top:15cqw;bottom:calc(max(18cqw,76px) + env(safe-area-inset-bottom,0px));gap:clamp(5px,1.4cqw,10px)}
 .t07-root .in>*{opacity:0;transform:translateY(5cqw) translateZ(0)}
 .t07-root .vis .in>*,.t07-root:not(.t07-js) .in>*{opacity:1;transform:none;transition:opacity 1s,transform 1.1s cubic-bezier(.2,.9,.2,1);transition-delay:calc(var(--i,0)*.14s)}
 .t07-root .k{font:600 3cqw var(--fh);letter-spacing:.08em;color:var(--cr)}
@@ -261,17 +262,17 @@ const STYLE = `
 .t07-root .dv{width:44cqw;height:.4cqw;background:linear-gradient(90deg,transparent,var(--gold),transparent);position:relative;overflow:hidden;flex:none}
 .t07-root .dv::after{content:"";position:absolute;inset:0;width:28%;background:linear-gradient(90deg,transparent,#fff,transparent);animation:t07-sl 2.8s ease-in-out infinite}
 @keyframes t07-sl{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
-.t07-root .cp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%;gap:2cqw;align-items:start}
+.t07-root .cp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%;gap:clamp(8px,2.6cqw,16px);align-items:start;margin-block:auto}
 .t07-root .col{width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:clamp(3px,0.9cqw,6px)}
-.t07-root .rg{border-radius:50%;padding:.8cqw;background:conic-gradient(from var(--a),#b8862b,#fff0b0,#b8862b,#8a5f12,#f6dc8a,#b8862b);animation:t07-rot 6s linear infinite,t07-flt 3.4s ease-in-out infinite alternate;box-shadow:0 1.5cqw 3cqw rgba(60,10,10,.35);flex:none}
+.t07-root .rg{border-radius:50%;padding:.8cqw;background:conic-gradient(from var(--a,0deg),#b8862b,#fff0b0,#b8862b,#8a5f12,#f6dc8a,#b8862b);animation:t07-rot 6s linear infinite,t07-flt 3.4s ease-in-out infinite alternate;box-shadow:0 1.5cqw 3cqw rgba(60,10,10,.35);flex:none}
 .t07-root .col+.col .rg{animation-delay:0s,-1.7s}
 @keyframes t07-rot{to{--a:360deg}}
 .t07-root .ph{width:16.5cqw;height:16.5cqw;border-radius:50%;background:#f7e8c4 center/cover no-repeat;display:grid;place-items:center;font:700 8cqw var(--fn);color:var(--cr);overflow:hidden;position:relative}
 .t07-root .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.t07-root .nm-slot{width:100%;min-height:clamp(36px,12cqw,56px);display:flex;align-items:center;justify-content:center}
+.t07-root .nm-slot{width:100%;min-height:clamp(36px,12cqw,56px);display:flex;align-items:center;justify-content:center;margin-top:.6cqw}
 .t07-root .nm{font:calc(clamp(14px,6.8cqw,32px) * var(--nm-scale, 1))/1.14 var(--fn);color:var(--cr);white-space:normal;text-wrap:balance;overflow-wrap:break-word;word-break:normal;hyphens:none;max-width:100%;width:100%;text-align:center}
 .t07-root .en{font:600 clamp(9.5px,2.4cqw,12px)/1.2 var(--fb);letter-spacing:.14em;color:#8a5f12;max-width:100%;text-wrap:balance;overflow-wrap:break-word}
-.t07-root .rl{font:600 2.6cqw var(--fh);color:#b8862b;margin-top:.4cqw}
+.t07-root .rl{font:600 clamp(9.5px,2.6cqw,12px) var(--fh);color:#b8862b;margin-top:1cqw}
 .t07-root .lb{font:500 2.6cqw var(--fh)}
 .t07-root .pa{font:600 clamp(12px,3.4cqw,17px)/1.2 var(--fh);color:#2e1507;max-width:100%;text-wrap:balance;overflow-wrap:break-word}
 .t07-root .ad{font:500 clamp(10.5px,2.6cqw,14px)/1.22 var(--fh);color:#5a3414;max-width:100%;text-wrap:balance;overflow-wrap:break-word}
@@ -286,14 +287,14 @@ const STYLE = `
 .t07-root .cd{display:flex;gap:2cqw}
 .t07-root .cd div{width:13.5cqw;padding:.85cqw 0;border-radius:1.6cqw;background:linear-gradient(160deg,#a0182a,#4e0912);border:.35cqw solid var(--gold);color:var(--lt);box-shadow:0 1cqw 2cqw rgba(60,10,10,.3)}
 .t07-root .cd b{display:block;font:600 4.8cqw var(--fh)}
-.t07-root .cd span,.t07-root .cd small{display:block;font:500 2.2cqw var(--fh);color:#f0cf86;line-height:1.15}
+.t07-root .cd span,.t07-root .cd small{display:block;font:500 clamp(9.5px,2.2cqw,12px) var(--fh);color:#f0cf86;line-height:1.15}
 .t07-root .cal{width:min(62cqw,255px);display:grid;grid-template-columns:repeat(7,1fr);font:600 clamp(10px,2.5cqw,13px)/1.2 var(--fh);color:#2e1507}
 .t07-root .cal .h{grid-column:1/8;font:600 clamp(11.5px,3cqw,14.5px) var(--fh);color:var(--cr);margin-bottom:.4cqw}
 .t07-root .cal span{min-height:18px;height:clamp(18px,3.2cqw,24px);display:grid;place-items:center}
 .t07-root .cal .on{background:radial-gradient(#ffe9a0,#d9a93f);border-radius:50%;color:#4a0a10;font-weight:700;box-shadow:0 0 3cqw rgba(255,190,60,.9);animation:t07-pu 1.8s infinite}
 @keyframes t07-pu{50%{transform:scale(1.18)}}
 .t07-root .btn{display:inline-block;padding:1cqw 5.5cqw;line-height:1.2;border-radius:9cqw;font:600 2.9cqw var(--fh);color:var(--lt);text-decoration:none;background:linear-gradient(160deg,#a0182a,#4e0912);border:.4cqw solid var(--gold);box-shadow:0 1cqw 3cqw rgba(60,10,10,.35),inset 0 0 2cqw rgba(255,210,100,.3);cursor:pointer;text-align:center}
-.t07-root .t07-rsvp-launch-btn{margin-top:.3cqw;padding:1.1cqw 5.2cqw;border-radius:9cqw;font:600 2.8cqw var(--fh);color:#3a070d;background:linear-gradient(135deg,#fff0bd,#d9a93f);border:.38cqw solid #8f1220;box-shadow:0 1cqw 2.6cqw rgba(60,10,10,.28);cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;line-height:1.15}
+.t07-root .t07-rsvp-launch-btn{margin-top:.3cqw;padding:1.1cqw 4.8cqw;border-radius:9cqw;font:600 2.8cqw var(--fh);color:#3a070d;background:linear-gradient(135deg,#fff0bd,#d9a93f);border:.38cqw solid #8f1220;box-shadow:0 1cqw 2.6cqw rgba(60,10,10,.28);cursor:pointer;display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:1.8cqw;line-height:1.15}
 .t07-root .tl{width:100%;display:flex;flex-direction:column;gap:1.8cqw;position:relative}
 .t07-root .tl::before{content:"";position:absolute;left:7.5cqw;top:7cqw;bottom:7cqw;width:.4cqw;background:linear-gradient(var(--gold),#8a5f12,var(--gold))}
 .t07-root .ev{display:flex;align-items:center;gap:3.5cqw;text-align:left;position:relative;z-index:1}
@@ -303,7 +304,7 @@ const STYLE = `
 .t07-root .ev b{display:block;font:600 4cqw var(--fh);color:var(--cr);line-height:1.15}
 .t07-root .ev span{display:block;font:500 3.1cqw var(--fh);color:#4a2410;line-height:1.2}
 .t07-root .ev small.ev-meta{display:block;font:500 2.7cqw var(--fh);color:#6e3a16;line-height:1.2;margin-top:.15cqw}
-.t07-root .bq{width:38cqw;height:20cqw;padding:.8cqw;border-radius:25cqw 25cqw 2cqw 2cqw;background:conic-gradient(from var(--a),#b8862b,#fff0b0,#b8862b,#8a5f12,#f6dc8a,#b8862b);animation:t07-rot 6s linear infinite;box-shadow:0 2cqw 4cqw rgba(60,10,10,.35);flex:none}
+.t07-root .bq{width:38cqw;height:20cqw;padding:.8cqw;border-radius:25cqw 25cqw 2cqw 2cqw;background:conic-gradient(from var(--a,0deg),#b8862b,#fff0b0,#b8862b,#8a5f12,#f6dc8a,#b8862b);animation:t07-rot 6s linear infinite;box-shadow:0 2cqw 4cqw rgba(60,10,10,.35);flex:none}
 .t07-root .bq div{width:100%;height:100%;border-radius:24cqw 24cqw 1.4cqw 1.4cqw;background:linear-gradient(160deg,#a0182a,#4e0912) center/cover no-repeat;display:grid;place-items:center;color:var(--gold);font-size:8cqw;overflow:hidden}
 .t07-root .bq img{width:100%;height:100%;object-fit:cover;display:block}
 .t07-root .t07-contacts{display:flex;flex-wrap:wrap;justify-content:center;gap:1.2cqw;font:600 2.8cqw var(--fh)}
@@ -334,11 +335,8 @@ const STYLE = `
 .t07-root .hint{position:absolute;left:0;right:0;bottom:1.5cqw;text-align:center;color:#b8862b;font-size:5cqw;z-index:15;pointer-events:none;animation:t07-bn 1.6s ease-in-out infinite;transition:opacity .4s}
 @keyframes t07-bn{50%{transform:translateY(1cqw)}}
 .t07-root .fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
-.t07-root .t07-music{position:fixed;z-index:950;right:16px;top:16px;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--gold);background:rgba(78,9,18,.9);color:var(--lt);font-size:18px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.5)}
-.t07-root .t07-music.t07-playing{background:var(--gold);color:#3a070d}
-body.invitation-unveiled .t07-root .t07-music{display:none!important}
 @media(prefers-reduced-motion:reduce){.t07-root .sw,.t07-root .gw,.t07-root .pg::after,.t07-root .rg,.t07-root .bq,.t07-root .dv::after{animation:none!important}}
-@media print{.t07-root .t07-entry,.t07-root .hint,.t07-root .t07-music,.t07-root .fx{display:none!important}.t07-root .scroll{overflow:visible!important;position:static!important}.t07-root .pg{height:auto!important;page-break-inside:avoid}.t07-root .in>*{opacity:1!important;transform:none!important}.t07-root .lk{filter:none!important;opacity:1!important}}
+@media print{.t07-root .t07-entry,.t07-root .hint,.t07-root .fx{display:none!important}.t07-root .scroll{overflow:visible!important;position:static!important}.t07-root .pg{height:auto!important;page-break-inside:avoid}.t07-root .in>*{opacity:1!important;transform:none!important}.t07-root .lk{filter:none!important;opacity:1!important}}
 `;
 
 /** Render Template 07 SSR HTML string from wedding, guest, and events payloads. */
@@ -545,12 +543,12 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
           <div class="t2" style="font-size:3.9cqw">${esc(venueName)}</div>
           <div class="sm">${esc(venueAddr)}</div>
           <a class="btn" href="${mapUrl}" target="_blank" rel="noopener noreferrer">অবস্থান দেখুন<small class="e">View location</small></a>
-          <button type="button" class="t07-rsvp-launch-btn royal-rsvp-launch-btn" id="open-rsvp-modal-btn" data-trigger-rsvp="true" aria-label="Respond to Invitation RSVP">অভ্যর্থনা জানান<small class="e">Respond · RSVP</small></button>
+          <button type="button" class="t07-rsvp-launch-btn royal-rsvp-launch-btn" id="open-rsvp-modal-btn" data-trigger-rsvp="true" aria-label="Respond to Invitation RSVP"><span class="royal-rsvp-icon" aria-hidden="true">💌</span><span>অভ্যর্থনা জানান<small class="e">Respond · RSVP</small></span></button>
           ${contacts.length ? `<div class="t07-contacts">${contacts.map(c => `<a href="tel:${esc(c.replace(/[^\d+]/g, ''))}">📞 ${esc(c)}</a>`).join('')}</div>` : ''}
           <div class="dv"></div>
           ${bi('div', 'fam', 'ভালোবাসা ও শুভেচ্ছাসহ,', 'With love and best wishes,')}
           ${bi('div', 'sg', signature, signatureEn)}
-          ${renderPrimeFooter({ compact: true, color: '#4a2a30' })}
+          ${renderPrimeFooter({ compact: true, dockSafe: true, color: '#4a2a30' })}
         </div>
       </section>
     </div>
@@ -584,8 +582,6 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
 
     <canvas id="t07FxCanvas" class="fx" aria-hidden="true"></canvas>
   </div>
-  <audio class="t07-audio" preload="none" src="${esc(defaultMusic)}"></audio>
-  <button class="t07-music" type="button" aria-label="Toggle music" aria-pressed="false" title="Toggle music">♫</button>
 </div>`;
 }
 
@@ -649,41 +645,24 @@ export function mount(root) {
   }
 
   /* 2. Music (delegates to global dock audio when available; standalone fallback otherwise) */
-  const musicBtn = $('.t07-music');
-  const audioEl = $('.t07-audio') || (typeof Audio !== 'undefined' ? new Audio(host.dataset?.music || 'invitation.mp3') : null);
-  if (audioEl) {
+  let audioEl = null;
+  if (win && typeof win.__startWeddingMusic !== 'function' && typeof Audio !== 'undefined') {
+    const rawM = String(host.dataset?.music || 'invitation.mp3');
+    const resolvedM = rawM.startsWith('../music/') ? './music/' + rawM.slice(9) : rawM;
+    audioEl = new Audio(resolvedM);
     audioEl.loop = true;
-    if (win && win.__t07Audio && win.__t07Audio !== audioEl) {
+    if (win.__t07Audio && win.__t07Audio !== audioEl) {
       try { win.__t07Audio.pause(); } catch {}
     }
-    if (win) win.__t07Audio = audioEl;
-  }
-  const setMusic = playing => {
-    if (!musicBtn) return;
-    musicBtn.setAttribute?.('aria-pressed', String(playing));
-    musicBtn.classList?.toggle('t07-playing', playing);
-    musicBtn.textContent = playing ? '♪' : '♫';
-  };
-  on(musicBtn, 'click', () => {
-    if (win && typeof win.__isWeddingMusicPlaying === 'function' && typeof win.__startWeddingMusic === 'function' && typeof win.__stopWeddingMusic === 'function') {
-      if (win.__isWeddingMusicPlaying()) { win.__stopWeddingMusic(); setMusic(false); }
-      else { win.__startWeddingMusic(true); setMusic(true); }
-      return;
-    }
-    if (!audioEl) return;
-    if (audioEl.paused) audioEl.play().then(() => setMusic(true)).catch(() => {});
-    else { audioEl.pause(); setMusic(false); }
-  });
-  if (audioEl) {
-    on(audioEl, 'ended', () => setMusic(false));
+    win.__t07Audio = audioEl;
     undo.push(() => {
       try { audioEl.pause(); } catch {}
-      setMusic(false);
-      if (win && win.__t07Audio === audioEl) win.__t07Audio = null;
+      if (win.__t07Audio === audioEl) win.__t07Audio = null;
     });
   }
 
   /* 3. Petals & Gold Dust Particle Canvas */
+  const RM = Boolean(win?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
   const DR = win ? Math.min(win.devicePixelRatio || 1, 2) : 1;
   const ctxFx = fx && typeof fx.getContext === 'function' ? fx.getContext('2d') : null;
   const PC = ['#c8202a', '#e5483c', '#fff4dc', '#f7d98a', '#a0182a'];
@@ -715,9 +694,10 @@ export function mount(root) {
     }
   }
 
-  if (ctxFx && fx && typeof requestAnimationFrame === 'function') {
+  if (ctxFx && fx && !RM && typeof requestAnimationFrame === 'function') {
     const loop = () => {
       if (dead) return;
+      if (doc?.hidden) { fxRaf = 0; return; }
       ctxFx.clearRect(0, 0, fx.width, fx.height);
       const np = particles.filter(p => p.k).length;
       if (np < 14 && Math.random() < 0.05) petal(Math.random() * fx.width, -10, 0);
@@ -754,7 +734,17 @@ export function mount(root) {
       });
       fxRaf = requestAnimationFrame(loop);
     };
-    fxRaf = requestAnimationFrame(loop);
+    const startLoop = () => {
+      if (!dead && !doc?.hidden && !fxRaf) fxRaf = requestAnimationFrame(loop);
+    };
+    startLoop();
+    on(doc, 'visibilitychange', () => {
+      if (doc?.hidden) {
+        if (fxRaf && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(fxRaf); fxRaf = 0; }
+      } else {
+        startLoop();
+      }
+    });
   }
 
   /* 4. Live Countdown (Bengali digits matching v6 design) */
@@ -788,66 +778,46 @@ export function mount(root) {
     burst(40, 0);
   }
 
+  const scratchCtrl07 = createSmoothScratchSurface(cvSc, {
+    threshold: 0.64,
+    sizeTarget: sc,
+    tapTarget: sc,
+    hideOnReveal: false,
+    paintFoil: (c2d, w, hh) => {
+      const g = c2d.createLinearGradient(0, 0, w, hh);
+      ['#b8862b', '#fff0b0', '#c9972f', '#f6dc8a', '#9a6d18'].forEach((c, i) => g.addColorStop(i / 4, c));
+      c2d.fillStyle = g;
+      c2d.fillRect(0, 0, w, hh);
+      c2d.fillStyle = '#5b3d08';
+      c2d.font = `600 ${Math.max(11, w * 0.055)}px 'Hind Siliguri',serif`;
+      c2d.textAlign = 'center';
+      c2d.textBaseline = 'middle';
+      c2d.fillText('✦ আঁচড় দিন · Scratch ✦', w / 2, hh / 2);
+    },
+    onReveal: revealScratch
+  });
+  undo.push(scratchCtrl07.destroy);
+
   function si() {
-    if (!sc || !cvSc || typeof cvSc.getContext !== 'function' || rvl) return;
-    const r = typeof sc.getBoundingClientRect === 'function' ? sc.getBoundingClientRect() : { width: 250, height: 94 };
-    const w = r.width || 250; const hh = r.height || 94;
-    cvSc.width = w * DR;
-    cvSc.height = hh * DR;
-    sx = cvSc.getContext('2d');
-    if (!sx) return;
-    sx.setTransform?.(DR, 0, 0, DR, 0, 0);
-    const g = sx.createLinearGradient(0, 0, w, hh);
-    ['#b8862b', '#fff0b0', '#c9972f', '#f6dc8a', '#9a6d18'].forEach((c, i) => g.addColorStop(i / 4, c));
-    sx.fillStyle = g;
-    sx.fillRect(0, 0, w, hh);
-    sx.fillStyle = '#5b3d08';
-    sx.font = `600 ${Math.max(11, w * 0.055)}px 'Hind Siliguri',serif`;
-    sx.textAlign = 'center';
-    sx.textBaseline = 'middle';
-    sx.fillText('✦ আঁচড় দিন · Scratch ✦', w / 2, hh / 2);
+    if (!scratchCtrl07.isDone()) scratchCtrl07.repaint(true);
   }
 
-  function sw(e) {
-    if (!dn || rvl || !sx || !cvSc) return;
-    const pt = e.touches?.[0] || e;
-    const r = cvSc.getBoundingClientRect?.() || { left: 0, top: 0, width: 250 };
-    moved = 1;
-    sx.globalCompositeOperation = 'destination-out';
-    sx.beginPath();
-    sx.arc((pt.clientX || 0) - r.left, (pt.clientY || 0) - r.top, (r.width || 250) * 0.06, 0, 7);
-    sx.fill();
-    if (++ct % 6 === 0 && typeof sx.getImageData === 'function') {
-      try {
-        const d = sx.getImageData(0, 0, cvSc.width, cvSc.height).data;
-        let c = 0; let n = 0;
-        for (let i = 3; i < d.length; i += 160) { n++; if (!d[i]) c++; }
-        if (n > 0 && c / n > 0.4) revealScratch();
-      } catch {}
-    }
+  if (sc) {
+    on(sc, 'keydown', e => {
+      if (e && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault?.();
+        scratchCtrl07.reveal();
+      }
+    });
   }
 
-  if (cvSc) {
-    on(cvSc, 'pointerdown', e => { dn = 1; moved = 0; cvSc.setPointerCapture?.(e.pointerId); sw(e); });
-    on(cvSc, 'pointermove', sw);
-    on(cvSc, 'pointerup', () => { dn = 0; });
-    on(cvSc, 'mousedown', e => { dn = 1; moved = 0; sw(e); });
-    on(win, 'mousemove', sw);
-    on(win, 'mouseup', () => { dn = 0; });
-    on(cvSc, 'touchstart', e => { dn = 1; moved = 0; sw(e); }, { passive: true });
-    on(cvSc, 'touchmove', sw, { passive: true });
-    on(win, 'touchend', () => { dn = 0; });
-    on(sc, 'click', () => { if (!moved) revealScratch(); });
-    on(sc, 'keydown', e => { if (e && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault?.(); revealScratch(); } });
-  }
-
-  /* 6. Subtle 3D Parallax Tilt (pointer + optional phone gyro) */
+  /* 6. Subtle 3D Parallax Tilt (pointer + optional phone gyro after user interaction) */
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const tilt3 = (x, y) => {
     st?.style?.setProperty?.('--ry', `${x * 7}deg`);
     st?.style?.setProperty?.('--rx', `${-y * 5}deg`);
   };
-  if (st) {
+  if (st && !RM) {
     on(st, 'pointermove', e => {
       if (e.pointerType === 'touch') return;
       const r = st.getBoundingClientRect?.();
@@ -855,9 +825,25 @@ export function mount(root) {
       tilt3(((e.clientX - r.left) / r.width - 0.5) * 2, ((e.clientY - r.top) / r.height - 0.5) * 2);
     });
   }
-  on(win, 'deviceorientation', e => {
-    if (e && e.gamma != null) tilt3(clamp(e.gamma / 25, -1, 1), clamp(((e.beta ?? 55) - 55) / 25, -1, 1));
-  });
+  let gyroBound = false;
+  let gyroRaf = 0;
+  function bindGyro() {
+    if (gyroBound || RM || !win) return;
+    gyroBound = true;
+    let pending = null;
+    on(win, 'deviceorientation', e => {
+      if (dead || doc?.hidden || e == null || e.gamma == null) return;
+      pending = e;
+      if (!gyroRaf && typeof requestAnimationFrame === 'function') {
+        gyroRaf = requestAnimationFrame(() => {
+          gyroRaf = 0;
+          if (!dead && pending && !doc?.hidden) {
+            tilt3(clamp(pending.gamma / 25, -1, 1), clamp(((pending.beta ?? 55) - 55) / 25, -1, 1));
+          }
+        });
+      }
+    });
+  }
 
   /* 7. 3D Gatefold Open Sequence */
   let opened = false;
@@ -870,7 +856,11 @@ export function mount(root) {
 
     try {
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-        DeviceOrientationEvent.requestPermission().catch(() => 0);
+        DeviceOrientationEvent.requestPermission().then(res => {
+          if (res === 'granted') bindGyro();
+        }).catch(() => 0);
+      } else {
+        bindGyro();
       }
     } catch {}
 
@@ -881,10 +871,14 @@ export function mount(root) {
     } catch {}
 
     if (win) {
-      if (typeof win.__startWeddingMusic === 'function') {
-        try { win.__startWeddingMusic(true); setMusic(true); } catch {}
-      } else if (audioEl && audioEl.paused) {
-        audioEl.play().then(() => setMusic(true)).catch(() => {});
+      let mutedStored = false;
+      try { mutedStored = typeof sessionStorage !== 'undefined' && sessionStorage.getItem('guest_music_muted') === 'true'; } catch {}
+      const isMuted = mutedStored
+        || (typeof win.__isMusicMutedByUser === 'function' && win.__isMusicMutedByUser());
+      if (!isMuted && typeof win.__startWeddingMusic === 'function') {
+        try { win.__startWeddingMusic(false); } catch {}
+      } else if (!isMuted && audioEl && audioEl.paused) {
+        audioEl.play().catch(() => {});
       }
       if (typeof win.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
         try { win.dispatchEvent(new CustomEvent('invitation-unveiled')); } catch {}
@@ -928,7 +922,7 @@ export function mount(root) {
   if (typeof IntersectionObserver !== 'undefined' && S) {
     const io = new IntersectionObserver(es => {
       es.forEach(e => { if (e.isIntersecting && opened) e.target.classList.add('vis'); });
-    }, { root: S, threshold: 0.45 });
+    }, { root: S, threshold: 0.12 });
     [p2, p3, p4].filter(Boolean).forEach(el => io.observe(el));
     undo.push(() => io.disconnect());
   } else {
@@ -953,12 +947,21 @@ export function mount(root) {
   if (doc?.fonts?.ready && typeof doc.fonts.ready.then === 'function') {
     doc.fonts.ready.then(() => { fit(); si(); }).catch(() => {});
   }
-  on(win, 'resize', () => { fit(); si(); });
+  let lastResizeW = win?.innerWidth || 0;
+  on(win, 'resize', () => {
+    fit();
+    const curW = win?.innerWidth || 0;
+    if (curW !== lastResizeW) {
+      lastResizeW = curW;
+      si();
+    }
+  }, { passive: true });
   later(() => { fit(); si(); }, 60);
 
   const cleanup = () => {
     dead = true;
     if (fxRaf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(fxRaf);
+    if (gyroRaf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(gyroRaf);
     timers.forEach(clearTimeout);
     intervals.forEach(clearInterval);
     undo.forEach(fn => fn());

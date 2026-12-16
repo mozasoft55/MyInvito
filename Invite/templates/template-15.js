@@ -9,22 +9,23 @@
    ========================================================================== */
 import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
 import { getCoupleNameAttrs, bindCoupleNameFit } from './couple-layout.js';
+import { createSmoothScratchSurface } from '../utils/scratch-cracker.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ESC[c]);
 const clean = v => String(v ?? '').trim();
 const safeUrl = u => (/^https?:\/\//i.test(clean(u)) ? esc(clean(u)) : '');
 const safeImg = u => {
-  const s = clean(u);
+  const s = clean(u).replace(/['"<>`;\r\n]/g, '');
   if (!s) return '';
   if (/^https?:\/\//i.test(s)) return s;
   if (/^blob:/i.test(s)) return s;
-  if (s.startsWith('data:image/')) return s;
-  if (/^\.?\/?assets\//i.test(s)) return s;
+  if (/^data:image\/(png|jpeg|jpg|webp|gif|avif|svg\+xml);/i.test(s)) return s;
+  if (/^\.?\/?assets\/[a-z0-9_\-\/.]+\.(jpg|jpeg|png|webp|svg|gif|avif)(\?.*)?$/i.test(s)) return s;
   if (/^[a-z0-9_\-\/.]+\.(jpg|jpeg|png|webp|svg|gif|avif)$/i.test(s)) {
     return s.startsWith('.') || s.startsWith('/') ? s : `./assets/${s}`;
   }
-  return s;
+  return '';
 };
 
 const getStoredPhoto = (...keys) => {
@@ -77,34 +78,31 @@ export default function renderTemplate15(invitation = {}) {
   const personCount = Number(guest.persons || guest.family_members || 1);
   const personLabel = isFamily ? 'Family Invitation' : `${personCount} ${personCount === 1 ? 'Person' : 'Persons'}`;
 
-  // Bride & Groom Photos (strictly from existing onboarding fields)
+  // Bride & Groom Photos (strictly from existing onboarding fields & orderRef-scoped storage — never unscoped template_photo_*)
+  const isT15Match = !wedding.template_id || wedding.template_id === 'template-15' || wedding.template_id === '15';
   const bridePhoto = safeImg(wedding.bride_photo
     || wedding.bride_photo_url
     || wedding.bride_image
     || wedding.photo_bride
     || wedding.image2
-    || (orderRef ? getStoredPhoto(`wedding_bride_photo_${orderRef}`) : '')
-    || (orderRef ? getStoredPhoto(`template_photo_template-15_bride`) : ''));
+    || (isT15Match && orderRef ? getStoredPhoto(`wedding_bride_photo_${orderRef}`) : ''));
 
   const groomPhoto = safeImg(wedding.groom_photo
     || wedding.groom_photo_url
     || wedding.groom_image
     || wedding.photo_groom
     || wedding.image1
-    || (orderRef ? getStoredPhoto(`wedding_groom_photo_${orderRef}`) : '')
-    || (orderRef ? getStoredPhoto(`template_photo_template-15_groom`) : ''));
+    || (isT15Match && orderRef ? getStoredPhoto(`wedding_groom_photo_${orderRef}`) : ''));
 
-  // Background Images (Customer Uploaded Images 1 & 2)
+  // Background Images (Customer Uploaded Images 1 & 2; preview-mode localStorage already resolved by host/studio)
   const landingBg = safeImg(wedding.landing_background
     || wedding.landingBackground
-    || (orderRef ? getStoredPhoto(`wedding_landing_background_${orderRef}`) : '')
-    || getStoredPhoto('template_photo_template-15_landing')
+    || (isT15Match && orderRef ? getStoredPhoto(`wedding_landing_background_${orderRef}`) : '')
     || './assets/template-15-cover.webp');
 
   const pageBg = safeImg(wedding.page_background
     || wedding.pageBackground
-    || (orderRef ? getStoredPhoto(`wedding_page_background_${orderRef}`) : '')
-    || getStoredPhoto('template_photo_template-15_page')
+    || (isT15Match && orderRef ? getStoredPhoto(`wedding_page_background_${orderRef}`) : '')
     || './assets/template-15-page.webp');
 
   const borderAsset = './assets/template-15-border.svg';
@@ -154,19 +152,18 @@ export default function renderTemplate15(invitation = {}) {
 }
 
 .t15-stage, .t15-stage * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body {
-  height: 100%;
-  background: #070b17;
-  overflow: hidden;
-}
 
 .t15-stage {
+  height: min(100vh, 150vw);
   height: min(100dvh, 150vw);
+  width: min(66.667vh, 100vw);
   width: min(66.667dvh, 100vw);
   container-type: size;
   overflow-y: auto;
   overflow-x: hidden;
-  scroll-snap-type: y mandatory;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: none;
+  touch-action: pan-y;
   position: relative;
   scrollbar-width: none;
   padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
@@ -178,6 +175,7 @@ html, body {
 }
 @media (max-width: 680px) {
   .t15-stage {
+    height: 100vh;
     height: 100dvh;
     width: 100%;
     max-width: 480px;
@@ -186,6 +184,8 @@ html, body {
 .t15-stage::-webkit-scrollbar { display: none; }
 
 .t15-section {
+  min-height: 100vh;
+  min-height: 100dvh;
   height: 100cqh;
   scroll-snap-align: start;
   position: relative;
@@ -201,9 +201,11 @@ html, body {
 .t15-paper {
   background: #f6ecd9 radial-gradient(circle at 50% 30%, #fffaf0, #efe0c4);
   padding: clamp(22px, 4cqh, 32px) clamp(56px, 18cqw, 78px) calc(88px + env(safe-area-inset-bottom, 0px));
+  justify-content: center;
   justify-content: safe center;
   gap: clamp(8px, 1.5cqh, 14px);
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
 .t15-paper::-webkit-scrollbar { display: none; }
@@ -492,6 +494,7 @@ h2.t15-h2 {
 /* PAGE 2: COUPLE DETAILS */
 #t15-p2 {
   background: #19050d;
+  padding: env(safe-area-inset-top, 10px) 0 calc(86px + env(safe-area-inset-bottom, 0px));
 }
 .t15-board {
   position: relative;
@@ -503,8 +506,9 @@ h2.t15-h2 {
   border-radius: 3.5cqw;
   padding: 4.5cqw 3.5cqw;
   width: 88cqw;
-  max-height: 92cqh;
+  max-height: calc(100% - 16px);
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   margin-top: 1cqw;
   box-shadow: 0 2cqw 6cqw rgba(0, 0, 0, 0.5), inset 0 0 2cqw rgba(255, 255, 255, 0.5);
@@ -512,19 +516,20 @@ h2.t15-h2 {
 .t15-cols {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 3cqw;
-  margin-top: 3.5cqw;
+  gap: clamp(10px, 3cqw, 18px);
+  margin-top: clamp(16px, 4.2cqh, 28px);
   align-items: start;
 }
 .t15-col {
   min-width: 0;
   width: 100%;
-  font-size: 3.2cqw;
+  font-size: clamp(11px, 3.2cqw, 14px);
 }
 .t15-col .t15-role {
-  font: 600 2.8cqw 'Cinzel', Georgia, serif;
+  font: 600 clamp(9.5px, 2.8cqw, 12.5px) 'Cinzel', Georgia, serif;
   letter-spacing: 0.22em;
   color: #7a1a2e;
+  margin-bottom: clamp(4px, 1.2cqw, 8px);
 }
 .t15-ring {
   width: 26cqw;
@@ -552,6 +557,7 @@ h2.t15-h2 {
   display: flex;
   align-items: center;
   justify-content: center;
+  margin-top: clamp(4px, 1.2cqw, 8px);
 }
 .t15-nm {
   font-size: calc(clamp(15px, 6.6cqw, 30px) * var(--nm-scale, 1));
@@ -643,14 +649,20 @@ h2.t15-h2 {
 }
 
 /* PAGE 4: WEDDING PROGRAMME */
+#t15-p4 {
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+  justify-content: flex-start;
+}
 #t15-ev {
   display: flex;
   flex-direction: column;
   gap: 2.8cqw;
   width: 100%;
   max-width: 100%;
-  max-height: 66cqh;
-  overflow-y: auto;
+  max-height: none;
+  overflow: visible;
   z-index: 3;
   padding: 1cqw 0.5cqw;
   scrollbar-width: none;
@@ -727,7 +739,7 @@ h2.t15-h2 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition-duration: 0.01s !important; animation: none !important; }
+  .t15-stage, .t15-stage * { transition-duration: 0.01s !important; animation: none !important; }
 }
 ${PRIME_FOOTER_CSS}
 </style>
@@ -799,7 +811,7 @@ ${PRIME_FOOTER_CSS}
           ` : ''}
         </div>
       </div>
-      <div class="t15-sub" style="margin-top:3.5cqw;font-size:3.3cqw;">
+      <div class="t15-sub" style="margin-top:clamp(14px, 3.6cqh, 24px);font-size:clamp(11.5px, 3.3cqw, 14.5px);">
         &ldquo;Two hearts, two families,<br>one beautiful beginning.&rdquo;
       </div>
     </div>
@@ -865,6 +877,11 @@ ${PRIME_FOOTER_CSS}
           📍 VIEW ON GOOGLE MAPS
         </a>
       ` : ''}
+    </div>
+    <div class="royal-standalone-rsvp-row">
+      <button type="button" class="royal-rsvp-launch-btn royal-venue-rsvp-btn" id="open-rsvp-modal-btn" data-trigger-rsvp="true" aria-label="Respond to Invitation RSVP">
+        <span class="royal-rsvp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8.5-5.4-8.5-11.2A4.8 4.8 0 0 1 12 7.1a4.8 4.8 0 0 1 8.5 2.7C20.5 15.6 12 21 12 21z"/></svg></span> Respond · RSVP
+      </button>
     </div>
     <div class="t15-sub t15-script" style="font-size:clamp(16px,5.2cqw,24px);font-weight:400;margin-top:clamp(6px,1.8cqw,14px);z-index:3;" id="t15-close">
       With love, affection, and best wishes,<br>
@@ -954,12 +971,24 @@ export function mount(root, options = {}) {
     place('t15-t-pers', 'pers', personLabel, 3.4);
   }
 
+  let layoutRaf = null;
+  const onResizeLayoutCover = () => {
+    if (layoutRaf) return;
+    layoutRaf = requestAnimationFrame(() => {
+      layoutRaf = null;
+      if (!dead) layoutCover();
+    });
+  };
   layoutCover();
-  window.addEventListener('resize', layoutCover);
+  if (typeof document !== 'undefined' && document.fonts?.ready && typeof document.fonts.ready.then === 'function') {
+    document.fonts.ready.then(layoutCover).catch(() => {});
+  }
+  window.addEventListener('resize', onResizeLayoutCover, { passive: true });
 
   /* Scroll lock + OPEN sequence */
   const stage = el('t15-stage') || (root.classList && root.classList.contains('t15-stage') ? root : root.querySelector('.t15-stage, .stage'));
   let locked = true;
+  let dead = false;
   const p1 = el('t15-p1') || el('p1');
   const fx = el('t15-fx') || el('fx');
   let fc = fx ? fx.getContext('2d') : null;
@@ -971,9 +1000,13 @@ export function mount(root, options = {}) {
 
   function sizeCanvas(c) {
     if (!c) return;
-    const dpr = window.devicePixelRatio || 1;
-    c.width = c.clientWidth * dpr;
-    c.height = c.clientHeight * dpr;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const nw = Math.max(1, Math.floor((c.clientWidth || 320) * dpr));
+    const nh = Math.max(1, Math.floor((c.clientHeight || 320) * dpr));
+    if (c.width !== nw || c.height !== nh) {
+      c.width = nw;
+      c.height = nh;
+    }
   }
 
   ds.forEach(i => {
@@ -1035,10 +1068,11 @@ export function mount(root, options = {}) {
   }
 
   function loop() {
-    if (!fc || !fx) return;
+    if (dead || !fc || !fx || document.hidden) { animId = null; return; }
     fc.clearRect(0, 0, fx.width, fx.height);
     fc.globalCompositeOperation = 'lighter';
     if (run) { glit(); glit(); }
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     P = P.filter(p => {
       p.x += p.vx;
       p.y += p.vy;
@@ -1047,11 +1081,12 @@ export function mount(root, options = {}) {
       if (p.l <= 0) return false;
       fc.fillStyle = 'hsla(' + p.h + ',100%,62%,' + p.l + ')';
       fc.beginPath();
-      fc.arc(p.x, p.y, p.r * (window.devicePixelRatio || 1) * p.l + 0.3, 0, 7);
+      fc.arc(p.x, p.y, p.r * dpr * p.l + 0.3, 0, 7);
       fc.fill();
       return true;
     });
     if (run || P.length) animId = requestAnimationFrame(loop);
+    else animId = null;
   }
 
   function pataka() {
@@ -1082,8 +1117,12 @@ export function mount(root, options = {}) {
 
     const win = typeof window !== 'undefined' ? window : null;
     if (win) {
-      if (typeof win.__startWeddingMusic === 'function') {
-        try { win.__startWeddingMusic(true); } catch {}
+      let mutedStored = false;
+      try { mutedStored = typeof sessionStorage !== 'undefined' && sessionStorage.getItem('guest_music_muted') === 'true'; } catch {}
+      const isMuted = mutedStored
+        || (typeof win.__isMusicMutedByUser === 'function' && win.__isMusicMutedByUser());
+      if (!isMuted && typeof win.__startWeddingMusic === 'function') {
+        try { win.__startWeddingMusic(false); } catch {}
       }
       if (typeof win.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
         try { win.dispatchEvent(new CustomEvent('invitation-unveiled')); } catch {}
@@ -1123,7 +1162,7 @@ export function mount(root, options = {}) {
     /* Staggered bursts & patakas */
     [1800, 2300, 2900, 3500, 4100, 4600].forEach((t, i) => {
       timeouts.push(setTimeout(() => {
-        if (!fx) return;
+        if (!fx || document.hidden) return;
         i % 2 ? pataka() : burst(fx.width * (0.2 + Math.random() * 0.6), fx.height * (0.2 + Math.random() * 0.35), 60, [45, 350, 35][i % 3]);
       }, t));
     });
@@ -1132,6 +1171,12 @@ export function mount(root, options = {}) {
     timeouts.push(setTimeout(() => {
       run = false;
       locked = false;
+      scrollEvents.forEach(evt => {
+        document.removeEventListener(evt, stopScroll);
+        window.removeEventListener(evt, stopScroll);
+        if (stage) stage.removeEventListener(evt, stopScroll);
+      });
+      window.removeEventListener('keydown', onKeydown, true);
       if (stage) stage.classList.remove('locked');
       ds.forEach(i => {
         const elem = el(i);
@@ -1161,58 +1206,11 @@ export function mount(root, options = {}) {
 
   // Page 3: Scratch Canvas & Countdown
   const sc = el('t15-sc');
-  const scx = sc ? sc.getContext('2d') : null;
   let done = false;
-  let scratchMoves = 0;
-  let isDown = false;
-
-  function paintScratch() {
-    if (!sc || !scx) return;
-    sizeCanvas(sc);
-    const grad = scx.createLinearGradient(0, 0, sc.width, sc.height);
-    grad.addColorStop(0, '#8a6a2a');
-    grad.addColorStop(0.5, '#f3d9a0');
-    grad.addColorStop(1, '#8a6a2a');
-    scx.fillStyle = grad;
-    scx.fillRect(0, 0, sc.width, sc.height);
-    scx.fillStyle = '#5a1020';
-    scx.font = `600 ${Math.round(sc.height * 0.17)}px 'Cinzel', Georgia, serif`;
-    scx.textAlign = 'center';
-    scx.textBaseline = 'middle';
-    scx.fillText('SCRATCH HERE', sc.width / 2, sc.height / 2);
-  }
-
-  function scr(e) {
-    if (done || !sc || !scx) return;
-    const r = sc.getBoundingClientRect();
-    const k = sc.width / r.width;
-    scx.globalCompositeOperation = 'destination-out';
-    scx.beginPath();
-    scx.arc((e.clientX - r.left) * k, (e.clientY - r.top) * k, sc.height * 0.14, 0, Math.PI * 2);
-    scx.fill();
-    if (++scratchMoves % 7 === 0) {
-      try {
-        const d = scx.getImageData(0, 0, sc.width, sc.height).data;
-        let cleared = 0;
-        let total = 0;
-        for (let i = 3; i < d.length; i += 160) {
-          total++;
-          if (!d[i]) cleared++;
-        }
-        if (cleared / total > 0.45) finishScratch();
-      } catch (_) {
-        finishScratch();
-      }
-    }
-  }
 
   function finishScratch() {
     if (done) return;
     done = true;
-    if (sc) {
-      sc.style.opacity = '0';
-      sc.style.pointerEvents = 'none';
-    }
     const saveBtn = el('t15-save');
     if (saveBtn) saveBtn.hidden = false;
     burstStars();
@@ -1230,37 +1228,59 @@ export function mount(root, options = {}) {
       const dist = 15 + Math.random() * 25;
       const tx = Math.cos(angle) * dist;
       const ty = Math.sin(angle) * dist;
-      s.animate([
-        { transform: 'translate(0, 0) scale(1)', opacity: 1 },
-        { transform: `translate(${tx}cqw, ${ty}cqw) scale(0)`, opacity: 0 }
-      ], {
-        duration: 1100 + Math.random() * 400,
-        easing: 'cubic-bezier(0.2, 0.8, 0.4, 1)'
-      }).onfinish = () => s.remove();
+      if (typeof s.animate === 'function') {
+        s.animate([
+          { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+          { transform: `translate(${tx}cqw, ${ty}cqw) scale(0)`, opacity: 0 }
+        ], {
+          duration: 1100 + Math.random() * 400,
+          easing: 'cubic-bezier(0.2, 0.8, 0.4, 1)'
+        }).onfinish = () => s.remove();
+      } else {
+        s.remove();
+      }
     }
   }
 
-  if (sc) {
-    paintScratch();
-    sc.addEventListener('pointerdown', e => {
-      isDown = true;
-      try { sc.setPointerCapture(e.pointerId); } catch (_) {}
-      scr(e);
-    });
-    sc.addEventListener('pointermove', e => { if (isDown) scr(e); });
-    sc.addEventListener('pointerup', () => { isDown = false; });
-    sc.addEventListener('pointercancel', () => { isDown = false; });
-  }
+  const scratchCtrl15 = createSmoothScratchSurface(sc, {
+    threshold: 0.64,
+    hideOnReveal: false,
+    paintFoil: (scx, w, h) => {
+      const grad = scx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#8a6a2a');
+      grad.addColorStop(0.5, '#f3d9a0');
+      grad.addColorStop(1, '#8a6a2a');
+      scx.fillStyle = grad;
+      scx.fillRect(0, 0, w, h);
+      scx.fillStyle = '#5a1020';
+      scx.font = `600 ${Math.max(11, Math.round(h * 0.17))}px 'Cinzel', Georgia, serif`;
+      scx.textAlign = 'center';
+      scx.textBaseline = 'middle';
+      scx.fillText('SCRATCH HERE', w / 2, h / 2);
+    },
+    onReveal: finishScratch
+  });
 
-  // Countdown Timer
+  // Countdown Timer (supports 24h '19:00' and 12h '7:00 PM' time strings)
   const rawDateStr = clean(wedding.date || wedding.event_date || '2026-11-28');
   const rawTime = clean(wedding.time || wedding.ceremony_time || '19:00');
-  let targetDate = new Date(`${rawDateStr}T${rawTime}:00`);
+  const to24h = (tStr) => {
+    const m = String(tStr || '').trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+    if (!m) return '19:00:00';
+    let hr = parseInt(m[1], 10);
+    const min = parseInt(m[2] || '0', 10);
+    const ap = (m[3] || '').toUpperCase();
+    if (ap === 'PM' && hr < 12) hr += 12;
+    if (ap === 'AM' && hr === 12) hr = 0;
+    return `${String(Math.min(23, Math.max(0, hr))).padStart(2, '0')}:${String(Math.min(59, Math.max(0, min))).padStart(2, '0')}:00`;
+  };
+  let targetDate = new Date(`${rawDateStr}T${to24h(rawTime)}`);
   if (isNaN(targetDate.getTime())) targetDate = new Date(`${rawDateStr}`);
   let cdInterval = null;
 
   function updateCountdown() {
-    const diff = Math.max(0, targetDate.getTime() - Date.now());
+    const targetMs = isNaN(targetDate.getTime()) ? Date.now() : targetDate.getTime();
+    const diff = Math.max(0, targetMs - Date.now());
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
     const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
     const mins = Math.floor((diff / (1000 * 60)) % 60);
@@ -1304,26 +1324,33 @@ export function mount(root, options = {}) {
       ].join('\r\n');
 
       const blob = new Blob([icsData], { type: 'text/calendar;charset=utf-8' });
+      const blobUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
+      link.href = blobUrl;
       link.download = `Wedding-${groomName}-${brideName}.ics`;
+      document.body?.appendChild?.(link);
       link.click();
-      URL.revokeObjectURL(link.href);
+      link.remove?.();
+      timeouts.push(setTimeout(() => URL.revokeObjectURL(blobUrl), 1500));
     };
   }
 
   // Page 4: Intersection Observer for Event Cards
   const cards = root.querySelectorAll('.t15-card');
-  const cardObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        cards.forEach(c => c.classList.add('in'));
-      }
-    });
-  }, { threshold: 0.35 });
-
   const p4 = el('t15-p4');
-  if (p4) cardObserver.observe(p4);
+  let cardObserver = null;
+  if (typeof IntersectionObserver !== 'undefined' && p4) {
+    cardObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          cards.forEach(c => c.classList.add('in'));
+        }
+      });
+    }, { threshold: 0.2 });
+    cardObserver.observe(p4);
+  } else {
+    cards.forEach(c => c.classList.add('in'));
+  }
 
   // Page 5: Falling Flower Petals Canvas
   const petCanvas = el('t15-pet');
@@ -1332,11 +1359,14 @@ export function mount(root, options = {}) {
   let isPetalActive = false;
   let petAnimId = null;
 
+  const sizePetals = () => { if (petCanvas) sizeCanvas(petCanvas); };
+  sizePetals();
+  window.addEventListener('resize', sizePetals, { passive: true });
+
   function fallPetals() {
-    if (!isPetalActive || !petCtx) return;
-    sizeCanvas(petCanvas);
+    if (dead || !isPetalActive || !petCtx || document.hidden) { petAnimId = null; return; }
     petCtx.clearRect(0, 0, petCanvas.width, petCanvas.height);
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     if (petals.length < 24) {
       petals.push({
         x: Math.random() * petCanvas.width,
@@ -1364,26 +1394,46 @@ export function mount(root, options = {}) {
   }
 
   const p5 = el('t15-p5');
-  const petObserver = new IntersectionObserver(entries => {
-    const isVis = entries[0] && entries[0].isIntersecting;
-    if (isVis && !isPetalActive && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      isPetalActive = true;
-      fallPetals();
-    } else if (!isVis) {
-      isPetalActive = false;
-      if (petAnimId) cancelAnimationFrame(petAnimId);
-    }
-  }, { threshold: 0.35 });
+  const reduceMotionPref = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let petObserver = null;
+  if (typeof IntersectionObserver !== 'undefined' && p5) {
+    petObserver = new IntersectionObserver(entries => {
+      const isVis = entries[0] && entries[0].isIntersecting;
+      if (isVis && !isPetalActive && !reduceMotionPref()) {
+        isPetalActive = true;
+        sizePetals();
+        if (!petAnimId) fallPetals();
+      } else if (!isVis) {
+        isPetalActive = false;
+        if (petAnimId) { cancelAnimationFrame(petAnimId); petAnimId = null; }
+      }
+    }, { threshold: 0.25 });
+    petObserver.observe(p5);
+  }
 
-  if (p5) petObserver.observe(p5);
+  const onVisibility = () => {
+    if (!document.hidden) {
+      if ((run || P.length) && !animId && !dead) loop();
+      if (isPetalActive && !petAnimId && !dead && !reduceMotionPref()) fallPetals();
+    }
+  };
+  document.addEventListener('visibilitychange', onVisibility);
 
   const stopCoupleFit = bindCoupleNameFit(root, '#t15-p2 .t15-nm', { maxLines: 2, minPx: 14 });
 
   // Cleanup Function
   return function cleanup() {
+    dead = true;
+    scratchCtrl15.destroy();
     stopCoupleFit();
     timeouts.forEach(t => clearTimeout(t));
-    window.removeEventListener('resize', layoutCover);
+    document.removeEventListener('visibilitychange', onVisibility);
+    if (layoutRaf) {
+      cancelAnimationFrame(layoutRaf);
+      layoutRaf = null;
+    }
+    window.removeEventListener('resize', onResizeLayoutCover);
+    window.removeEventListener('resize', sizePetals);
     window.removeEventListener('keydown', onKeydown, true);
     scrollEvents.forEach(evt => {
       document.removeEventListener(evt, stopScroll);
@@ -1399,8 +1449,8 @@ export function mount(root, options = {}) {
     if (animId) cancelAnimationFrame(animId);
     if (petAnimId) cancelAnimationFrame(petAnimId);
     if (cdInterval) clearInterval(cdInterval);
-    cardObserver.disconnect();
-    petObserver.disconnect();
+    if (cardObserver) cardObserver.disconnect();
+    if (petObserver) petObserver.disconnect();
   };
 }
 

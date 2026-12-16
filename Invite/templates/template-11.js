@@ -36,6 +36,7 @@
    ========================================================================== */
 import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
 import { getCoupleNameAttrs, bindCoupleNameFit } from './couple-layout.js';
+import { createSmoothScratchSurface } from '../utils/scratch-cracker.js';
 
 /* ---------- Helpers & Sanitizers ---------- */
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -43,16 +44,16 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ESC[c]);
 const clean = v => String(v ?? '').trim();
 const safeUrl = u => (/^https?:\/\//i.test(clean(u)) ? esc(clean(u)) : '');
 const safeImg = u => {
-  const s = clean(u);
+  const s = clean(u).replace(/['"<>`;\r\n]/g, '');
   if (!s) return '';
   if (/^https?:\/\//i.test(s)) return s;
   if (/^blob:/i.test(s)) return s;
-  if (s.startsWith('data:image/')) return s;
-  if (/^\.?\/?assets\//i.test(s)) return s;
+  if (/^data:image\/(png|jpeg|jpg|webp|gif|avif|svg\+xml);/i.test(s)) return s;
+  if (/^\.?\/?assets\/[a-z0-9_\-\/.]+\.(jpg|jpeg|png|webp|svg|gif|avif)(\?.*)?$/i.test(s)) return s;
   if (/^[a-z0-9_\-\/.]+\.(jpg|jpeg|png|webp|svg|gif|avif)$/i.test(s)) {
     return s.startsWith('.') || s.startsWith('/') ? s : `./assets/${s}`;
   }
-  return s;
+  return '';
 };
 
 const getStoredPhoto = (...keys) => {
@@ -279,7 +280,9 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
   container-type: size;
   width: 100%;
   max-width: 480px;
+  height: 100vh;
   height: 100dvh;
+  min-height: 100vh;
   min-height: 100dvh;
   margin: 0 auto;
   overflow: hidden;
@@ -294,9 +297,10 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  scroll-snap-type: y mandatory;
+  scroll-snap-type: none;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
 }
 #t11-pages::-webkit-scrollbar { display: none; }
 .t11-done #t11-pages { overflow-y: scroll; }
@@ -304,11 +308,12 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
 .t11-page {
   position: relative;
   width: 100cqw;
+  min-height: 100vh;
+  min-height: 100dvh;
   height: 100cqh;
   min-height: 100cqh;
   max-height: 100cqh;
   scroll-snap-align: start;
-  scroll-snap-stop: always;
   overflow: hidden;
 }
 
@@ -326,6 +331,7 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
   flex-direction: column;
   align-items: center;
   justify-content: space-evenly;
+  justify-content: safe space-evenly;
   gap: 1.4cqh;
   text-align: center;
   color: #140b02;
@@ -334,6 +340,7 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
   box-sizing: border-box;
   padding: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
 .t11-hero-header {
@@ -354,7 +361,7 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
 
 .t11-eyebrow {
   font-family: 'Cinzel', serif;
-  font-size: 2.5cqw;
+  font-size: clamp(9.5px, 2.5cqw, 12px);
   font-weight: 800;
   letter-spacing: 0.26em;
   color: #6d0716;
@@ -364,7 +371,7 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
 .t11-kicker {
   font-family: 'Cinzel', serif;
   font-weight: 800;
-  font-size: 2.1cqw;
+  font-size: clamp(9.5px, 2.2cqw, 11.5px);
   letter-spacing: 0.28em;
   color: #1a0f03;
   margin-bottom: 0.4cqw;
@@ -372,12 +379,12 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
 }
 .t11-hero-title {
   font-family: 'Cinzel', Georgia, serif;
-  font-size: 3.4cqw;
+  font-size: clamp(11.5px, 3.3cqw, 15px);
   font-weight: 800;
   letter-spacing: 0.08em;
   color: #7a0918;
   line-height: 1.25;
-  margin: 0.4cqw 0 1.2cqw;
+  margin: 0.4cqw 0 2cqw;
   text-shadow: 0 1px 2px rgba(255, 255, 255, 0.95);
 }
 .t11-couple {
@@ -386,7 +393,7 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
   gap: 3.5cqw;
   width: 100%;
   align-items: start;
-  margin: 0;
+  margin-block: auto;
 }
 .t11-side {
   width: 100%;
@@ -413,10 +420,10 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
 .t11-role-badge {
   font-family: 'Cinzel', serif;
   font-weight: 800;
-  font-size: 2.2cqw;
+  font-size: clamp(9.5px, 2.2cqw, 11.5px);
   letter-spacing: 0.25em;
   color: #6d0716;
-  margin-top: 1cqw;
+  margin-top: 1.4cqw;
   text-transform: uppercase;
 }
 .t11-nm-slot {
@@ -425,7 +432,7 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 0.4cqw;
+  margin-top: 0.8cqw;
 }
 .t11-name {
   font-family: 'Great Vibes', cursive;
@@ -550,8 +557,10 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
   flex-direction: column;
   align-items: center;
   justify-content: space-evenly;
+  justify-content: safe space-evenly;
   gap: clamp(8px, 1.5cqh, 14px);
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   text-align: center;
   color: #140b02;
@@ -1094,9 +1103,11 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   justify-content: safe center;
   gap: 0.4cqw;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   text-align: center;
   transition: opacity 0.9s ease;
@@ -1396,7 +1407,7 @@ ${PRIME_FOOTER_CSS}
             <div class="t11-ev-card">
               ${evImg ? `
                 <div class="t11-ev-img-wrap">
-                  <img src="${esc(evImg)}" alt="${esc(ev.event_name || 'Ceremony')}" class="t11-ev-img" loading="lazy" />
+                  <img src="${esc(evImg)}" alt="${esc(ev.event_name || 'Ceremony')}" class="t11-ev-img" loading="lazy" decoding="async" />
                 </div>
               ` : ''}
               <div class="t11-ev-body">
@@ -1458,14 +1469,9 @@ ${PRIME_FOOTER_CSS}
           <div class="t11-rsvp-guest">${esc(guestDisplayName)}</div>
           <div class="t11-rsvp-meta">Cordially invited to grace the celebrations</div>
 
-          <div style="display:flex;justify-content:center;width:100%;margin:1.4cqw 0 0.8cqw">
-            <button type="button" class="royal-rsvp-launch-btn" id="open-rsvp-modal-btn" data-trigger-rsvp="true" aria-label="Respond to Invitation RSVP">
-              <span class="royal-rsvp-icon">💌</span>
-              <span class="royal-rsvp-content">
-                <span class="royal-rsvp-title">Respond to Invitation · RSVP</span>
-                <span class="royal-rsvp-hint">${esc(guestDisplayName)} · Click to RSVP &amp; choose ceremonies</span>
-              </span>
-              <span class="royal-rsvp-arrow">➔</span>
+          <div class="royal-standalone-rsvp-row" style="margin:clamp(14px, 3cqw, 22px) auto clamp(12px, 2.4cqw, 18px);">
+            <button type="button" class="royal-rsvp-launch-btn royal-venue-rsvp-btn" id="open-rsvp-modal-btn" data-trigger-rsvp="true" aria-label="Respond to Invitation RSVP">
+              <span class="royal-rsvp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8.5-5.4-8.5-11.2A4.8 4.8 0 0 1 12 7.1a4.8 4.8 0 0 1 8.5 2.7C20.5 15.6 12 21 12 21z"/></svg></span> Respond · RSVP
             </button>
           </div>
 
@@ -1579,7 +1585,11 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
   }
 
   // 3. Web Audio API Sparkler Sizzle & Royal Chime
+  const isUserMutedNow = () => (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('guest_music_muted') === 'true')
+    || (typeof window !== 'undefined' && typeof window.__isMusicMutedByUser === 'function' && window.__isMusicMutedByUser());
+
   function playCrackleSound() {
+    if (isUserMutedNow()) return;
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
@@ -1688,9 +1698,11 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
         }
       });
       if (e < ms + 2500 || P.length) {
-        animId = requestAnimationFrame(f);
+        if (!document.hidden) animId = requestAnimationFrame(f);
+        else animId = null;
       } else {
         ctx.clearRect(0, 0, w, h);
+        animId = null;
       }
     }
     animId = requestAnimationFrame(f);
@@ -1703,8 +1715,8 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
     if (intro && intro.style) intro.style.pointerEvents = 'none';
 
     try {
-      if (typeof window.__startWeddingMusic === 'function') {
-        window.__startWeddingMusic(true);
+      if (!isUserMutedNow() && typeof window.__startWeddingMusic === 'function') {
+        window.__startWeddingMusic(false);
       }
       window.dispatchEvent(new CustomEvent('invitation-unveiled'));
     } catch {}
@@ -1767,8 +1779,8 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
     isDone = true;
     busy = false;
     try {
-      if (typeof window.__startWeddingMusic === 'function') {
-        window.__startWeddingMusic(true);
+      if (!isUserMutedNow() && typeof window.__startWeddingMusic === 'function') {
+        window.__startWeddingMusic(false);
       }
       window.dispatchEvent(new CustomEvent('invitation-unveiled'));
       if (typeof window.__updateRoyalDockVisibility === 'function') {
@@ -1780,8 +1792,10 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
   function replay() {
     timers.forEach(t => clearTimeout(t));
     timers = [];
-    if (animId) cancelAnimationFrame(animId);
+    if (animId) { cancelAnimationFrame(animId); animId = null; }
     stage.classList.remove('t11-lit', 't11-open', 't11-fadeF', 't11-fadeP', 't11-done');
+    document.body?.classList?.remove('invitation-unveiled');
+    try { window.__updateRoyalDockVisibility?.(); } catch {}
     if (intro) {
       intro.style.display = '';
       intro.style.opacity = '1';
@@ -1826,75 +1840,28 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
   const scratchCanvas = stage.querySelector('#t11-scratch-canvas');
   const scratchBtn = stage.querySelector('#t11-scratch-btn');
   if (scratchCanvas && typeof scratchCanvas.getContext === 'function') {
-    const sCtx = scratchCanvas.getContext('2d');
-    let scratchDone = false;
-    let isScratching = false;
+    const scratchCtrl11 = createSmoothScratchSurface(scratchCanvas, {
+      threshold: 0.64,
+      fallbackBtn: scratchBtn,
+      tapTarget: scratchCanvas,
+      paintFoil: (sCtx, w, h) => {
+        const grad = sCtx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, '#cda23e');
+        grad.addColorStop(0.3, '#fff4b8');
+        grad.addColorStop(0.65, '#9d6d1b');
+        grad.addColorStop(1, '#dfbc5e');
+        sCtx.fillStyle = grad;
+        sCtx.fillRect(0, 0, w, h);
 
-    function paintScratch() {
-      const r = scratchCanvas.getBoundingClientRect();
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      scratchCanvas.width = Math.max(1, Math.floor(r.width * dpr));
-      scratchCanvas.height = Math.max(1, Math.floor(r.height * dpr));
-      sCtx.scale(dpr, dpr);
-
-      if (scratchDone) return;
-      const grad = sCtx.createLinearGradient(0, 0, r.width, r.height);
-      grad.addColorStop(0, '#cda23e');
-      grad.addColorStop(0.3, '#fff4b8');
-      grad.addColorStop(0.65, '#9d6d1b');
-      grad.addColorStop(1, '#dfbc5e');
-      sCtx.fillStyle = grad;
-      sCtx.fillRect(0, 0, r.width, r.height);
-
-      sCtx.fillStyle = '#2b1704';
-      sCtx.font = '700 12.5px "Cinzel", Georgia, serif';
-      sCtx.textAlign = 'center';
-      sCtx.textBaseline = 'middle';
-      sCtx.fillText('✨ SCRATCH OR TAP TO REVEAL ✨', r.width / 2, r.height / 2);
-    }
-
-    function revealScratch() {
-      if (scratchDone) return;
-      scratchDone = true;
-      const r = scratchCanvas.getBoundingClientRect();
-      sCtx.clearRect(0, 0, r.width, r.height);
-      scratchCanvas.style.pointerEvents = 'none';
-      if (scratchBtn) scratchBtn.style.display = 'none';
-      playCrackleSound();
-      if (typeof window !== 'undefined' && window.RoyalScratchCracker) {
-        window.RoyalScratchCracker.triggerFirecrackerCelebration(r.left + r.width / 2, r.top + r.height / 2);
-      }
-    }
-
-    function scratchAtPos(x, y) {
-      if (scratchDone) return;
-      sCtx.globalCompositeOperation = 'destination-out';
-      sCtx.beginPath();
-      sCtx.arc(x, y, 24, 0, Math.PI * 2);
-      sCtx.fill();
-      sCtx.globalCompositeOperation = 'source-over';
-      if (typeof window !== 'undefined' && window.RoyalScratchCracker) {
-        const r = scratchCanvas.getBoundingClientRect();
-        window.RoyalScratchCracker.emitPhuljhariSparks(r.left + x, r.top + y, 8);
-      }
-    }
-
-    function getScratchPos(e) {
-      const r = scratchCanvas.getBoundingClientRect();
-      const t = e.touches ? e.touches[0] : e;
-      return { x: t.clientX - r.left, y: t.clientY - r.top };
-    }
-
-    scratchCanvas.addEventListener('mousedown', e => { isScratching = true; const p = getScratchPos(e); scratchAtPos(p.x, p.y); });
-    window.addEventListener('mousemove', e => { if (isScratching) { const p = getScratchPos(e); scratchAtPos(p.x, p.y); } });
-    window.addEventListener('mouseup', () => { isScratching = false; });
-    scratchCanvas.addEventListener('touchstart', e => { isScratching = true; const p = getScratchPos(e); scratchAtPos(p.x, p.y); }, { passive: true });
-    scratchCanvas.addEventListener('touchmove', e => { if (isScratching) { const p = getScratchPos(e); scratchAtPos(p.x, p.y); } }, { passive: true });
-    window.addEventListener('touchend', () => { isScratching = false; });
-    scratchCanvas.addEventListener('click', revealScratch);
-    if (scratchBtn) scratchBtn.addEventListener('click', revealScratch);
-
-    paintScratch();
+        sCtx.fillStyle = '#2b1704';
+        sCtx.font = '700 12.5px "Cinzel", Georgia, serif';
+        sCtx.textAlign = 'center';
+        sCtx.textBaseline = 'middle';
+        sCtx.fillText('✨ SCRATCH OR TAP TO REVEAL ✨', w / 2, h / 2);
+      },
+      onReveal: () => playCrackleSound()
+    });
+    scratchCanvas._t11CleanupWin = scratchCtrl11.destroy;
   }
 
   // 8. Live 4-box Countdown Timer
@@ -1906,7 +1873,8 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
   function updateCountdown() {
     if (!daysEl || !hoursEl || !minsEl || !secsEl) return;
     const targetDateStr = stage.getAttribute('data-wedding-date') || wedding.date || '2026-11-28';
-    const target = new Date(targetDateStr).getTime();
+    const targetDt = new Date(targetDateStr);
+    const target = isNaN(targetDt.getTime()) ? new Date(String(targetDateStr).replace(/-/g, '/')).getTime() : targetDt.getTime();
     const now = Date.now();
     const diff = target - now;
 
@@ -1936,6 +1904,7 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
   // Return Cleanup Function
   return () => {
     stopCoupleFit();
+    scratchCanvas?._t11CleanupWin?.();
     timers.forEach(t => clearTimeout(t));
     clearInterval(cdInterval);
     if (animId) cancelAnimationFrame(animId);

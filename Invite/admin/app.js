@@ -1529,11 +1529,11 @@ $('promo-table')?.addEventListener('click', async event => {
     document.querySelector('[data-tab="payments"]')?.classList.add('active');
     $('tab-section-payments').hidden = false;
     $('tab-section-pricing').hidden = true;
-    const searchInput = $('search-input');
+    const searchInput = $('admin-search-input');
     if (searchInput) {
       searchInput.value = code;
       searchQuery = code.toLowerCase();
-      filterAndRender();
+      if (typeof renderPayments === 'function') renderPayments();
     }
   }
 });

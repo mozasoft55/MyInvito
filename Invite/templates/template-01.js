@@ -5,6 +5,7 @@
    ========================================================================== */
 import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
 import { getCoupleNameAttrs, fitCoupleNames } from './couple-layout.js';
+import { createSmoothScratchSurface } from '../utils/scratch-cracker.js';
 
 const ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ESC_MAP[ch]);
@@ -204,7 +205,9 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
   }
   secondaryAddress = secondaryAddress.replace(/^,\s*|,\s*$/g, '').trim();
 
-  const mapUrl = clean(w.map_url) || (primaryVenueTitle ? `https://maps.google.com/?q=${encodeURIComponent(primaryVenueTitle + ' ' + secondaryAddress)}` : '');
+  const rawMapUrl = clean(w.map_url);
+  const validMapUrl = /^https?:\/\/[^\s'"<>]+$/i.test(rawMapUrl) ? rawMapUrl : '';
+  const mapUrl = validMapUrl || (primaryVenueTitle ? `https://maps.google.com/?q=${encodeURIComponent(primaryVenueTitle + ' ' + secondaryAddress)}` : '');
   const venueComment = clean(w.comment) || clean(w.venue_comment) || clean(w.note) || '';
 
   // Date & Auspicious Timing
@@ -322,6 +325,8 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
   .stage {
     width: 100vw !important;
     max-width: 100% !important;
+    height: 100vh !important;
+    min-height: 100vh !important;
     height: 100dvh !important;
     min-height: 100dvh !important;
     box-shadow: none !important;
@@ -330,7 +335,7 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
     left: 4.5% !important;
     right: 4.5% !important;
     top: max(3.5cqh, 18px) !important;
-    bottom: max(14cqh, 88px) !important;
+    bottom: calc(max(14cqh, 88px) + env(safe-area-inset-bottom, 0px)) !important;
     max-height: 100% !important;
     height: auto !important;
     padding: clamp(14px, 4cqw, 20px) !important;
@@ -397,21 +402,23 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
   inset: 0;
   overflow-y: hidden;
   overflow-x: hidden;
-  scroll-snap-type: y mandatory;
+  scroll-snap-type: none;
   scrollbar-width: none;
   overscroll-behavior: contain;
+  touch-action: pan-y;
   padding: 0;
 }
 .scroller::-webkit-scrollbar { display: none; }
 
 .pg {
   position: relative;
+  min-height: 100vh;
+  height: 100vh;
   height: 100cqh;
   height: 100dvh;
   min-height: 100dvh;
   width: 100%;
   scroll-snap-align: start;
-  scroll-snap-stop: always;
   overflow: hidden;
 }
 
@@ -433,7 +440,7 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
   left: 7%;
   right: 7%;
   top: max(3.5cqh, 20px);
-  bottom: max(14cqh, 88px);
+  bottom: calc(max(14cqh, 88px) + env(safe-area-inset-bottom, 0px));
   margin: auto;
   height: auto;
   max-height: 100%;
@@ -454,6 +461,7 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
   text-align: center;
   opacity: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   z-index: 2;
   gap: clamp(10px, 1.8cqh, 16px);
@@ -663,7 +671,7 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
   left: 9.5%;
   right: 9.5%;
   top: max(3.5cqh, 20px);
-  bottom: max(14cqh, 88px);
+  bottom: calc(max(14cqh, 88px) + env(safe-area-inset-bottom, 0px));
   margin: auto;
   height: auto;
   max-height: 100%;
@@ -691,6 +699,24 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
 #prog-card {
   justify-content: flex-start;
   padding: clamp(14px, 3.8cqw, 20px) clamp(14px, 3.8cqw, 20px) max(18px, 3.5cqh);
+}
+#p4 {
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+  display: flow-root;
+}
+#p4 #prog-card {
+  position: relative;
+  left: auto;
+  right: auto;
+  top: auto;
+  bottom: auto;
+  width: 81%;
+  margin: max(3.5cqh, 18px) auto calc(max(14cqh, 88px) + env(safe-area-inset-bottom, 0px));
+  height: auto;
+  max-height: none;
+  overflow: visible;
 }
 
 /* Interactive Scratch Card for Muhurat */
@@ -1376,7 +1402,7 @@ ${PRIME_FOOTER_CSS}
               return `
               <div class="prog-item">
                 <div class="prog-img-wrap">
-                  <img src="${esc(evImg)}" alt="${esc(eName)}" loading="lazy" onerror="this.src='./assets/template-06-shubho-bibaho.webp';" />
+                  <img src="${esc(evImg)}" alt="${esc(eName)}" loading="lazy" decoding="async" onerror="this.src='./assets/template-06-shubho-bibaho.webp';" />
                   <span class="prog-badge">CEREMONY ${idx + 1}</span>
                 </div>
                 <div class="prog-info">
@@ -1415,6 +1441,11 @@ ${PRIME_FOOTER_CSS}
             <a href="${esc(mapUrl)}" target="_blank" rel="noopener noreferrer" class="gold-btn" id="t01-maps">
               📍 Get Directions • Google Maps
             </a>
+          </div>
+          <div class="royal-standalone-rsvp-row">
+            <button type="button" class="royal-rsvp-launch-btn royal-venue-rsvp-btn" id="open-rsvp-modal-btn" data-trigger-rsvp="true" aria-label="Respond to Invitation RSVP">
+              <span class="royal-rsvp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8.5-5.4-8.5-11.2A4.8 4.8 0 0 1 12 7.1a4.8 4.8 0 0 1 8.5 2.7C20.5 15.6 12 21 12 21z"/></svg></span> Respond · RSVP
+            </button>
           </div>
 
           <div class="venue-signature">
@@ -1549,7 +1580,7 @@ export function mount(root, { guest, wedding, events } = {}) {
   };
 
   if (typeof window !== 'undefined') {
-    window.addEventListener('resize', scheduleFitAll);
+    window.addEventListener('resize', scheduleFitAll, { passive: true });
     cleanups.push(() => {
       window.removeEventListener('resize', scheduleFitAll);
       if (fitRaf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(fitRaf);
@@ -1672,6 +1703,7 @@ export function mount(root, { guest, wedding, events } = {}) {
     const w = st.clientWidth || 360, h = st.clientHeight || 540;
     sparkCv.width = w * dpr; sparkCv.height = h * dpr;
     const c = sparkCv.getContext('2d');
+    if (!c) return;
     if (c.scale) c.scale(dpr, dpr);
 
     const ps = [];
@@ -1759,26 +1791,25 @@ export function mount(root, { guest, wedding, events } = {}) {
 
     if (intro) intro.classList.add('go');
 
-    // Synchronously trigger background soundtrack
+    // Synchronously trigger background soundtrack (respecting explicit user mute)
+    let sessionMuted = false;
+    try { sessionMuted = typeof sessionStorage !== 'undefined' && sessionStorage.getItem('guest_music_muted') === 'true'; } catch (_) {}
+    const isMuted = sessionMuted
+      || (typeof window !== 'undefined' && typeof window.__isMusicMutedByUser === 'function' && window.__isMusicMutedByUser());
     if (typeof window !== 'undefined') {
       if (typeof window.__startWeddingMusic === 'function') {
-        try { window.__startWeddingMusic(true); } catch (_) {}
-      }
-      try { window.dispatchEvent(new CustomEvent('invitation-unveiled')); } catch (_) {}
-    }
-
-    // Direct audio unlock and self-contained playback fallback
-    try {
-      const isMuted = typeof sessionStorage !== 'undefined' && sessionStorage.getItem('guest_music_muted') === 'true';
-      const hostEl = (typeof root.querySelector === 'function' ? root.querySelector('.t01-wrapper') : null) || root;
-      let targetMusic = clean((hostEl && hostEl.dataset ? hostEl.dataset.music : '') || musicUrl || './music/din-shagna-da.mp3');
-      if (targetMusic.startsWith('../music/')) targetMusic = './music/' + targetMusic.slice(9);
-      else if (targetMusic.startsWith('/music/')) targetMusic = '.' + targetMusic;
-      else if (targetMusic.startsWith('music/')) targetMusic = './' + targetMusic;
-      if (!isMuted && targetMusic && targetMusic !== 'none') {
-        const isGlobalPlaying = typeof window !== 'undefined' && typeof window.__isWeddingMusicPlaying === 'function' && window.__isWeddingMusicPlaying();
-        if (!isGlobalPlaying && !t01Audio) {
-          try {
+        if (!isMuted) {
+          try { window.__startWeddingMusic(false); } catch (_) {}
+        }
+      } else {
+        // Standalone playback fallback only when host audio engine is not mounted
+        try {
+          const hostEl = (typeof root.querySelector === 'function' ? root.querySelector('.t01-wrapper') : null) || root;
+          let targetMusic = clean((hostEl && hostEl.dataset ? hostEl.dataset.music : '') || musicUrl || './music/din-shagna-da.mp3');
+          if (targetMusic.startsWith('../music/')) targetMusic = './music/' + targetMusic.slice(9);
+          else if (targetMusic.startsWith('/music/')) targetMusic = '.' + targetMusic;
+          else if (targetMusic.startsWith('music/')) targetMusic = './' + targetMusic;
+          if (!isMuted && targetMusic && targetMusic !== 'none' && !t01Audio) {
             t01Audio = new Audio(targetMusic);
             t01Audio.loop = true;
             t01Audio.preload = 'metadata';
@@ -1786,10 +1817,11 @@ export function mount(root, { guest, wedding, events } = {}) {
             t01Audio.setAttribute('playsinline', '');
             t01Audio.setAttribute('webkit-playsinline', '');
             t01Audio.play().catch(() => {});
-          } catch (_) {}
-        }
+          }
+        } catch (_) {}
       }
-    } catch (_) {}
+      try { window.dispatchEvent(new CustomEvent('invitation-unveiled')); } catch (_) {}
+    }
 
     if (seal) seal.classList.add('go');
     if (halo) halo.classList.add('go');
@@ -1842,12 +1874,16 @@ export function mount(root, { guest, wedding, events } = {}) {
   // Audio visibility management
   const onVisibilityChange = () => {
     if (typeof document === 'undefined') return;
+    let sessionMuted = false;
+    try { sessionMuted = typeof sessionStorage !== 'undefined' && sessionStorage.getItem('guest_music_muted') === 'true'; } catch (_) {}
+    const isMuted = sessionMuted
+      || (typeof window !== 'undefined' && typeof window.__isMusicMutedByUser === 'function' && window.__isMusicMutedByUser());
     if (document.hidden) {
       if (t01Audio && !t01Audio.paused) {
         t01Audio.pause();
         t01Audio._wasPlaying = true;
       }
-    } else if (t01Audio && t01Audio._wasPlaying) {
+    } else if (t01Audio && t01Audio._wasPlaying && !isMuted) {
       t01Audio._wasPlaying = false;
       t01Audio.play().catch(() => {});
     }
@@ -1913,121 +1949,40 @@ export function mount(root, { guest, wedding, events } = {}) {
   const scratchCanvas = root.querySelector('#t01-scratch-canvas');
   const scratchBtn = root.querySelector('#t01-scratch-btn');
   if (scratchCanvas && typeof scratchCanvas.getContext === 'function') {
-    const sCtx = scratchCanvas.getContext('2d');
-    let scratchDone = false;
-    let isScratching = false;
+    const scratchCtrl = createSmoothScratchSurface(scratchCanvas, {
+      threshold: 0.64,
+      fallbackBtn: scratchBtn,
+      paintFoil: (sCtx, rw, rh) => {
+        const grad = sCtx.createLinearGradient(0, 0, rw, rh);
+        grad.addColorStop(0, '#8c1426');
+        grad.addColorStop(0.3, '#d4af37');
+        grad.addColorStop(0.5, '#f7e08a');
+        grad.addColorStop(0.7, '#d4af37');
+        grad.addColorStop(1, '#5a0a14');
+        sCtx.fillStyle = grad;
+        sCtx.fillRect(0, 0, rw, rh);
 
-    function paintScratch() {
-      if (!scratchCanvas || !sCtx || scratchDone) return;
-      const dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1;
-      const r = scratchCanvas.getBoundingClientRect();
-      const rw = r.width || scratchCanvas.offsetWidth || 280;
-      const rh = r.height || scratchCanvas.offsetHeight || 100;
-      if (rw <= 0 || rh <= 0) return;
-      scratchCanvas.width = Math.max(1, Math.floor(rw * dpr));
-      scratchCanvas.height = Math.max(1, Math.floor(rh * dpr));
-      if (sCtx.scale) sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        sCtx.lineWidth = 2;
+        sCtx.strokeStyle = '#ffe082';
+        sCtx.strokeRect(2, 2, rw - 4, rh - 4);
 
-      // Rich royal gold & crimson foil gradient
-      const grad = sCtx.createLinearGradient(0, 0, rw, rh);
-      grad.addColorStop(0, '#8c1426');
-      grad.addColorStop(0.3, '#d4af37');
-      grad.addColorStop(0.5, '#f7e08a');
-      grad.addColorStop(0.7, '#d4af37');
-      grad.addColorStop(1, '#5a0a14');
-      sCtx.fillStyle = grad;
-      sCtx.fillRect(0, 0, rw, rh);
-
-      // Gold border
-      sCtx.lineWidth = 2;
-      sCtx.strokeStyle = '#ffe082';
-      sCtx.strokeRect(2, 2, rw - 4, rh - 4);
-
-      // Scratch prompt text
-      sCtx.font = "bold 13px 'Cinzel', Georgia, serif";
-      sCtx.fillStyle = '#ffffff';
-      sCtx.textAlign = 'center';
-      sCtx.textBaseline = 'middle';
-      sCtx.shadowColor = 'rgba(0, 0, 0, 0.7)';
-      sCtx.shadowBlur = 6;
-      sCtx.fillText('✦ SCRATCH TO REVEAL ✦', rw / 2, rh / 2);
-    }
-
-    function revealScratch() {
-      if (scratchDone) return;
-      scratchDone = true;
-      if (typeof window !== 'undefined' && window.RoyalScratchCracker) {
-        const r = scratchCanvas.getBoundingClientRect();
-        window.RoyalScratchCracker.triggerFirecrackerCelebration(r.left + r.width / 2, r.top + r.height / 2);
+        sCtx.font = "bold 13px 'Cinzel', Georgia, serif";
+        sCtx.fillStyle = '#ffffff';
+        sCtx.textAlign = 'center';
+        sCtx.textBaseline = 'middle';
+        sCtx.shadowColor = 'rgba(0, 0, 0, 0.7)';
+        sCtx.shadowBlur = 6;
+        sCtx.fillText('✦ SCRATCH TO REVEAL ✦', rw / 2, rh / 2);
       }
-      if (scratchCanvas) {
-        scratchCanvas.style.transition = 'opacity 0.6s ease';
-        scratchCanvas.style.opacity = '0';
-        scratchCanvas.style.pointerEvents = 'none';
-        setTimeout(() => { if (scratchCanvas) scratchCanvas.style.display = 'none'; }, 600);
-      }
-      if (scratchBtn) scratchBtn.style.display = 'none';
-    }
-
-    let scratchedCount = 0;
-    function scratchAt(clientX, clientY) {
-      if (scratchDone || !scratchCanvas || !sCtx) return;
-      if (scratchCanvas.width <= 1) paintScratch();
-      const rect = scratchCanvas.getBoundingClientRect();
-      const x = clientX - rect.left;
-      const y = clientY - rect.top;
-
-      sCtx.save();
-      sCtx.globalCompositeOperation = 'destination-out';
-      sCtx.beginPath();
-      sCtx.arc(x, y, 22, 0, Math.PI * 2);
-      sCtx.fill();
-      sCtx.restore();
-
-      if (typeof window !== 'undefined' && window.RoyalScratchCracker) {
-        window.RoyalScratchCracker.emitPhuljhariSparks(clientX, clientY, 8);
-      }
-
-      scratchedCount++;
-      if (scratchedCount > 20) {
-        revealScratch();
-      }
-    }
-
-    setTimeout(paintScratch, 100);
-    setTimeout(paintScratch, 500);
-    if (typeof window !== 'undefined') {
-      window.addEventListener('resize', paintScratch, { passive: true });
-      cleanups.push(() => window.removeEventListener('resize', paintScratch));
-    }
+    });
+    cleanups.push(scratchCtrl.destroy);
 
     if (sc) {
       const onScrollCheck = () => {
-        if (!scratchDone && scratchCanvas.width <= 1) paintScratch();
+        if (!scratchCtrl.isDone() && scratchCanvas.width <= 10) scratchCtrl.repaint(true);
       };
       sc.addEventListener('scroll', onScrollCheck, { passive: true });
       cleanups.push(() => sc.removeEventListener('scroll', onScrollCheck));
-    }
-
-    scratchCanvas.addEventListener('mousedown', e => { isScratching = true; scratchAt(e.clientX, e.clientY); });
-    scratchCanvas.addEventListener('mousemove', e => { if (isScratching) scratchAt(e.clientX, e.clientY); });
-    scratchCanvas.addEventListener('mouseup', () => { isScratching = false; });
-    scratchCanvas.addEventListener('mouseleave', () => { isScratching = false; });
-
-    scratchCanvas.addEventListener('touchstart', e => {
-      isScratching = true;
-      if (e.touches && e.touches[0]) scratchAt(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: true });
-    scratchCanvas.addEventListener('touchmove', e => {
-      if (isScratching && e.touches && e.touches[0]) {
-        try { e.preventDefault(); } catch (_) {}
-        scratchAt(e.touches[0].clientX, e.touches[0].clientY);
-      }
-    }, { passive: false });
-    scratchCanvas.addEventListener('touchend', () => { isScratching = false; });
-
-    if (scratchBtn) {
-      scratchBtn.addEventListener('click', revealScratch);
     }
   }
 

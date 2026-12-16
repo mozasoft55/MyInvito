@@ -51,22 +51,23 @@
    ========================================================================== */
 import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
 import { getCoupleNameAttrs, bindCoupleNameFit } from './couple-layout.js';
+import { createSmoothScratchSurface } from '../utils/scratch-cracker.js';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ESC[c]);
 const clean = v => String(v ?? '').trim();
 const safeUrl = u => (/^https?:\/\//i.test(clean(u)) ? esc(clean(u)) : '');
 const safeImg = u => {
-  const s = clean(u);
+  const s = clean(u).replace(/['"<>`;\r\n]/g, '');
   if (!s) return '';
   if (/^https?:\/\//i.test(s)) return s;
   if (/^blob:/i.test(s)) return s;
-  if (s.startsWith('data:image/')) return s;
-  if (/^\.?\/?assets\//i.test(s)) return s;
+  if (/^data:image\/(png|jpeg|jpg|webp|gif|avif|svg\+xml);/i.test(s)) return s;
+  if (/^\.?\/?assets\/[a-z0-9_\-\/.]+\.(jpg|jpeg|png|webp|svg|gif|avif)(\?.*)?$/i.test(s)) return s;
   if (/^[a-z0-9_\-\/.]+\.(jpg|jpeg|png|webp|svg|gif|avif)$/i.test(s)) {
     return s.startsWith('.') || s.startsWith('/') ? s : `./assets/${s}`;
   }
-  return s;
+  return '';
 };
 
 const getStoredPhoto = (...keys) => {
@@ -321,6 +322,7 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
   position: relative;
   overflow: hidden;
   container-type: size;
+  height: 100vh;
   height: 100dvh;
   width: 100%;
   max-width: 480px;
@@ -408,145 +410,261 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
   to { opacity: 0.55; transform: scale(1.02); }
 }
 
-/* Intro Text Container inside central arch */
+/* Central Frosted Deep-Burgundy Glass Panel inside Mandap */
 #t14-intro-text-box {
   position: absolute;
-  left: 28%;
-  top: 48.5%;
+  left: 20.5%;
+  top: 36.2%;
   right: auto;
-  bottom: auto;
-  width: 44%;
-  min-height: 29.6%;
+  bottom: 11.2%;
+  width: 59%;
   height: auto;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  pointer-events: none;
+  padding: 3.4cqw 4.2cqw 3.2cqw;
+  border-radius: 5cqw;
+  background: linear-gradient(
+    180deg,
+    rgba(104, 10, 24, 0.80) 0%,
+    rgba(74, 4, 16, 0.87) 52%,
+    rgba(52, 2, 10, 0.91) 100%
+  );
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+  backdrop-filter: blur(10px) saturate(1.15);
+  border: 0.42cqw solid rgba(235, 196, 106, 0.88);
+  box-shadow:
+    inset 0 0 0 0.9cqw rgba(70, 5, 16, 0.45),
+    inset 0 0 0 1.18cqw rgba(240, 206, 122, 0.44),
+    inset 0 0 8cqw rgba(212, 162, 52, 0.16),
+    0 2.6cqw 7.5cqw rgba(16, 1, 5, 0.72),
+    0 0 4.5cqw rgba(226, 174, 66, 0.28);
+  pointer-events: auto;
+  cursor: pointer;
   transition: opacity 0.8s ease;
+  z-index: 6;
 }
 #t14-intro-text-box.h {
   opacity: 0;
+  pointer-events: none;
+}
+.t14-glass-crest {
+  position: absolute;
+  top: -3.2cqw;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28cqw;
+  height: 5.5cqw;
+  pointer-events: none;
+  filter: drop-shadow(0 0.4cqw 0.8cqw rgba(20, 2, 5, 0.7));
 }
 .t14-tin {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: space-between;
   width: 100%;
+  height: 100%;
+  gap: 0.7cqh;
 }
 .t14-ln {
   width: auto;
   max-width: 100%;
   text-align: center;
-  line-height: 1.12;
+  line-height: 1.16;
   white-space: normal;
   text-wrap: balance;
   overflow-wrap: break-word;
 }
+.t14-kicker-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.8cqw;
+  width: 92%;
+}
+.t14-kicker-row::before,
+.t14-kicker-row::after {
+  content: '';
+  flex: 1;
+  height: 0.2cqw;
+  background: linear-gradient(90deg, transparent, rgba(242, 212, 134, 0.75));
+}
+.t14-kicker-row::after {
+  background: linear-gradient(90deg, rgba(242, 212, 134, 0.75), transparent);
+}
 .t14-sm {
   font-family: 'Cinzel', serif;
-  font-weight: 600;
+  font-weight: 700;
+  font-size: clamp(9.5px, 2.55cqw, 12.5px);
   letter-spacing: 0.16em;
-  color: #f0cf85;
-  margin: 0.35em 0 0.2em;
-  text-shadow: 0 0.1em 0.3em #2a0309;
+  color: #f4d88c;
+  margin: 0;
+  text-shadow: 0 0.25cqw 0.6cqw rgba(20, 2, 6, 0.9);
+  white-space: nowrap;
 }
 .t14-wl {
   font-family: 'Cinzel', serif;
   font-weight: 700;
-  letter-spacing: 0.18em;
-  background: linear-gradient(180deg, #fff2b8 0%, #e0aa3c 55%, #b27a1c 100%);
+  font-size: clamp(19px, 6.2cqw, 30px);
+  letter-spacing: 0.2em;
+  padding-left: 0.2em;
+  line-height: 1.05;
+  background: linear-gradient(180deg, #fff7d4 0%, #f0ca68 52%, #c98f22 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0.06em 0.1em #2a0309);
+  filter: drop-shadow(0 0.3cqw 0.5cqw rgba(18, 2, 5, 0.92));
+}
+.t14-glass-div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6cqw;
+  width: 78%;
+  color: #f2cf78;
+  font-size: clamp(9px, 2.2cqw, 11px);
+  line-height: 1;
+  margin: 0.15cqh 0;
+  opacity: 0.92;
+}
+.t14-glass-div::before,
+.t14-glass-div::after {
+  content: '';
+  flex: 1;
+  height: 0.22cqw;
+  background: linear-gradient(90deg, transparent, rgba(242, 207, 120, 0.85));
+}
+.t14-glass-div::after {
+  background: linear-gradient(90deg, rgba(242, 207, 120, 0.85), transparent);
+}
+.t14-cover-couple {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0 1cqw;
+  gap: 0.4cqh;
 }
 .t14-gr {
   font-family: 'Great Vibes', cursive;
-  font-weight: 700;
-  color: #ffe9b0;
-  text-shadow: 0 0.06em 0.12em #3a0510, 0 0 0.4em rgba(255, 200, 90, 0.45);
+  font-weight: 400;
+  font-size: calc(clamp(22px, 8cqw, 39px) * var(--nm-scale, 1));
+  line-height: 1.18;
+  background: linear-gradient(180deg, #fff9de 0%, #f5d376 58%, #d49b32 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0.35cqw 0.65cqw rgba(18, 2, 5, 0.92)) drop-shadow(0 0 1.4cqw rgba(255, 210, 110, 0.38));
+}
+.t14-gr-sub {
+  font-size: calc(clamp(21px, 7.6cqw, 37px) * var(--nm-scale, 1));
 }
 .t14-gu {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: 700;
+  font-size: clamp(18px, 5.6cqw, 26px);
   color: #ffffff;
-  text-shadow: 0 0.06em 0.15em #2a0309;
-  margin: 0.1em 0;
+  text-shadow: 0 0.3cqw 0.9cqw rgba(15, 1, 4, 0.9);
+  margin: 0.2cqh 0 0;
+  line-height: 1.15;
+}
+.t14-subline {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(12px, 3.3cqw, 15.5px);
+  color: #f6e4bc;
+  text-shadow: 0 0.25cqw 0.6cqw rgba(15, 1, 4, 0.85);
+  margin: 0;
+  line-height: 1.25;
 }
 .t14-pe {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Cinzel', serif;
   font-weight: 700;
-  font-size: clamp(10.5px, 2.6cqw, 12px);
-  color: #ffd9c0;
-  text-shadow: 0 0.06em 0.15em #2a0309;
-  max-width: 82%;
-  margin: 0.3em auto 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: clamp(9.5px, 2.2cqw, 11px);
+  letter-spacing: 0.14em;
+  color: #f4d694;
+  text-shadow: 0 0.2cqw 0.5cqw rgba(15, 1, 4, 0.85);
+  max-width: 92%;
+  margin: 0 auto;
+  text-transform: uppercase;
 }
 .t14-op {
   pointer-events: auto;
   cursor: pointer;
-  border: 0;
-  margin-top: 0.5em;
-  font: 700 3.8cqw 'Cinzel', serif;
-  letter-spacing: 0.2em;
-  text-indent: 0.2em;
-  color: #ffe29a;
-  background: linear-gradient(180deg, #9a1629 0%, #4d0612 100%);
-  padding: 0.45em 1.5em 0.45em 1.7em;
-  border-radius: 99px;
-  box-shadow: 0 0 0 0.1em #e8c56a, 0 0 0.9em rgba(255, 200, 90, 0.5);
-  animation: t14Pulse 1.8s infinite;
+  border: 0.35cqw solid #f0cb70;
+  margin-top: 0.4cqh;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.2cqw;
+  min-width: 68%;
+  font: 700 clamp(13px, 4.1cqw, 19px) 'Cinzel', serif;
+  letter-spacing: 0.22em;
+  color: #fff2c4;
+  background: linear-gradient(180deg, #9d172c 0%, #630918 58%, #470510 100%);
+  padding: 2cqw 5.5cqw;
+  border-radius: 999px;
+  box-shadow:
+    inset 0 0 0 0.55cqw rgba(118, 15, 32, 0.88),
+    inset 0 0 0 0.78cqw rgba(244, 212, 130, 0.68),
+    0 0 3.2cqw rgba(255, 206, 92, 0.55),
+    0 1.2cqw 2.8cqw rgba(15, 2, 5, 0.65);
+  animation: t14Pulse 2s ease-in-out infinite;
+}
+.t14-op-gem {
+  font-size: 0.72em;
+  color: #f3cf72;
+  letter-spacing: 0;
 }
 @keyframes t14Pulse {
-  50% { box-shadow: 0 0 0 0.1em #ffe08a, 0 0 2.2em rgba(255, 210, 100, 0.95); }
+  0%, 100% {
+    box-shadow:
+      inset 0 0 0 0.55cqw rgba(118, 15, 32, 0.88),
+      inset 0 0 0 0.78cqw rgba(244, 212, 130, 0.68),
+      0 0 2.6cqw rgba(255, 206, 92, 0.45),
+      0 1.2cqw 2.8cqw rgba(15, 2, 5, 0.65);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 0.55cqw rgba(118, 15, 32, 0.88),
+      inset 0 0 0 0.78cqw rgba(255, 226, 148, 0.92),
+      0 0 4.6cqw rgba(255, 214, 108, 0.88),
+      0 1.2cqw 2.8cqw rgba(15, 2, 5, 0.65);
+  }
 }
 
 .t14-skip-intro {
+  position: absolute;
+  left: 50%;
+  bottom: 2.2cqw;
+  transform: translateX(-50%);
+  right: auto;
+  top: auto;
+  width: max-content;
+  height: max-content;
   pointer-events: auto;
   cursor: pointer;
-  margin-top: 0.4em;
-  background: none;
-  border: none;
-  font: 600 2.2cqw 'Cinzel', serif;
+  background: rgba(58, 4, 12, 0.82);
+  border: 0.25cqw solid rgba(235, 196, 106, 0.65);
+  border-radius: 999px;
+  padding: 0.9cqw 3.2cqw;
+  font: 700 clamp(9.5px, 2.2cqw, 11px) 'Cinzel', serif;
   letter-spacing: 0.18em;
-  color: #eed69d;
-  text-shadow: 0 0.1em 0.25em rgba(0, 0, 0, 0.9);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  opacity: 0.85;
+  color: #f4d892;
+  text-shadow: 0 0.2cqw 0.4cqw rgba(0, 0, 0, 0.9);
+  opacity: 0.92;
+  z-index: 8;
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 .t14-skip-intro:active {
   opacity: 1;
-  transform: scale(0.96);
+  transform: translateX(-50%) scale(0.96);
 }
-
-/* Carpet Tap Hotspot */
 #t14-carpet-tap {
-  pointer-events: auto;
-  cursor: pointer;
-  left: 50%;
-  top: 90.8%;
-  right: auto;
-  bottom: auto;
-  transform: translateX(-50%);
-  width: max-content;
-  height: max-content;
-  padding: 0.5cqw 3.5cqw 0.7cqw;
-  border-radius: 99px;
-  background: linear-gradient(180deg, #7a0f20 0%, #4a0612 100%);
-  color: #ffd66e;
-  font: italic 700 3.4cqw 'Cormorant Garamond', serif;
-  box-shadow: 0 0 0 0.3cqw #d9ad4a, 0 0 3cqw rgba(255, 190, 80, 0.5);
-  animation: t14Pulse 2s infinite;
-  white-space: nowrap;
-  transition: opacity 0.6s ease;
-}
-#t14-carpet-tap.h {
-  opacity: 0;
+  display: none;
   pointer-events: none;
 }
 
@@ -569,9 +687,10 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
   position: absolute;
   inset: 0;
   overflow: hidden;
-  scroll-snap-type: y mandatory;
+  scroll-snap-type: none;
   overscroll-behavior: contain;
   scroll-behavior: smooth;
+  touch-action: pan-y;
 }
 .t14-pages.u {
   overflow-y: auto;
@@ -583,10 +702,11 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
 
 .t14-page {
   position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
   height: 100cqh;
   min-height: 100cqh;
   scroll-snap-align: start;
-  scroll-snap-stop: always;
   overflow: hidden;
 }
 
@@ -641,6 +761,7 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
   flex-direction: column;
   align-items: center;
   justify-content: space-evenly;
+  justify-content: safe space-evenly;
   gap: 1.4cqh;
   color: #1a1004;
   font-weight: 700;
@@ -648,6 +769,7 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
   text-align: center;
   padding: 1.5cqw 2cqw;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
 .t14-it {
@@ -865,18 +987,24 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
    FRAMED SCREENS: 2, 3, 4, 5 (template-14-border.svg)
    ========================================================================== */
 .t14-page-framed {
-  background: radial-gradient(120% 90% at 50% 45%, #fff7e4 0%, #f8e9c8 60%, #ecd39c 100%);
+  background: radial-gradient(120% 90% at 50% 45%, #fffaf2 0%, #faebd0 60%, #efd6a1 100%);
+  box-shadow: inset 0 0 9cqw rgba(104, 10, 24, 0.12);
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
+  justify-content: safe space-evenly;
   align-items: center;
-  padding-top: calc(16px + 2cqw);
+  padding-top: calc(18px + 2.5cqw);
   padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
-  padding-left: 17.5cqw;
-  padding-right: 17.5cqw;
+  padding-left: 17.2cqw;
+  padding-right: 17.2cqw;
   text-align: center;
   overflow: hidden;
+}
+#events-section.t14-page-framed {
+  height: auto;
+  min-height: 100dvh;
 }
 
 /* Mirrored side pillar borders */
@@ -909,40 +1037,63 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
-  gap: clamp(8px, 1.5cqh, 14px);
+  justify-content: safe space-evenly;
+  gap: clamp(10px, 1.8cqh, 16px);
   align-items: center;
 }
 .t14-framed-content::-webkit-scrollbar { display: none; }
 
+.t14-sec-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
 .t14-sec-kicker {
   font-family: 'Cinzel', serif;
-  font-size: clamp(10px, 2.6cqw, 13px);
+  font-size: clamp(10px, 2.5cqw, 12.5px);
   font-weight: 700;
   letter-spacing: 0.22em;
-  color: #801428;
+  color: #841225;
   text-transform: uppercase;
 }
 .t14-sec-title {
   font-family: 'Cinzel', serif;
-  font-size: 4cqw;
+  font-size: clamp(17px, 4.4cqw, 22px);
   font-weight: 700;
-  letter-spacing: 0.16em;
-  color: #1a0b02;
-  margin-top: 0.4cqw;
+  letter-spacing: 0.14em;
+  color: #2b070e;
+  margin-top: 0.6cqw;
   text-transform: uppercase;
 }
+.t14-sec-orn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5cqw;
+  width: 44%;
+  margin: 1cqw auto 0.6cqw;
+  color: #b88524;
+  font-size: 2.8cqw;
+}
+.t14-sec-orn span {
+  flex: 1;
+  height: 0.25cqw;
+  background: linear-gradient(90deg, transparent, #c79632, transparent);
+}
 .t14-sec-subtitle {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 3.2cqw;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(13px, 3.3cqw, 16px);
   font-style: italic;
   font-weight: 600;
-  color: #553508;
-  margin-top: 0.5cqw;
-  line-height: 1.3;
+  color: #5b380b;
+  margin-top: 0.4cqw;
+  line-height: 1.35;
 }
 
 /* ==========================================================================
@@ -951,24 +1102,25 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
 .t14-scratch-card {
   position: relative;
   width: 100%;
-  max-width: 62cqw;
-  margin: 0.8cqw auto 0.4cqw;
-  border-radius: 2.5cqw;
-  padding: 0.6cqw;
-  background: conic-gradient(from 180deg, #b8860b, #ffe082, #d4af37, #fff3c4, #aa7c11, #ffd54f, #b8860b);
-  box-shadow: 0 1.2cqw 3cqw rgba(80, 40, 10, 0.25);
+  max-width: 66cqw;
+  margin: 0.6cqw auto 0.2cqw;
+  border-radius: 3cqw;
+  padding: 0.7cqw;
+  background: conic-gradient(from 180deg, #a67818, #ffe59c, #cf9d2d, #fff5cb, #9d6f14, #ffd85a, #a67818);
+  box-shadow: 0 1.4cqw 3.4cqw rgba(78, 12, 24, 0.25);
 }
 .t14-scratch-box {
   position: relative;
-  border-radius: 2.1cqw;
-  background: #fffdf7;
+  border-radius: 2.3cqw;
+  background: radial-gradient(circle at 50% 35%, #ffffff 0%, #fcf4e1 100%);
+  border: 0.25cqw solid rgba(132, 18, 37, 0.22);
   overflow: hidden;
-  min-height: 18cqw;
+  min-height: 20cqw;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 2.2cqw 2cqw;
+  padding: 2.6cqw 2.4cqw;
 }
 .t14-scratch-underlay {
   position: relative;
@@ -981,36 +1133,36 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
 }
 .t14-muhurat-shloka {
   font-family: 'Cinzel', serif;
-  font-size: 2.2cqw;
+  font-size: clamp(10px, 2.3cqw, 12px);
   font-weight: 700;
   letter-spacing: 0.16em;
-  color: #801428;
+  color: #841225;
   margin-bottom: 0.5cqw;
 }
 .t14-muhurat-date {
   font-family: 'Cinzel', serif;
-  font-size: 4cqw;
+  font-size: clamp(16px, 4.2cqw, 21px);
   font-weight: 700;
-  color: #1a0b02;
-  letter-spacing: 0.08em;
-  line-height: 1.2;
+  color: #2b070e;
+  letter-spacing: 0.06em;
+  line-height: 1.24;
 }
 .t14-muhurat-time {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 3.4cqw;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(13px, 3.4cqw, 16px);
   font-weight: 700;
-  color: #801428;
-  margin-top: 0.5cqw;
+  color: #7b1426;
+  margin-top: 0.6cqw;
 }
 .t14-muhurat-badge {
   display: inline-block;
-  margin-top: 0.8cqw;
-  padding: 0.3cqw 2cqw;
+  margin-top: 1cqw;
+  padding: 0.4cqw 2.4cqw;
   border-radius: 99px;
-  background: #fdf3dc;
-  border: 0.2cqw solid #e0b44a;
+  background: linear-gradient(180deg, #fff5dc 0%, #fae4b2 100%);
+  border: 0.22cqw solid #d4a63f;
   font-family: 'Cinzel', serif;
-  font-size: 2cqw;
+  font-size: clamp(9.5px, 2cqw, 11px);
   font-weight: 700;
   letter-spacing: 0.14em;
   color: #6d4107;
@@ -1031,41 +1183,45 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
   pointer-events: none;
 }
 
-/* 4-Box Countdown Timer */
+/* 4-Box Countdown Timer (Rich Burgundy & Double Gold Hairline) */
 .t14-countdown-wrap {
   display: flex;
-  gap: 1.8cqw;
+  gap: 2cqw;
   justify-content: center;
   align-items: center;
-  margin: 0.8cqw auto 0.4cqw;
+  margin: 0.4cqw auto;
   width: 100%;
-  max-width: 62cqw;
+  max-width: 66cqw;
 }
 .t14-cd-box {
   flex: 1;
-  background: linear-gradient(180deg, #fffcf5 0%, #faecd0 100%);
-  border: 0.25cqw solid #d4af37;
-  border-radius: 2cqw;
-  padding: 1.4cqw 0.8cqw;
-  box-shadow: 0 0.8cqw 2cqw rgba(70, 30, 10, 0.16);
+  background: linear-gradient(180deg, #8a1428 0%, #4b0714 100%);
+  border: 0.28cqw solid #deb349;
+  border-radius: 2.4cqw;
+  padding: 1.8cqw 0.8cqw;
+  box-shadow:
+    inset 0 0 0 0.52cqw rgba(94, 10, 24, 0.88),
+    inset 0 0 0 0.72cqw rgba(242, 208, 122, 0.5),
+    0 1.2cqw 2.6cqw rgba(72, 10, 22, 0.28);
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 .t14-cd-num {
   font-family: 'Cinzel', serif;
-  font-size: 5cqw;
+  font-size: clamp(19px, 5.2cqw, 26px);
   font-weight: 700;
-  color: #7a1220;
-  line-height: 1;
+  color: #ffe8a6;
+  line-height: 1.05;
+  text-shadow: 0 0.25cqw 0.5cqw rgba(20, 2, 5, 0.7);
 }
 .t14-cd-lbl {
   font-family: 'Cinzel', serif;
-  font-size: clamp(9.5px, 1.9cqw, 11.5px);
+  font-size: clamp(9.5px, 1.9cqw, 11px);
   font-weight: 700;
-  letter-spacing: 0.18em;
-  color: #553508;
-  margin-top: 0.4cqw;
+  letter-spacing: 0.16em;
+  color: #f3d284;
+  margin-top: 0.5cqw;
   text-transform: uppercase;
 }
 
@@ -1074,17 +1230,20 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 1.5cqw;
-  padding: 1.8cqw 5cqw;
-  border-radius: 99px;
-  background: linear-gradient(180deg, #8c1729 0%, #540816 100%);
-  border: 0.3cqw solid #e5b95a;
-  box-shadow: 0 1cqw 2.5cqw rgba(84, 8, 22, 0.4), inset 0 0.2cqw 0.5cqw rgba(255, 230, 160, 0.4);
+  gap: 1.8cqw;
+  padding: 2.2cqw 5.5cqw;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #91152a 0%, #4e0714 100%);
+  border: 0.3cqw solid #deb349;
+  box-shadow:
+    inset 0 0 0 0.55cqw rgba(108, 13, 29, 0.9),
+    inset 0 0 0 0.76cqw rgba(242, 208, 122, 0.55),
+    0 1.2cqw 2.8cqw rgba(78, 10, 22, 0.35);
   font-family: 'Cinzel', serif;
-  font-size: 2.7cqw;
+  font-size: clamp(11px, 2.7cqw, 13.5px);
   font-weight: 700;
-  letter-spacing: 0.18em;
-  color: #fff6d9;
+  letter-spacing: 0.16em;
+  color: #fff2c8;
   text-decoration: none;
   cursor: pointer;
   transition: transform 0.2s ease, filter 0.2s ease;
@@ -1100,28 +1259,32 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
 .t14-events-list {
   display: flex;
   flex-direction: column;
-  gap: 1.4cqw;
+  gap: 2cqw;
   width: 100%;
   max-width: 100%;
-  margin: 0.8cqw auto 0.4cqw;
+  margin: 0.6cqw auto;
 }
 .t14-event-card {
   display: flex;
   align-items: center;
-  background: linear-gradient(135deg, rgba(255, 253, 247, 0.96) 0%, rgba(250, 238, 214, 0.92) 100%);
-  border: 0.25cqw solid #d4af37;
-  border-radius: 2.2cqw;
-  padding: 1.2cqw 1.6cqw;
-  box-shadow: 0 0.8cqw 2cqw rgba(60, 24, 8, 0.15);
-  gap: 2cqw;
+  background: linear-gradient(135deg, rgba(255, 253, 249, 0.98) 0%, rgba(252, 240, 214, 0.96) 100%);
+  border: 0.28cqw solid #d9b048;
+  border-left: 0.9cqw solid #861226;
+  border-radius: 2.6cqw;
+  padding: 1.6cqw 1.8cqw;
+  box-shadow:
+    inset 0 0 0 0.25cqw rgba(255, 255, 255, 0.65),
+    0 1.2cqw 2.8cqw rgba(85, 20, 18, 0.14);
+  gap: 2.2cqw;
   text-align: left;
 }
 .t14-ev-thumb {
-  width: 14cqw;
-  height: 14cqw;
+  width: 14.8cqw;
+  height: 14.8cqw;
   border-radius: 50%;
-  padding: 0.5cqw;
-  background: conic-gradient(#b8860b, #ffe082, #d4af37, #ffe082, #b8860b);
+  padding: 0.55cqw;
+  background: conic-gradient(#a67818, #ffe79e, #d4af37, #fff2bf, #a67818);
+  box-shadow: 0 0.7cqw 1.6cqw rgba(80, 35, 10, 0.22);
   flex-shrink: 0;
   overflow: hidden;
 }
@@ -1137,44 +1300,54 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
   min-width: 0;
 }
 .t14-ev-ribbon {
+  display: inline-block;
+  padding: 0.35cqw 1.4cqw;
+  border-radius: 99px;
+  background: rgba(134, 18, 38, 0.08);
+  border: 0.15cqw solid rgba(134, 18, 38, 0.2);
   font-family: 'Cinzel', serif;
-  font-size: clamp(9.5px, 2cqw, 12px);
+  font-size: clamp(9.5px, 2cqw, 11.5px);
   font-weight: 700;
-  letter-spacing: 0.1em;
-  color: #8c1729;
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+  color: #841225;
   text-transform: uppercase;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 .t14-ev-name {
   font-family: 'Cinzel', serif;
-  font-size: clamp(11.5px, 2.7cqw, 14px);
+  font-size: clamp(12.5px, 2.9cqw, 15px);
   font-weight: 700;
-  color: #1a0b02;
-  margin-top: 0.2cqw;
+  color: #2b070e;
+  margin-top: 0.5cqw;
   white-space: normal;
   line-height: 1.25;
   word-break: break-word;
 }
 .t14-ev-venue {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 2.8cqw;
-  color: #553508;
-  margin-top: 0.2cqw;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(11.5px, 2.8cqw, 14px);
+  font-weight: 600;
+  color: #5b380b;
+  margin-top: 0.3cqw;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 .t14-ev-badge {
   font-family: 'Cinzel', serif;
-  font-size: clamp(9.5px, 2cqw, 11.5px);
+  font-size: clamp(9.5px, 2cqw, 11px);
   font-weight: 700;
-  color: #8c1729;
+  color: #fff2c4;
   letter-spacing: 0.12em;
-  padding: 0.3cqw 1cqw;
-  border: 0.15cqw solid #e0b44a;
-  border-radius: 99px;
-  background: #fff8e8;
+  padding: 0.8cqw 1.6cqw;
+  border: 0.2cqw solid #deb349;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #8d1428 0%, #520916 100%);
+  box-shadow: 0 0.5cqw 1.2cqw rgba(82, 9, 22, 0.24);
   flex-shrink: 0;
+  cursor: pointer;
 }
 
 /* ==========================================================================
@@ -1345,20 +1518,41 @@ ${PRIME_FOOTER_CSS}
     <div class="t14-leaf t14-leaf-r" id="t14-leaf-r"></div>
     
     <div id="t14-intro-text-box">
+      <svg class="t14-glass-crest" viewBox="0 0 180 34" aria-hidden="true">
+        <defs>
+          <linearGradient id="t14CrestG" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#c9932b" stop-opacity="0"/>
+            <stop offset="28%" stop-color="#f6db88"/>
+            <stop offset="50%" stop-color="#fff4c4"/>
+            <stop offset="72%" stop-color="#f6db88"/>
+            <stop offset="100%" stop-color="#c9932b" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="M12 27 C34 27, 50 18, 68 18 C78 18, 84 22, 90 12 C96 22, 102 18, 112 18 C130 18, 146 27, 168 27" fill="none" stroke="url(#t14CrestG)" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M90 4 L95 12 L90 20 L85 12 Z" fill="#f7de8e"/>
+        <circle cx="70" cy="14" r="2.1" fill="#f3cf72"/>
+        <circle cx="110" cy="14" r="2.1" fill="#f3cf72"/>
+      </svg>
       <div class="t14-tin" id="t14-tin">
-        <div class="t14-ln t14-wl" style="font-size: 5.4cqw;">WELCOME</div>
-        <div class="t14-ln t14-sm" style="font-size: 2.3cqw;">A CELEBRATION OF LOVE</div>
-        <div class="t14-ln t14-gr" style="font-size: 8.6cqw; font-weight: 700;">${esc(groomName)}</div>
-        <div class="t14-ln t14-gr" style="font-size: 8.6cqw; font-weight: 700;">&amp; ${esc(brideName)}</div>
-        <div class="t14-ln t14-sm" style="font-size: 2.3cqw;">CORDIALLY INVITED</div>
-        <div class="t14-ln t14-gu" style="font-size: 6.6cqw;">${esc(guestDisplayName)}</div>
-        <div class="t14-ln t14-pe" style="font-size: clamp(10.5px, 2.6cqw, 12px);">${esc(partyBadge)}</div>
-        <button class="t14-ln t14-op" id="t14-hit-open" type="button">OPEN</button>
-        <button class="t14-skip-intro" id="t14-skip-btn" type="button">SKIP INTRO</button>
+        <div class="t14-ln t14-kicker-row"><span class="t14-sm">A CELEBRATION OF LOVE</span></div>
+        <div class="t14-ln t14-wl">WELCOME</div>
+        <div class="t14-glass-div" aria-hidden="true">❖</div>
+        <div class="t14-cover-couple">
+          <div class="t14-ln t14-gr" ${getCoupleNameAttrs(groomName)}>${esc(groomName)}</div>
+          <div class="t14-ln t14-gr t14-gr-sub" ${getCoupleNameAttrs(brideName)}>&amp; ${esc(brideName)}</div>
+        </div>
+        <div class="t14-glass-div" aria-hidden="true">❖</div>
+        <div class="t14-ln t14-sm">CORDIALLY INVITED</div>
+        <div class="t14-glass-div" aria-hidden="true">❖</div>
+        <div class="t14-ln t14-gu">${esc(guestDisplayName)}</div>
+        <div class="t14-ln t14-subline">A Special Invitation for You</div>
+        ${!isFamily ? `<div class="t14-ln t14-pe">${esc(partyBadge)}</div>` : ''}
+        <button class="t14-ln t14-op" id="t14-hit-open" type="button"><span class="t14-op-gem" aria-hidden="true">❖</span><span>OPEN</span><span class="t14-op-gem" aria-hidden="true">❖</span></button>
       </div>
     </div>
-    
-    <div id="t14-carpet-tap">✦ Tap to open the invitation ✦</div>
+
+    <button class="t14-skip-intro" id="t14-skip-btn" type="button">SKIP INTRO</button>
+    <div id="t14-carpet-tap" aria-hidden="true">✦ Tap to open the invitation ✦</div>
   </div>
 
   <!-- Realtime Canvas Fireworks -->
@@ -1464,9 +1658,10 @@ ${PRIME_FOOTER_CSS}
       <i class="t14-border-l" aria-hidden="true"></i>
       <i class="t14-border-r" aria-hidden="true"></i>
       <div class="t14-framed-content">
-        <div>
+        <div class="t14-sec-head">
           <div class="t14-sec-kicker">Auspicious Wedding Muhurat</div>
           <div class="t14-sec-title">The Sacred Wedding Date</div>
+          <div class="t14-sec-orn" aria-hidden="true"><span></span><i>❖</i><span></span></div>
           <div class="t14-sec-subtitle">Scratch below to reveal our sacred wedding date, followed by live countdown &amp; calendar</div>
         </div>
 
@@ -1503,9 +1698,10 @@ ${PRIME_FOOTER_CSS}
       <i class="t14-border-l" aria-hidden="true"></i>
       <i class="t14-border-r" aria-hidden="true"></i>
       <div class="t14-framed-content">
-        <div>
+        <div class="t14-sec-head">
           <div class="t14-sec-kicker">Auspicious Ceremonies</div>
           <div class="t14-sec-title">Wedding Programme</div>
+          <div class="t14-sec-orn" aria-hidden="true"><span></span><i>❖</i><span></span></div>
           <div class="t14-sec-subtitle">Every ritual marked with timeless tradition &amp; joy</div>
         </div>
 
@@ -1513,7 +1709,7 @@ ${PRIME_FOOTER_CSS}
           ${rawEvents.slice(0, 4).map(ev => `
             <div class="t14-event-card">
               <div class="t14-ev-thumb">
-                <img src="${getEventPhoto(ev)}" alt="${esc(ev.event_name || 'Ceremony')}" loading="lazy" decoding="async">
+                <img src="${esc(getEventPhoto(ev))}" alt="${esc(ev.event_name || 'Ceremony')}" loading="lazy" decoding="async">
               </div>
               <div class="t14-ev-info">
                 <div class="t14-ev-ribbon">${formatRibbonDate(ev.event_date, ev.event_time)}</div>
@@ -1521,7 +1717,7 @@ ${PRIME_FOOTER_CSS}
                 <div class="t14-ev-venue">📍 ${esc(ev.venue || venueName)}</div>
                 ${clean(ev.note || ev.comment || ev.description || ev.event_comment) ? `<div class="t14-ev-note" style="font-size:12px;color:#5c3b08;margin-top:2px;">💬 ${esc(clean(ev.note || ev.comment || ev.description || ev.event_comment))}</div>` : ''}
               </div>
-              <div class="t14-ev-badge">RSVP →</div>
+              <button type="button" class="t14-ev-badge" data-trigger-rsvp="true" aria-label="RSVP for ${esc(ev.event_name || 'Ceremony')}">RSVP →</button>
             </div>
           `).join('')}
         </div>
@@ -1568,14 +1764,9 @@ ${PRIME_FOOTER_CSS}
           <div class="t14-guest-badge">Cordially inviting you ${isFamily ? 'and your family' : ''} (${esc(partyBadge)})</div>
         </div>
 
-        <div style="display:flex;justify-content:center;width:100%;margin:1.4cqw 0 0.8cqw">
-          <button type="button" class="royal-rsvp-launch-btn" id="open-rsvp-modal-btn" data-trigger-rsvp="true" aria-label="Respond to Invitation RSVP">
-            <span class="royal-rsvp-icon">💌</span>
-            <span class="royal-rsvp-content">
-              <span class="royal-rsvp-title">Respond to Invitation · RSVP</span>
-              <span class="royal-rsvp-hint">${esc(guestDisplayName)} · Click to RSVP &amp; choose ceremonies</span>
-            </span>
-            <span class="royal-rsvp-arrow">➔</span>
+        <div class="royal-standalone-rsvp-row" style="margin:clamp(14px, 3cqw, 22px) auto clamp(12px, 2.4cqw, 18px);">
+          <button type="button" class="royal-rsvp-launch-btn royal-venue-rsvp-btn" id="open-rsvp-modal-btn" data-trigger-rsvp="true" aria-label="Respond to Invitation RSVP">
+            <span class="royal-rsvp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8.5-5.4-8.5-11.2A4.8 4.8 0 0 1 12 7.1a4.8 4.8 0 0 1 8.5 2.7C20.5 15.6 12 21 12 21z"/></svg></span> Respond · RSVP
           </button>
         </div>
 
@@ -1634,8 +1825,12 @@ export function initTemplate14(container) {
   }
 
   /* 2. Web Audio Synthesis for Sparklers & Crackers */
+  const isUserMutedNow = () => (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('guest_music_muted') === 'true')
+    || (typeof window !== 'undefined' && typeof window.__isMusicMutedByUser === 'function' && window.__isMusicMutedByUser());
+
   let audioCtx = null;
   function playPalaceAudio() {
+    if (isUserMutedNow()) return;
     try {
       const win = typeof window !== 'undefined' ? window : null;
       if (!win) return;
@@ -1819,9 +2014,10 @@ export function initTemplate14(container) {
         return true;
       });
 
-      if (t > 9800) {
+      if (t > 9800 || (typeof document !== 'undefined' && document.hidden)) {
         fxRunning = false;
         fireworksCanvas.style.display = 'none';
+        fxAnimId = null;
         return;
       }
       if (typeof requestAnimationFrame === 'function') {
@@ -1829,7 +2025,7 @@ export function initTemplate14(container) {
       }
     }
 
-    if (typeof requestAnimationFrame === 'function') {
+    if (typeof requestAnimationFrame === 'function' && !(typeof document !== 'undefined' && document.hidden)) {
       fxAnimId = requestAnimationFrame(fr);
     }
   }
@@ -1860,8 +2056,8 @@ export function initTemplate14(container) {
 
     const win = typeof window !== 'undefined' ? window : null;
     if (win) {
-      if (typeof win.__startWeddingMusic === 'function') {
-        try { win.__startWeddingMusic(true); } catch {}
+      if (!isUserMutedNow() && typeof win.__startWeddingMusic === 'function') {
+        try { win.__startWeddingMusic(false); } catch {}
       }
       if (typeof win.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
         try {
@@ -1874,8 +2070,11 @@ export function initTemplate14(container) {
       carpetTap.classList.add('h');
       carpetTap.style.pointerEvents = 'none';
     }
-    if (openBtn) openBtn.style.pointerEvents = 'none';
-    if (skipBtn) skipBtn.style.pointerEvents = 'none';
+    if (openBtn && openBtn.style) openBtn.style.pointerEvents = 'none';
+    if (skipBtn && skipBtn.style) {
+      skipBtn.style.pointerEvents = 'none';
+      skipBtn.style.opacity = '0';
+    }
 
     // 1. Lanterns light up sequentially
     glows.forEach((g, i) => T(i * 420, () => g.classList.add('on')));
@@ -1958,8 +2157,8 @@ export function initTemplate14(container) {
     if (doc && doc.body) doc.body.classList.add('invitation-unveiled');
     if (win) {
       win._invitationUnveiled = true;
-      if (typeof win.__startWeddingMusic === 'function') {
-        try { win.__startWeddingMusic(true); } catch {}
+      if (!isUserMutedNow() && typeof win.__startWeddingMusic === 'function') {
+        try { win.__startWeddingMusic(false); } catch {}
       }
       if (typeof win.__updateRoyalDockVisibility === 'function') {
         win.__updateRoyalDockVisibility();
@@ -1994,8 +2193,11 @@ export function initTemplate14(container) {
       carpetTap.classList.remove('h');
       carpetTap.style.pointerEvents = 'auto';
     }
-    if (openBtn) openBtn.style.pointerEvents = 'auto';
-    if (skipBtn) skipBtn.style.pointerEvents = 'auto';
+    if (openBtn && openBtn.style) openBtn.style.pointerEvents = 'auto';
+    if (skipBtn && skipBtn.style) {
+      skipBtn.style.pointerEvents = 'auto';
+      skipBtn.style.opacity = '';
+    }
 
     if (intro) {
       intro.style.display = 'block';
@@ -2041,95 +2243,31 @@ export function initTemplate14(container) {
 
   /* 5. Gold Scratch Card Canvas Controller */
   const scratchCanvas = stage.querySelector('#t14-scratch-canvas');
-  let scratchDone = false;
-  let isScratching = false;
+  const scratchCtrl14 = createSmoothScratchSurface(scratchCanvas, {
+    threshold: 0.64,
+    revealClass: 'revealed',
+    hideOnReveal: false,
+    paintFoil: (sctx, w, h) => {
+      if (sctx.createLinearGradient && sctx.fillRect) {
+        const grad = sctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, '#caa23f');
+        grad.addColorStop(0.3, '#f5e49c');
+        grad.addColorStop(0.55, '#c59a35');
+        grad.addColorStop(0.85, '#faeab0');
+        grad.addColorStop(1, '#a67c1e');
+        sctx.fillStyle = grad;
+        sctx.fillRect(0, 0, w, h);
 
-  function initScratchCard() {
-    if (!scratchCanvas || typeof scratchCanvas.getContext !== 'function') return;
-    const sctx = scratchCanvas.getContext('2d');
-    if (!sctx) return;
-
-    const rect = scratchCanvas.getBoundingClientRect ? scratchCanvas.getBoundingClientRect() : { width: 300, height: 120 };
-    const w = rect.width || 300;
-    const h = rect.height || 120;
-    scratchCanvas.width = Math.round(w);
-    scratchCanvas.height = Math.round(h);
-
-    if (sctx.createLinearGradient && sctx.fillRect) {
-      const grad = sctx.createLinearGradient(0, 0, w, h);
-      grad.addColorStop(0, '#caa23f');
-      grad.addColorStop(0.3, '#f5e49c');
-      grad.addColorStop(0.55, '#c59a35');
-      grad.addColorStop(0.85, '#faeab0');
-      grad.addColorStop(1, '#a67c1e');
-      sctx.fillStyle = grad;
-      sctx.fillRect(0, 0, w, h);
-
-      if (sctx.fillText) {
-        sctx.fillStyle = '#4a2c04';
-        sctx.font = 'bold 14px "Cinzel", serif';
-        sctx.textAlign = 'center';
-        sctx.textBaseline = 'middle';
-        sctx.fillText('✦ SCRATCH TO REVEAL DATE ✦', w / 2, h / 2);
-      }
-    }
-
-    function checkScratch() {
-      if (scratchDone) return;
-      try {
-        if (!sctx.getImageData) return;
-        const imgData = sctx.getImageData(0, 0, scratchCanvas.width, scratchCanvas.height);
-        const data = imgData.data;
-        let clearCount = 0;
-        const total = data.length / 4;
-        for (let i = 3; i < data.length; i += 16) {
-          if (data[i] === 0) clearCount += 4;
+        if (sctx.fillText) {
+          sctx.fillStyle = '#4a2c04';
+          sctx.font = 'bold 14px "Cinzel", serif';
+          sctx.textAlign = 'center';
+          sctx.textBaseline = 'middle';
+          sctx.fillText('✦ SCRATCH TO REVEAL DATE ✦', w / 2, h / 2);
         }
-        if (clearCount / total > 0.42) {
-          scratchDone = true;
-          scratchCanvas.classList.add('revealed');
-          if (typeof window !== 'undefined' && window.RoyalScratchCracker) {
-            const b = scratchCanvas.getBoundingClientRect ? scratchCanvas.getBoundingClientRect() : null;
-            const cx = b ? b.left + b.width / 2 : null;
-            const cy = b ? b.top + b.height / 2 : null;
-            window.RoyalScratchCracker.triggerFirecrackerCelebration(cx, cy);
-          }
-        }
-      } catch (_) {}
-    }
-
-    function eraseAt(clientX, clientY) {
-      if (!scratchCanvas.getBoundingClientRect) return;
-      const b = scratchCanvas.getBoundingClientRect();
-      const x = clientX - b.left;
-      const y = clientY - b.top;
-      sctx.globalCompositeOperation = 'destination-out';
-      if (sctx.beginPath && sctx.arc && sctx.fill) {
-        sctx.beginPath();
-        sctx.arc(x, y, 22, 0, Math.PI * 2);
-        sctx.fill();
       }
-      if (typeof window !== 'undefined' && window.RoyalScratchCracker) {
-        window.RoyalScratchCracker.emitPhuljhariSparks(clientX, clientY, 8);
-      }
-      checkScratch();
     }
-
-    scratchCanvas.addEventListener('mousedown', e => { isScratching = true; eraseAt(e.clientX, e.clientY); });
-    scratchCanvas.addEventListener('mousemove', e => { if (isScratching) eraseAt(e.clientX, e.clientY); });
-    scratchCanvas.addEventListener('mouseup', () => { isScratching = false; });
-    scratchCanvas.addEventListener('mouseleave', () => { isScratching = false; });
-
-    scratchCanvas.addEventListener('touchstart', e => {
-      isScratching = true;
-      if (e.touches && e.touches[0]) eraseAt(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: true });
-    scratchCanvas.addEventListener('touchmove', e => {
-      if (isScratching && e.touches && e.touches[0]) eraseAt(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: true });
-    scratchCanvas.addEventListener('touchend', () => { isScratching = false; });
-  }
-  initScratchCard();
+  });
 
   /* 6. Live Countdown Timer */
   const cdWrap = stage.querySelector('#t14-countdown');
@@ -2141,7 +2279,9 @@ export function initTemplate14(container) {
   let cdInterval = null;
   if (cdWrap && dEl && hEl && mEl && sEl) {
     const rawDate = cdWrap.getAttribute('data-date') || '2026-11-28';
-    const target = new Date(`${rawDate}T19:00:00`).getTime();
+    const parsedTarget = new Date(`${rawDate}T19:00:00`);
+    const fallbackTarget = new Date(String(rawDate).replace(/-/g, '/'));
+    const target = !isNaN(parsedTarget.getTime()) ? parsedTarget.getTime() : (!isNaN(fallbackTarget.getTime()) ? fallbackTarget.getTime() : Date.now());
 
     function updateCd() {
       const now = Date.now();
@@ -2160,17 +2300,17 @@ export function initTemplate14(container) {
     cdInterval = setInterval(updateCd, 1000);
   }
 
-  /* 7. Open Royal RSVP Trigger */
-  if (openRsvpBtn) {
-    openRsvpBtn.addEventListener('click', (e) => {
-      if (e) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-      if (typeof window.__openRoyalRsvpModal === 'function') {
-        window.__openRoyalRsvpModal();
-        return;
-      }
+  /* 7. Open Royal RSVP Trigger (standalone button + ceremony RSVP pills) */
+  function triggerRoyalRsvp(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    if (typeof window !== 'undefined' && typeof window.__openRoyalRsvpModal === 'function') {
+      window.__openRoyalRsvpModal();
+      return;
+    }
+    if (typeof document !== 'undefined') {
       const dockBtn = document.getElementById('royalDockRsvp') || document.querySelector('.bottom-dock__btn[data-action="rsvp"]') || document.querySelector('[data-action="rsvp"]');
       if (dockBtn && typeof dockBtn.click === 'function') {
         dockBtn.click();
@@ -2178,14 +2318,29 @@ export function initTemplate14(container) {
         const modal = document.querySelector('.rsvp-modal') || document.querySelector('#rsvp-modal');
         if (modal && modal.classList) modal.classList.add('is-open');
       }
-    });
+    }
+  }
+  if (stage && typeof stage.querySelectorAll === 'function') {
+    const rsvpBtns = stage.querySelectorAll('[data-trigger-rsvp="true"]');
+    if (rsvpBtns && typeof rsvpBtns.forEach === 'function') {
+      rsvpBtns.forEach((btn) => {
+        if (btn && typeof btn.addEventListener === 'function') {
+          btn.addEventListener('click', triggerRoyalRsvp);
+        }
+      });
+    }
+  } else if (openRsvpBtn && typeof openRsvpBtn.addEventListener === 'function') {
+    openRsvpBtn.addEventListener('click', triggerRoyalRsvp);
   }
 
   const stopCoupleFit = bindCoupleNameFit(stage, '.t14-nm', { maxLines: 2, minPx: 14 });
+  const stopCoverCoupleFit = bindCoupleNameFit(stage, '.t14-gr', { maxLines: 2, minPx: 16 });
 
   /* Cleanup Callback */
   return function cleanup() {
+    scratchCtrl14.destroy();
     stopCoupleFit();
+    stopCoverCoupleFit();
     timers.forEach(clearTimeout);
     timers = [];
     stopFireworks();

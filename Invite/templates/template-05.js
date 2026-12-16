@@ -7,6 +7,7 @@
  */
 import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
 import { getCoupleNameAttrs, fitCoupleNames } from './couple-layout.js';
+import { createSmoothScratchSurface } from '../utils/scratch-cracker.js';
 
 function escapeHtml(str) {
   if (str == null) return '';
@@ -46,9 +47,9 @@ function cleanField(val) {
 }
 
 function safeImg(val) {
-  const s = cleanField(val);
+  const s = cleanField(val).replace(/['"<>`;\r\n]/g, '');
   if (!s || /^javascript:/i.test(s)) return '';
-  if (/^(https?:|data:image\/|blob:|\.\/|\/|assets\/)/i.test(s)) return s;
+  if (/^(https?:\/\/[^\s]+|data:image\/(?:png|jpeg|jpg|webp|gif|avif);|blob:|\.\/|\/|assets\/)/i.test(s)) return s;
   if (/^[a-z0-9_-]+\.(jpg|jpeg|png|webp|svg|avif)$/i.test(s)) return `assets/${s}`;
   return '';
 }
@@ -111,11 +112,24 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   const guestCount = Number(guest.persons || guest.family_members || 2);
   const personsLabel = isFamily ? 'With Family' : `${guestCount} ${guestCount === 1 ? 'Person' : 'Persons'}`;
 
-  const eventDateStr = w.event_date || w.date || '2027-02-20T19:00:00';
-  let dateObj = new Date(eventDateStr);
-  if (isNaN(dateObj.getTime())) {
-    dateObj = new Date('2027-02-20T19:00:00');
+function parseSafeDate(raw, fallbackIso = '2027-02-20T19:00:00') {
+  const s = String(raw || '').trim();
+  if (!s) return new Date(fallbackIso);
+  let d = new Date(s);
+  if (!isNaN(d.getTime())) return d;
+  const isoMatch = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (isoMatch) {
+    d = new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]), 19, 0, 0);
+    if (!isNaN(d.getTime())) return d;
   }
+  const dmyMatch = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+  if (dmyMatch) {
+    d = new Date(Number(dmyMatch[3]), Number(dmyMatch[2]) - 1, Number(dmyMatch[1]), 19, 0, 0);
+    if (!isNaN(d.getTime())) return d;
+  }
+  return new Date(fallbackIso);
+}
+const dateObj = parseSafeDate(w.event_date || w.date);
 
   const daysOfWeek = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
   const monthNames = [
@@ -130,7 +144,9 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 
   const venueName = w.venue_title || w.venue_name || w.venue || w.banquet_name || 'Royal Palace Banquet';
   const venueAddress = w.venue_address || w.address || 'Park Street, Kolkata';
-  const mapUrl = w.map_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venueName} ${venueAddress}`)}`;
+  const rawMapUrl = cleanField(w.map_url);
+  const validMapUrl = /^https?:\/\/[^\s'"<>]+$/i.test(rawMapUrl) ? rawMapUrl : '';
+  const mapUrl = validMapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venueName} ${venueAddress}`)}`;
 
   // Wax seal initials (e.g. PP)
   const bInitial = (brideName.trim()[0] || 'P').toUpperCase();
@@ -178,6 +194,7 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 }
 .t05-wrap {
   width: 100%;
+  min-height: 100vh;
   min-height: 100dvh;
   display: flex;
   align-items: center;
@@ -193,6 +210,8 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 }
 .stage {
   position: relative;
+  width: min(100vw, 66.667vh);
+  height: min(100vh, 150vw);
   width: min(100vw, 66.667dvh);
   height: min(100dvh, 150vw);
   container-type: size;
@@ -367,7 +386,7 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   position: absolute;
   inset: -1.1cqw;
   border-radius: 50%;
-  background: conic-gradient(from var(--a), transparent 0 65%, #fff6c0);
+  background: conic-gradient(from var(--a, 0deg), transparent 0 65%, #fff6c0);
   -webkit-mask: radial-gradient(circle, transparent 66%, #000 68%);
   mask: radial-gradient(circle, transparent 66%, #000 68%);
   animation: rot 2.2s linear infinite;
@@ -507,8 +526,9 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   position: absolute;
   inset: 0;
   overflow-y: hidden;
-  scroll-snap-type: y mandatory;
+  scroll-snap-type: none;
   scrollbar-width: none;
+  touch-action: pan-y;
 }
 .scroll::-webkit-scrollbar {
   display: none;
@@ -520,7 +540,6 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   height: 100%;
   position: relative;
   scroll-snap-align: start;
-  scroll-snap-stop: always;
   background: var(--f2) center/100% 100% no-repeat;
   overflow: hidden;
 }
@@ -553,6 +572,7 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   padding-inline: clamp(4px, 1.5cqw, 10px);
   text-align: center;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: transform 0.25s;
@@ -660,7 +680,7 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 .rg {
   border-radius: 50%;
   padding: 0.9cqw;
-  background: conic-gradient(from var(--a), #b8862b, #fff0b0, #b8862b, #8a5f12, #f6dc8a, #b8862b);
+  background: conic-gradient(from var(--a, 0deg), #b8862b, #fff0b0, #b8862b, #8a5f12, #f6dc8a, #b8862b);
   animation: rot 6s linear infinite;
   box-shadow: 0 2cqw 4cqw rgba(0, 0, 0, 0.35), 0 0 4cqw rgba(255, 200, 80, 0.4);
   flex: none;
@@ -934,7 +954,7 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   height: clamp(52px, 15cqw, 76px);
   border-radius: 50%;
   padding: 0.6cqw;
-  background: conic-gradient(from var(--a), #b8862b, #fff0b0, #b8862b, #8a5f12, #f6dc8a, #b8862b);
+  background: conic-gradient(from var(--a, 0deg), #b8862b, #fff0b0, #b8862b, #8a5f12, #f6dc8a, #b8862b);
   animation: rot 6s linear infinite;
   box-shadow: 0 1.5cqw 3cqw rgba(0, 0, 0, 0.25);
 }
@@ -954,6 +974,7 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
 }
 .t05-event-details {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 0.4cqw;
@@ -1028,7 +1049,7 @@ export default function renderT05({ guest = {}, wedding = {}, events = [] } = {}
   height: clamp(124px, 34cqw, 185px);
   padding: 0.9cqw;
   border-radius: 25cqw 25cqw 2cqw 2cqw;
-  background: conic-gradient(from var(--a), #b8862b, #fff0b0, #b8862b, #8a5f12, #f6dc8a, #b8862b);
+  background: conic-gradient(from var(--a, 0deg), #b8862b, #fff0b0, #b8862b, #8a5f12, #f6dc8a, #b8862b);
   animation: rot 6s linear infinite;
   box-shadow: 0 2cqw 4cqw rgba(0, 0, 0, 0.35);
   flex: none;
@@ -1121,27 +1142,31 @@ body:has(.royal-dock-wrap) .t05-dock,
 @media (max-width: 680px) {
   .stage {
     width: 100vw !important;
+    height: 100vh !important;
     height: 100dvh !important;
     max-width: 100vw !important;
+    max-height: 100vh !important;
     max-height: 100dvh !important;
     border-radius: 0 !important;
     box-shadow: none !important;
   }
   .pg {
+    height: 100vh !important;
+    min-height: 100vh !important;
     height: 100dvh !important;
     min-height: 100dvh !important;
   }
   .in {
     top: max(14.5cqh, 58px) !important;
-    bottom: max(13.5cqh, 78px) !important;
+    bottom: calc(max(13.5cqh, 78px) + env(safe-area-inset-bottom, 0px)) !important;
     left: 11cqw !important;
     right: 11cqw !important;
   }
   .in.t05-in-dates {
-    bottom: max(15cqh, 98px) !important;
+    bottom: calc(max(15cqh, 92px) + env(safe-area-inset-bottom, 0px)) !important;
   }
   .in.t05-in-venue {
-    bottom: max(14.5cqh, 88px) !important;
+    bottom: calc(max(14.5cqh, 84px) + env(safe-area-inset-bottom, 0px)) !important;
   }
   .t05-dates-header {
     padding-inline: clamp(8px, 3cqw, 16px) !important;
@@ -1164,6 +1189,7 @@ body:has(.royal-dock-wrap) .t05-dock,
 @media (max-width: 480px) {
   .stage {
     width: 100vw !important;
+    height: 100vh !important;
     height: 100dvh !important;
   }
   .t05-event-card {
@@ -1290,7 +1316,7 @@ one beautiful beginning.</div>
               <div class="t05-event-card">
                 <div class="t05-event-photo-wrap">
                   <div class="t05-event-img">
-                    <img src="${escapeHtml(ev.photo)}" alt="${escapeHtml(ev.name)}" loading="eager" decoding="async" onerror="this.onerror=null;this.src='assets/template-06-shubho-bibaho.webp';" />
+                    <img src="${escapeHtml(ev.photo)}" alt="${escapeHtml(ev.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/template-06-shubho-bibaho.webp';" />
                   </div>
                 </div>
                 <div class="t05-event-details">
@@ -1321,7 +1347,7 @@ one beautiful beginning.</div>
           <div class="t05-venue-hero">
             <div class="bq">
               <div class="bq-inner">
-                <img class="t05-banquet-img" src="${escapeHtml(venuePhoto)}" alt="${escapeHtml(venueName)}" loading="eager" decoding="async" onerror="this.onerror=null;this.src='./assets/template-06-shubho-bibaho.webp';" />
+                <img class="t05-banquet-img" src="${escapeHtml(venuePhoto)}" alt="${escapeHtml(venueName)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./assets/template-06-shubho-bibaho.webp';" />
               </div>
             </div>
 
@@ -1329,6 +1355,12 @@ one beautiful beginning.</div>
             <div class="sm t05-venue-addr">${escapeHtml(venueAddress)}</div>
 
             <a class="btn" target="_blank" rel="noopener" href="${escapeHtml(mapUrl)}">VIEW LOCATION</a>
+          </div>
+
+          <div class="royal-standalone-rsvp-row" style="margin:6px auto 2px;">
+            <button type="button" class="royal-rsvp-launch-btn royal-venue-rsvp-btn" id="open-rsvp-modal-btn" data-trigger-rsvp="true" aria-label="Respond to Invitation RSVP">
+              <span class="royal-rsvp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8.5-5.4-8.5-11.2A4.8 4.8 0 0 1 12 7.1a4.8 4.8 0 0 1 8.5 2.7C20.5 15.6 12 21 12 21z"/></svg></span> Respond · RSVP
+            </button>
           </div>
 
           <div class="t05-venue-footer">
@@ -1406,10 +1438,6 @@ one beautiful beginning.</div>
         <span class="t05-dock-icon">📍</span>
         <span>VENUE</span>
       </button>
-      <button type="button" class="t05-dock-btn" id="t05-dock-music" aria-label="Toggle Wedding Music">
-        <span class="t05-dock-icon" id="t05-music-icon">🎵</span>
-        <span id="t05-music-label">MUSIC</span>
-      </button>
       <button type="button" class="t05-dock-btn" data-restart aria-label="Replay invitation">
         <span class="t05-dock-icon">↺</span>
         <span>REPLAY</span>
@@ -1448,7 +1476,7 @@ function formatGoogleCalendarDates(d) {
 
 export function mount(container, { guest = {}, wedding = {}, events = [] } = {}) {
   const root = container ? container.querySelector('#t05-root') || container : document.getElementById('t05-root');
-  if (!root) return;
+  if (!root) return () => {};
 
   const st = root.querySelector('#st');
   const scroller = root.querySelector('#scroller');
@@ -1493,16 +1521,18 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
   // 1. Golden Particles Engine
   let P = [];
   let animId = null;
-  const c = fx ? fx.getContext('2d') : null;
+  const timers = [];
+  const c = fx && typeof fx.getContext === 'function' ? fx.getContext('2d') : null;
+  let coverDismissed = false;
 
   function rs() {
     if (!fx || !st) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    fx.width = st.clientWidth * dpr;
-    fx.height = st.clientHeight * dpr;
+    fx.width = (st.clientWidth || 360) * dpr;
+    fx.height = (st.clientHeight || 540) * dpr;
   }
   rs();
-  window.addEventListener('resize', rs);
+  window.addEventListener('resize', rs, { passive: true });
 
   function sp(x, y, v = false) {
     if (!fx) return;
@@ -1517,19 +1547,27 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
     });
   }
 
+  function kickParticles() {
+    if (!animId && c && fx && (!document || !document.hidden) && typeof requestAnimationFrame === 'function') {
+      animId = requestAnimationFrame(lp);
+    }
+  }
+
   function burst(n) {
     if (!fx) return;
     for (let i = 0; i < n; i++) {
       sp(Math.random() * fx.width, fx.height * (0.45 + Math.random() * 0.1), true);
     }
+    kickParticles();
   }
 
   function lp() {
-    if (!c || !fx) return;
-    const dpr = window.devicePixelRatio || 1;
+    animId = null;
+    if (!c || !fx || (typeof document !== 'undefined' && document.hidden)) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     c.clearRect(0, 0, fx.width, fx.height);
 
-    if (P.length < 45 && Math.random() < 0.3) {
+    if (!coverDismissed && P.length < 45 && Math.random() < 0.3) {
       sp(Math.random() * fx.width, fx.height + 5);
     }
 
@@ -1542,20 +1580,27 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
       const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4 * dpr);
       g.addColorStop(0, `rgba(255, 235, 160, ${p.l})`);
       g.addColorStop(1, 'rgba(255, 190, 70, 0)');
-      ctxFill(p, g);
+      ctxFill(p, g, dpr);
     });
 
-    animId = requestAnimationFrame(lp);
+    if (!coverDismissed || P.length > 0) {
+      animId = requestAnimationFrame(lp);
+    }
   }
 
-  function ctxFill(p, g) {
-    const dpr = window.devicePixelRatio || 1;
+  function ctxFill(p, g, dpr = 1) {
     c.fillStyle = g;
     c.beginPath();
     c.arc(p.x, p.y, p.r * 4 * dpr, 0, Math.PI * 2);
     c.fill();
   }
-  lp();
+  const onVisParticles = () => {
+    if (!document.hidden && (!coverDismissed || P.length > 0)) kickParticles();
+  };
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('visibilitychange', onVisParticles, { passive: true });
+  }
+  kickParticles();
 
   // 2. Open Invitation (Exact Pari & Param 3D split animation)
   let opened = 0;
@@ -1565,8 +1610,12 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
     cvr.classList.add('o');
     if (cvr.style) cvr.style.pointerEvents = 'none';
     if (typeof window !== 'undefined') {
-      if (typeof window.__startWeddingMusic === 'function') {
-        try { window.__startWeddingMusic(true); } catch (_) {}
+      let sessionMuted = false;
+      try { sessionMuted = typeof sessionStorage !== 'undefined' && sessionStorage.getItem('guest_music_muted') === 'true'; } catch (_) {}
+      const isMuted = sessionMuted
+        || (typeof window.__isMusicMutedByUser === 'function' && window.__isMusicMutedByUser());
+      if (!isMuted && typeof window.__startWeddingMusic === 'function') {
+        try { window.__startWeddingMusic(false); } catch (_) {}
       }
       if (typeof window.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
         try { window.dispatchEvent(new CustomEvent('invitation-unveiled')); } catch (_) {}
@@ -1574,24 +1623,25 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
     }
     burst(90);
 
-    setTimeout(() => {
+    timers.push(setTimeout(() => {
       const p1 = root.querySelector('#p1');
       if (p1) p1.classList.add('vis');
-    }, 1100);
+    }, 1100));
 
-    setTimeout(() => {
+    timers.push(setTimeout(() => {
       burst(50);
       root.querySelectorAll('.pg').forEach(el => el.classList.add('vis'));
-    }, 1500);
+    }, 1500));
 
-    setTimeout(() => {
+    timers.push(setTimeout(() => {
+      coverDismissed = true;
       cvr.style.display = 'none';
       if (scroller) scroller.classList.add('on');
       if (hn) hn.style.opacity = '1';
       if (dock) dock.classList.remove('dock-hidden');
       fit();
       si();
-    }, 3300);
+    }, 3300));
   }
 
   const onCvrKeydown = (e) => {
@@ -1629,85 +1679,49 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
     burst(65);
   }
 
+  const scratchCtrl05 = createSmoothScratchSurface(cvScratch, {
+    threshold: 0.64,
+    sizeTarget: sc,
+    tapTarget: sc,
+    hideOnReveal: false,
+    paintFoil: (c2d, w, hh) => {
+      const g = c2d.createLinearGradient(0, 0, w, hh);
+      ['#b8862b', '#fff0b0', '#c9972f', '#f6dc8a', '#9a6d18'].forEach((col, idx) => g.addColorStop(idx / 4, col));
+      c2d.fillStyle = g;
+      c2d.fillRect(0, 0, w, hh);
+      c2d.fillStyle = '#5b3d08';
+      c2d.font = `600 ${Math.max(11, w * 0.06)}px Cinzel, serif`;
+      c2d.textAlign = 'center';
+      c2d.textBaseline = 'middle';
+      c2d.fillText('✦ SCRATCH HERE ✦', w / 2, hh / 2);
+    },
+    onReveal: revealSacredDate
+  });
+
   function si() {
-    if (!sc || !cvScratch) return;
-    const r = sc.getBoundingClientRect();
-    const d = window.devicePixelRatio || 1;
-    cvScratch.width = r.width * d;
-    cvScratch.height = r.height * d;
-    sx = cvScratch.getContext('2d');
-    if (!sx) return;
-    sx.scale(d, d);
-
-    const w = r.width, hh = r.height;
-    const g = sx.createLinearGradient(0, 0, w, hh);
-    ['#b8862b', '#fff0b0', '#c9972f', '#f6dc8a', '#9a6d18'].forEach((col, idx) => g.addColorStop(idx / 4, col));
-    sx.fillStyle = g;
-    sx.fillRect(0, 0, w, hh);
-
-    sx.fillStyle = '#5b3d08';
-    sx.font = `600 ${w * 0.06}px Cinzel, serif`;
-    sx.textAlign = 'center';
-    sx.textBaseline = 'middle';
-    sx.fillText('✦ SCRATCH HERE ✦', w / 2, hh / 2);
-  }
-
-  function sw(e) {
-    if (!dn || rvl || !sx || !cvScratch) return;
-    const r = cvScratch.getBoundingClientRect();
-    const clientX = e.clientX || (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
-    const clientY = e.clientY || (e.touches && e.touches[0] ? e.touches[0].clientY : 0);
-
-    sx.globalCompositeOperation = 'destination-out';
-    sx.beginPath();
-    sx.arc(clientX - r.left, clientY - r.top, r.width * 0.065, 0, Math.PI * 2);
-    sx.fill();
-    chk();
-  }
-
-  let ct = 0;
-  function chk() {
-    if (rvl || !sx || !cvScratch) return;
-    if (++ct % 4 !== 0) return;
-    try {
-      const d = sx.getImageData(0, 0, cvScratch.width, cvScratch.height).data;
-      let cCount = 0, nCount = 0;
-      for (let i = 3; i < d.length; i += 160) {
-        nCount++;
-        if (!d[i]) cCount++;
-      }
-      if (cCount / nCount > 0.25) {
-        revealSacredDate();
-      }
-    } catch (_) {}
-  }
-
-  if (cvScratch) {
-    cvScratch.onpointerdown = e => {
-      dn = 1;
-      try { cvScratch.setPointerCapture(e.pointerId); } catch (_) {}
-      sw(e);
-    };
-    cvScratch.onpointermove = sw;
-    cvScratch.onpointerup = () => { dn = 0; };
-  }
-
-  // Direct tap / click on scratch box to reveal easily on mobile
-  if (sc) {
-    sc.addEventListener('click', () => {
-      revealSacredDate();
-    });
+    if (!scratchCtrl05.isDone()) scratchCtrl05.repaint(true);
   }
 
   // 4. Live Countdown Ticker
-  const targetT = new Date(wedding.event_date || wedding.date || '2027-02-20T19:00:00').getTime();
+  const rawDateStr05 = wedding.event_date || wedding.date || '2027-02-20T19:00:00';
+  const parsedDate05 = (() => {
+    let d = new Date(rawDateStr05);
+    if (!isNaN(d.getTime())) return d.getTime();
+    const dm = String(rawDateStr05).match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+    if (dm) {
+      d = new Date(Number(dm[3]), Number(dm[2]) - 1, Number(dm[1]), 19, 0, 0);
+      if (!isNaN(d.getTime())) return d.getTime();
+    }
+    return NaN;
+  })();
+  const hasValidTarget05 = !isNaN(parsedDate05);
   const cDays = root.querySelector('#cd-days');
   const cHours = root.querySelector('#cd-hours');
   const cMins = root.querySelector('#cd-mins');
   const cSecs = root.querySelector('#cd-secs');
 
   function tick() {
-    let s = Math.max(0, Math.floor((targetT - Date.now()) / 1000));
+    let s = hasValidTarget05 ? Math.max(0, Math.floor((parsedDate05 - Date.now()) / 1000)) : 0;
     const z = x => String(x).padStart(2, '0');
     if (cDays) cDays.textContent = z(Math.floor(s / 86400));
     if (cHours) cHours.textContent = z(Math.floor((s % 86400) / 3600));
@@ -1715,7 +1729,7 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
     if (cSecs) cSecs.textContent = z(s % 60);
   }
   tick();
-  const tickInterval = setInterval(tick, 1000);
+  const tickInterval = hasValidTarget05 ? setInterval(tick, 1000) : null;
 
   // 5. Scroll Visibility & Intersection Observer
   if (scroller) {
@@ -1727,14 +1741,19 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
   const p2 = root.querySelector('#dates-section');
   const p3 = root.querySelector('#t05-events');
   const p4 = root.querySelector('#map-section');
-  const io = new IntersectionObserver(es => {
-    es.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.classList.add('vis');
-      }
-    });
-  }, { root: scroller, threshold: 0.08 });
-  [p2, p3, p4].forEach(x => { if (x) io.observe(x); });
+  let io = null;
+  if (typeof IntersectionObserver !== 'undefined') {
+    io = new IntersectionObserver(es => {
+      es.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('vis');
+        }
+      });
+    }, { root: scroller, threshold: 0.08 });
+    [p2, p3, p4].forEach(x => { if (x) io.observe(x); });
+  } else {
+    root.querySelectorAll('.pg').forEach(el => el.classList.add('vis'));
+  }
 
   // 6. 3D Tilt Effect on Desktop
   if (st) {
@@ -1775,33 +1794,27 @@ export function mount(container, { guest = {}, wedding = {}, events = [] } = {})
     });
   }
 
-  // 8. Music Toggle
-  const dockMusic = root.querySelector('#t05-dock-music');
-  if (dockMusic) {
-    dockMusic.addEventListener('click', () => {
-      const globalMusicBtn = document.getElementById('royalDockMusic');
-      if (globalMusicBtn) {
-        globalMusicBtn.click();
-      } else if (window.__AudioController && typeof window.__AudioController.togglePlay === 'function') {
-        window.__AudioController.togglePlay();
-      }
-    });
-  }
-
-  // 9. Initial Text Fit
+  // 8. Initial Text Fit
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => { fit(); si(); });
+    document.fonts.ready.then(() => { fit(); si(); }).catch(() => {});
   } else {
-    setTimeout(() => { fit(); si(); }, 200);
+    timers.push(setTimeout(() => { fit(); si(); }, 200));
   }
-  window.addEventListener('resize', () => { fit(); si(); });
+  const onFitResize = () => { fit(); si(); };
+  window.addEventListener('resize', onFitResize, { passive: true });
 
   // Cleanup helper on unmount
   return () => {
+    scratchCtrl05.destroy();
     if (animId) cancelAnimationFrame(animId);
-    clearInterval(tickInterval);
-    io.disconnect();
+    timers.forEach(t => clearTimeout(t));
+    if (tickInterval) clearInterval(tickInterval);
+    if (io) io.disconnect();
     window.removeEventListener('resize', rs);
+    window.removeEventListener('resize', onFitResize);
+    if (typeof document !== 'undefined' && document.removeEventListener) {
+      document.removeEventListener('visibilitychange', onVisParticles);
+    }
     if (cvr) {
       cvr.removeEventListener('click', open);
       cvr.removeEventListener('touchend', open);

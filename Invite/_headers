@@ -3,7 +3,10 @@
 # 1. Global Security Headers for all requests
 /*
   X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
 
 # 2. Static Media Assets (Audio & Graphic Assets)
 # Mutually exclusive paths to avoid duplicate Cache-Control header inheritance

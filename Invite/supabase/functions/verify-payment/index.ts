@@ -24,6 +24,10 @@ Deno.serve(async (request: Request) => {
       global: { headers: { Authorization: `Bearer ${accessToken}` } },
       auth: { autoRefreshToken: false, persistSession: false }
     });
+    const { data: aalData, error: aalError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aalError || aalData?.currentLevel !== "aal2") {
+      return respond(request, { error: "MFA verification (aal2) is required for administrator actions." }, 403);
+    }
     if (body.action === "list") {
       const { data, error } = await supabase.rpc("get_admin_payment_queue");
       if (error) {

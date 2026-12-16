@@ -205,9 +205,13 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   // Bride & Groom Names
   const brideName = clean(w.bride_name) || 'Bride';
   const groomName = clean(w.groom_name) || 'Groom';
-  const brideInit = brideName.charAt(0).toUpperCase() || 'B';
-  const groomInit = groomName.charAt(0).toUpperCase() || 'G';
+  const brideInit = (brideName.charAt(0) || 'B').toUpperCase();
+  const groomInit = (groomName.charAt(0) || 'G').toUpperCase();
   const brideFirst = clean(w.name_order) !== 'groom_first';
+  const sealMonogram = brideFirst ? `${brideInit} & ${groomInit}` : `${groomInit} & ${brideInit}`;
+  const coverNamesHtml = brideFirst
+    ? `${esc(brideName)} <em>&amp;</em> ${esc(groomName)}`
+    : `${esc(groomName)} <em>&amp;</em> ${esc(brideName)}`;
 
   // Photos
   const customBridePhoto = safeImg(
@@ -264,7 +268,9 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   const venueComment = clean(w.venue_comment || w.venue_note || w.description || '');
 
   // Map & Calendar URLs
-  const mapUrl = clean(w.map_url) || (primaryVenueTitle ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(primaryVenueTitle + (secondaryAddress ? ', ' + secondaryAddress : ''))}` : 'https://maps.google.com');
+  const rawMapUrl = clean(w.map_url);
+  const validMapUrl = /^https?:\/\/[^\s'"<>]+$/i.test(rawMapUrl) ? rawMapUrl : '';
+  const mapUrl = validMapUrl || (primaryVenueTitle ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(primaryVenueTitle + (secondaryAddress ? ', ' + secondaryAddress : ''))}` : 'https://maps.google.com');
 
   // Dates & Times
   const rawDate = clean(w.date || w.wedding_date);
@@ -312,26 +318,12 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
     rawEventsList = w.ceremonies;
   }
 
-  // Check localStorage stored orders if events array was not supplied directly
-  if (!rawEventsList.length && typeof localStorage !== 'undefined') {
+  // Check orderRef-scoped localStorage order if events array was not supplied directly (never unscoped cross-customer keys)
+  if (!rawEventsList.length && orderRef && typeof localStorage !== 'undefined') {
     try {
-      if (orderRef) {
-        const storedOrder = JSON.parse(localStorage.getItem('primeecard_order_' + orderRef) || 'null');
-        if (storedOrder?.events && Array.isArray(storedOrder.events) && storedOrder.events.length) {
-          rawEventsList = storedOrder.events;
-        }
-      }
-      if (!rawEventsList.length) {
-        const lastOrd = JSON.parse(localStorage.getItem('primeecard_last_order') || 'null');
-        if (lastOrd?.events && Array.isArray(lastOrd.events) && lastOrd.events.length) {
-          rawEventsList = lastOrd.events;
-        }
-      }
-      if (!rawEventsList.length) {
-        const draftOrd = JSON.parse(localStorage.getItem('primeecard_onboard_draft') || 'null');
-        if (draftOrd?.events && Array.isArray(draftOrd.events) && draftOrd.events.length) {
-          rawEventsList = draftOrd.events;
-        }
+      const storedOrder = JSON.parse(localStorage.getItem('primeecard_order_' + orderRef) || 'null');
+      if (storedOrder?.events && Array.isArray(storedOrder.events) && storedOrder.events.length) {
+        rawEventsList = storedOrder.events;
       }
     } catch (_) {}
   }
@@ -419,9 +411,10 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   inset: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  scroll-snap-type: y mandatory;
+  scroll-snap-type: none;
   scrollbar-width: none;
   overscroll-behavior: contain;
+  touch-action: pan-y;
 }
 .scroller::-webkit-scrollbar { display: none; }
 
@@ -430,8 +423,6 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   height: 100%;
   height: 100dvh;
   width: 100%;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
   overflow: hidden;
   background: #14070a;
 }
@@ -748,10 +739,16 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
 /* ==========================================================================
    PAGE 3: SAVE THE DATE, CALENDAR & COUNTDOWN (COMBINED)
    ========================================================================== */
+#p3.pg {
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+}
 .p3-inner {
-  position: absolute;
-  inset: 0;
-  padding: max(3.5cqh, 20px) 4.5cqw max(15cqh, 96px);
+  position: relative;
+  inset: auto;
+  min-height: 100dvh;
+  padding: max(3.5cqh, 20px) 4.5cqw calc(max(15cqh, 96px) + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -759,10 +756,9 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   gap: clamp(8px, 1.6cqh, 14px);
   text-align: center;
   z-index: 2;
-  overflow-y: auto;
-  scrollbar-width: none;
+  overflow: visible;
+  touch-action: pan-y;
 }
-.p3-inner::-webkit-scrollbar { display: none; }
 
 .std-header {
   display: flex;
@@ -1006,9 +1002,9 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
    PAGE 5: WEDDING PROGRAMME (All Events Displayed, Vertical Smooth Scrolling)
    ========================================================================== */
 .p5-prog-inner {
-  position: absolute;
-  inset: 0;
-  padding: max(3.5cqh, 20px) 5cqw max(15cqh, 96px);
+  position: relative;
+  inset: auto;
+  padding: max(3.5cqh, 20px) 5cqw calc(max(15cqh, 96px) + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1016,7 +1012,12 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   gap: clamp(8px, 1.5cqh, 14px);
   text-align: center;
   z-index: 2;
-  overflow: hidden;
+  overflow: visible;
+}
+#p4.pg {
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
 }
 
 .prog-page-header {
@@ -1045,20 +1046,17 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   margin-top: .4cqw;
 }
 
-/* Vertical Scrollable Events List (Shows ALL customer events!) */
+/* Events List (Flows seamlessly down without nested scroll deadlock) */
 .prog-cards-list {
   display: flex;
   flex-direction: column;
   gap: clamp(10px, 2.4cqw, 16px);
   width: 100%;
   max-width: 92cqw;
-  flex: 1 1 auto;
+  flex: none;
   min-height: 0;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+  overflow: visible;
   padding: clamp(6px, 1.4cqw, 12px) 1cqw clamp(12px, 2.5cqw, 20px);
-  scrollbar-width: thin;
-  scrollbar-color: rgba(214, 168, 60, 0.5) transparent;
 }
 .prog-cards-list::-webkit-scrollbar {
   width: 4px;
@@ -1147,21 +1145,26 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
 /* ==========================================================================
    PAGE 6: THE VENUE (Arched Window Showcase & Destination Card)
    ========================================================================== */
+#p5.pg {
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+}
 .p6-inner {
-  position: absolute;
-  inset: 0;
-  padding: max(3.5cqh, 20px) 5cqw max(15cqh, 96px);
+  position: relative;
+  inset: auto;
+  min-height: 100dvh;
+  padding: max(3.5cqh, 20px) 5cqw calc(max(15cqh, 96px) + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   gap: clamp(10px, 1.6cqh, 14px);
   text-align: center;
-  overflow-y: auto;
-  scrollbar-width: none;
+  overflow: visible;
+  touch-action: pan-y;
   z-index: 2;
 }
-.p6-inner::-webkit-scrollbar { display: none; }
 
 .venue-header {
   display: flex;
@@ -1273,6 +1276,7 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
 }
 .dest-buttons {
   display: flex;
+  flex-wrap: wrap;
   gap: 2cqw;
   width: 100%;
   justify-content: center;
@@ -1345,7 +1349,9 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
     right: 4% !important;
     top: 2.5% !important;
     bottom: max(78px, env(safe-area-inset-bottom, 78px)) !important;
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
     padding: 16px 14px max(22px, calc(16px + env(safe-area-inset-bottom, 0px))) !important;
+    -webkit-overflow-scrolling: touch;
     justify-content: space-between !important;
     gap: clamp(8px, 1.5cqh, 14px) !important;
   }
@@ -1593,8 +1599,8 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   transform-origin: 0 50%;
 }
 #dR {
-  left: calc(var(--sx)*1cqw - .1cqw);
-  width: calc(100cqw - var(--sx)*1cqw + .1cqw);
+  left: calc(var(--sx)*1cqw);
+  width: calc(100cqw - var(--sx)*1cqw);
   transform-origin: 100% 50%;
 }
 .fc, .bk {
@@ -1602,6 +1608,7 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  transform: translateZ(0);
   overflow: hidden;
 }
 .bk {
@@ -1618,7 +1625,7 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   background: var(--envelope) center/cover no-repeat;
 }
 #dL .sheet { left: 0; }
-#dR .sheet { left: calc(-1cqw*var(--sx) + .1cqw); }
+#dR .sheet { left: calc(var(--sx)*-1cqw); }
 
 .shd {
   position: absolute;
@@ -1646,25 +1653,54 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
 }
 .nmI {
   top: 37.4%;
-  font: 400 13cqw/1.1 'Great Vibes', cursive;
-  padding: 0 1cqw;
+  font: 400 13cqw/1.35 'Great Vibes', cursive;
+  padding: .14em 2.8cqw;
   color: transparent;
-  background: linear-gradient(100deg, #7a1220 0 42%, #f0c966 50%, #7a1220 58% 100%) 120% 0/260% 100%;
+  -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(100deg, #7a1220 0%, #7a1220 42%, #f0c966 50%, #7a1220 58%, #7a1220 100%);
+  background-size: 220% 100%;
+  background-position: 110% 0;
   -webkit-background-clip: text;
   background-clip: text;
-  clip-path: inset(0 100% 0 0);
+  clip-path: inset(-12% 100% -12% -6%);
 }
 .nmI em {
   font-style: normal;
   -webkit-text-fill-color: #c79a2e;
-  padding: 0 .1em;
+  padding: 0 .14em;
 }
 .rd .nmI {
   animation: wipe 1.6s cubic-bezier(.65, 0, .2, 1) .4s forwards, foil 6s ease-in-out 2.6s infinite;
 }
-@keyframes wipe { to { clip-path: inset(0 0 0 0); } }
-@keyframes foil { 0%, 100% { background-position: 120% 0; } 50% { background-position: -40% 0; } }
+@keyframes wipe { to { clip-path: inset(-12% -6% -12% -6%); } }
+@keyframes foil { 0%, 100% { background-position: 110% 0; } 50% { background-position: -10% 0; } }
 .opening .nmI { animation: none; clip-path: none; background-position: 50% 0; }
+
+/* Dynamic Wax Seal Monogram (covers baked image center cleanly on both split doors) */
+.t03-wax-disc {
+  position: absolute;
+  left: calc(var(--sx)*1%);
+  top: 58.3%;
+  width: 15.6cqw;
+  height: 15.6cqw;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: radial-gradient(circle at 36% 30%, #860d1f 0%, #680716 58%, #47030d 100%);
+  box-shadow: inset 0 .35cqw .9cqw rgba(0, 0, 0, .55),
+              inset 0 0 0 .25cqw rgba(224, 178, 86, .42),
+              0 0 0 .2cqw rgba(68, 4, 14, .85);
+}
+.t03-wax-disc span {
+  font: 700 3.7cqw/1 'Cinzel', Georgia, serif;
+  letter-spacing: .04em;
+  color: #f4d684;
+  text-shadow: 0 1px 2px rgba(40, 2, 8, .9), 0 -.5px 0 rgba(255, 240, 185, .45);
+  white-space: nowrap;
+}
 
 .gI, .pI, .lI { opacity: 0; }
 .rd .gI, .rd .pI, .rd .lI {
@@ -2036,7 +2072,7 @@ ${PRIME_FOOTER_CSS}
               return `
               <div class="prog-card-majestic">
                 <div class="prog-img-majestic-wrap">
-                  <img src="${esc(evImg)}" alt="${esc(eName)}" class="prog-img-majestic" loading="lazy" onerror="this.src='./assets/template-06-shubho-bibaho.webp';" />
+                  <img src="${esc(evImg)}" alt="${esc(eName)}" class="prog-img-majestic" loading="lazy" decoding="async" onerror="this.src='./assets/template-06-shubho-bibaho.webp';" />
                 </div>
                 <div class="prog-info-majestic">
                   <div class="prog-name-majestic">${esc(eName)}</div>
@@ -2087,6 +2123,12 @@ ${PRIME_FOOTER_CSS}
             </div>
           </div>
 
+          <div class="royal-standalone-rsvp-row">
+            <button type="button" class="royal-rsvp-launch-btn royal-venue-rsvp-btn" id="open-rsvp-modal-btn" data-trigger-rsvp="true" aria-label="Respond to Invitation RSVP">
+              <span class="royal-rsvp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8.5-5.4-8.5-11.2A4.8 4.8 0 0 1 12 7.1a4.8 4.8 0 0 1 8.5 2.7C20.5 15.6 12 21 12 21z"/></svg></span> Respond · RSVP
+            </button>
+          </div>
+
           <!-- Family Signature -->
           <div class="venue-signature">
             <div class="sig-prefix">With love, affection, and best wishes,</div>
@@ -2110,7 +2152,8 @@ ${PRIME_FOOTER_CSS}
           <div class="dr" id="dL">
             <div class="fc">
               <div class="sheet">
-                <div class="tx nmI">${esc(groomName)} <em>&amp;</em> ${esc(brideName)}</div>
+                <div class="tx nmI">${coverNamesHtml}</div>
+                <div class="t03-wax-disc" aria-hidden="true"><span>${esc(sealMonogram)}</span></div>
                 <div class="tx lI">CORDIALLY INVITED</div>
                 <div class="tx gI">${esc(guestDisplayName)}</div>
                 ${tPText ? `<div class="tx pI">${esc(tPText)}</div>` : ''}
@@ -2128,7 +2171,8 @@ ${PRIME_FOOTER_CSS}
           <div class="dr" id="dR">
             <div class="fc">
               <div class="sheet">
-                <div class="tx nmI">${esc(groomName)} <em>&amp;</em> ${esc(brideName)}</div>
+                <div class="tx nmI">${coverNamesHtml}</div>
+                <div class="t03-wax-disc" aria-hidden="true"><span>${esc(sealMonogram)}</span></div>
                 <div class="tx lI">CORDIALLY INVITED</div>
                 <div class="tx gI">${esc(guestDisplayName)}</div>
                 ${tPText ? `<div class="tx pI">${esc(tPText)}</div>` : ''}
@@ -2201,26 +2245,26 @@ export function mount(root, { guest, wedding, events } = {}) {
     const updates = [];
     for (const s of valid) {
       const limPx = s.lim * w / 100;
-      const minPx = s.minFrac * w;
+      const minPx = Math.round(s.minFrac * w);
       const ow = s.el.offsetWidth;
       if (ow > limPx + 0.5) {
-        const fs = Math.max(minPx, getCS(s.el) * (limPx / ow) * 0.98);
+        const fs = Math.max(minPx, Math.floor(getCS(s.el) * (limPx / ow) * 0.96));
         updates.push({ el: s.el, limPx, minPx, fs });
       }
     }
     if (!updates.length) return;
-    for (const u of updates) u.el.style.fontSize = u.fs + 'px';
+    for (const u of updates) u.el.style.fontSize = Math.round(u.fs) + 'px';
     for (let pass = 0; pass < 2; pass++) {
       let changed = false;
       for (const u of updates) {
         const ow = u.el.offsetWidth;
         if (ow > u.limPx + 0.5 && u.fs > u.minPx) {
-          u.fs = Math.max(u.minPx, u.fs * (u.limPx / ow) * 0.98);
+          u.fs = Math.max(u.minPx, Math.floor(u.fs * (u.limPx / ow) * 0.96));
           changed = true;
         }
       }
       if (!changed) break;
-      for (const u of updates) u.el.style.fontSize = u.fs + 'px';
+      for (const u of updates) u.el.style.fontSize = Math.round(u.fs) + 'px';
     }
   };
 
@@ -2244,7 +2288,7 @@ export function mount(root, { guest, wedding, events } = {}) {
   };
 
   if (typeof window !== 'undefined') {
-    window.addEventListener('resize', scheduleFitAll);
+    window.addEventListener('resize', scheduleFitAll, { passive: true });
     cleanups.push(() => {
       window.removeEventListener('resize', scheduleFitAll);
       if (fitRaf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(fitRaf);
@@ -2257,7 +2301,10 @@ export function mount(root, { guest, wedding, events } = {}) {
 
   // 2. Single Unified Audio Controller (Prevents double audio playing)
   const musicWrapper = typeof root.querySelector === 'function' ? root.querySelector('.t03-wrapper') : null;
-  const musicUrl = musicWrapper?.getAttribute('data-music') || '';
+  const rawDataMusic = musicWrapper?.getAttribute('data-music') || '';
+  const musicUrl = rawDataMusic.startsWith('../music/')
+    ? ('./music/' + rawDataMusic.slice(9))
+    : (rawDataMusic.startsWith('/music/') ? ('.' + rawDataMusic) : rawDataMusic);
 
   const updateNavMusicUi = (playing) => {
     if (navMusicIcon && navMusicLabel) {
@@ -2272,17 +2319,23 @@ export function mount(root, { guest, wedding, events } = {}) {
   };
 
   const playMusic = () => {
+    let sessionMuted = false;
+    try { sessionMuted = typeof sessionStorage !== 'undefined' && sessionStorage.getItem('guest_music_muted') === 'true'; } catch (_) {}
+    const muted = sessionMuted
+      || (typeof window !== 'undefined' && typeof window.__isMusicMutedByUser === 'function' && window.__isMusicMutedByUser());
+    if (muted) return;
+
     // A. Use global player from index.html if available to ensure single audio track
     if (typeof window !== 'undefined' && typeof window.__startWeddingMusic === 'function') {
       try {
-        window.__startWeddingMusic(true);
+        window.__startWeddingMusic(false);
         isMuted = false;
         updateNavMusicUi(true);
         return;
       } catch (_) {}
     }
 
-    // B. Fallback to standalone audio element if running isolated
+    // B. Fallback to standalone audio element only if host dock player is absent
     if (typeof Audio === 'undefined' || !musicUrl) return;
     if (!internalAudio) {
       try {
@@ -2431,6 +2484,10 @@ export function mount(root, { guest, wedding, events } = {}) {
 
       function loop(now) {
         if (!on || !ctx) return;
+        if (typeof document !== 'undefined' && document.hidden) {
+          on = false;
+          return;
+        }
         const dt = Math.min((now - last) / 1000, .05);
         last = now;
         acc += dt * rain; while (acc >= 1) { petal(); acc--; }
@@ -2441,6 +2498,14 @@ export function mount(root, { guest, wedding, events } = {}) {
         }
         if (!ps.length && !rain && !mote) { on = false; return; }
         if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(loop);
+      }
+
+      if (typeof document !== 'undefined' && document.addEventListener) {
+        const onFxVis = () => {
+          if (!document.hidden && (rain > 0 || mote > 0 || ps.length > 0)) go();
+        };
+        document.addEventListener('visibilitychange', onFxVis, { passive: true });
+        cleanups.push(() => document.removeEventListener('visibilitychange', onFxVis));
       }
 
       function go() {

@@ -55,6 +55,10 @@ test('template-14 renders 3D royal palace door with welcome board, couple detail
   assert.match(html, /Wedding Programme/);
   assert.match(html, /Banquet &amp; Venue/);
   assert.match(html, /The Pari &amp; Param Families/);
+  assert.match(html, /backdrop-filter:\s*blur\(10px\)/);
+  assert.match(html, /t14-glass-crest/);
+  assert.match(html, /A Special Invitation for You/);
+  assert.match(html, /class="t14-ev-badge" data-trigger-rsvp="true"/);
 
   // Assert NO suite bar at top
   assert.doesNotMatch(html, /t14-suite-bar/i);

@@ -44,8 +44,8 @@ test('template-04 renders butterfly entrance, stage, couple portraits, and progr
   assert.match(html, /Zoya/);
   assert.match(html, /Mrs\. &amp; Mr\. Naseem Ahmad/);
   assert.match(html, /Mrs\. &amp; Mr\. Tariq Fatima/);
-  assert.match(html, /SON OF/);
-  assert.match(html, /DAUGHTER OF/);
+  assert.match(html, />s\/o</);
+  assert.match(html, />d\/o</);
 
   // Page 2 ornamental motif & Subsequent Pages: Programme, Pull-to-Reveal Date, Venue
   assert.match(html, /class="p2-crest rv"/);
@@ -55,7 +55,7 @@ test('template-04 renders butterfly entrance, stage, couple portraits, and progr
   assert.match(html, /Grand Imperial Palace/);
   assert.match(html, /id="t04-scroll-reveal"/);
   assert.match(html, /id="t04-tassel-handle"/);
-  assert.match(html, /class="t04-rose-corner tl"/);
+  assert.match(html, /class="t04-scroll-corner tl"/);
   assert.match(html, /id="t04-after-reveal" aria-hidden="true"/);
   assert.match(html, /Add to Calendar/);
   assert.match(html, /data-restart>Start Again ↻/);
@@ -171,4 +171,41 @@ test('template-04 Pull-to-Reveal scroll reveals date, countdown and Add to Calen
   assert.equal(tassel.getAttribute('aria-expanded'), 'true');
   assert.equal(calBtn.getAttribute('tabindex'), undefined);
   cleanup();
+});
+
+test('template-04 places butterfly perch inside #card above Bride portrait and removes mandatory snap fight', async () => {
+  const fs = await import('node:fs');
+  const html = renderT04({
+    guest: { name: 'Guest' },
+    wedding: { bride_name: 'Sanjukta', groom_name: 'Purushottam', date: '2026-12-05' },
+    events: []
+  });
+  const cardIdx = html.indexOf('id="card"');
+  const perchIdx = html.indexOf('id="t04-bf-perch"');
+  const bridePhIdx = html.indexOf('data-role="bride-ph"');
+  assert.ok(cardIdx !== -1 && perchIdx > cardIdx && perchIdx < bridePhIdx,
+    'Butterfly perch #t04-bf-perch must sit inside #card above the Bride portrait');
+
+  const t04Src = fs.readFileSync('templates/template-04.js', 'utf8');
+  assert.ok(!t04Src.includes('scroll-snap-type: y '), 'Template 04 must disable y snap fight for effortless scrolling');
+  assert.ok(!t04Src.includes('scroll-snap-stop: always'), 'Template 04 must not force scroll-snap-stop: always');
+
+  const t03Src = fs.readFileSync('templates/template-03.js', 'utf8');
+  assert.ok(t03Src.includes('scroll-snap-type: none'), 'Template 03 must use smooth continuous scroll-snap-type: none');
+  assert.ok(/#p3\.pg\s*\{[^}]*height:\s*auto/s.test(t03Src) && /#p5\.pg\s*\{[^}]*height:\s*auto/s.test(t03Src),
+    'Template 03 #p3 (Save the Date) and #p5 (Venue) must expand naturally without nested scroll traps');
+
+  const indexHtml = fs.readFileSync('index.html', 'utf8');
+  assert.ok(indexHtml.includes('function initUniversalScrollEnhancer('),
+    'index.html must include universal wheel/scroll chaining across inner blur cards and outer backdrop');
+  assert.ok(indexHtml.includes("addEventListener('touchmove', onTouchMove"),
+    'index.html universal scroll enhancer must also chain mobile touch swipes seamlessly');
+  assert.ok(indexHtml.includes('function initProgressiveLazyLoader('),
+    'index.html must implement progressive IntersectionObserver lazy loading for below-the-fold sections & media');
+
+  for (const id of ['template-01', 'template-03', 'template-04', 'template-15']) {
+    const src = fs.readFileSync(`templates/${id}.js`, 'utf8');
+    assert.ok(/#(?:p4|t15-p4)[^{]*\{[^}]*height:\s*auto/s.test(src),
+      `${id} Programme section must use height: auto so events scroll seamlessly to the next section without deadlock`);
+  }
 });

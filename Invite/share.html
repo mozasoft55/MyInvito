@@ -457,17 +457,14 @@
         const orderParam = (currentParams.get('order') || '').trim();
         if (orderParam) {
           try {
-            weddingRecord = JSON.parse(
-              localStorage.getItem('primeecard_order_' + orderParam)
-              || localStorage.getItem('primeecard_last_order')
-              || 'null'
-            );
+            const scoped = JSON.parse(localStorage.getItem('primeecard_order_' + orderParam) || 'null');
+            if (scoped) weddingRecord = scoped;
           } catch (_) {}
         }
         if (!weddingRecord) {
           if (!rawSlug) {
             const inviteCode = (currentParams.get('code') || '').trim();
-            if (!inviteCode) {
+            if (!inviteCode && !orderParam) {
               try {
                 weddingRecord = JSON.parse(localStorage.getItem('primeecard_last_order') || 'null');
               } catch (_) {}
@@ -546,18 +543,20 @@
 
     // 5. REACTIVE STATE SYNC
     function refreshState() {
-      if (!weddingRecord || !rawSlug) return;
+      const orderParam = (currentParams.get('order') || '').trim();
+      if (!weddingRecord || (!rawSlug && !orderParam)) return;
+      const targetSlugOrOrder = rawSlug || orderParam;
+      const slugParamName = rawSlug ? 'w' : 'order';
       const studioUrl = new URL('studio.html', cardBaseRoot);
-      studioUrl.searchParams.set('w', rawSlug);
+      studioUrl.searchParams.set(slugParamName, targetSlugOrOrder);
       studioUrl.searchParams.set('lang', languageInput.value);
       btnStudio.href = studioUrl.toString();
 
       const guestListUrl = new URL('guest-list.html', cardBaseRoot);
-      guestListUrl.searchParams.set('w', rawSlug);
+      guestListUrl.searchParams.set(slugParamName, targetSlugOrOrder);
       guestListUrl.searchParams.set('lang', languageInput.value);
       btnGuestList.href = guestListUrl.toString();
 
-      const orderParam = (currentParams.get('order') || '').trim();
       if (!inviteCodeInput.value.trim() && !orderParam) {
         previewDisplay.textContent = 'Enter the invite code saved in Supabase.';
         btnViewCard.href = '#';

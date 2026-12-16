@@ -4,6 +4,7 @@
 // ============================================================================
 import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
 import { computeNameScale, bindCoupleNameFit } from './couple-layout.js';
+import { createSmoothScratchSurface } from '../utils/scratch-cracker.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
   '&': '&amp;',
@@ -283,15 +284,15 @@ export default function render({ guest, wedding: rawWedding, events = [] } = {})
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 .ru{position:absolute;inset:0;overflow:hidden;display:flex;justify-content:center;background:radial-gradient(circle at 50% 15%,var(--ox2),#120104 72%);font-family:'Lora',Georgia,serif;color:var(--ink)}
 .vp{position:relative;width:100%;max-width:430px;height:100%}
-.sp{position:absolute;inset:max(6px,env(safe-area-inset-top)) 6px calc(68px + max(12px,env(safe-area-inset-bottom,12px))) 6px;font-size:clamp(11px,min(2.2dvh,4.6vw),19px);line-height:1.4;
+.sp{position:absolute;inset:max(6px,env(safe-area-inset-top)) 6px calc(68px + max(12px,env(safe-area-inset-bottom,12px))) 6px;font-size:clamp(11px,min(2.2vh,4.6vw),19px);font-size:clamp(11px,min(2.2dvh,4.6vw),19px);line-height:1.4;
  border-radius:min(44vw,190px) min(44vw,190px) 24px 24px;background:linear-gradient(180deg,var(--pt) 45%,var(--pb));border:3px solid #dfc384;
  box-shadow:0 20px 60px rgba(0,0,0,.75),0 0 30px rgba(185,138,47,.2),inset 0 0 30px rgba(212,175,55,.12);display:flex;flex-direction:column;align-items:center;text-align:center;
  padding:1.1em clamp(18px,6vw,28px) 1.5em;visibility:hidden;opacity:0;transform:scale(.97) translateY(10px);transition:opacity .45s,transform .45s,visibility .45s}
 .sp.on{visibility:visible;opacity:1;transform:none;z-index:5}.sp.out{opacity:0;transform:scale(1.02) translateY(-8px)}.sp[data-index="0"]{cursor:pointer}
 .sp:before{content:"";position:absolute;inset:6px;border:2px solid #b78a2f;border-radius:inherit;box-shadow:inset 0 0 0 4px #faf0dc,inset 0 0 0 6px #cfab55;pointer-events:none}
 .sp:after{content:"";position:absolute;inset:16px;border:1px dashed rgba(183,138,47,.45);border-radius:inherit;pointer-events:none}
-.bd{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:space-evenly;gap:clamp(8px,1.6dvh,14px);align-items:center;overflow-y:auto;scrollbar-width:none;padding:clamp(12px,2.2dvh,20px) .4em .8em}.bd::-webkit-scrollbar{display:none}
-.bd.t{padding-top:clamp(16px,3.2dvh,28px)}
+.bd{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:space-evenly;justify-content:safe space-evenly;gap:clamp(8px,1.6vh,14px);gap:clamp(8px,1.6dvh,14px);align-items:center;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:clamp(12px,2.2vh,20px) .4em .8em;padding:clamp(12px,2.2dvh,20px) .4em .8em}.bd::-webkit-scrollbar{display:none}
+.bd.t{padding-top:clamp(16px,3.2vh,28px);padding-top:clamp(16px,3.2dvh,28px)}
 .dots{display:flex;gap:.5em;margin:.2em 0 .3em;flex-shrink:0;z-index:10}.dots i,.dot-btn{width:.55em;height:.55em;border-radius:50%;background:rgba(183,138,47,.35);border:none;padding:0;cursor:pointer;transition:.3s;-webkit-tap-highlight-color:transparent}.dots i.on,.dot-btn.on{width:1.8em;border-radius:.3em;background:var(--gold)}.dot-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .cap{font-family:'Cinzel',serif;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ox)}
 .sc{font-family:'Great Vibes',cursive;color:var(--ox);line-height:1.12;font-weight:400}.amp{font-family:'Lora',serif;font-size:.5em;font-style:italic;vertical-align:middle}
@@ -303,17 +304,14 @@ export default function render({ guest, wedding: rawWedding, events = [] } = {})
 .deck{display:flex;align-items:center;justify-content:center;gap:.8em}.deck .l{font:700 .78em/1.35 'Cinzel',serif;letter-spacing:.08em;color:var(--ink)}.deck .v{width:1.5px;height:2.6em;background:var(--gold)}
 .deck .n{font:italic 700 3em/1 'Playfair Display',serif;color:var(--ox)}
 .cp{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:.15em .35em}.cp .sc{font-size:2.9em}.cp .w{font:italic 600 1.3em 'Lora',serif;color:var(--ox)}
-.to{width:92%;display:flex;align-items:baseline;gap:.4em;border-bottom:1.5px solid var(--ox);box-shadow:0 .25em 0 -.2em rgba(122,20,38,.35)}.to .sc{font-size:1.7em}.to .g{flex:1;font-size:2em}
+.to{width:92%;display:flex;align-items:baseline;gap:.4em;border-bottom:1.5px solid var(--ox);box-shadow:0 .25em 0 -.2em rgba(122,20,38,.35)}.to .sc{font-size:1.7em}.to .g{flex:1;min-width:0;font-size:2em;overflow-wrap:break-word}
 .mf{display:flex;align-items:center;justify-content:center;gap:clamp(.45em,2vw,.9em)}.mf .sc{font-size:1.5em}.box{border:1.5px solid var(--ox);background:rgba(255,255,255,.8);width:clamp(4.2em,19vw,5.4em);height:2em;display:flex;align-items:center;justify-content:center;font:700 1.2em 'Playfair Display',serif;color:var(--ox)}
 .mf .d{width:1px;height:3em;background:rgba(122,20,38,.35)}.spark{width:1.8em;height:1.8em;fill:var(--ox)}
 .ev{display:flex;justify-content:space-between;align-items:center;gap:.6em;text-align:left;width:100%;background:rgba(255,255,255,.85);border:1px solid rgba(185,138,47,.4);border-left:3px solid var(--gold);border-radius:.5em;padding:.45em .8em}
-.ev b{color:var(--ox);font-size:1.05em}.ev span{font:700 .78em 'Cinzel',serif;color:#8b6818;white-space:nowrap}.evs{width:100%;display:flex;flex-direction:column;gap:.4em}
+.ev>div{min-width:0;flex:1;overflow-wrap:break-word}.ev b{color:var(--ox);font-size:1.05em}.ev span{font:700 .78em 'Cinzel',serif;color:#8b6818;white-space:nowrap}.evs{width:100%;display:flex;flex-direction:column;gap:.4em}
 .cd{display:flex;gap:.6em;width:100%;max-width:22em}.cd div{flex:1;background:rgba(255,255,255,.88);border:1px solid var(--gold);border-radius:.6em;padding:.5em 0}.cd b{display:block;font:800 1.6em/1 'Cinzel',serif;color:var(--ox)}.cd small{font:700 .6em 'Cinzel',serif;letter-spacing:.1em;color:#8b6818;margin-top:.2em}
 .pills{width:100%;max-width:22em;display:flex;flex-direction:column;gap:.45em}.pill{padding:.75em 1em;border-radius:99px;font:700 .72em 'Cinzel',serif;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;text-align:center;border:1px solid var(--gold);cursor:pointer;display:block}
 .p1{background:var(--ox);color:#fff}.p2{background:linear-gradient(135deg,#ECC880,#C59B27);color:#32030B}.p3{background:#fff;color:var(--ox);border-style:dashed}
-.aud{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:50;width:42px;height:42px;border-radius:50%;background:rgba(43,3,11,.9);border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;cursor:pointer}
-body:has(.royal-dock-wrap) .aud,body.invitation-unveiled .aud{display:none !important}
-.aud svg{width:18px;height:18px;fill:var(--gl)}.aud.spin svg{animation:sp 5s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .sm{position:absolute;inset:0;z-index:60;background:rgba(20,2,5,.88);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}.sm.on{opacity:1;pointer-events:auto}
 .pod{width:min(88vw,320px);background:linear-gradient(#FFFDF8,#F5E9D0);border:2px solid var(--gold);border-radius:18px;padding:20px 16px;text-align:center}
 ${PRIME_FOOTER_CSS}
@@ -321,7 +319,6 @@ ${PRIME_FOOTER_CSS}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="fl"><path d="M8 8h60M92 8h60" stroke="var(--ox)" stroke-width="1.2"/><path d="M80 2l4 6-4 6-4-6z" fill="var(--ox)"/><circle cx="71" cy="8" r="1.6" fill="var(--ox)"/><circle cx="89" cy="8" r="1.6" fill="var(--ox)"/></g>
 <g id="sp"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></g></defs></svg>
 <div class="ru">
- <button class="aud" id="aud" type="button" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg><audio id="au" preload="none"><source src="${esc(wedding.music_url || 'invitation.mp3')}" type="audio/mpeg"></audio></button>
  <div class="vp">
 ${P(0, `${crest(ini, 7.4)}<div class="cap" style="font-size:.8em">Walima &amp; Nikah Invitation</div>
   <div><div class="sc" style="font-size:clamp(3.6em,22vw,4.8em)">Welcome</div>${fl(13)}</div>
@@ -356,8 +353,8 @@ ${P(4, `<div>${crest(ini, 4.4)}<div class="sc" style="font-size:2.7em;margin-top
    <button class="pill p3" id="sc" type="button">✨ One Little Surprise</button></div>${renderPrimeFooter({ compact: true, color: '#3b1a1f' })}`, next(0, 'Return To Opening'), 't')}
  </div>
  <div class="sm" id="sm"><div class="pod"><div class="cap" style="font-size:.7rem">Royal Token</div><div class="nm" style="font-size:1.1rem">A Warm Sentiment</div>
-  <div style="position:relative;width:260px;height:120px;margin:12px auto;border-radius:10px;overflow:hidden;border:1.5px solid var(--gold)"><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#FFFDF8;padding:8px"><span style="font-size:22px">🕊️</span><div class="nm" style="font-size:.95rem;margin-top:4px">"Your Presence Is Our Greatest Blessing"</div></div>
-  <canvas id="cv" width="260" height="120" style="position:absolute;inset:0;touch-action:none"></canvas></div>
+  <div style="position:relative;width:min(100%,260px);height:120px;margin:12px auto;border-radius:10px;overflow:hidden;border:1.5px solid var(--gold)"><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#FFFDF8;padding:8px"><span style="font-size:22px">🕊️</span><div class="nm" style="font-size:.95rem;margin-top:4px">"Your Presence Is Our Greatest Blessing"</div></div>
+  <canvas id="cv" width="260" height="120" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas></div>
   <button id="cs" type="button" style="background:none;border:0;font:700 .7rem 'Cinzel',serif;letter-spacing:.15em;text-transform:uppercase;color:var(--ox);text-decoration:underline;cursor:pointer">Close</button></div></div>
 </div>`;
 }
@@ -372,13 +369,19 @@ export function mount(root, { guest, wedding: rawWedding, events = [] } = {}) {
   const g = guest || {};
   const evsList = Array.isArray(events) ? events : [];
   const $ = s => root.querySelector(s), S = [...root.querySelectorAll('.sp')], au = $('#au'), ab = $('#aud');
-  let cur = 0, played = false;
+  let cur = 0, played = false, goTimer = null;
   const go = n => {
     if (n === cur || !S[n]) return;
+    if (goTimer) { clearTimeout(goTimer); goTimer = null; }
+    S.forEach(panel => panel.classList.remove('out', 'on'));
     const a = S[cur], b = S[n];
-    a.classList.add('out'); a.classList.remove('on');
+    a.classList.add('out');
     cur = n;
-    setTimeout(() => { a.classList.remove('out'); b.classList.add('on'); }, 350);
+    goTimer = setTimeout(() => {
+      goTimer = null;
+      a.classList.remove('out');
+      b.classList.add('on');
+    }, 350);
   };
   if (typeof window !== 'undefined') {
     window.__template02Go = go;
@@ -387,11 +390,14 @@ export function mount(root, { guest, wedding: rawWedding, events = [] } = {}) {
   const startMusicOnce = () => {
     if (!played) {
       played = true;
-      if (typeof window !== 'undefined' && typeof window.__startWeddingMusic === 'function') {
-        window.__startWeddingMusic(true);
-        if (ab) ab.classList.add('spin');
-      } else if (au) {
-        au.play().then(() => ab && ab.classList.add('spin')).catch(() => {});
+      let sessionMuted = false;
+      try { sessionMuted = typeof sessionStorage !== 'undefined' && sessionStorage.getItem('guest_music_muted') === 'true'; } catch (_) {}
+      const isMuted = sessionMuted
+        || (typeof window !== 'undefined' && typeof window.__isMusicMutedByUser === 'function' && window.__isMusicMutedByUser());
+      if (!isMuted && typeof window !== 'undefined' && typeof window.__startWeddingMusic === 'function') {
+        window.__startWeddingMusic(false);
+      } else if (!isMuted && au) {
+        au.play().catch(() => {});
       }
       if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
         try { window.dispatchEvent(new CustomEvent('invitation-unveiled')); } catch (_) {}
@@ -402,8 +408,9 @@ export function mount(root, { guest, wedding: rawWedding, events = [] } = {}) {
   const handleClick = e => {
     const b = e?.target?.closest?.('[data-next]');
     if (b) {
+      const fromCover = cur === 0;
       go(+b.dataset.next);
-      startMusicOnce();
+      if (fromCover) startMusicOnce();
       return;
     }
     if (cur === 0 && e?.target?.closest?.('.sp[data-index="0"]') && !e?.target?.closest?.('button, a, input, select, textarea, [data-next]')) {
@@ -438,6 +445,11 @@ export function mount(root, { guest, wedding: rawWedding, events = [] } = {}) {
     touchStartY = 0;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) {
       if (dx < 0 && cur < S.length - 1) {
+        if (cur === 0) {
+          played = true;
+          try { startMusicOnce(); } catch (_) {}
+          try { window.dispatchEvent(new CustomEvent('invitation-unveiled')); } catch (_) {}
+        }
         go(cur + 1);
       } else if (dx > 0 && cur > 0) {
         go(cur - 1);
@@ -446,28 +458,6 @@ export function mount(root, { guest, wedding: rawWedding, events = [] } = {}) {
   };
   root.addEventListener('touchstart', handleTouchStart, { passive: true });
   root.addEventListener('touchend', handleTouchEnd, { passive: true });
-
-  if (ab) {
-    if (au) au.addEventListener('ended', () => ab.classList.remove('spin'));
-    ab.onclick = () => {
-      if (typeof window !== 'undefined' && typeof window.__isWeddingMusicPlaying === 'function' && typeof window.__startWeddingMusic === 'function' && typeof window.__stopWeddingMusic === 'function') {
-        if (window.__isWeddingMusicPlaying()) {
-          window.__stopWeddingMusic();
-          ab.classList.remove('spin');
-        } else {
-          window.__startWeddingMusic(true);
-          ab.classList.add('spin');
-        }
-      } else if (au) {
-        if (au.paused) {
-          au.play().then(() => ab.classList.add('spin')).catch(() => {});
-        } else {
-          au.pause();
-          ab.classList.remove('spin');
-        }
-      }
-    };
-  }
 
   const t = parseWhen(wedding.date, wedding.time);
   const E = ['d', 'h', 'm', 's'].map(i => $('#' + i));
@@ -494,9 +484,15 @@ export function mount(root, { guest, wedding: rawWedding, events = [] } = {}) {
 
   const cal = $('#cal');
   if (cal) {
-    const loc = `${w.venue || ''}, ${w.address || ''}`;
-    const st = ms => new Date(ms).toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-    cal.href = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`Wedding: ${w.bride_name} &${w.groom_name}`)}&dates=${st(t)}/${st(t + 9e6)}&location=${encodeURIComponent(loc)}&details=${encodeURIComponent('You are cordially invited to the wedding of ' + w.bride_name + ' & ' + w.groom_name)}`;
+    if (t === null) {
+      cal.removeAttribute?.('href');
+      cal.setAttribute?.('aria-disabled', 'true');
+      if (cal.style) cal.style.opacity = '0.55';
+    } else {
+      const loc = `${w.venue || ''}, ${w.address || ''}`;
+      const st = ms => new Date(ms).toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+      cal.href = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`Wedding: ${w.bride_name} &${w.groom_name}`)}&dates=${st(t)}/${st(t + 9e6)}&location=${encodeURIComponent(loc)}&details=${encodeURIComponent('You are cordially invited to the wedding of ' + w.bride_name + ' & ' + w.groom_name)}`;
+    }
   }
 
   const openRsvpBtn = $('#open-rsvp-modal-btn');
@@ -519,12 +515,6 @@ export function mount(root, { guest, wedding: rawWedding, events = [] } = {}) {
     sc.onclick = () => {
       sm.classList.add('on');
       scratch(cv);
-      if (typeof window !== 'undefined' && window.RoyalScratchCracker) {
-        const r = cv.getBoundingClientRect ? cv.getBoundingClientRect() : null;
-        const cx = r ? r.left + r.width / 2 : null;
-        const cy = r ? r.top + r.height / 2 : null;
-        window.RoyalScratchCracker.triggerFirecrackerCelebration(cx, cy);
-      }
     };
   }
   if (cs && sm) {
@@ -535,7 +525,9 @@ export function mount(root, { guest, wedding: rawWedding, events = [] } = {}) {
 
   return () => {
     stopCoupleFit();
+    if (goTimer) { clearTimeout(goTimer); goTimer = null; }
     if (iv) clearInterval(iv);
+    if (cv && typeof cv._t02ScratchCleanup === 'function') cv._t02ScratchCleanup();
     if (au) {
       try { au.pause(); } catch (_) {}
     }
@@ -550,29 +542,25 @@ export function mount(root, { guest, wedding: rawWedding, events = [] } = {}) {
 }
 
 function scratch(c) {
-  if (c._i) return; c._i = 1;
-  const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, c.width, c.height);
-  [[0, '#ECC880'], [.35, '#C59B27'], [.7, '#8E6E1D'], [1, '#ECC880']].forEach(([o, k]) => g.addColorStop(o, k));
-  x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
-  x.fillStyle = '#42050e'; x.font = 'bold 12px Cinzel,serif'; x.textAlign = 'center';
-  x.fillText('⚜ SCRATCH TO REVEAL ⚜', c.width / 2, c.height / 2 + 4);
-
-  let d = 0;
-  const mv = e => {
-    if (!d) return;
-    const r = c.getBoundingClientRect(), p = e.touches ? e.touches[0] : e;
-    x.globalCompositeOperation = 'destination-out';
-    x.beginPath();
-    x.arc(p.clientX - r.left, p.clientY - r.top, 16, 0, 7);
-    x.fill();
-    if (typeof window !== 'undefined' && window.RoyalScratchCracker) {
-      window.RoyalScratchCracker.emitPhuljhariSparks(p.clientX, p.clientY, 8);
+  if (!c || c._i) {
+    c?._t02ScratchCtrl?.repaint(false);
+    return;
+  }
+  c._i = 1;
+  const ctrl = createSmoothScratchSurface(c, {
+    threshold: 0.64,
+    paintFoil: (x, w, h) => {
+      const g = x.createLinearGradient(0, 0, w, h);
+      [[0, '#ECC880'], [.35, '#C59B27'], [.7, '#8E6E1D'], [1, '#ECC880']].forEach(([o, k]) => g.addColorStop(o, k));
+      x.fillStyle = g;
+      x.fillRect(0, 0, w, h);
+      x.fillStyle = '#42050e';
+      x.font = 'bold 12px Cinzel,serif';
+      x.textAlign = 'center';
+      x.textBaseline = 'middle';
+      x.fillText('⚜ SCRATCH TO REVEAL ⚜', w / 2, h / 2);
     }
-  };
-
-  c.onmousedown = c.ontouchstart = () => d = 1;
-  addEventListener('mouseup', () => d = 0);
-  addEventListener('touchend', () => d = 0);
-  c.onmousemove = mv;
-  c.addEventListener('touchmove', mv, { passive: true });
+  });
+  c._t02ScratchCtrl = ctrl;
+  c._t02ScratchCleanup = ctrl.destroy;
 }

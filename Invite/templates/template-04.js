@@ -185,7 +185,9 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   secondaryAddress = secondaryAddress.replace(/^,\s*|,\s*$/g, '').trim();
 
   const dynamicVenue = primaryVenueTitle;
-  const mapUrl = clean(w.map_url) || (primaryVenueTitle ? `https://maps.google.com/?q=${encodeURIComponent(primaryVenueTitle + ' ' + secondaryAddress)}` : '');
+  const rawMapUrl = clean(w.map_url);
+  const validMapUrl = /^https?:\/\/[^\s'"<>]+$/i.test(rawMapUrl) ? rawMapUrl : '';
+  const mapUrl = validMapUrl || (primaryVenueTitle ? `https://maps.google.com/?q=${encodeURIComponent(primaryVenueTitle + ' ' + secondaryAddress)}` : '');
   const venueComment = clean(w.comment) || clean(w.venue_comment) || clean(w.note) || '';
 
   // Date & Auspicious Timing
@@ -245,17 +247,147 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   ];
   const eventList = (Array.isArray(events) && events.length) ? events : defaultEvents;
 
-  const buildRoseCorner = pos => `
-    <svg class="t04-rose-corner ${pos}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <path d="M4 44 C4 22, 16 10, 40 4" stroke="#b8892b" stroke-width="1.35" stroke-linecap="round"/>
-      <path d="M10 38 C14 28, 22 20, 32 16" stroke="#c9a24a" stroke-width="1" stroke-dasharray="2 2"/>
-      <ellipse cx="22" cy="11" rx="5.5" ry="2.4" transform="rotate(-18 22 11)" fill="#4d7c4f" opacity="0.72"/>
-      <ellipse cx="11" cy="23" rx="2.4" ry="5.5" transform="rotate(-18 11 23)" fill="#4d7c4f" opacity="0.72"/>
-      <circle cx="13" cy="13" r="6.2" fill="#b92b45"/>
-      <circle cx="11.8" cy="12" r="4.2" fill="#d94e67"/>
-      <path d="M10.5 11.5 C12 9.5, 15 10.5, 14.5 13 C14 14.8, 11.2 14.8, 10.8 12.8" stroke="#ffe7ec" stroke-width="1.15" fill="none" stroke-linecap="round"/>
-      <circle cx="28" cy="8.5" r="2.2" fill="#d94e67"/>
-      <circle cx="8.5" cy="29" r="2.2" fill="#d94e67"/>
+  const formattedDayUpper = dateObj ? dayName.toUpperCase() : '';
+  const formattedScrollDate = dateObj
+    ? `${String(dateObj.d).padStart(2, '0')} · ${dateObj.monthName.toUpperCase()} · ${dateObj.y}`
+    : dateLong;
+
+  const buildGoldLotusSvg = (idSuffix = '1') => `
+    <svg viewBox="0 0 320 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="t04Gold${idSuffix}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fff7cc"/>
+          <stop offset="38%" stop-color="#ecc04c"/>
+          <stop offset="78%" stop-color="#b98119"/>
+          <stop offset="100%" stop-color="#7c4e08"/>
+        </linearGradient>
+        <linearGradient id="t04Line${idSuffix}" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#b8892b" stop-opacity="0"/>
+          <stop offset="50%" stop-color="#c99b2e" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#7c4e08"/>
+        </linearGradient>
+        <linearGradient id="t04LineR${idSuffix}" x1="1" y1="0" x2="0" y2="0">
+          <stop offset="0%" stop-color="#b8892b" stop-opacity="0"/>
+          <stop offset="50%" stop-color="#c99b2e" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#7c4e08"/>
+        </linearGradient>
+      </defs>
+      <path d="M12 22 L114 22" stroke="url(#t04Line${idSuffix})" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M206 22 L308 22" stroke="url(#t04LineR${idSuffix})" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M114 22 C122 14, 134 15, 137 22 C139 27, 132 31, 127 28 C124 26, 125 22, 129 22" stroke="#8f5e0c" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M137 22 C143 29, 151 29, 154 24" stroke="url(#t04Gold${idSuffix})" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M206 22 C198 14, 186 15, 183 22 C181 27, 188 31, 193 28 C196 26, 195 22, 191 22" stroke="#8f5e0c" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M183 22 C177 29, 169 29, 166 24" stroke="url(#t04Gold${idSuffix})" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <circle cx="114" cy="22" r="2.6" fill="url(#t04Gold${idSuffix})" stroke="#7c4e08" stroke-width="0.7"/>
+      <circle cx="206" cy="22" r="2.6" fill="url(#t04Gold${idSuffix})" stroke="#7c4e08" stroke-width="0.7"/>
+      <circle cx="131" cy="17" r="2" fill="url(#t04Gold${idSuffix})" stroke="#7c4e08" stroke-width="0.6"/>
+      <circle cx="189" cy="17" r="2" fill="url(#t04Gold${idSuffix})" stroke="#7c4e08" stroke-width="0.6"/>
+      <!-- Sculpted Center Lotus -->
+      <path d="M160 32 C147 32, 139 25, 141 15 C148 16, 154 22, 160 32 Z" fill="url(#t04Gold${idSuffix})" stroke="#7c4e08" stroke-width="0.9"/>
+      <path d="M160 32 C173 32, 181 25, 179 15 C172 16, 166 22, 160 32 Z" fill="url(#t04Gold${idSuffix})" stroke="#7c4e08" stroke-width="0.9"/>
+      <path d="M160 31 C150 28, 146 18, 151 9 C156 12, 159 19, 160 31 Z" fill="url(#t04Gold${idSuffix})" stroke="#7c4e08" stroke-width="0.9"/>
+      <path d="M160 31 C170 28, 174 18, 169 9 C164 12, 161 19, 160 31 Z" fill="url(#t04Gold${idSuffix})" stroke="#7c4e08" stroke-width="0.9"/>
+      <path d="M160 31 C153 23, 153 12, 160 4 C167 12, 167 23, 160 31 Z" fill="url(#t04Gold${idSuffix})" stroke="#7c4e08" stroke-width="1"/>
+      <circle cx="160" cy="34.5" r="2.2" fill="url(#t04Gold${idSuffix})" stroke="#7c4e08" stroke-width="0.7"/>
+      <circle cx="155" cy="33" r="1.4" fill="#fff3b8" stroke="#7c4e08" stroke-width="0.6"/>
+      <circle cx="165" cy="33" r="1.4" fill="#fff3b8" stroke="#7c4e08" stroke-width="0.6"/>
+    </svg>`;
+
+  const buildSapphireCornerSvg = (pos, idSuffix = '') => `
+    <svg class="t04-scroll-corner ${pos}" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="t04Cg${pos}${idSuffix}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fff4bf"/>
+          <stop offset="45%" stop-color="#dfaf3e"/>
+          <stop offset="100%" stop-color="#7c4e08"/>
+        </linearGradient>
+        <radialGradient id="t04Sap${pos}${idSuffix}" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#7eb8ff"/>
+          <stop offset="38%" stop-color="#1547c8"/>
+          <stop offset="100%" stop-color="#071a5c"/>
+        </radialGradient>
+      </defs>
+      <path d="M4 46 C4 22, 22 4, 46 4" stroke="url(#t04Cg${pos}${idSuffix})" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M8 34 C9 20, 20 9, 34 8" stroke="#b8892b" stroke-width="1" stroke-linecap="round"/>
+      <path d="M22 10 C28 6, 36 8, 36 14 C31 15, 25 14, 22 10 Z" fill="url(#t04Cg${pos}${idSuffix})" stroke="#7c4e08" stroke-width="0.7"/>
+      <path d="M10 22 C6 28, 8 36, 14 36 C15 31, 14 25, 10 22 Z" fill="url(#t04Cg${pos}${idSuffix})" stroke="#7c4e08" stroke-width="0.7"/>
+      <ellipse cx="14.5" cy="14.5" rx="5.2" ry="3.2" transform="rotate(-45 14.5 14.5)" fill="url(#t04Sap${pos}${idSuffix})" stroke="#c99b2e" stroke-width="1.1"/>
+      <ellipse cx="24" cy="12" rx="3.2" ry="1.8" transform="rotate(-15 24 12)" fill="url(#t04Sap${pos}${idSuffix})" stroke="#c99b2e" stroke-width="0.8"/>
+      <ellipse cx="12" cy="24" rx="1.8" ry="3.2" transform="rotate(15 12 24)" fill="url(#t04Sap${pos}${idSuffix})" stroke="#c99b2e" stroke-width="0.8"/>
+      <circle cx="13" cy="13" r="1.2" fill="#e6f2ff" opacity="0.85"/>
+    </svg>`;
+
+  const buildFiligreeSideSvg = (side = 'l') => `
+    <svg class="t04-bar-cap ${side}" viewBox="0 0 36 42" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="t04Fg${side}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fff4bf"/>
+          <stop offset="50%" stop-color="#dca936"/>
+          <stop offset="100%" stop-color="#7c4e08"/>
+        </linearGradient>
+        <radialGradient id="t04Fs${side}" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#80bcff"/>
+          <stop offset="45%" stop-color="#1444c4"/>
+          <stop offset="100%" stop-color="#061652"/>
+        </radialGradient>
+      </defs>
+      <path d="M35 8 C24 8, 17 15, 6 21 C17 27, 24 34, 35 34" stroke="url(#t04Fg${side})" stroke-width="2" stroke-linecap="round"/>
+      <path d="M29 12 C22 12, 18 16, 18 21 C18 26, 22 30, 29 30" stroke="#9e6d12" stroke-width="1.2" fill="none"/>
+      <circle cx="19" cy="21" r="6.2" fill="url(#t04Fg${side})" stroke="#7c4e08" stroke-width="0.9"/>
+      <circle cx="19" cy="21" r="4.2" fill="url(#t04Fs${side})" stroke="#f7e08a" stroke-width="0.7"/>
+      <circle cx="17.5" cy="19.5" r="1.2" fill="#ffffff" opacity="0.85"/>
+      <circle cx="28" cy="9" r="1.8" fill="url(#t04Fg${side})"/>
+      <circle cx="28" cy="33" r="1.8" fill="url(#t04Fg${side})"/>
+    </svg>`;
+
+  const buildTasselSvg = () => `
+    <svg class="t04-tassel-svg" viewBox="0 0 76 112" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="t04TsGold" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#8a5a10"/>
+          <stop offset="35%" stop-color="#fff4b8"/>
+          <stop offset="68%" stop-color="#d4a02b"/>
+          <stop offset="100%" stop-color="#7c4e08"/>
+        </linearGradient>
+        <linearGradient id="t04TsBlue" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#061d66"/>
+          <stop offset="35%" stop-color="#1851db"/>
+          <stop offset="65%" stop-color="#0c329e"/>
+          <stop offset="100%" stop-color="#04154f"/>
+        </linearGradient>
+        <radialGradient id="t04Pearl" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="55%" stop-color="#f7efe2"/>
+          <stop offset="100%" stop-color="#c9b48f"/>
+        </radialGradient>
+      </defs>
+      <!-- Mount Loop & Stacked Gold Rings -->
+      <circle cx="38" cy="6" r="4.5" stroke="url(#t04TsGold)" stroke-width="2.4" fill="none"/>
+      <ellipse cx="38" cy="13" rx="5.5" ry="3.2" fill="url(#t04TsGold)" stroke="#6e4406" stroke-width="0.7"/>
+      <!-- Turned Gold Bell Cap -->
+      <path d="M29 25 C29 17, 47 17, 47 25 L50 32 C42 35, 34 35, 26 32 Z" fill="url(#t04TsGold)" stroke="#6e4406" stroke-width="0.9"/>
+      <ellipse cx="38" cy="34" rx="13" ry="3.5" fill="url(#t04TsGold)" stroke="#6e4406" stroke-width="0.8"/>
+      <!-- Royal Sapphire Blue & Gold Silk Tassel Folds -->
+      <path d="M26 36 L14 86 C18 89, 24 89, 28 86 L34 36 Z" fill="url(#t04TsBlue)" stroke="#051342" stroke-width="0.7"/>
+      <path d="M50 36 L62 86 C58 89, 52 89, 48 86 L42 36 Z" fill="url(#t04TsBlue)" stroke="#051342" stroke-width="0.7"/>
+      <path d="M32 36 L26 89 C30 91, 34 91, 36 89 L37 36 Z" fill="url(#t04TsGold)" stroke="#6e4406" stroke-width="0.6"/>
+      <path d="M44 36 L50 89 C46 91, 42 91, 40 89 L39 36 Z" fill="url(#t04TsGold)" stroke="#6e4406" stroke-width="0.6"/>
+      <path d="M35 36 L34 92 C37 93.5, 39 93.5, 42 92 L41 36 Z" fill="url(#t04TsBlue)" stroke="#051342" stroke-width="0.6"/>
+      <!-- Subtle Silk Sheen Ribs -->
+      <path d="M28 40 L19 84" stroke="#5b8eff" stroke-width="0.9" opacity="0.55"/>
+      <path d="M48 40 L57 84" stroke="#5b8eff" stroke-width="0.9" opacity="0.55"/>
+      <!-- 5 Lustrous White Pearls with Gold Eyelets -->
+      ${[
+        [18, 95, 5.2],
+        [27, 98, 5.4],
+        [38, 100, 6.2],
+        [49, 98, 5.4],
+        [58, 95, 5.2]
+      ].map(([cx, cy, r]) => `
+        <circle cx="${cx}" cy="${cy - r - 1}" r="1.7" fill="url(#t04TsGold)"/>
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#t04Pearl)" stroke="#b59d70" stroke-width="0.6"/>
+        <circle cx="${cx - r * 0.3}" cy="${cy - r * 0.3}" r="${(r * 0.28).toFixed(1)}" fill="#ffffff" opacity="0.9"/>
+      `).join('')}
     </svg>`;
 
   // Family Signoff & Signature format: "The Pari & Param Families"
@@ -278,6 +410,8 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   position: relative;
   width: 100%;
   height: 100%;
+  min-height: 100vh;
+  height: 100vh;
   height: 100dvh;
   min-height: 100dvh;
   margin: 0;
@@ -300,6 +434,8 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   width: 100%;
   max-width: 480px;
   height: 100%;
+  height: 100vh;
+  min-height: 100vh;
   height: 100dvh;
   min-height: 100dvh;
   margin: 0 auto;
@@ -316,6 +452,8 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   .stage {
     max-width: 100% !important;
     width: 100vw !important;
+    height: 100vh !important;
+    min-height: 100vh !important;
     height: 100dvh !important;
     min-height: 100dvh !important;
     border-radius: 0 !important;
@@ -326,19 +464,21 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   position: absolute;
   inset: 0;
   overflow-y: auto;
-  scroll-snap-type: y mandatory;
+  scroll-snap-type: none;
   scrollbar-width: none;
   overscroll-behavior: contain;
+  touch-action: pan-y;
 }
 .scroller::-webkit-scrollbar { display: none; }
-.scroller.lock { overflow: hidden; }
+.scroller.lock { overflow: hidden; touch-action: none; }
 
 .pg {
   position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
   height: 100cqh;
   width: 100%;
   scroll-snap-align: start;
-  scroll-snap-stop: always;
   overflow: hidden;
 }
 #p2 {
@@ -353,6 +493,7 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   mix-blend-mode: screen;
   transform: translate(-50%, -50%);
   opacity: 0;
+  pointer-events: none;
   will-change: opacity, transform;
 }
 .on .glow { animation: pulse 3s ease-in-out infinite; }
@@ -365,10 +506,11 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   position: absolute;
   left: 6%;
   right: 6%;
-  top: max(4.5cqh, 22px);
-  bottom: max(14cqh, 90px);
+  top: max(2.8cqh, 14px);
+  bottom: calc(max(12.5cqh, 84px) + env(safe-area-inset-bottom, 0px));
+  margin: 0;
   border-radius: 3.5cqw;
-  background: linear-gradient(160deg, rgba(255, 252, 244, 0.78), rgba(255, 244, 222, 0.58) 55%, rgba(255, 250, 240, 0.74));
+  background: linear-gradient(160deg, rgba(255, 252, 244, 0.82), rgba(255, 244, 222, 0.64) 55%, rgba(255, 250, 240, 0.78));
   backdrop-filter: blur(7px) saturate(1.15);
   -webkit-backdrop-filter: blur(7px) saturate(1.15);
   box-shadow: inset 0 0 0 0.25cqw rgba(201, 162, 74, 0.85),
@@ -378,11 +520,15 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-evenly;
-  padding: clamp(14px, 3.2cqh, 22px) clamp(14px, 4cqw, 20px);
+  justify-content: space-between;
+  justify-content: safe space-between;
+  padding: clamp(12px, 2.2cqh, 18px) clamp(12px, 3.6cqw, 18px) clamp(10px, 2cqh, 16px);
   text-align: center;
-  gap: clamp(6px, 1.2cqh, 12px);
+  gap: clamp(3px, 0.7cqh, 7px);
   overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   scrollbar-width: none;
   z-index: 2;
 }
@@ -418,15 +564,15 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
 .show .rv { opacity: 1; transform: none; }
 
 .kick {
-  font: 700 3.4cqw/1 Cinzel, serif;
-  letter-spacing: .5cqw;
-  color: #5a3a08;
+  font: 700 clamp(12.5px, 3.6cqw, 15.5px)/1.15 Cinzel, serif;
+  letter-spacing: .38cqw;
+  color: #3d2203;
   text-transform: uppercase;
 }
 .sub-kick {
-  font: 600 clamp(10.5px, 2.7cqw, 13px)/1.25 Cinzel, serif;
-  letter-spacing: .22cqw;
-  color: #7a1220;
+  font: 700 clamp(11.5px, 3.1cqw, 14px)/1.25 Cinzel, serif;
+  letter-spacing: .2cqw;
+  color: #6b0f1a;
 }
 .div {
   width: 38cqw;
@@ -456,23 +602,45 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   flex-shrink: 0;
 }
 .p2-crest {
-  width: clamp(150px, 46cqw, 212px);
+  width: clamp(160px, 52cqw, 220px);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  margin: clamp(1px, 0.5cqh, 5px) auto;
-  filter: drop-shadow(0 2px 6px rgba(184, 137, 43, 0.25));
+  margin: 0 auto;
+  filter: drop-shadow(0 2px 6px rgba(140, 92, 14, 0.28));
 }
 .p2-crest svg {
   width: 100%;
   height: auto;
   display: block;
 }
+.t04-bf-lane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(26px, 7.5cqw, 34px) minmax(0, 1fr);
+  gap: 1.5cqw;
+  width: 100%;
+  height: clamp(50px, 8.5cqh, 72px);
+  align-items: center;
+  flex-shrink: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.t04-bf-perch {
+  position: relative;
+  width: clamp(82px, 24cqw, 112px);
+  height: clamp(50px, 8.5cqh, 72px);
+  margin: 0 auto;
+  pointer-events: none;
+  overflow: visible;
+}
 @media (max-height: 700px) {
-  .p2-crest { width: clamp(128px, 38cqw, 166px); margin: 0 auto; }
-  .ph { width: 22cqw; height: 22cqw; }
-  .nm-slot { min-height: clamp(34px, 11cqw, 52px); }
+  .p2-crest { width: clamp(146px, 48cqw, 195px); margin: 0 auto; }
+  .t04-bf-lane { height: 44px; }
+  .t04-bf-perch { width: 74px; height: 44px; }
+  .pair { padding-top: 0; }
+  .ph { width: clamp(70px, 21cqw, 88px); height: clamp(70px, 21cqw, 88px); }
+  .nm-slot { min-height: clamp(28px, 10cqw, 44px); }
 }
 
 .pair {
@@ -481,7 +649,8 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   gap: 1.5cqw;
   width: 100%;
   align-items: start;
-  margin: clamp(2px, 0.6cqh, 6px) 0;
+  padding-top: 0;
+  margin: 0;
 }
 .col {
   width: 100%;
@@ -489,17 +658,17 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: .9cqw;
+  gap: .8cqw;
 }
 .amp {
   font: 9cqw/1 'Great Vibes', cursive;
   color: #b8892b;
   align-self: start;
-  padding-top: 7.5cqw;
+  padding-top: 7cqw;
 }
 .ph {
-  width: 25cqw;
-  height: 25cqw;
+  width: clamp(78px, 23cqw, 102px);
+  height: clamp(78px, 23cqw, 102px);
   border-radius: 50%;
   padding: .9cqw;
   background: conic-gradient(#f7e08a, #b8892b, #fff3b8, #9a6f1c, #f7e08a);
@@ -523,7 +692,7 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
 }
 .nm-slot {
   width: 100%;
-  min-height: clamp(38px, 14cqw, 64px);
+  min-height: clamp(32px, 11cqw, 52px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -542,27 +711,28 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   filter: drop-shadow(0 .2cqw .2cqw rgba(201, 162, 74, 0.6));
 }
 .journey-tag {
-  font: 500 italic clamp(11.5px, 3.2cqw, 15px)/1.25 'Cormorant Garamond', serif;
-  color: #5a3a08;
-  letter-spacing: .08cqw;
+  font: 700 italic clamp(12.5px, 3.4cqw, 15.5px)/1.25 'Cormorant Garamond', serif;
+  color: #462703;
+  letter-spacing: .06cqw;
 }
 .role-lbl {
-  font: 700 clamp(10px, 2.4cqw, 12px)/1 Cinzel, serif;
-  letter-spacing: .25cqw;
-  color: #b8892b;
+  font: 700 clamp(11px, 2.7cqw, 13px)/1 Cinzel, serif;
+  letter-spacing: .24cqw;
+  color: #9a6c12;
   text-transform: uppercase;
 }
 .rel {
-  font: 600 clamp(10px, 2.2cqw, 11.5px)/1.1 Cinzel, serif;
-  letter-spacing: .16em;
-  color: #5a3a08;
+  font: 700 clamp(11.5px, 2.7cqw, 13.5px)/1.15 Cinzel, serif;
+  letter-spacing: .14em;
+  color: #462703;
+  text-transform: lowercase;
 }
 .rel-full {
   font-size: .85em;
   opacity: .85;
 }
 .fa {
-  font: 700 clamp(12px, 3cqw, 16px)/1.2 'Cormorant Garamond', serif;
+  font: 700 clamp(13px, 3.3cqw, 16.5px)/1.2 'Cormorant Garamond', serif;
   color: #1a1004;
   max-width: 100%;
   text-wrap: balance;
@@ -570,8 +740,8 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   word-break: normal;
 }
 .ad {
-  font: 600 clamp(11px, 2.7cqw, 14px)/1.25 'Cormorant Garamond', serif;
-  color: #1a1004;
+  font: 700 clamp(12px, 3cqw, 14.5px)/1.25 'Cormorant Garamond', serif;
+  color: #2b1806;
   max-width: 100%;
   text-wrap: balance;
   overflow-wrap: break-word;
@@ -581,20 +751,20 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: .6cqw;
-  margin-top: 1cqw;
-  padding-top: 1.2cqw;
-  border-top: 1px solid rgba(201, 162, 74, 0.35);
-  width: 90%;
+  gap: 3px;
+  margin-top: 2px;
+  padding-top: clamp(8px, 1.4cqh, 12px);
+  border-top: 1px solid rgba(201, 162, 74, 0.45);
+  width: 92%;
 }
 .p2-ornament {
-  font-size: 3.5cqw;
-  color: #c9a24a;
+  font-size: clamp(14px, 3.8cqw, 18px);
+  color: #b8892b;
   line-height: 1;
 }
 .p2-quote-text {
-  font: 500 italic clamp(12.5px, 3.2cqw, 15.5px)/1.35 'Cormorant Garamond', serif;
-  color: #5a3a08;
+  font: 700 italic clamp(13.5px, 3.4cqw, 16px)/1.35 'Cormorant Garamond', serif;
+  color: #462703;
   text-align: center;
 }
 .t04-pull-tagline {
@@ -652,7 +822,7 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   left: 6%;
   right: 6%;
   top: max(4cqh, 20px);
-  bottom: max(14cqh, 88px);
+  bottom: calc(max(14cqh, 88px) + env(safe-area-inset-bottom, 0px));
   border-radius: 3.5cqw;
   background: linear-gradient(160deg, rgba(255, 252, 244, 0.85), rgba(255, 246, 228, 0.72) 55%, rgba(255, 250, 240, 0.82));
   backdrop-filter: blur(8px) saturate(1.15);
@@ -665,10 +835,14 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
+  justify-content: safe space-between;
   padding: clamp(14px, 4cqw, 20px);
   text-align: center;
   gap: clamp(8px, 1.5cqh, 14px);
   overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   scrollbar-width: none;
   z-index: 2;
 }
@@ -676,6 +850,24 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
 #prog-card {
   justify-content: flex-start;
   padding-bottom: max(18px, 3.5cqh);
+}
+#p4 {
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+  display: flow-root;
+}
+#p4 #prog-card {
+  position: relative;
+  left: auto;
+  right: auto;
+  top: auto;
+  bottom: auto;
+  width: 88%;
+  margin: max(3.5cqh, 18px) auto calc(max(14cqh, 88px) + env(safe-area-inset-bottom, 0px));
+  height: auto;
+  max-height: none;
+  overflow: visible;
 }
 
 /* Programme Timeline with Ceremony Thumbnails */
@@ -766,20 +958,30 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
 /* Royal Golden Rod & Pull-to-Reveal Scroll for Save the Date */
 #date-card {
   justify-content: center;
-  gap: clamp(10px, 2.2cqh, 18px);
+  gap: clamp(8px, 1.8cqh, 14px);
 }
 #date-card.is-revealed {
   justify-content: space-evenly;
-  gap: clamp(6px, 1.4cqh, 12px);
+  gap: clamp(4px, 1.2cqh, 10px);
+}
+.t04-lotus-divider {
+  width: clamp(200px, 68cqw, 280px);
+  margin: 0 auto;
+  filter: drop-shadow(0 2px 5px rgba(140, 92, 14, 0.28));
+}
+.t04-lotus-divider svg {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 .t04-scroll-wrap {
   position: relative;
-  width: min(86cqw, 330px);
+  width: min(90cqw, 350px);
   max-width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin: 2px auto;
+  margin: 0 auto;
 }
 .t04-rod {
   position: relative;
@@ -787,35 +989,28 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   display: flex;
   align-items: center;
   width: 100%;
-  height: 16px;
+  height: 18px;
 }
 .t04-finial {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: radial-gradient(circle at 35% 30%, #fff7cf, #d4a736 55%, #7c530e);
-  border: 1px solid rgba(122, 78, 12, 0.7);
-  box-shadow: 0 2px 6px rgba(90, 58, 8, 0.4);
+  background: radial-gradient(circle at 32% 28%, #fffbe0 0%, #f5ce5c 38%, #bd8218 74%, #6e4206 100%);
+  border: 1px solid rgba(110, 66, 6, 0.8);
+  box-shadow: 0 3px 7px rgba(80, 48, 6, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.75);
 }
 .t04-rod-bar {
   flex: 1;
-  height: 11px;
+  height: 12px;
   border-radius: 3px;
-  background: linear-gradient(180deg, #fff5c8 0%, #c99d3b 42%, #855910 85%, #d6af50 100%);
-  box-shadow: 0 3px 8px rgba(70, 42, 6, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.65);
-}
-.t04-roll-edge {
-  flex: 1;
-  height: 13px;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #efe0ba 0%, #fffaf0 42%, #d4b06b 82%, #9a6f1c 100%);
-  border-top: 1px solid rgba(201, 162, 74, 0.85);
-  border-bottom: 1.5px solid #9a6f1c;
-  box-shadow: 0 4px 10px rgba(80, 48, 8, 0.32);
+  background: linear-gradient(180deg, #fff9d2 0%, #f2c44e 30%, #b57b14 68%, #d9a834 88%, #7a4b07 100%);
+  border-top: 1px solid rgba(255, 248, 200, 0.8);
+  border-bottom: 1px solid #744708;
+  box-shadow: 0 4px 10px rgba(70, 42, 6, 0.38);
 }
 .t04-scroll-body {
-  width: 90%;
+  width: 88%;
   max-height: 0;
   opacity: 0;
   overflow: hidden;
@@ -826,54 +1021,64 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   z-index: 3;
 }
 .t04-scroll-wrap.is-revealed .t04-scroll-body {
-  max-height: clamp(195px, 44cqh, 270px);
+  max-height: clamp(180px, 40cqh, 245px);
   opacity: 1;
 }
 .t04-scroll-parchment {
   padding: clamp(7px, 2cqw, 10px);
-  background: linear-gradient(180deg, #efdaa8 0%, #fffbf2 10%, #fdf4dd 90%, #ead198 100%);
-  box-shadow: inset 0 7px 12px rgba(120, 80, 12, 0.14),
-              inset 0 -7px 12px rgba(120, 80, 12, 0.14),
-              0 6px 16px rgba(90, 58, 8, 0.18);
+  background: linear-gradient(180deg, #ebd29b 0%, #fffaf0 10%, #fdf4dd 90%, #e5c686 100%);
+  border-left: 3.5px solid #c9962b;
+  border-right: 3.5px solid #c9962b;
+  box-shadow: inset 4px 0 8px rgba(120, 78, 12, 0.2),
+              inset -4px 0 8px rgba(120, 78, 12, 0.2),
+              inset 0 6px 10px rgba(120, 80, 12, 0.14),
+              inset 0 -6px 10px rgba(120, 80, 12, 0.14),
+              0 8px 18px rgba(90, 58, 8, 0.2);
 }
 .t04-scroll-inner-border {
   position: relative;
-  border: 1.5px solid #c9a24a;
-  outline: 1px solid rgba(201, 162, 74, 0.45);
-  outline-offset: -5px;
-  padding: clamp(18px, 4.5cqw, 26px) clamp(16px, 4.5cqw, 24px);
+  border: 1.5px solid #b9861f;
+  outline: 1px solid rgba(201, 162, 74, 0.55);
+  outline-offset: -4px;
+  padding: clamp(18px, 4.5cqw, 24px) clamp(16px, 4.2cqw, 24px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(4px, 0.8cqh, 7px);
-  background: rgba(255, 253, 246, 0.7);
+  gap: clamp(3px, 0.7cqh, 6px);
+  background: rgba(255, 253, 246, 0.72);
   text-align: center;
 }
-.t04-rose-corner {
+.t04-scroll-corner {
   position: absolute;
-  width: clamp(24px, 6.2cqw, 30px);
-  height: clamp(24px, 6.2cqw, 30px);
+  width: clamp(26px, 6.8cqw, 34px);
+  height: clamp(26px, 6.8cqw, 34px);
   pointer-events: none;
 }
-.t04-rose-corner.tl { top: 2px; left: 2px; }
-.t04-rose-corner.tr { top: 2px; right: 2px; transform: scaleX(-1); }
-.t04-rose-corner.bl { bottom: 2px; left: 2px; transform: scaleY(-1); }
-.t04-rose-corner.br { bottom: 2px; right: 2px; transform: scale(-1); }
-.t04-scratch-icon { font-size: clamp(16px, 4.5cqw, 22px); line-height: 1; }
-.t04-scroll-kicker {
-  font: 700 clamp(9.5px, 2.2cqw, 11.5px)/1 Cinzel, serif;
-  letter-spacing: .22em;
-  color: #8c5d19;
+.t04-scroll-corner.tl { top: 2px; left: 2px; }
+.t04-scroll-corner.tr { top: 2px; right: 2px; transform: scaleX(-1); }
+.t04-scroll-corner.bl { bottom: 2px; left: 2px; transform: scaleY(-1); }
+.t04-scroll-corner.br { bottom: 2px; right: 2px; transform: scale(-1); }
+.t04-scroll-day {
+  font: 700 clamp(10.5px, 2.5cqw, 12.5px)/1 Cinzel, serif;
+  letter-spacing: .28em;
+  color: #15429e;
   text-transform: uppercase;
 }
 .t04-scratch-date {
-  font: 700 clamp(14px, 4cqw, 19px)/1.18 Cinzel, serif;
-  color: #6b0f1a;
-  letter-spacing: .06cqw;
+  font: 700 clamp(15px, 4.2cqw, 20px)/1.18 Cinzel, serif;
+  color: #5a0a14;
+  letter-spacing: .08cqw;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.t04-date-rule {
+  width: clamp(80px, 28cqw, 120px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #c99b2e, transparent);
+  margin: 1px 0;
 }
 .t04-scratch-time {
   font: 600 clamp(12px, 3.1cqw, 15px)/1.25 'Cormorant Garamond', serif;
-  color: #5a3a08;
+  color: #4a2c06;
 }
 .t04-scratch-badge {
   font: 700 clamp(9.5px, 2.2cqw, 11.5px)/1.1 Cinzel, serif;
@@ -884,7 +1089,7 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
 .t04-scroll-bottom {
   position: relative;
   z-index: 4;
-  width: 96%;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -896,7 +1101,8 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   align-items: center;
   background: none;
   border: 0;
-  padding: 0 22px 6px;
+  padding: 0 22px 4px;
+  margin-top: -2px;
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -904,57 +1110,33 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .t04-tassel-handle:active { cursor: grabbing; }
-.t04-tassel-cord {
-  width: 3px;
-  height: clamp(12px, 2.8cqh, 18px);
-  background: linear-gradient(90deg, #9a6f1c, #f7e08a, #855910);
-  border-radius: 2px;
-}
-.t04-tassel-bead {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff3b8, #c99d3b 60%, #7a1220);
-  border: 1px solid #8a5a10;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
-}
-.t04-tassel-skirt {
-  display: flex;
-  gap: 2px;
-  padding-top: 1px;
-  transform-origin: top center;
-  animation: t04TasselSway 2.8s ease-in-out infinite;
-}
-.t04-tassel-skirt i {
+.t04-tassel-svg {
+  width: clamp(50px, 14cqw, 64px);
+  height: auto;
   display: block;
-  width: 2.5px;
-  height: clamp(16px, 3.6cqh, 22px);
-  border-radius: 0 0 2px 2px;
-  background: linear-gradient(180deg, #9a1b2b, #5a0a14);
-}
-.t04-tassel-skirt i:nth-child(even) {
-  background: linear-gradient(180deg, #f0d072, #b8892b);
-  height: clamp(18px, 4cqh, 24px);
+  transform-origin: 50% 6%;
+  animation: t04TasselSway 3s ease-in-out infinite;
+  filter: drop-shadow(0 5px 8px rgba(10, 24, 70, 0.26));
 }
 @keyframes t04TasselSway {
-  0%, 100% { transform: rotate(-3deg); }
-  50% { transform: rotate(3deg); }
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
 }
 .t04-pull-cta {
-  margin-top: 7px;
-  padding: clamp(6px, 1.5cqw, 9px) clamp(14px, 3.6cqw, 20px);
+  margin-top: 4px;
+  padding: clamp(6px, 1.5cqw, 8px) clamp(14px, 3.6cqw, 20px);
   border-radius: 999px;
-  background: linear-gradient(135deg, #b8892b, #e2c16e 50%, #9a6f1c);
-  color: #fff;
+  background: linear-gradient(180deg, #ffe996 0%, #f1c14d 42%, #c58b18 88%, #edd070 100%);
+  color: #462203;
   font: 700 clamp(10px, 2.3cqw, 12px)/1.1 Cinzel, serif;
   letter-spacing: .14cqw;
-  border: 1px solid rgba(255, 235, 170, 0.78);
-  box-shadow: 0 4px 12px rgba(90, 58, 8, 0.26);
+  border: 1.5px solid #8a5a10;
+  box-shadow: 0 4px 12px rgba(90, 58, 8, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.85);
   text-transform: uppercase;
 }
 .t04-scroll-wrap.is-revealed .t04-tassel-handle {
   cursor: default;
-  padding-bottom: 2px;
+  padding-bottom: 0;
 }
 .t04-scroll-wrap.is-revealed .t04-pull-cta,
 .t04-scroll-wrap.is-revealed .t04-pull-finger {
@@ -962,8 +1144,8 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
 }
 .t04-pull-finger {
   position: absolute;
-  left: calc(50% + clamp(36px, 11cqw, 50px));
-  top: 10px;
+  left: calc(50% + clamp(38px, 11cqw, 52px));
+  top: 22px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1045,22 +1227,63 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
   transform: none;
   margin-top: clamp(2px, 0.8cqh, 6px);
 }
+.t04-countdown-filigree-wrap {
+  position: relative;
+  width: min(92cqw, 355px);
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.t04-bar-cap {
+  width: clamp(24px, 7cqw, 34px);
+  height: auto;
+  flex-shrink: 0;
+  z-index: 2;
+  filter: drop-shadow(0 2px 4px rgba(100, 62, 8, 0.25));
+}
+.t04-bar-cap.l { margin-right: -7px; }
+.t04-bar-cap.r { margin-left: -7px; transform: scaleX(-1); }
 .countdown-line {
+  flex: 1;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: nowrap;
-  white-space: nowrap;
-  max-width: 100%;
-  gap: clamp(4px, 1.4cqw, 9px);
-  padding: clamp(7px, 1.6cqw, 10px) clamp(12px, 3cqw, 18px);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid rgba(201, 162, 74, 0.65);
-  box-shadow: 0 4px 12px rgba(90, 58, 8, 0.12);
+  flex-wrap: wrap;
+  gap: clamp(3px, 1.2cqw, 8px);
+  padding: clamp(7px, 1.7cqw, 10px) clamp(10px, 2.8cqw, 16px);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fffdf7, #f9edd2);
+  border: 1.5px solid #c99b2e;
+  outline: 1px solid rgba(184, 137, 43, 0.45);
+  outline-offset: -4px;
+  box-shadow: 0 4px 12px rgba(90, 58, 8, 0.14);
   font-family: 'Cormorant Garamond', Georgia, serif;
   color: #5a3a08;
 }
+.t04-gold-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2cqw;
+  min-width: clamp(190px, 56cqw, 240px);
+  padding: clamp(9px, 2.2cqw, 12px) clamp(20px, 5cqw, 28px);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe996 0%, #f1c14d 42%, #c58b18 88%, #edd070 100%);
+  color: #462203;
+  font: 700 clamp(10.5px, 2.6cqw, 13px)/1.1 Cinzel, serif;
+  letter-spacing: .16cqw;
+  text-decoration: none;
+  border: 1.5px solid #8a5a10;
+  box-shadow: 0 5px 14px rgba(100, 62, 8, 0.32),
+              inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+              inset 0 -2px 4px rgba(120, 72, 6, 0.3);
+  cursor: pointer;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+.t04-gold-pill-btn:active { transform: scale(0.97); }
 .cd-unit {
   display: inline-flex;
   align-items: baseline;
@@ -1364,19 +1587,28 @@ export default function renderT04({ guest, wedding, events = [] } = {}) {
 }
 .bf.dead { pointer-events: none; }
 .bf.landed {
-  left: auto;
-  right: clamp(12px, 5cqw, 22px);
-  top: max(3.6cqh, 18px);
-  width: clamp(46px, 16cqw, 66px);
-  height: clamp(38px, 13cqw, 54px);
-  transform: rotate(-16deg) translateZ(0);
+  left: 10cqw;
+  right: auto;
+  top: clamp(132px, 24cqh, 198px);
+  width: clamp(110px, 31cqw, 140px);
+  height: clamp(89px, 25cqw, 114px);
+  transform: rotate(-12deg) translateZ(0);
   opacity: 1 !important;
   visibility: visible !important;
   pointer-events: none !important;
   z-index: 6;
-  --fl: 3.8s;
-  --a: 22deg;
-  filter: drop-shadow(0 4px 10px rgba(90, 58, 8, 0.32));
+  --fl: 3.6s;
+  --a: 26deg;
+  filter: drop-shadow(0 6px 14px rgba(90, 58, 8, 0.38));
+}
+.t04-bf-perch > .bf.landed {
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  top: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  transform: rotate(-10deg) translateZ(0);
 }
 .bf i {
   position: absolute;
@@ -1452,57 +1684,46 @@ ${PRIME_FOOTER_CSS}
             <div class="kick rv" style="--i:0">TWO HEARTS · ONE DESTINY</div>
             <div class="sub-kick rv" style="--i:0.4">Together with their Families</div>
             <div class="journey-tag rv" style="--i:0.8">The Journey of Love &amp; Togetherness</div>
-            <div class="div rv" style="--i:1"></div>
+            <div class="p2-crest rv" style="--i:1.2" aria-hidden="true">
+              ${buildGoldLotusSvg('P2')}
+            </div>
           </div>
-          <div class="p2-crest rv" style="--i:1.3" aria-hidden="true">
-            <svg viewBox="0 0 240 46" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M14 34 C44 10, 84 6, 120 20 C156 6, 196 10, 226 34" stroke="#c9a24a" stroke-width="1.35" stroke-linecap="round"/>
-              <path d="M36 32 C66 18, 92 18, 120 27 C148 18, 174 18, 204 32" stroke="#b8892b" stroke-width="0.9" stroke-dasharray="2.5 2.5"/>
-              <ellipse cx="64" cy="18" rx="7" ry="2.6" transform="rotate(-14 64 18)" fill="#5c8a5e" opacity="0.72"/>
-              <ellipse cx="176" cy="18" rx="7" ry="2.6" transform="rotate(14 176 18)" fill="#5c8a5e" opacity="0.72"/>
-              <circle cx="84" cy="15" r="4.2" fill="#c94b63"/>
-              <circle cx="84" cy="15" r="2" fill="#fde3e8"/>
-              <circle cx="156" cy="15" r="4.2" fill="#c94b63"/>
-              <circle cx="156" cy="15" r="2" fill="#fde3e8"/>
-              <circle cx="115" cy="20" r="8.5" stroke="#b8892b" stroke-width="1.6"/>
-              <circle cx="125" cy="20" r="8.5" stroke="#7a1220" stroke-width="1.4" opacity="0.9"/>
-              <path d="M120 7 L123.2 10.5 L120 14 L116.8 10.5 Z" fill="#d9a841"/>
-              <circle cx="24" cy="29" r="2.2" fill="#c9a24a"/>
-              <circle cx="216" cy="29" r="2.2" fill="#c9a24a"/>
-            </svg>
+          <div class="t04-bf-lane rv" style="--i:1.6" aria-hidden="true">
+            ${brideFirst ? '<div class="t04-bf-perch" id="t04-bf-perch"></div><div></div><div></div>' : '<div></div><div></div><div class="t04-bf-perch" id="t04-bf-perch"></div>'}
           </div>
           <div class="pair rv" style="--i:2">
             ${(() => {
               const brideCol = {
                 role: 'BRIDE',
+                phRole: 'bride-ph',
                 name: brideName,
                 init: brideInit,
                 photo: bridePhoto,
-                rel: 'D/O <span class="rel-full">(DAUGHTER OF)</span>',
+                rel: 'd/o',
                 parents: brideParents,
                 address: brideAddress
               };
               const groomCol = {
                 role: 'GROOM',
+                phRole: 'groom-ph',
                 name: groomName,
                 init: groomInit,
                 photo: groomPhoto,
-                rel: 'S/O <span class="rel-full">(SON OF)</span>',
+                rel: 's/o',
                 parents: groomParents,
                 address: groomAddress
               };
               const cols = brideFirst ? [brideCol, groomCol] : [groomCol, brideCol];
               const renderCol = (c, idx) => `
             <div class="col" style="--i:${idx}">
-              <div class="ph">
+              <div class="ph" data-role="${c.phRole}">
                 <div>
                   <img src="${c.photo}" alt="${esc(c.name)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='${c.init}';" />
                 </div>
               </div>
               <div class="role-lbl">${c.role}</div>
               <div class="nm-slot"><div class="nm" ${getCoupleNameAttrs(c.name)}>${esc(c.name)}</div></div>
-              <div class="rel">${c.rel}</div>
-              ${c.parents ? `<div class="fa">${esc(c.parents)}</div>` : ''}
+              ${c.parents ? `<div class="rel">${c.rel}</div><div class="fa">${esc(c.parents)}</div>` : ''}
               ${c.address ? `<div class="ad">📍 ${esc(c.address)}</div>` : ''}
             </div>`;
               return `${renderCol(cols[0], 0)}
@@ -1525,8 +1746,7 @@ ${PRIME_FOOTER_CSS}
           <div class="p3-header">
             <div class="kick">AUSPICIOUS WEDDING MUHURAT</div>
             <div class="sub-kick">SAVE THE DATE</div>
-            <p class="t04-pull-tagline">Pull the golden tassel down or tap to unroll our sacred wedding date</p>
-            <div class="div"></div>
+            <div class="t04-lotus-divider">${buildGoldLotusSvg('P3')}</div>
           </div>
 
           <!-- Royal Golden Rod & Pull-to-Reveal Scroll -->
@@ -1540,13 +1760,13 @@ ${PRIME_FOOTER_CSS}
             <div class="t04-scroll-body" id="t04-scroll-body">
               <div class="t04-scroll-parchment">
                 <div class="t04-scroll-inner-border">
-                  ${buildRoseCorner('tl')}
-                  ${buildRoseCorner('tr')}
-                  ${buildRoseCorner('bl')}
-                  ${buildRoseCorner('br')}
-                  <span class="t04-scratch-icon">💍</span>
-                  <div class="t04-scroll-kicker">Save The Date</div>
-                  <div class="t04-scratch-date">${esc(dateLong)}</div>
+                  ${buildSapphireCornerSvg('tl', 'S3')}
+                  ${buildSapphireCornerSvg('tr', 'S3')}
+                  ${buildSapphireCornerSvg('bl', 'S3')}
+                  ${buildSapphireCornerSvg('br', 'S3')}
+                  ${formattedDayUpper ? `<div class="t04-scroll-day">${esc(formattedDayUpper)}</div>` : ''}
+                  <div class="t04-scratch-date">${esc(formattedScrollDate)}</div>
+                  <div class="t04-date-rule" aria-hidden="true"></div>
                   <div class="t04-scratch-time">⏰ Auspicious Muhurat: ${esc(timeStr)}</div>
                   <div class="t04-scratch-badge">✦ Shubh Vivah · Sacred Union ✦</div>
                 </div>
@@ -1556,7 +1776,7 @@ ${PRIME_FOOTER_CSS}
             <div class="t04-scroll-bottom">
               <div class="t04-rod t04-rod-bot" aria-hidden="true">
                 <span class="t04-finial"></span>
-                <span class="t04-roll-edge"></span>
+                <span class="t04-rod-bar"></span>
                 <span class="t04-finial"></span>
               </div>
 
@@ -1568,9 +1788,7 @@ ${PRIME_FOOTER_CSS}
                 aria-expanded="false"
                 aria-controls="t04-after-reveal"
               >
-                <span class="t04-tassel-cord" aria-hidden="true"></span>
-                <span class="t04-tassel-bead" aria-hidden="true"></span>
-                <span class="t04-tassel-skirt" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                ${buildTasselSvg()}
                 <span class="t04-pull-cta">↕ Pull Down or Tap</span>
               </button>
 
@@ -1583,19 +1801,23 @@ ${PRIME_FOOTER_CSS}
             <div class="t04-burst-layer" id="t04-burst-layer" aria-hidden="true"></div>
           </div>
 
-          <!-- Hidden Until Date Is Revealed: One-Line Live Countdown + Add to Calendar -->
+          <!-- Hidden Until Date Is Revealed: Filigree One-Line Countdown + Metallic Gold Pill Button -->
           <div class="t04-after-reveal" id="t04-after-reveal" aria-hidden="true">
-            <div class="countdown-line" id="t04-countdown" data-target="${countdownTarget}">
-              <span class="cd-unit"><strong data-cd="days">00</strong> <small>days</small></span>
-              <span class="cd-dot" aria-hidden="true">·</span>
-              <span class="cd-unit"><strong data-cd="hours">00</strong> <small>hrs</small></span>
-              <span class="cd-dot" aria-hidden="true">·</span>
-              <span class="cd-unit"><strong data-cd="minutes">00</strong> <small>min</small></span>
-              <span class="cd-dot" aria-hidden="true">·</span>
-              <span class="cd-unit"><strong data-cd="seconds">00</strong> <small>sec</small></span>
+            <div class="t04-countdown-filigree-wrap">
+              ${buildFiligreeSideSvg('l')}
+              <div class="countdown-line" id="t04-countdown" data-target="${countdownTarget}">
+                <span class="cd-unit"><strong data-cd="days">00</strong> <small>days</small></span>
+                <span class="cd-dot" aria-hidden="true">·</span>
+                <span class="cd-unit"><strong data-cd="hours">00</strong> <small>hrs</small></span>
+                <span class="cd-dot" aria-hidden="true">·</span>
+                <span class="cd-unit"><strong data-cd="minutes">00</strong> <small>min</small></span>
+                <span class="cd-dot" aria-hidden="true">·</span>
+                <span class="cd-unit"><strong data-cd="seconds">00</strong> <small>sec</small></span>
+              </div>
+              ${buildFiligreeSideSvg('r')}
             </div>
 
-            <a href="${gcalUrl}" target="_blank" rel="noopener noreferrer" class="gold-btn-sm" id="t04-calendar" tabindex="-1">
+            <a href="${gcalUrl}" target="_blank" rel="noopener noreferrer" class="t04-gold-pill-btn" id="t04-calendar" tabindex="-1">
               📅 Add to Calendar
             </a>
           </div>
@@ -1621,7 +1843,7 @@ ${PRIME_FOOTER_CSS}
               return `
               <div class="prog-item">
                 <div class="prog-img-wrap">
-                  <img src="${esc(evImg)}" alt="${esc(eName)}" loading="lazy" onerror="this.src='./assets/template-06-shubho-bibaho.webp';" />
+                  <img src="${esc(evImg)}" alt="${esc(eName)}" loading="lazy" decoding="async" onerror="this.src='./assets/template-06-shubho-bibaho.webp';" />
                   <span class="prog-badge">CEREMONY ${idx + 1}</span>
                 </div>
                 <div class="prog-info">
@@ -1661,6 +1883,11 @@ ${PRIME_FOOTER_CSS}
             <a href="${esc(mapUrl)}" target="_blank" rel="noopener noreferrer" class="gold-btn" id="t04-maps">
               📍 Get Directions • Google Maps
             </a>
+          </div>
+          <div class="royal-standalone-rsvp-row">
+            <button type="button" class="royal-rsvp-launch-btn royal-venue-rsvp-btn" id="open-rsvp-modal-btn" data-trigger-rsvp="true" aria-label="Respond to Invitation RSVP">
+              <span class="royal-rsvp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8.5-5.4-8.5-11.2A4.8 4.8 0 0 1 12 7.1a4.8 4.8 0 0 1 8.5 2.7C20.5 15.6 12 21 12 21z"/></svg></span> Respond · RSVP
+            </button>
           </div>
 
           <div class="venue-signature">
@@ -1748,7 +1975,7 @@ export function mount(root, { guest, wedding, events } = {}) {
   };
 
   if (typeof window !== 'undefined') {
-    window.addEventListener('resize', scheduleFitAll);
+    window.addEventListener('resize', scheduleFitAll, { passive: true });
     cleanups.push(() => {
       window.removeEventListener('resize', scheduleFitAll);
       if (fitRaf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(fitRaf);
@@ -1757,7 +1984,8 @@ export function mount(root, { guest, wedding, events } = {}) {
       document.fonts.ready.then(scheduleFitAll).catch(() => {});
     }
   }
-  setTimeout(scheduleFitAll, 50);
+  const fitInitTimer = setTimeout(scheduleFitAll, 50);
+  cleanups.push(() => clearTimeout(fitInitTimer));
 
   // 2. Canvas Fairy Dust Particle Engine
   let P = [];
@@ -1774,7 +2002,7 @@ export function mount(root, { guest, wedding, events } = {}) {
     };
     rs();
     if (typeof window !== 'undefined') {
-      window.addEventListener('resize', rs);
+      window.addEventListener('resize', rs, { passive: true });
       cleanups.push(() => window.removeEventListener('resize', rs));
     }
 
@@ -1796,13 +2024,18 @@ export function mount(root, { guest, wedding, events } = {}) {
           hue: 42 + Math.random() * 12
         });
       }
+      if (typeof requestAnimationFrame === 'function' && !raf && (!document || !document.hidden)) {
+        raf = requestAnimationFrame(loop);
+      }
     };
 
     let trail = false;
     setTrail = (val) => { trail = Boolean(val); };
     let tLast = 0;
     const loop = (t) => {
+      raf = 0;
       if (!cv || !cx || !st) return;
+      if (typeof document !== 'undefined' && document.hidden) return;
       cx.clearRect(0, 0, st.clientWidth || 360, st.clientHeight || 540);
       if (trail && t - tLast > 45) {
         spawn(3, false);
@@ -1821,17 +2054,13 @@ export function mount(root, { guest, wedding, events } = {}) {
         cx.beginPath();
         cx.arc(p.x, p.y, p.sz * (1 - prog * .4), 0, 6.283);
         cx.fillStyle = `hsla(${p.hue}, 100%, 75%, ${op * .9})`;
-        cx.shadowColor = `hsl(${p.hue}, 100%, 65%)`;
-        cx.shadowBlur = 8;
         cx.fill();
         cx.restore();
       }
-      raf = requestAnimationFrame(loop);
+      if (P.length > 0 || trail) {
+        raf = requestAnimationFrame(loop);
+      }
     };
-
-    if (typeof requestAnimationFrame === 'function') {
-      raf = requestAnimationFrame(loop);
-    }
   }
 
   // 3. Butterfly Flight & Unveiling Sequence (stays visibly perched on #p2 after landing)
@@ -1849,10 +2078,14 @@ export function mount(root, { guest, wedding, events } = {}) {
     if (started) return;
     started = true;
 
-    // Synchronously trigger background soundtrack
+    // Synchronously trigger background soundtrack (respecting explicit user mute)
+    let sessionMuted = false;
+    try { sessionMuted = typeof sessionStorage !== 'undefined' && sessionStorage.getItem('guest_music_muted') === 'true'; } catch (_) {}
+    const isMuted = sessionMuted
+      || (typeof window !== 'undefined' && typeof window.__isMusicMutedByUser === 'function' && window.__isMusicMutedByUser());
     if (typeof window !== 'undefined') {
-      if (typeof window.__startWeddingMusic === 'function') {
-        try { window.__startWeddingMusic(true); } catch (_) {}
+      if (!isMuted && typeof window.__startWeddingMusic === 'function') {
+        try { window.__startWeddingMusic(false); } catch (_) {}
       }
       try { window.dispatchEvent(new CustomEvent('invitation-unveiled')); } catch (_) {}
     }
@@ -1864,27 +2097,83 @@ export function mount(root, { guest, wedding, events } = {}) {
     if (typeof bf.setAttribute === 'function') bf.setAttribute('aria-hidden', 'true');
     spawn(36, true);
 
-    // Compute exact px landing offset onto Page 2 upper-right corner when DOM metrics exist
-    let landTransform = tf(32, -48, -16, 0.28);
-    let midArcA = tf(16, -24, 14, 0.78);
-    let midArcB = tf(-6, -42, -18, 0.48);
-    if (st && typeof st.getBoundingClientRect === 'function' && typeof bf.getBoundingClientRect === 'function') {
-      const sr = st.getBoundingClientRect();
-      const br = bf.getBoundingClientRect();
-      if (sr.width > 0 && br.width > 0) {
-        const curCx = (br.left - sr.left) + br.width / 2;
-        const curCy = (br.top - sr.top) + br.height / 2;
-        const targetW = Math.min(66, Math.max(46, sr.width * 0.16));
-        const targetH = targetW * 0.82;
-        const targetCx = sr.width - Math.min(22, Math.max(12, sr.width * 0.05)) - targetW / 2;
-        const targetCy = Math.max(18, sr.height * 0.036) + targetH / 2;
-        const dx = targetCx - curCx;
-        const dy = targetCy - curCy;
-        const endScale = targetW / br.width;
-        midArcA = `translate(${Math.round(dx * 0.42)}px, ${Math.round(dy * 0.45)}px) rotate(16deg) scale(${((1 + endScale) * 0.55).toFixed(2)})`;
-        midArcB = `translate(${Math.round(dx * 0.12)}px, ${Math.round(dy * 0.85)}px) rotate(-18deg) scale(${(endScale * 1.45).toFixed(2)})`;
-        landTransform = `translate(${Math.round(dx)}px, ${Math.round(dy)}px) rotate(-16deg) scale(${endScale.toFixed(3)})`;
+    const perch = p2 && typeof p2.querySelector === 'function' ? p2.querySelector('#t04-bf-perch') : null;
+    const getTargetBox = () => {
+      const sr = st && typeof st.getBoundingClientRect === 'function' ? st.getBoundingClientRect() : null;
+      if (!sr || sr.width <= 0) return null;
+      const pr = perch && typeof perch.getBoundingClientRect === 'function' ? perch.getBoundingClientRect() : null;
+      if (pr && pr.width > 0) {
+        return {
+          sr,
+          targetW: pr.width,
+          targetH: pr.height,
+          targetCx: (pr.left - sr.left) + pr.width / 2,
+          targetCy: (pr.top - sr.top) + pr.height / 2
+        };
       }
+      let targetW = Math.min(110, Math.max(76, sr.width * 0.24));
+      let targetH = targetW * 0.815;
+      const bridePh = p2 && typeof p2.querySelector === 'function' ? p2.querySelector('[data-role="bride-ph"]') : null;
+      const p2Header = p2 && typeof p2.querySelector === 'function' ? p2.querySelector('.p2-header') : null;
+      const bpr = bridePh && typeof bridePh.getBoundingClientRect === 'function' ? bridePh.getBoundingClientRect() : null;
+      const hr = p2Header && typeof p2Header.getBoundingClientRect === 'function' ? p2Header.getBoundingClientRect() : null;
+      let targetCx = sr.width * 0.72;
+      let targetCy = Math.max(125, sr.height * 0.22);
+      if (bpr && bpr.width > 0) {
+        targetCx = (bpr.left - sr.left) + bpr.width / 2;
+        const headerBottom = hr ? (hr.bottom - sr.top) : Math.max(100, sr.height * 0.16);
+        const photoTop = bpr.top - sr.top;
+        const avail = Math.max(24, photoTop - headerBottom - 6);
+        if (targetH > avail) {
+          targetH = Math.max(36, avail);
+          targetW = targetH / 0.815;
+        }
+        targetCy = Math.min(photoTop - targetH / 2 - 4, headerBottom + (photoTop - headerBottom) / 2);
+      }
+      return { sr, targetW, targetH, targetCx, targetCy };
+    };
+
+    const syncLandedPosition = () => {
+      if (!bf || !bf.classList || !bf.classList.contains('landed') || !bf.style) return;
+      if (perch && bf.parentNode === perch) {
+        bf.style.left = '';
+        bf.style.right = '';
+        bf.style.top = '';
+        bf.style.width = '';
+        bf.style.height = '';
+        return;
+      }
+      const t = getTargetBox();
+      if (!t) return;
+      bf.style.left = `${Math.round(t.targetCx - t.targetW / 2)}px`;
+      bf.style.right = 'auto';
+      bf.style.top = `${Math.round(t.targetCy - t.targetH / 2)}px`;
+      bf.style.width = `${Math.round(t.targetW)}px`;
+      bf.style.height = `${Math.round(t.targetH)}px`;
+    };
+
+    // Compute exact px landing offset directly above Bride's photo (below header text)
+    let landTransform = tf(-22, -32, -12, 0.53);
+    let midArcA = tf(12, -20, 14, 0.85);
+    let midArcB = tf(-14, -36, -16, 0.66);
+    const tBox = getTargetBox();
+    if (tBox && typeof bf.getBoundingClientRect === 'function') {
+      const br = bf.getBoundingClientRect();
+      if (br.width > 0) {
+        const curCx = (br.left - tBox.sr.left) + br.width / 2;
+        const curCy = (br.top - tBox.sr.top) + br.height / 2;
+        const dx = tBox.targetCx - curCx;
+        const dy = tBox.targetCy - curCy;
+        const endScale = tBox.targetW / br.width;
+        midArcA = `translate(${Math.round(dx * 0.35 + 24)}px, ${Math.round(dy * 0.4)}px) rotate(14deg) scale(${((1 + endScale) * 0.54).toFixed(2)})`;
+        midArcB = `translate(${Math.round(dx * 0.85 - 10)}px, ${Math.round(dy * 0.88 - 18)}px) rotate(-18deg) scale(${(endScale * 1.16).toFixed(2)})`;
+        landTransform = `translate(${Math.round(dx)}px, ${Math.round(dy)}px) rotate(-12deg) scale(${endScale.toFixed(3)})`;
+      }
+    }
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('resize', syncLandedPosition, { passive: true });
+      cleanups.push(() => window.removeEventListener('resize', syncLandedPosition));
     }
 
     later(() => {
@@ -1910,7 +2199,9 @@ export function mount(root, { guest, wedding, events } = {}) {
       if (typeof bf.getAnimations === 'function') {
         bf.getAnimations().forEach(a => a.cancel());
       }
-      if (p2 && bf.parentNode !== p2 && typeof p2.appendChild === 'function') {
+      if (perch && typeof perch.appendChild === 'function') {
+        if (bf.parentNode !== perch) perch.appendChild(bf);
+      } else if (p2 && bf.parentNode !== p2 && typeof p2.appendChild === 'function') {
         p2.appendChild(bf);
       }
       if (bf.style) {
@@ -1919,6 +2210,7 @@ export function mount(root, { guest, wedding, events } = {}) {
         bf.style.pointerEvents = 'none';
         bf.style.zIndex = '6';
       }
+      syncLandedPosition();
       if (intro) intro.remove();
       if (sc) sc.classList.remove('lock');
       fitAll();
@@ -1984,7 +2276,7 @@ export function mount(root, { guest, wedding, events } = {}) {
       } catch (_) {}
     }
     if (!burstLayer || typeof document === 'undefined' || typeof document.createElement !== 'function') return;
-    const petalPalette = ['#c92a49', '#e55c78', '#f4a4b8', '#b81d38', '#f7e08a', '#d4a736'];
+    const petalPalette = ['#1547c8', '#5b92ff', '#f7e08a', '#d4a736', '#c92a49', '#f4a4b8'];
     const total = 34;
     for (let i = 0; i < total; i++) {
       const piece = document.createElement('span');
@@ -2121,11 +2413,11 @@ export function mount(root, { guest, wedding, events } = {}) {
           movePull(e);
         }
       };
-      window.addEventListener('mousemove', onWinMove);
+      window.addEventListener('mousemove', onWinMove, { passive: true });
       window.addEventListener('touchmove', movePull, { passive: true });
-      window.addEventListener('mouseup', endPull);
-      window.addEventListener('touchend', endPull);
-      window.addEventListener('touchcancel', endPull);
+      window.addEventListener('mouseup', endPull, { passive: true });
+      window.addEventListener('touchend', endPull, { passive: true });
+      window.addEventListener('touchcancel', endPull, { passive: true });
       cleanups.push(() => {
         window.removeEventListener('mousemove', onWinMove);
         window.removeEventListener('touchmove', movePull);

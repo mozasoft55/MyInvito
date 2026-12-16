@@ -150,6 +150,81 @@ test('template-03 countdown timestamp is omitted for an unknown wedding date', a
   assert.match(html, /(?:Date to be announced|To be announced)/);
 });
 
+test('template-03 renders unclipped Great Vibes cover text and dynamic wax seal initials', async () => {
+  const fs = await import('node:fs');
+  const module = await import('../templates/template-03.js');
+  const html = module.default({
+    guest: { name: 'Respected Guest' },
+    wedding: { bride_name: 'Tarana', groom_name: 'Akbar' },
+    events: []
+  });
+
+  assert.match(html, /class="t03-wax-disc"[^>]*><span>T &amp; A<\/span>/);
+  const gfHtml = module.default({
+    guest: { name: 'Respected Guest' },
+    wedding: { bride_name: 'Tarana', groom_name: 'Akbar', name_order: 'groom_first' },
+    events: []
+  });
+  assert.match(gfHtml, /class="t03-wax-disc"[^>]*><span>A &amp; T<\/span>/);
+
+  const src = fs.readFileSync('templates/template-03.js', 'utf8');
+  assert.match(src, /font:\s*400\s+13cqw\/1\.35\s+'Great Vibes'/);
+  assert.match(src, /background-size:\s*220%\s+100%/);
+  assert.match(src, /Math\.round\(u\.fs\)\s*\+\s*'px'/);
+});
+
+test('all 15 templates include RSVP icon trigger and index.html implements heartbeat, soft reminder, slide sheet & thank-you state', async () => {
+  const fs = await import('node:fs');
+  for (let i = 1; i <= 15; i++) {
+    const id = `template-${String(i).padStart(2, '0')}`;
+    const mod = await import(`../templates/${id}.js`);
+    const html = mod.default({
+      guest: { name: 'Respected Guest' },
+      wedding: { bride_name: 'Tarana', groom_name: 'Akbar', date: '2027-01-15' },
+      events: []
+    });
+    assert.ok(html.includes('id="open-rsvp-modal-btn"'), `${id} must include #open-rsvp-modal-btn`);
+    assert.ok(html.includes('royal-rsvp-icon'), `${id} must include .royal-rsvp-icon for icon-only heartbeat`);
+  }
+
+  const compactIds = ['template-01', 'template-03', 'template-04', 'template-05', 'template-11', 'template-12', 'template-13', 'template-14', 'template-15'];
+  for (const id of compactIds) {
+    const mod = await import(`../templates/${id}.js`);
+    const html = mod.default({
+      guest: { name: 'Respected Guest' },
+      wedding: { bride_name: 'Tarana', groom_name: 'Akbar', date: '2027-01-15', map_url: 'https://maps.google.com/?q=Taj' },
+      events: []
+    });
+    assert.ok(html.includes('royal-standalone-rsvp-row'), `${id} must render standalone RSVP row outside venue/card buttons`);
+    assert.ok(html.includes('royal-venue-rsvp-btn'), `${id} must use compact .royal-venue-rsvp-btn pill`);
+    assert.ok(html.includes('<svg viewBox="0 0 24 24"'), `${id} must render gold SVG heart icon inside compact pill`);
+    if (/template-1[1-5]/.test(id)) {
+      assert.ok(!html.includes('royal-rsvp-hint'), `${id} must not render oversized multi-line hint`);
+      assert.ok(!html.includes('royal-rsvp-arrow'), `${id} must not render oversized arrow`);
+    }
+    if (id === 'template-03') {
+      const destCloseIdx = html.indexOf('<!-- Family Signature -->');
+      const rsvpIdx = html.indexOf('royal-standalone-rsvp-row');
+      const gridIdx = html.indexOf('class="venue-showcase-grid"');
+      assert.ok(gridIdx !== -1 && rsvpIdx > gridIdx && rsvpIdx < destCloseIdx, 'template-03 RSVP pill must sit cleanly after .venue-showcase-grid and before .venue-signature');
+      const cardSlice = html.slice(html.indexOf('class="dest-buttons"'), html.indexOf('<!-- Family Signature -->'));
+      assert.ok(!cardSlice.includes('open-rsvp-modal-btn') || cardSlice.indexOf('</div>\n            </div>') < cardSlice.indexOf('open-rsvp-modal-btn'), 'template-03 RSVP must be outside .dest-buttons and .venue-dest-card');
+    }
+    if (id === 'template-15') {
+      const venueCardStart = html.indexOf('id="t15-venue"');
+      const rsvpRowIdx = html.indexOf('royal-standalone-rsvp-row');
+      assert.ok(venueCardStart !== -1 && rsvpRowIdx > html.indexOf('id="t15-venue"') + 100 && !html.slice(venueCardStart, rsvpRowIdx).includes('open-rsvp-modal-btn'), 'template-15 RSVP pill must sit below #t15-venue outside the venue box');
+    }
+  }
+
+  const indexHtml = fs.readFileSync('index.html', 'utf8');
+  assert.ok(indexHtml.includes('@keyframes royalRsvpHeartbeat'), 'Heartbeat keyframes must exist');
+  assert.ok(indexHtml.includes('#royalDockRsvp::after'), 'Bottom nav RSVP golden glow line must exist');
+  assert.ok(indexHtml.includes('id="royalRsvpReminder"') && indexHtml.includes('Your Presence Matters!'), 'Scroll-gated soft reminder must exist');
+  assert.ok(indexHtml.includes('id="royalRsvpThanks"') && indexHtml.includes('@keyframes royalThanksPop'), 'Thank-you pop state must exist');
+  assert.ok(indexHtml.includes("document.body.classList.add('rsvp-open'") && indexHtml.includes("document.body.classList.add('rsvp-done')"), 'RSVP open/done body states must pause/stop heartbeat');
+});
+
 test('template-04 removes unwanted branding and retains working invitation navigation controls', async () => {
   const module = await import('../templates/template-04.js');
   const html = module.default({

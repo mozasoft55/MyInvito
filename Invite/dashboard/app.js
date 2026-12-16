@@ -358,11 +358,14 @@ async function dashboardRequest(action, extra = {}) {
     }
   }
 
-  // 2. Direct SQL RPC manage_customer_dashboard (fast, secure, bypasses Edge Function CORS 404s)
+  // 2. Direct SQL RPC manage_customer_dashboard (authenticated via access_token or verified owner phone)
+  const verifiedAuthPhone = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('customer-dashboard-auth-phone')) || '';
+  const payloadExtra = verifiedAuthPhone ? { auth_phone: verifiedAuthPhone, ...extra } : extra;
   const result = await callRpc('manage_customer_dashboard', {
     p_order_reference: normalizedRef,
     p_action: action,
-    p_extra: extra
+    p_extra: payloadExtra,
+    p_access_token: dashboardToken || ''
   });
   return result.dashboard ?? result;
 }
@@ -949,13 +952,12 @@ function renderDashboard(data) {
   setTxt('advance-verified', formatMoney(advanceVerified));
   setTxt('balance', formatMoney(balance));
 
-  // 1. Populate Wedding Soundtrack information
+  // 1. Populate Wedding Soundtrack information (strictly order-scoped; avoid cross-customer bleed)
   const songTitle = (data && (data.music_title || (data.wedding && data.wedding.music_title)))
     || orderObj.music_title
     || (orderObj.wedding && orderObj.wedding.music_title)
     || (typeof localStorage !== 'undefined' && (
       localStorage.getItem('wedding_music_title_' + orderReference)
-      || localStorage.getItem('wedding-music-title')
       || localStorage.getItem('wedding_music_title_default')
     ))
     || 'Ambient Instrumental (Default)';
@@ -965,7 +967,6 @@ function renderDashboard(data) {
     || (orderObj.wedding && orderObj.wedding.music_url)
     || (typeof localStorage !== 'undefined' && (
       localStorage.getItem('wedding_music_url_' + orderReference)
-      || localStorage.getItem('wedding-music-url')
       || localStorage.getItem('wedding_music_url_default')
     ))
     || './music/din-shagna-da.mp3';
@@ -1010,13 +1011,18 @@ function renderDashboard(data) {
   setTxt('template-name', templateName);
   setTxt('welcome-template-title', templateName);
 
-  const isConfirmed = (data?.order_status === 'Confirmed' || (data?.advance_verified_paise || 0) > 0 || (orderObj?.order_status === 'Confirmed') || true);
+  const isConfirmed = Boolean(
+    data?.order_status === 'Confirmed'
+    || (data?.advance_verified_paise || 0) > 0
+    || data?.is_verified === true
+    || orderObj?.order_status === 'Confirmed'
+  );
   const activatedTimestamp = data?.activated_at || orderObj?.activated_at || (isConfirmed ? (data?.verified_at || orderObj?.verified_at) : null);
-  const bookingPlacedAt = activatedTimestamp ? formatISTDateTime(activatedTimestamp) : '27 Nov 2026';
+  const bookingPlacedAt = activatedTimestamp ? formatISTDateTime(activatedTimestamp) : (data?.created_at ? formatISTDateTime(data.created_at) : 'Pending Activation');
   
   // Format for clean 4-card overview
   const bookingDateOnly = bookingPlacedAt.includes(',') ? bookingPlacedAt.split(',')[0].trim() : bookingPlacedAt;
-  const bookingTimeOnly = bookingPlacedAt.includes(',') ? (bookingPlacedAt.split(',')[1] || '').trim() : '11:10 pm';
+  const bookingTimeOnly = bookingPlacedAt.includes(',') ? (bookingPlacedAt.split(',')[1] || '').trim() : '';
   setTxt('booking-placed-at', bookingDateOnly);
   const bookingSubEl = $('booking-time-sub');
   if (bookingSubEl) bookingSubEl.textContent = isConfirmed ? 'Confirmed' : 'Pending Verification';
@@ -1028,11 +1034,11 @@ function renderDashboard(data) {
       orderStatusBadge.textContent = '● Confirmed';
     } else {
       orderStatusBadge.className = 'badge-status-pill badge-pending';
-      orderStatusBadge.textContent = '● ' + ((data && data.order_status) || 'Order Received');
+      orderStatusBadge.textContent = '● ' + ((data && data.order_status) || 'Pending Verification');
     }
   }
 
-  const isFullyPaid = balance <= 0 || (advanceVerified > 0 && advanceVerified >= (listPrice - discount)) || (data && data.payment_status === 'Paid') || true;
+  const isFullyPaid = balance <= 0 || (advanceVerified > 0 && advanceVerified >= (listPrice - discount)) || (data && data.payment_status === 'Paid');
   setTxt('payment-status-sub', isFullyPaid ? 'Fully Paid' : (data && data.payment_status ? data.payment_status : 'Pending Verification'));
 
   const expiryInfo = calculateExpiryInfo(activatedTimestamp, data?.expires_at || orderObj?.expires_at);
@@ -1537,13 +1543,14 @@ function deleteGuest(guestId) {
   const guest = (dashboard.guests || []).find(g => String(g.id) === String(guestId));
   if (!guest || !confirm('Delete ' + (guest.guest_name || 'this guest') + '?')) return;
 
-  // Invalidate the link token for this deleted guest so the link immediately disables
+  // Invalidate the link token scoped to orderReference so this guest's link immediately disables
   if (guest.invite_code) {
     try {
-      const deletedCodes = JSON.parse(localStorage.getItem('primeecard_deleted_invite_codes') || '[]');
+      const scopedKey = 'primeecard_deleted_invite_codes_' + orderReference;
+      const deletedCodes = JSON.parse(localStorage.getItem(scopedKey) || localStorage.getItem('primeecard_deleted_invite_codes') || '[]');
       if (!deletedCodes.includes(guest.invite_code)) {
         deletedCodes.push(guest.invite_code);
-        localStorage.setItem('primeecard_deleted_invite_codes', JSON.stringify(deletedCodes));
+        localStorage.setItem(scopedKey, JSON.stringify(deletedCodes));
       }
     } catch (_) {}
   }
@@ -1597,11 +1604,16 @@ importButton.addEventListener('click', async () => {
   dashboardRequest('add_guests', { guests: newGuests })
     .then(res => {
       if (res && Array.isArray(res.guests) && res.guests.length) {
-        for (const sg of res.guests) {
-          const idx = dashboard.guests.findIndex(g => g.guest_name === sg.guest_name);
-          if (idx !== -1 && sg.invite_code) {
-            dashboard.guests[idx].invite_code = sg.invite_code;
-            if (sg.id) dashboard.guests[idx].id = sg.id;
+        for (let i = 0; i < res.guests.length; i++) {
+          const sg = res.guests[i];
+          const idx = dashboard.guests.findIndex(g =>
+            (sg.invite_code && g.invite_code && g.invite_code.toUpperCase() === sg.invite_code.toUpperCase())
+            || (sg.id && g.id && String(g.id) === String(sg.id))
+          );
+          const fallbackTarget = idx !== -1 ? idx : dashboard.guests.indexOf(newGuests[i]);
+          if (fallbackTarget >= 0 && sg.invite_code) {
+            dashboard.guests[fallbackTarget].invite_code = sg.invite_code;
+            if (sg.id) dashboard.guests[fallbackTarget].id = sg.id;
           }
         }
         saveLocalGuests(orderReference, dashboard.guests);
@@ -2014,29 +2026,33 @@ $('dashboard-auth-form')?.addEventListener('submit', async event => {
     try {
       const result = await callRpc('manage_customer_dashboard', {
         p_order_reference: candidateRef,
-        p_action: 'load'
+        p_action: 'load',
+        p_extra: { auth_phone: candidatePhone }
       });
       const dash = result.dashboard || result;
       if (result.success && dash) {
-        const serverPhones = [
+        const ownerPhones = [
           dash.customer_phone,
           dash.phone,
           dash.customer && dash.customer.phone,
-          dash.wedding && dash.wedding.phone,
-          ...(Array.isArray(dash.guests) ? dash.guests.map(g => g.phone) : [])
+          dash.wedding && dash.wedding.phone
         ].map(p => normalizePhone10(p)).filter(Boolean);
 
-        const phoneMatched = serverPhones.includes(candidatePhone) ||
+        const phoneMatched = ownerPhones.includes(candidatePhone) ||
                              (matchedOrder && matchOrderCredentials(matchedOrder, candidateRef, candidatePhone));
 
         if (phoneMatched) {
           verified = true;
+          try { sessionStorage.setItem('customer-dashboard-auth-phone', candidatePhone); } catch (_) {}
           if (dash.dashboard_token) token = dash.dashboard_token;
           else if (dash.preview_guest_code) token = dash.preview_guest_code;
         }
       }
     } catch (e) {
-      if (matchedOrder) verified = true;
+      if (matchedOrder && matchOrderCredentials(matchedOrder, candidateRef, candidatePhone)) {
+        verified = true;
+        try { sessionStorage.setItem('customer-dashboard-auth-phone', candidatePhone); } catch (_) {}
+      }
     }
 
     if (!verified && !matchedOrder) {
@@ -2063,7 +2079,7 @@ $('dashboard-auth-form')?.addEventListener('submit', async event => {
 
     const newUrl = new URL(location.href);
     newUrl.searchParams.set('order', candidateRef);
-    if (token) newUrl.searchParams.set('token', token);
+    newUrl.searchParams.delete('token');
     location.href = newUrl.href;
 
   } finally {

@@ -17,6 +17,7 @@
    ========================================================================== */
 import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
 import { getCoupleNameAttrs, bindCoupleNameFit } from './couple-layout.js';
+import { createSmoothScratchSurface } from '../utils/scratch-cracker.js';
 
 /* ---------- Helpers ---------- */
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -499,11 +500,11 @@ const STYLE = `
 
 /* Placeholders & Animation */
 .t9-ph{background:linear-gradient(135deg,#fbf2e5,#ebd4c4)}
-.t9 img.t9-fi{opacity:0;transition:opacity .8s ease}
-.t9 img.t9-fi.t9-loaded{opacity:1}
-.t9 img.t9-failed{opacity:0!important}
-.t9-rv{opacity:0;transform:translateY(24px);transition:opacity .85s var(--ease),transform .85s var(--ease)}
-.t9-rv.t9-revealed{opacity:1;transform:none}
+.t9-js img.t9-fi{opacity:0;transition:opacity .8s ease}
+.t9-js img.t9-fi.t9-loaded{opacity:1}
+.t9-js img.t9-failed{opacity:0!important}
+.t9-js .t9-rv{opacity:0;transform:translateY(24px);transition:opacity .85s var(--ease),transform .85s var(--ease)}
+.t9-js .t9-rv.t9-revealed{opacity:1;transform:none}
 
 /* Buttons */
 .t9-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 28px;border-radius:30px;border:0;text-decoration:none;color:#fff;font:700 16px var(--f-head);background:var(--p);box-shadow:0 10px 24px rgba(var(--p-rgb),.32);transition:transform .3s var(--ease),box-shadow .3s;position:relative;overflow:hidden}
@@ -517,8 +518,8 @@ const STYLE = `
 .t9-lang{display:inline-flex;gap:3px;padding:3px;border-radius:24px;background:rgba(255,250,244,.95);border:1px solid rgba(var(--p-rgb),.3);box-shadow:0 4px 14px rgba(var(--ink-rgb),.12)}
 .t9-lang button{min-width:42px;height:30px;padding:0 10px;border:0;border-radius:20px;background:transparent;color:var(--p);font:700 13px "Hind Siliguri",var(--f-head);transition:background .3s,color .3s}
 .t9-lang button[aria-pressed="true"]{background:var(--p);color:#fff}
-.t9-lang-float{position:fixed;z-index:70;top:14px;right:14px}
-.t9-entry .t9-lang{position:absolute;z-index:10;top:14px;right:14px}
+.t9-lang-float{position:fixed;z-index:70;top:max(14px,env(safe-area-inset-top,14px));right:max(14px,env(safe-area-inset-right,14px))}
+.t9-entry .t9-lang{position:absolute;z-index:10;top:max(14px,env(safe-area-inset-top,14px));right:max(14px,env(safe-area-inset-right,14px))}
 
 /* Petals falling */
 .t9-petals{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
@@ -539,7 +540,8 @@ const STYLE = `
 .t9-open .t9-cl{transform:translateX(-102%) skewX(-2deg)}
 .t9-open .t9-cr{transform:translateX(102%) skewX(2deg)}
 
-.t9-gate-in{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:clamp(8px,1.8vh,20px) 16px;overflow-y:auto;touch-action:pan-y;transition:opacity .4s ease,transform .4s var(--ease);pointer-events:auto}
+.t9-gate-in{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:clamp(8px,1.8vh,20px) 16px;overflow-y:auto;scrollbar-width:none;touch-action:pan-y;transition:opacity .4s ease,transform .4s var(--ease);pointer-events:auto}
+.t9-gate-in::-webkit-scrollbar{display:none}
 .t9-gate-in>*{margin:0}
 .t9-boot .t9-gate-in{opacity:1;transform:none}
 .t9-open .t9-gate-in{opacity:0;transform:scale(1.04);pointer-events:none}
@@ -627,7 +629,7 @@ const STYLE = `
 
 /* Spotlight Couple Portrait Frame */
 /* Spotlight Couple Portrait Frame: Royal Golden Circle */
-.t9-spotlight-frame{position:relative;width:clamp(150px,min(46vw,26vh),200px);height:clamp(150px,min(46vw,26vh),200px);aspect-ratio:1/1;border-radius:50%;padding:7px;background:conic-gradient(from 0deg,var(--gold),#fff0aa,var(--gold),#fae6aa,var(--gold));box-shadow:0 14px 38px rgba(var(--ink-rgb),.26),0 0 0 4px rgba(201,162,74,.42),0 0 18px rgba(201,162,74,.25);margin:clamp(3px,0.7vh,8px) auto;transition:transform .4s var(--ease)}
+.t9-spotlight-frame{position:relative;width:clamp(136px,min(42vw,25vh),200px);max-width:100%;height:clamp(136px,min(42vw,25vh),200px);aspect-ratio:1/1;border-radius:50%;padding:7px;background:conic-gradient(from 0deg,var(--gold),#fff0aa,var(--gold),#fae6aa,var(--gold));box-shadow:0 14px 38px rgba(var(--ink-rgb),.26),0 0 0 4px rgba(201,162,74,.42),0 0 18px rgba(201,162,74,.25);margin:clamp(3px,0.7vh,8px) auto;transition:transform .4s var(--ease)}
 .t9-spotlight-frame:hover{transform:scale(1.03)}
 .t9-spotlight-frame>div{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;border:3.5px solid #fffaf2;background:#f8eedc;box-shadow:inset 0 0 10px rgba(70,20,25,.18)}
 .t9-spotlight-frame img{width:100%;height:100%;object-fit:cover;object-position:center 15%;display:block}
@@ -778,7 +780,8 @@ section[data-sec="story"]{background:radial-gradient(ellipse 70% 30% at 50% 0%,r
 .t9-rsvp-modal{position:fixed;inset:0;width:100vw;height:100vh;max-width:100vw;max-height:100vh;margin:0;padding:20px 14px;border:0;background:rgba(20,1,5,.84);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:99999;box-sizing:border-box}
 .t9-rsvp-modal:not([open]){display:none}
 .t9-rsvp-modal[open]{display:grid;place-items:center}
-.t9-modal-card{position:relative;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;padding:32px 24px 28px;border-radius:28px;background:linear-gradient(180deg,#fffdfa,#fff6ee);border:1.8px solid var(--gold);box-shadow:0 30px 70px rgba(0,0,0,.6);box-sizing:border-box}
+.t9-modal-card{position:relative;width:100%;max-width:480px;max-height:92vh;overflow-y:auto;scrollbar-width:none;padding:32px 24px 28px;border-radius:28px;background:linear-gradient(180deg,#fffdfa,#fff6ee);border:1.8px solid var(--gold);box-shadow:0 30px 70px rgba(0,0,0,.6);box-sizing:border-box}
+.t9-modal-card::-webkit-scrollbar{display:none}
 .t9-modal-close{position:absolute;top:16px;right:18px;width:38px;height:38px;border-radius:50%;border:1px solid #d9c4b2;background:#fff;color:var(--ink);font-size:18px;font-weight:700;cursor:pointer;display:grid;place-items:center;transition:background .2s,color .2s;z-index:10}
 .t9-modal-close:hover{background:var(--p);color:#fff;border-color:var(--p)}
 .t9-modal-head{text-align:center;margin-bottom:20px}
@@ -837,7 +840,7 @@ textarea.t9-input{height:110px;padding:12px 16px;resize:none;line-height:1.5}
 .t9-hide{display:none!important}
 
 /* Finale */
-.t9-end{position:relative;text-align:center;padding:70px 22px calc(clamp(80px,14svh,140px) + 36px);background:linear-gradient(180deg,#eedcd6,var(--paper) 40%);overflow:hidden}
+.t9-end{position:relative;text-align:center;padding:70px 22px calc(clamp(80px,14svh,140px) + 46px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#eedcd6,var(--paper) 40%);overflow:hidden}
 
 /* Scratch / Reveal Surprise Card */
 .t9-sec-reveal{background:linear-gradient(180deg,var(--paper),#fef5ed 50%,var(--paper));padding:84px 0 96px}
@@ -863,11 +866,6 @@ textarea.t9-input{height:110px;padding:12px 16px;resize:none;line-height:1.5}
 .t9[data-lang="bn"] .t9-end p{letter-spacing:.03em;text-transform:none;font-size:15px}
 .t9-end .t9-tag{font:italic 600 20px var(--f-head);letter-spacing:0;text-transform:none;color:var(--a)}
 .t9-end .t9-frieze{z-index:1}
-
-.t9-music{display:none;position:fixed;z-index:60;right:14px;bottom:14px;width:46px;height:46px;border-radius:50%;border:1.6px solid var(--p);background:rgba(255,250,244,.95);color:var(--p);font-size:18px;box-shadow:0 6px 18px rgba(var(--ink-rgb),.2)}
-.t9-js .t9-music.t9-has{display:block}
-.t9-music[aria-pressed="true"]{background:var(--p);color:#fff}
-body.invitation-unveiled .t9 .t9-music,body:has(.royal-dock-wrap) .t9 .t9-music{display:none!important}
 
 @media(min-width:820px){
   .t9 section{padding:110px 0}
@@ -895,7 +893,7 @@ body.invitation-unveiled .t9 .t9-music,body:has(.royal-dock-wrap) .t9 .t9-music{
   .t9-alp path.t9-draw-path,.t9-alp circle.t9-draw-path{stroke-dashoffset:0!important}
 }
 @media print{
-  .t9-progress,.t9-entry,.t9-music,.t9-petals,.t9-lang-float{display:none!important}
+  .t9-progress,.t9-entry,.t9-petals,.t9-lang-float{display:none!important}
   .t9-js .t9-rv{opacity:1!important;transform:none!important}
   .t9-js img.t9-fi{opacity:1!important}
   .t9-alp path.t9-draw-path,.t9-alp circle.t9-draw-path{stroke-dashoffset:0!important}
@@ -1407,7 +1405,7 @@ export default function render({ guest, wedding, events = [] } = {}) {
         </div>
         <div class="t9-rsvp-action-wrap t9-rv">
           <button type="button" class="t9-rsvp-launch-btn royal-rsvp-launch-btn" id="open-rsvp-modal-btn" data-trigger-rsvp="true" aria-label="Respond to Invitation RSVP">
-            <span class="t9-launch-icon">💌</span>
+            <span class="t9-launch-icon royal-rsvp-icon" aria-hidden="true">💌</span>
             <span class="t9-launch-content">
               <span class="t9-launch-title">${t('rsvpBtn')}</span>
               <span class="t9-launch-hint">${guestName ? `${esc(guestDisplayNameEn)} · ${t('tapToRespond')}` : t('tapToRespond')}</span>
@@ -1428,12 +1426,10 @@ export default function render({ guest, wedding, events = [] } = {}) {
       <p>${t('endBless')}</p>
       <p>${signature}</p>
       <p style="margin-top:12px">${LH(esc(numsEn), esc(numsBn))}${hasCity ? ' &nbsp;|&nbsp; ' + city : ''}</p>
-      ${renderPrimeFooter({ color: '#4a2a30' })}
+      ${renderPrimeFooter({ dockSafe: true, color: '#4a2a30' })}
       ${frieze}
     </section>
   </main>
-
-  <button class="t9-music" type="button" aria-label="Toggle music" aria-pressed="false">♫</button>
 </div>`;
 }
 
@@ -1574,11 +1570,15 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
   const open = () => {
     if (opened) return; opened = true;
     if (typeof win !== 'undefined') {
-      win.dispatchEvent(new CustomEvent('invitation-unveiled'));
-      doc.body.classList.add('invitation-unveiled');
-      if (typeof win.__updateRoyalDockVisibility === 'function') {
-        win.__updateRoyalDockVisibility();
-      }
+      try {
+        if (typeof CustomEvent !== 'undefined' && typeof win.dispatchEvent === 'function') {
+          win.dispatchEvent(new CustomEvent('invitation-unveiled'));
+        }
+        doc?.body?.classList?.add('invitation-unveiled');
+        if (typeof win.__updateRoyalDockVisibility === 'function') {
+          win.__updateRoyalDockVisibility();
+        }
+      } catch (_) {}
     }
     if (bindi) bindi.classList.add('t9-burst');
     firePhuljhadi();
@@ -1610,10 +1610,6 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
       open();
     }
   });
-  on(entry, 'wheel', () => { if (!opened) open(); }, { passive: true });
-  on(entry, 'touchmove', () => { if (!opened) open(); }, { passive: true });
-  on(win, 'wheel', () => { if (!opened) open(); }, { passive: true });
-  on(win, 'touchmove', () => { if (!opened) open(); }, { passive: true });
   on(doc, 'keydown', e => {
     if (!opened && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Enter'].includes(e.key)) {
       open();
@@ -1681,7 +1677,6 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
     const tx = num(pad(val));
     if (el.textContent !== tx) {
       el.textContent = tx;
-      if (!reduce) { el.classList.remove('t9-tick'); void el.offsetWidth; el.classList.add('t9-tick'); }
     }
   };
 
@@ -1729,121 +1724,60 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
     const canvas = $('.t9-scratch-canvas', scWrap);
     const cover = $('[data-scratch-cover]', scWrap);
     let scratched = false;
-    let isDrawing = false;
-    let painted = false;
-
-    const initCanvas = () => {
-      if (!canvas || painted) return;
-      const rect = scWrap.getBoundingClientRect();
-      const w = Math.round(rect.width) || 360;
-      const h = Math.round(rect.height) || 200;
-      const dpr = Math.min(2, win.devicePixelRatio || 1);
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      canvas.style.width = w + 'px';
-      canvas.style.height = h + 'px';
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      ctx.scale(dpr, dpr);
-
-      const grad = ctx.createLinearGradient(0, 0, w, h);
-      grad.addColorStop(0, '#c99738');
-      grad.addColorStop(0.3, '#fae6aa');
-      grad.addColorStop(0.7, '#c99738');
-      grad.addColorStop(1, '#e5b850');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
-
-      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-      ctx.lineWidth = 1.8;
-      ctx.strokeRect(8, 8, w - 16, h - 16);
-
-      ctx.fillStyle = 'rgba(255,255,255,0.22)';
-      for (let i = 0; i < 45; i++) {
-        ctx.beginPath();
-        ctx.arc((i * 41) % w, (i * 31) % h, (i % 3) + 1, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.fillStyle = '#611624';
-      ctx.font = 'bold 17px "Cormorant Garamond", Georgia, serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('✦ SCRATCH TO REVEAL ✦', w / 2, h / 2 - 8);
-      ctx.font = '600 12.5px "Hind Siliguri", sans-serif';
-      ctx.fillText('আঙুল দিয়ে ঘষে বার্তাটি দেখুন', w / 2, h / 2 + 16);
-      painted = true;
-    };
 
     const clearScratch = () => {
       if (scratched) return;
       scratched = true;
+      scWrap.classList.add('t9-active');
       scWrap.classList.add('t9-cleared');
       burstPetals();
-      if (typeof window !== 'undefined' && window.RoyalScratchCracker) {
-        const rect = scWrap.getBoundingClientRect ? scWrap.getBoundingClientRect() : null;
-        const cx = rect ? rect.left + rect.width / 2 : null;
-        const cy = rect ? rect.top + rect.height / 2 : null;
-        window.RoyalScratchCracker.triggerFirecrackerCelebration(cx, cy);
-      }
     };
 
-    const scratchAt = (clientX, clientY) => {
-      if (scratched || !canvas) return;
-      scWrap.classList.add('t9-active');
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(2, win.devicePixelRatio || 1);
-      const x = (clientX - rect.left) * dpr;
-      const y = (clientY - rect.top) * dpr;
-      ctx.save();
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.beginPath();
-      ctx.arc(x, y, 26 * dpr, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      if (typeof window !== 'undefined' && window.RoyalScratchCracker) {
-        window.RoyalScratchCracker.emitPhuljhariSparks(clientX, clientY, 8);
-      }
-    };
+    const scratchCtrl06 = createSmoothScratchSurface(canvas, {
+      threshold: 0.64,
+      sizeTarget: scWrap,
+      hideOnReveal: false,
+      onFirstInteract: () => scWrap.classList.add('t9-active'),
+      onReveal: clearScratch,
+      paintFoil: (ctx, w, h) => {
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, '#c99738');
+        grad.addColorStop(0.3, '#fae6aa');
+        grad.addColorStop(0.7, '#c99738');
+        grad.addColorStop(1, '#e5b850');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
 
-    on(scWrap, 'pointerdown', e => {
-      initCanvas();
-      isDrawing = true;
-      scWrap.classList.add('t9-active');
-      scratchAt(e.clientX, e.clientY);
-    });
-    on(win, 'pointermove', e => {
-      if (!isDrawing) return;
-      scratchAt(e.clientX, e.clientY);
-    });
-    on(win, 'pointerup', () => {
-      if (isDrawing) {
-        isDrawing = false;
-        try {
-          const ctx = canvas.getContext('2d');
-          const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-          let empty = 0;
-          for (let i = 3; i < data.length; i += 16) {
-            if (data[i] === 0) empty++;
-          }
-          if (empty > (data.length / 16) * 0.25) {
-            clearScratch();
-          }
-        } catch { /* ignore cross-origin check */ }
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 1.8;
+        ctx.strokeRect(8, 8, w - 16, h - 16);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        for (let i = 0; i < 45; i++) {
+          ctx.beginPath();
+          ctx.arc((i * 41) % w, (i * 31) % h, (i % 3) + 1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = '#611624';
+        ctx.font = 'bold 17px "Cormorant Garamond", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('✦ SCRATCH TO REVEAL ✦', w / 2, h / 2 - 8);
+        ctx.font = '600 12.5px "Hind Siliguri", sans-serif';
+        ctx.fillText('আঙুল দিয়ে ঘষে বার্তাটি দেখুন', w / 2, h / 2 + 16);
       }
     });
+    undo.push(scratchCtrl06.destroy);
 
     if (cover) {
       on(cover, 'click', () => {
-        initCanvas();
         scWrap.classList.add('t9-active');
+        scratchCtrl06.repaint(false);
       });
     }
-    on(scWrap, 'dblclick', clearScratch);
-
-    later(initCanvas, 1400);
+    on(scWrap, 'dblclick', scratchCtrl06.reveal);
+    later(() => scratchCtrl06.repaint(false), 1400);
   }
 
   /* Lightbox */
@@ -1874,75 +1808,7 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
     });
   }
 
-  /* Audio */
-  const musicBtn = $('.t9-music'), musicUrl = host.dataset.music;
-  if (musicBtn && musicUrl) {
-    const audio = new Audio(musicUrl); audio.loop = true; audio.preload = 'none';
-    musicBtn.classList.add('t9-has');
-    on(musicBtn, 'click', () => {
-      const play = audio.paused;
-      (play ? audio.play() : Promise.resolve(audio.pause())).catch(() => {});
-      musicBtn.setAttribute('aria-pressed', String(play));
-      musicBtn.textContent = play ? '♪' : '♫';
-    });
-
-    let wasPlayingBeforeHide = false;
-    const onVisibility = () => {
-      if (typeof doc === 'undefined') return;
-      if (doc.hidden) {
-        if (!audio.paused) {
-          wasPlayingBeforeHide = true;
-          audio.pause();
-          musicBtn.setAttribute('aria-pressed', 'false');
-          musicBtn.textContent = '♫';
-        }
-      } else if (wasPlayingBeforeHide) {
-        wasPlayingBeforeHide = false;
-        audio.play().then(() => {
-          musicBtn.setAttribute('aria-pressed', 'true');
-          musicBtn.textContent = '♪';
-        }).catch(() => {});
-      }
-    };
-    const onBlur = () => {
-      if (!audio.paused) {
-        wasPlayingBeforeHide = true;
-        audio.pause();
-        musicBtn.setAttribute('aria-pressed', 'false');
-        musicBtn.textContent = '♫';
-      }
-    };
-    const onFocus = () => {
-      if (wasPlayingBeforeHide && (typeof doc === 'undefined' || !doc.hidden)) {
-        wasPlayingBeforeHide = false;
-        audio.play().then(() => {
-          musicBtn.setAttribute('aria-pressed', 'true');
-          musicBtn.textContent = '♪';
-        }).catch(() => {});
-      }
-    };
-
-    if (typeof doc !== 'undefined' && doc.addEventListener) {
-      doc.addEventListener('visibilitychange', onVisibility);
-    }
-    if (typeof win !== 'undefined' && win.addEventListener) {
-      win.addEventListener('blur', onBlur);
-      win.addEventListener('focus', onFocus);
-      win.addEventListener('pagehide', onBlur);
-    }
-
-    undo.push(() => {
-      audio.pause();
-      if (typeof doc !== 'undefined' && doc.removeEventListener) {
-        doc.removeEventListener('visibilitychange', onVisibility);
-      }
-      if (typeof win !== 'undefined' && win.removeEventListener) {
-        win.removeEventListener('blur', onBlur);
-        win.removeEventListener('focus', onFocus);
-        win.removeEventListener('pagehide', onBlur);
-      }
-    });
-  }
+  /* Audio handled cleanly by global floating dock */
 
   applyLang(lang);
   onScroll(true);
