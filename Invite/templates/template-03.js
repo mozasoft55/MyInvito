@@ -251,8 +251,8 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   // Parents & Family Details
   const brideParents = clean(w.bride_parents || w.bride_father || '');
   const groomParents = clean(w.groom_parents || w.groom_father || '');
-  const brideAddress = clean(w.bride_address || '');
-  const groomAddress = clean(w.groom_address || '');
+  const brideAddress = clean(w.bride_address || w.bride_city || '');
+  const groomAddress = clean(w.groom_address || w.groom_city || '');
   const formatCoupleAddr = addr => (addr ? (/^address\s*:/i.test(addr) ? addr : `Address: ${addr}`) : '');
 
   // Venue & Location Resolution
@@ -708,9 +708,10 @@ export default function renderT03({ guest, wedding, events = [] } = {}) {
   font: 600 clamp(11.5px, 3cqw, 15.5px)/1.22 'Cormorant Garamond', serif;
   color: #4a1c0d;
   max-width: 100%;
+  white-space: normal;
   text-wrap: balance;
   overflow-wrap: break-word;
-  word-break: normal;
+  word-break: break-word;
   display: block;
   visibility: visible;
 }

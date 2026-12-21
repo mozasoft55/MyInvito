@@ -743,9 +743,10 @@ const dateObj = parseSafeDate(w.event_date || w.date);
   line-height: 1.28;
   color: #3d2a06;
   max-width: 100%;
+  white-space: normal;
   text-wrap: balance;
   overflow-wrap: break-word;
-  word-break: normal;
+  word-break: break-word;
   margin-top: clamp(1px, 0.35cqh, 4px);
 }
 

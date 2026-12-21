@@ -275,7 +275,7 @@ const STYLE = `
 .t07-root .rl{font:600 clamp(9.5px,2.6cqw,12px) var(--fh);color:#b8862b;margin-top:1cqw}
 .t07-root .lb{font:500 2.6cqw var(--fh)}
 .t07-root .pa{font:600 clamp(12px,3.4cqw,17px)/1.2 var(--fh);color:#2e1507;max-width:100%;text-wrap:balance;overflow-wrap:break-word}
-.t07-root .ad{font:500 clamp(10.5px,2.6cqw,14px)/1.22 var(--fh);color:#5a3414;max-width:100%;text-wrap:balance;overflow-wrap:break-word}
+.t07-root .ad{font:500 clamp(10.5px,2.6cqw,14px)/1.22 var(--fh);color:#5a3414;max-width:100%;white-space:normal;text-wrap:balance;overflow-wrap:break-word;word-break:break-word}
 .t07-root .sc{position:relative;width:min(64cqw,265px);min-height:clamp(80px,19cqw,104px);height:auto;padding:clamp(6px,1.8cqw,12px) clamp(10px,2.8cqw,16px);border-radius:2cqw;background:linear-gradient(#fffaf0,#f6e6bb);border:.45cqw solid var(--gold);box-shadow:0 1.2cqw 3cqw rgba(60,10,10,.25);display:grid;place-items:center;overflow:hidden;flex:none;cursor:pointer}
 .t07-root .sc canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transition:opacity 1s;cursor:grab}
 .t07-root .sc.rv canvas{opacity:0;pointer-events:none}
@@ -362,8 +362,8 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
 
   const brideParents = clean(w.bride_parents || w.bride_father || '');
   const groomParents = clean(w.groom_parents || w.groom_father || '');
-  const brideAddr = clean(w.bride_address || '');
-  const groomAddr = clean(w.groom_address || '');
+  const brideAddr = clean(w.bride_address || w.bride_city || '');
+  const groomAddr = clean(w.groom_address || w.groom_city || '');
 
   const bridePhoto = safeImg(
     w.bride_photo || w.bride_photo_url || w.bride_image || w.photo_bride || w.image2

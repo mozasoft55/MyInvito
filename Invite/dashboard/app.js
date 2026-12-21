@@ -1140,6 +1140,7 @@ async function syncCachedMediaIfMissingOnServer(data) {
 
   const w = (data && data.wedding) || {};
   const cleanUrl = v => (typeof v === 'string' && v.trim() && !v.trim().startsWith('blob:')) ? v.trim() : '';
+  const cleanTextField = v => (typeof v === 'string' && v.trim()) ? v.trim().slice(0, 250) : '';
   const groom = !w.groom_photo && !w.image1 ? cleanUrl(cachedOrder.groom_photo || localStorage.getItem('wedding_groom_photo_' + normalizedRef)) : '';
   const bride = !w.bride_photo && !w.image2 ? cleanUrl(cachedOrder.bride_photo || localStorage.getItem('wedding_bride_photo_' + normalizedRef)) : '';
   const couple = !w.couple_photo && !w.image3 ? cleanUrl(cachedOrder.couple_photo || cachedOrder.hero_image || localStorage.getItem('wedding_couple_photo_' + normalizedRef)) : '';
@@ -1147,8 +1148,10 @@ async function syncCachedMediaIfMissingOnServer(data) {
   const bg = !w.landing_background && !w.image5 ? cleanUrl(cachedOrder.landing_background || cachedOrder.page_background || localStorage.getItem('wedding_landing_background_' + normalizedRef)) : '';
   const music = !(data && data.music_url) && !w.music_url ? cleanUrl(cachedOrder.music_url || localStorage.getItem('wedding_music_url_' + normalizedRef)) : '';
   const musicTitle = cleanUrl(cachedOrder.music_title || localStorage.getItem('wedding_music_title_' + normalizedRef));
+  const brideAddr = !cleanTextField(w.bride_address) ? cleanTextField(cachedOrder.bride_address || localStorage.getItem('wedding_bride_address_' + normalizedRef)) : '';
+  const groomAddr = !cleanTextField(w.groom_address) ? cleanTextField(cachedOrder.groom_address || localStorage.getItem('wedding_groom_address_' + normalizedRef)) : '';
 
-  if (!groom && !bride && !couple && !venue && !bg && !music) return;
+  if (!groom && !bride && !couple && !venue && !bg && !music && !brideAddr && !groomAddr) return;
 
   try {
     await callRpc('save_order_media', {
@@ -1160,7 +1163,9 @@ async function syncCachedMediaIfMissingOnServer(data) {
         venue_photo: venue,
         landing_background: bg,
         music_url: music,
-        music_title: musicTitle
+        music_title: musicTitle,
+        bride_address: brideAddr,
+        groom_address: groomAddr
       },
       p_access_token: dashboardToken || ''
     });
@@ -1184,6 +1189,12 @@ async function refreshDashboard() {
       // Sequential load: confirm order exists before querying guest tracking RPC
       const data = await dashboardRequest('load');
       syncCachedMediaIfMissingOnServer(data).catch(() => {});
+      if (data && data.wedding && typeof localStorage !== 'undefined') {
+        try {
+          if (data.wedding.bride_address) localStorage.setItem('wedding_bride_address_' + normalizedRef, String(data.wedding.bride_address).trim());
+          if (data.wedding.groom_address) localStorage.setItem('wedding_groom_address_' + normalizedRef, String(data.wedding.groom_address).trim());
+        } catch (_) {}
+      }
       const hasEmbeddedTracking = (
         data &&
         data.target_guest_count !== undefined &&

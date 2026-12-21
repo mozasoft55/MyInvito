@@ -942,8 +942,10 @@ export default function renderTemplate14({ guest = {}, wedding = {}, events = []
   line-height: 1.22;
   margin-top: 0.6cqw;
   max-width: 100%;
+  white-space: normal;
   text-wrap: balance;
   overflow-wrap: break-word;
+  word-break: break-word;
   text-shadow: 0 0 1.2cqw rgba(255, 248, 236, 0.95);
 }
 

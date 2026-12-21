@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { normalizeWeddingRecord, normalizeInvitation } from '../api.js';
 import renderT11 from '../templates/template-11.js';
 import renderT12 from '../templates/template-12.js';
@@ -223,4 +224,74 @@ test('Cross-customer photo & order isolation across all 15 templates and index.h
     apiJs.includes("lastOrd.reference === ref || lastOrd.order_reference === ref"),
     'api.js findLocalInvitation must not substitute mismatched primeecard_last_order'
   );
+});
+
+test('Issue 4: Bride & Groom complete addresses display across ALL 15 templates (with & without parents) and persist via onboarding/API/SQL', async () => {
+  const longBrideAddr = 'Flat 4B Rose Residency, Park Street Extension, Kolkata 700016';
+  const longGroomAddr = 'House 19 Shastri Nagar Main Road, Ranchi Jharkhand 834001';
+
+  for (let i = 1; i <= 15; i++) {
+    const id = `template-${String(i).padStart(2, '0')}`;
+    const mod = await import(`../templates/${id}.js`);
+
+    // Case A: With parents & complete addresses
+    const htmlWithParents = mod.default({
+      guest: { name: 'Guest Name' },
+      wedding: {
+        template_id: id,
+        bride_name: 'Nikhat Parveen',
+        groom_name: 'Md Tausif Nawaz',
+        bride_parents: 'Shamima Khatoon & Mr. Kalam',
+        groom_parents: 'Md Shafi Hassan',
+        bride_address: longBrideAddr,
+        groom_address: longGroomAddr,
+        date: '2027-01-02'
+      }
+    });
+    assert.ok(htmlWithParents.includes('Park Street Extension'), `${id} must display full Bride address with parents`);
+    assert.ok(htmlWithParents.includes('Kolkata 700016'), `${id} must not truncate end of Bride address`);
+    assert.ok(htmlWithParents.includes('Shastri Nagar Main Road'), `${id} must display full Groom address with parents`);
+    assert.ok(htmlWithParents.includes('Ranchi Jharkhand 834001'), `${id} must not truncate end of Groom address`);
+
+    // Case B: Without parents (regression check for templates 02, 06, 08)
+    const htmlNoParents = mod.default({
+      guest: { name: 'Guest Name' },
+      wedding: {
+        template_id: id,
+        bride_name: 'Nikhat Parveen',
+        groom_name: 'Md Tausif Nawaz',
+        bride_address: longBrideAddr,
+        groom_address: longGroomAddr,
+        date: '2027-01-02'
+      }
+    });
+    assert.ok(htmlNoParents.includes('Kolkata 700016'), `${id} must display Bride address even when parents field is empty`);
+    assert.ok(htmlNoParents.includes('Ranchi Jharkhand 834001'), `${id} must display Groom address even when parents field is empty`);
+
+    // Case C: Empty addresses must not show fake placeholder couple addresses
+    const htmlEmpty = mod.default({
+      guest: { name: 'Guest Name' },
+      wedding: {
+        template_id: id,
+        bride_name: 'Nikhat Parveen',
+        groom_name: 'Md Tausif Nawaz',
+        date: '2027-01-02'
+      }
+    });
+    assert.ok(!htmlEmpty.includes('Kolkata 700016'), `${id} must not render Bride address when omitted`);
+    assert.ok(!htmlEmpty.includes('Ranchi Jharkhand 834001'), `${id} must not render Groom address when omitted`);
+  }
+
+  // Verify onboarding, dashboard, api.js & SQL migration wiring
+  const onboardJs = fs.readFileSync('onboard/app.js', 'utf8');
+  assert.ok(onboardJs.includes('bride_address: cleanAddr(media.bride_address)'), 'onboard syncOrderMediaToDatabase must pass bride_address');
+  assert.ok(onboardJs.includes('groom_address: cleanAddr(media.groom_address)'), 'onboard syncOrderMediaToDatabase must pass groom_address');
+
+  const dashJs = fs.readFileSync('dashboard/app.js', 'utf8');
+  assert.ok(dashJs.includes('bride_address: brideAddr'), 'dashboard syncCachedMediaIfMissingOnServer must sync bride_address');
+  assert.ok(dashJs.includes('groom_address: groomAddr'), 'dashboard syncCachedMediaIfMissingOnServer must sync groom_address');
+
+  const sqlAddr = fs.readFileSync('supabase/migrations/20261216_fix_bride_groom_addresses.sql', 'utf8');
+  assert.match(sqlAddr, /nullif\(btrim\(d\.bride_address\),\s*''\)/i);
+  assert.match(sqlAddr, /nullif\(btrim\(d\.groom_address\),\s*''\)/i);
 });

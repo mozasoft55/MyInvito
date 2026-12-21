@@ -367,6 +367,11 @@ async function syncOrderMediaToDatabase(supabaseBase, orderRef, accessToken, med
     return /^(https?:\/\/|\.\.\/music\/|\.\/music\/|\/music\/)/i.test(s) ? s : '';
   };
 
+  const cleanAddr = val => {
+    const s = typeof val === 'string' ? val.trim().slice(0, 250) : '';
+    return s;
+  };
+
   const payload = {
     groom_photo: cleanImage(media.groom_photo),
     bride_photo: cleanImage(media.bride_photo),
@@ -374,11 +379,14 @@ async function syncOrderMediaToDatabase(supabaseBase, orderRef, accessToken, med
     venue_photo: cleanImage(media.venue_photo),
     landing_background: cleanImage(media.landing_background || media.page_background),
     music_url: cleanMusic(media.music_url),
-    music_title: typeof media.music_title === 'string' ? media.music_title.trim() : ''
+    music_title: typeof media.music_title === 'string' ? media.music_title.trim() : '',
+    bride_address: cleanAddr(media.bride_address),
+    groom_address: cleanAddr(media.groom_address)
   };
   const hasAnyMedia = Boolean(
     payload.groom_photo || payload.bride_photo || payload.couple_photo ||
-    payload.venue_photo || payload.landing_background || payload.music_url
+    payload.venue_photo || payload.landing_background || payload.music_url ||
+    payload.bride_address || payload.groom_address
   );
   if (!hasAnyMedia) return { ok: true, skipped: true };
 
@@ -2001,7 +2009,9 @@ form.addEventListener('submit', async event => {
         venue_photo: venuePhoto,
         landing_background: landingBg || pageBg || '',
         music_url: rawFormData.music_url || '',
-        music_title: rawFormData.music_title || ''
+        music_title: rawFormData.music_title || '',
+        bride_address: rawFormData.bride_address || inputData.bride_address || '',
+        groom_address: rawFormData.groom_address || inputData.groom_address || ''
       });
     }
 
@@ -2448,7 +2458,9 @@ function resumeOrderView(savedOrder) {
         venue_photo: savedOrder.venue_photo || savedOrder.venue_image || localStorage.getItem('wedding_venue_photo_' + currentOrderReference) || '',
         landing_background: savedOrder.landing_background || savedOrder.page_background || localStorage.getItem('wedding_landing_background_' + currentOrderReference) || '',
         music_url: savedOrder.music_url || localStorage.getItem('wedding_music_url_' + currentOrderReference) || '',
-        music_title: savedOrder.music_title || localStorage.getItem('wedding_music_title_' + currentOrderReference) || ''
+        music_title: savedOrder.music_title || localStorage.getItem('wedding_music_title_' + currentOrderReference) || '',
+        bride_address: savedOrder.bride_address || localStorage.getItem('wedding_bride_address_' + currentOrderReference) || '',
+        groom_address: savedOrder.groom_address || localStorage.getItem('wedding_groom_address_' + currentOrderReference) || ''
       }).then(res => {
         if (res && res.ok) {
           if (!res.skipped) {
@@ -2650,7 +2662,9 @@ function initTrackOrderModal() {
                             (dash.wedding && dash.wedding.couple_name ? dash.wedding.couple_name.split('&')[1]?.trim() : '') ||
                             (verifiedOrder ? verifiedOrder.groom_name : '');
 
+              const w = dash.wedding || {};
               serverOrderData = {
+                ...(verifiedOrder || {}),
                 reference: candidateRef,
                 order_reference: candidateRef,
                 token: dash.dashboard_token || (verifiedOrder ? verifiedOrder.token : (dash.preview_guest_code || 'demo-token')),
@@ -2658,9 +2672,24 @@ function initTrackOrderModal() {
                 customer_name: dash.customer_name || (dash.guests && dash.guests[0]?.guest_name) || (verifiedOrder ? verifiedOrder.customer_name : ''),
                 bride_name: bride,
                 groom_name: groom,
+                bride_parents: w.bride_parents || w.bride_father || (verifiedOrder ? verifiedOrder.bride_parents : '') || '',
+                groom_parents: w.groom_parents || w.groom_father || (verifiedOrder ? verifiedOrder.groom_parents : '') || '',
+                bride_address: w.bride_address || (verifiedOrder ? verifiedOrder.bride_address : '') || '',
+                groom_address: w.groom_address || (verifiedOrder ? verifiedOrder.groom_address : '') || '',
+                venue: w.venue || (verifiedOrder ? verifiedOrder.venue : '') || '',
+                address: w.address || (verifiedOrder ? verifiedOrder.address : '') || '',
+                map_url: w.map_url || (verifiedOrder ? verifiedOrder.map_url : '') || '',
+                event_date: w.event_date || (verifiedOrder ? verifiedOrder.event_date : '') || '',
+                template_style: dash.template_style || w.template_style || (verifiedOrder ? verifiedOrder.template_style : '') || '',
+                music_url: dash.music_url || w.music_url || (verifiedOrder ? verifiedOrder.music_url : '') || '',
+                bride_photo: w.bride_photo || w.image2 || (verifiedOrder ? verifiedOrder.bride_photo : '') || '',
+                groom_photo: w.groom_photo || w.image1 || (verifiedOrder ? verifiedOrder.groom_photo : '') || '',
+                couple_photo: w.couple_photo || w.image3 || (verifiedOrder ? verifiedOrder.couple_photo : '') || '',
+                venue_photo: w.venue_photo || w.image4 || (verifiedOrder ? verifiedOrder.venue_photo : '') || '',
+                landing_background: w.landing_background || w.image5 || (verifiedOrder ? verifiedOrder.landing_background : '') || '',
                 payment_status: dash.payment_status || (verifiedOrder ? verifiedOrder.payment_status : 'Pending Verification'),
                 order_status: dash.order_status || (verifiedOrder ? verifiedOrder.order_status : 'draft'),
-                created_at: dash.created_at || new Date().toISOString()
+                created_at: dash.created_at || (verifiedOrder ? verifiedOrder.created_at : '') || new Date().toISOString()
               };
             }
           }

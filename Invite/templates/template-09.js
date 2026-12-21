@@ -187,7 +187,7 @@ const STYLE = `
 .t9 .nm{font:400 calc(clamp(20px,6.8cqw,30px) * var(--nm-scale,1))/1.12 'Great Vibes',cursive;color:var(--navy);white-space:normal;text-wrap:balance;overflow-wrap:break-word;word-break:normal;hyphens:none;max-width:100%;width:100%;text-align:center}
 .t9 .t9-rel{font:700 clamp(10.5px,2.5cqw,12.5px)/1.1 'Montserrat',sans-serif;letter-spacing:.12em;color:var(--gold-d);text-transform:lowercase}
 .t9 .t9-par{font:600 clamp(12.5px,3.3cqw,16px)/1.25 'Cormorant Garamond',serif;color:var(--navy);max-width:100%;text-wrap:balance;overflow-wrap:break-word;word-break:normal}
-.t9 .t9-addr{font:500 italic clamp(11.5px,3cqw,14.5px)/1.25 'Cormorant Garamond',serif;color:var(--ink);max-width:100%;text-wrap:balance;overflow-wrap:break-word;word-break:normal}
+.t9 .t9-addr{font:500 italic clamp(11.5px,3cqw,14.5px)/1.25 'Cormorant Garamond',serif;color:var(--ink);max-width:100%;white-space:normal;text-wrap:balance;overflow-wrap:break-word;word-break:break-word}
 .t9 .t9-orn{color:var(--gold-d);font-size:clamp(14px,3.8cqw,18px);line-height:1}
 
 /* ===== SAVE THE DATE HOURGLASS SECTION ===== */
@@ -343,8 +343,8 @@ export default function renderT09({ guest = {}, wedding = {}, events = [] } = {}
 
   const brideParents = clean(w.bride_parents || w.bride_father);
   const groomParents = clean(w.groom_parents || w.groom_father);
-  const brideAddr = clean(w.bride_address);
-  const groomAddr = clean(w.groom_address);
+  const brideAddr = clean(w.bride_address || w.bride_city);
+  const groomAddr = clean(w.groom_address || w.groom_city);
 
   const offset = clean(w.timezone_offset) || '+05:30';
   const rawDate = clean(w.event_date || w.date);

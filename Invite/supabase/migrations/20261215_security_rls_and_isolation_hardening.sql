@@ -75,6 +75,8 @@ declare
   v_venue text := nullif(btrim(coalesce(p_media->>'venue_photo', p_media->>'venue_image', p_media->>'banquet_photo', p_media->>'image4', '')), '');
   v_bg text := nullif(btrim(coalesce(p_media->>'landing_background', p_media->>'page_background', p_media->>'image5', '')), '');
   v_music text := nullif(btrim(coalesce(p_media->>'music_url', p_media->>'audio_url', '')), '');
+  v_bride_addr text := left(nullif(btrim(coalesce(p_media->>'bride_address', p_media->>'bride_city', '')), ''), 250);
+  v_groom_addr text := left(nullif(btrim(coalesce(p_media->>'groom_address', p_media->>'groom_city', '')), ''), 250);
 begin
   if v_ref = '' then
     raise exception using errcode = '22023', message = 'Order reference is required.';
@@ -121,13 +123,23 @@ begin
 
   update public.wedding_details wd
   set
-    image1    = coalesce(v_groom, wd.image1),
-    image2    = coalesce(v_bride, wd.image2),
-    image3    = coalesce(v_couple, wd.image3),
-    image4    = coalesce(v_venue, wd.image4),
-    image5    = coalesce(v_bg, wd.image5),
-    music_url = coalesce(v_music, wd.music_url)
+    image1        = coalesce(v_groom, wd.image1),
+    image2        = coalesce(v_bride, wd.image2),
+    image3        = coalesce(v_couple, wd.image3),
+    image4        = coalesce(v_venue, wd.image4),
+    image5        = coalesce(v_bg, wd.image5),
+    music_url     = coalesce(v_music, wd.music_url),
+    bride_address = coalesce(v_bride_addr, nullif(btrim(wd.bride_address), '')),
+    groom_address = coalesce(v_groom_addr, nullif(btrim(wd.groom_address), ''))
   where wd.wedding_id = v_order.wedding_id;
+
+  if v_bride_addr is not null or v_groom_addr is not null then
+    update public.weddings w
+    set
+      bride_address = coalesce(v_bride_addr, nullif(btrim(w.bride_address), '')),
+      groom_address = coalesce(v_groom_addr, nullif(btrim(w.groom_address), ''))
+    where w.id = v_order.wedding_id;
+  end if;
 
   return jsonb_build_object(
     'success', true,
@@ -277,12 +289,12 @@ begin
           'couple_name', w.couple_name,
           'bride_name', w.bride_name,
           'groom_name', w.groom_name,
-          'bride_parents', coalesce(wd.bride_parents, wd.bride_father, w.bride_parents, w.bride_father, ''),
-          'groom_parents', coalesce(wd.groom_parents, wd.groom_father, w.groom_parents, w.groom_father, ''),
-          'bride_father', coalesce(wd.bride_parents, wd.bride_father, w.bride_parents, w.bride_father, ''),
-          'groom_father', coalesce(wd.groom_parents, wd.groom_father, w.groom_parents, w.groom_father, ''),
-          'bride_address', coalesce(wd.bride_address, w.bride_address, ''),
-          'groom_address', coalesce(wd.groom_address, w.groom_address, ''),
+          'bride_parents', coalesce(nullif(btrim(wd.bride_parents), ''), nullif(btrim(wd.bride_father), ''), nullif(btrim(w.bride_parents), ''), nullif(btrim(w.bride_father), ''), ''),
+          'groom_parents', coalesce(nullif(btrim(wd.groom_parents), ''), nullif(btrim(wd.groom_father), ''), nullif(btrim(w.groom_parents), ''), nullif(btrim(w.groom_father), ''), ''),
+          'bride_father', coalesce(nullif(btrim(wd.bride_parents), ''), nullif(btrim(wd.bride_father), ''), nullif(btrim(w.bride_parents), ''), nullif(btrim(w.bride_father), ''), ''),
+          'groom_father', coalesce(nullif(btrim(wd.groom_parents), ''), nullif(btrim(wd.groom_father), ''), nullif(btrim(w.groom_parents), ''), nullif(btrim(w.groom_father), ''), ''),
+          'bride_address', coalesce(nullif(btrim(wd.bride_address), ''), nullif(btrim(w.bride_address), ''), ''),
+          'groom_address', coalesce(nullif(btrim(wd.groom_address), ''), nullif(btrim(w.groom_address), ''), ''),
           'event_date', w.event_date,
           'template_style', w.template_style,
           'theme_name', w.theme_name,

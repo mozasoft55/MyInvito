@@ -327,3 +327,84 @@ test('all 15 confirmed templates render the adaptive Frosted Glass & Gold Foil P
     assert.ok(html.includes('Create Your Own') && html.includes('WhatsApp: <u>9477929927</u> ↗'), `template-${id} must display 2-line Create Your Own + WhatsApp: 9477929927`);
   }
 });
+
+test('template-08 implements curtain-reveal frosted glass welcome, dual couple portraits, dynamic onboarding events, and <= 250KB total budget', async () => {
+  const fs = await import('node:fs');
+  const mod = await import('../templates/template-08.js');
+  const html = mod.default({
+    guest: { name: 'Aarav Sharma', persons: 2, with_family: false },
+    wedding: {
+      bride_name: 'Riya',
+      groom_name: 'Kabir',
+      bride_parents: 'Mr. & Mrs. Verma',
+      groom_parents: 'Mr. & Mrs. Kapoor',
+      bride_address: 'Ballygunge, Kolkata',
+      groom_address: 'Gomti Nagar, Lucknow',
+      bride_photo: 'https://example.com/riya.webp',
+      groom_photo: 'https://example.com/kabir.webp',
+      venue_photo: 'https://example.com/palace.webp',
+      venue: 'Swarna Mandap Banquet',
+      address: 'Park Street, Kolkata',
+      date: '2027-02-14',
+      time: '7:30 PM'
+    },
+    events: [
+      { event_name: 'Haldi', event_date: '2027-02-12', event_time: '10:00 AM', note: 'Yellow dress code' },
+      { event_name: 'Nikah', event_date: '2027-02-14', event_time: '8:00 PM', note: 'Dinner follows' }
+    ]
+  });
+
+  // 1. Standalone Template-08 3D palace door intro (independent t8-cover.webp, zero reliance on template-13 assets)
+  assert.match(html, /class="t8-gate"/);
+  assert.match(html, /t8-cover\.webp/);
+  assert.ok(!html.includes('template-13-cover.webp'), 'template-08 must not depend on template-13 assets');
+  assert.match(html, /A CELEBRATION OF LOVE[\s\S]*Kabir[\s\S]*&amp; Riya/);
+  assert.match(html, /CORDIALLY INVITED[\s\S]*Aarav Sharma/);
+  assert.match(html, /2 Persons · Personal Invite/);
+  assert.match(html, /id="t8-spark"/);
+
+  // 2. Dual Couple Portraits + Parents + Full Addresses integrated directly under Ram-Sita (#t8-bless)
+  assert.ok(!html.includes('id="t8-couple"'), 'template-08 must integrate couple grid directly inside #t8-bless, not as a separate section');
+  const blessIdx = html.indexOf('id="t8-bless"');
+  const coupleGridIdx = html.indexOf('class="t8-couple-grid"');
+  const ringIdx = html.indexOf('id="t8-ring"');
+  assert.ok(blessIdx !== -1 && coupleGridIdx > blessIdx && coupleGridIdx < ringIdx, 'Couple grid must sit inside #t8-bless directly beneath Ram-Sita and before #t8-ring');
+  assert.ok(!/190svh/.test(html), 'Ring section must not add a 190svh blank scroll void');
+  assert.match(html, /class="t8-couple-grid"/);
+  assert.match(html, /https:\/\/example\.com\/riya\.webp/);
+  assert.match(html, /https:\/\/example\.com\/kabir\.webp/);
+  assert.match(html, /Ballygunge, Kolkata/);
+  assert.match(html, /Gomti Nagar, Lucknow/);
+
+  // 3. Dynamic Onboarding Events mapped to matching artwork
+  assert.match(html, /\.\/assets\/haldi\.webp/);
+  assert.match(html, /\.\/assets\/nikah\.webp/);
+  assert.match(html, /Yellow dress code/);
+  assert.match(html, /Dinner follows/);
+
+  // 4. Template-08 bespoke assets + module size check & full independence from template-13 assets
+  const t8CoverBytes = fs.statSync('assets/t8-cover.webp').size;
+  const t8Assets = [
+    't8-mandala.webp', 't8-bless.webp',
+    't8-bh.webp', 't8-gh.webp', 't8-tip.webp',
+    't8-petal-0.webp', 't8-petal-1.webp', 't8-petal-2.webp', 't8-petal-3.webp'
+  ];
+  const assetBytes = t8Assets.reduce((sum, name) => sum + fs.statSync(`assets/${name}`).size, 0);
+  const jsBytes = fs.statSync('templates/template-08.js').size;
+  assert.ok(t8CoverBytes > 0, 'assets/t8-cover.webp must exist independently');
+  assert.ok(assetBytes + jsBytes < 250 * 1024, `template-08 below-fold bespoke assets + module (${((assetBytes + jsBytes) / 1024).toFixed(1)} KB) must be under 250 KB`);
+});
+
+test('All templates wait for Screen-0 cover decode before dismissing loader and reveal intro immediately', async () => {
+  const fs = await import('node:fs');
+  const indexHtml = fs.readFileSync('index.html', 'utf8');
+  assert.match(indexHtml, /await waitForCoverAssetReady\(templateId, weddingPayload\.wedding, mount\)/);
+  assert.match(indexHtml, /COVER_ASSET_MAP\s*=\s*\{[\s\S]*'template-08':[\s\S]*'template-15':/);
+  assert.match(indexHtml, /'template-08':\s*'\.\/assets\/t8-cover\.webp'/);
+
+  for (const id of ['12', '13', '14']) {
+    const src = fs.readFileSync(`templates/template-${id}.js`, 'utf8');
+    assert.ok(!/setTimeout\(\(\)\s*=>\s*\{\s*intro\.classList\.add\('ready'\)/.test(src), `template-${id} must not delay .ready behind 100ms timeout`);
+    assert.match(src, /intro\.classList\.add\('ready'\)/, `template-${id} must mark intro ready immediately on mount`);
+  }
+});

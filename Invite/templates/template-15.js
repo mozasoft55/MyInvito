@@ -112,8 +112,8 @@ export default function renderTemplate15(invitation = {}) {
   const groomFather = clean(wedding.groom_father || wedding.groom_parents || '');
 
   // Addresses
-  const brideAddress = clean(wedding.bride_address || '');
-  const groomAddress = clean(wedding.groom_address || '');
+  const brideAddress = clean(wedding.bride_address || wedding.bride_city || '');
+  const groomAddress = clean(wedding.groom_address || wedding.groom_city || '');
 
   // Date, Time, Muhurat, Title
   const ceremonyTitle = clean(wedding.ceremony_title || wedding.title || 'THE WEDDING INVITATION');
@@ -577,8 +577,10 @@ h2.t15-h2 {
   opacity: 0.88;
   line-height: 1.28;
   max-width: 100%;
+  white-space: normal;
   text-wrap: balance;
   overflow-wrap: break-word;
+  word-break: break-word;
 }
 .t15-col .t15-kin-label {
   font-weight: 700;

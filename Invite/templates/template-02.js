@@ -239,8 +239,8 @@ export default function render({ guest, wedding: rawWedding, events = [] } = {})
   const brideFull = esc(wedding.bride_full || rawB), groomFull = esc(wedding.groom_full || rawG);
   const brideParents = clean(w.bride_parents || w.bride_father || '');
   const groomParents = clean(w.groom_parents || w.groom_father || '');
-  const brideAddr = clean(w.bride_address || '');
-  const groomAddr = clean(w.groom_address || '');
+  const brideAddr = clean(w.bride_address || w.bride_city || '');
+  const groomAddr = clean(w.groom_address || w.groom_city || '');
   const gName = esc(g.name || 'Respected Guest');
 
   // Mutual Exclusive Guest Rules:
@@ -298,7 +298,7 @@ export default function render({ guest, wedding: rawWedding, events = [] } = {})
 .sc{font-family:'Great Vibes',cursive;color:var(--ox);line-height:1.12;font-weight:400}.amp{font-family:'Lora',serif;font-size:.5em;font-style:italic;vertical-align:middle}
 .nm{font-family:'Playfair Display',serif;font-weight:700;color:var(--ox);line-height:1.18;max-width:100%;text-wrap:balance;overflow-wrap:break-word;word-break:normal}
 .tx{font-weight:500;line-height:1.5}.it{font-style:italic}small{display:block;font-size:.86em;opacity:.85}
-.t02-parents{font-size:clamp(12px,.92em,16px);color:#4a3215;margin-top:.15em;letter-spacing:.02em;max-width:100%;text-wrap:balance;overflow-wrap:break-word;line-height:1.25}.t02-parents strong{font-weight:600;color:#2c1808}.t02-parents .it{font-style:italic;color:#8b6818}.t02-addr{font-size:.88em;color:#6b5030;overflow-wrap:break-word}
+.t02-parents{font-size:clamp(12px,.92em,16px);color:#4a3215;margin-top:.15em;letter-spacing:.02em;max-width:100%;text-wrap:balance;overflow-wrap:break-word;line-height:1.25}.t02-parents strong{font-weight:600;color:#2c1808}.t02-parents .it{font-style:italic;color:#8b6818}.t02-addr{display:block;font-size:clamp(11px,.84em,14px);color:#6b5030;margin-top:.12em;max-width:100%;white-space:normal;text-wrap:balance;overflow-wrap:break-word;word-break:break-word;line-height:1.25}
 .btn{flex-shrink:0;margin-top:.5em;width:100%;max-width:19em;min-height:3em;border:1.5px solid var(--gold);border-radius:99px;background:linear-gradient(135deg,var(--ox),var(--ox2));color:var(--gl);font:700 .78em 'Cinzel',serif;letter-spacing:.16em;text-transform:uppercase;display:inline-flex;align-items:center;justify-content:center;gap:.7em;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35)}
 .btn:active{transform:scale(.97)}.btn svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:2}
 .deck{display:flex;align-items:center;justify-content:center;gap:.8em}.deck .l{font:700 .78em/1.35 'Cinzel',serif;letter-spacing:.08em;color:var(--ink)}.deck .v{width:1.5px;height:2.6em;background:var(--gold)}
@@ -334,10 +334,12 @@ ${P(1, `<div>${crest(ini, 4.6)}<div class="cap" style="font-size:1.1em;margin-to
 ${P(2, `<div><div class="it tx" style="font-size:1.02em;max-width:85%;margin:0 auto">${esc(w.invocation || 'In the name of Allah the most beneficent & merciful')}</div>${fl(10)}<div class="cap" style="font-size:1.25em">${esc(w.ceremony_title || 'Marriage Ceremony')}</div></div>
   <div><div class="it tx" style="font-size:1.05em">has great pleasure to invite you to attend the wedding of their daughter</div>
    <div class="nm" data-couple-name="1" style="--nm-scale:${computeNameScale(brideFull)};font-size:calc(clamp(1.25em, 6vw, 1.95em) * var(--nm-scale, 1));margin-top:.2em">${brideFull}</div>
-   ${brideParents ? `<div class="t02-parents"><small class="it">Daughter of </small><strong>${esc(brideParents)}</strong>${brideAddr ? `<span class="t02-addr">, ${esc(brideAddr)}</span>` : ''}</div>` : ''}
+   ${brideParents ? `<div class="t02-parents"><small class="it">Daughter of </small><strong>${esc(brideParents)}</strong></div>` : ''}
+   ${brideAddr ? `<div class="t02-addr">📍 ${esc(brideAddr)}</div>` : ''}
    <div class="sc" style="font-size:2.6em">Weds</div>
    <div class="nm" data-couple-name="1" style="--nm-scale:${computeNameScale(groomFull)};font-size:calc(clamp(1.25em, 6vw, 1.95em) * var(--nm-scale, 1))">${groomFull}</div>
-   ${groomParents ? `<div class="t02-parents"><small class="it">Son of </small><strong>${esc(groomParents)}</strong>${groomAddr ? `<span class="t02-addr">, ${esc(groomAddr)}</span>` : ''}</div>` : ''}</div>
+   ${groomParents ? `<div class="t02-parents"><small class="it">Son of </small><strong>${esc(groomParents)}</strong></div>` : ''}
+   ${groomAddr ? `<div class="t02-addr">📍 ${esc(groomAddr)}</div>` : ''}</div>
   <div style="border-top:1px solid rgba(183,138,47,.45);width:92%;padding-top:.6em"><div class="cap" style="font-size:.72em">With Best Compliments From</div>
    <div class="nm" style="font-size:1.3em">${esc(w.compliments || '')}</div><div class="cap" style="font-size:.72em;margin-top:.5em">R.S.V.P.</div>${contacts.map(c => `<div class="tx" style="font-weight:600">${esc(c)}</div>`).join('')}</div>`, next(3, 'View Programme'), 't')}
 ${P(3, `<div><div class="it tx">Insha Allah, to be solemnised as per the programme</div><div class="cap" style="font-size:1.2em;margin-top:.2em">Wedding Programme</div></div>

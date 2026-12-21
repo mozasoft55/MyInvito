@@ -190,8 +190,8 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
   // Parents & Family Details
   const brideParents = clean(w.bride_parents || w.bride_father || '');
   const groomParents = clean(w.groom_parents || w.groom_father || '');
-  const brideAddress = clean(w.bride_address || '');
-  const groomAddress = clean(w.groom_address || '');
+  const brideAddress = clean(w.bride_address || w.bride_city || '');
+  const groomAddress = clean(w.groom_address || w.groom_city || '');
 
   // Venue & Location Resolution
   const hallName = clean(w.venue_title) || clean(w.banquet_name) || clean(w.hall) || clean(w.venue_name);
@@ -619,9 +619,10 @@ export default function renderT01({ guest, wedding, events = [] } = {}) {
   font: 600 clamp(11px, 3cqw, 15px)/1.22 'Cormorant Garamond', serif;
   color: #3b1f0b;
   max-width: 100%;
+  white-space: normal;
   text-wrap: balance;
   overflow-wrap: break-word;
-  word-break: normal;
+  word-break: break-word;
 }
 .amp {
   font: 400 clamp(22px, 7.5cqw, 34px)/1 'Great Vibes', cursive;

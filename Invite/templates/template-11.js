@@ -477,8 +477,9 @@ export default function render({ guest = {}, wedding = {}, events = [] }) {
   margin-top: 0.3cqw;
   color: #2b1704;
   max-width: 100%;
+  white-space: normal;
   text-wrap: balance;
-  word-break: normal;
+  word-break: break-word;
   overflow-wrap: break-word;
 }
 

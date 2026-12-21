@@ -260,7 +260,7 @@ const STYLE = `
 .t10 .inv .nm{font:700 calc(clamp(15px,6cqw,28px) * var(--nm-scale, 1))/1.14 'Cormorant Garamond',serif;color:#860a22;margin:0;white-space:normal;text-wrap:balance;overflow-wrap:break-word;word-break:normal;hyphens:none;max-width:100%;width:100%;text-align:center}
 .t10 .inv .of{font:500 clamp(9px,2.2cqw,11px)/1.3 Montserrat,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#8c4a12;margin-top:1cqw}
 .t10 .inv .pr{font:600 clamp(11.5px,3cqw,15px)/1.22 'Cormorant Garamond',serif;color:#4a2a30;max-width:100%;text-wrap:balance;overflow-wrap:break-word}
-.t10 .inv .addr{font:400 clamp(10px,2.3cqw,12.5px)/1.25 Montserrat,sans-serif;color:#74504f;margin-top:.5cqw;max-width:100%;text-wrap:balance;overflow-wrap:break-word}
+.t10 .inv .addr{font:400 clamp(10px,2.3cqw,12.5px)/1.25 Montserrat,sans-serif;color:#74504f;margin-top:.5cqw;max-width:100%;white-space:normal;text-wrap:balance;overflow-wrap:break-word;word-break:break-word}
 .t10 .duo .amp{position:absolute;left:50%;top:18cqw;transform:translate(-50%);font:italic 600 5.5cqw 'Playfair Display',serif;color:#b98428;pointer-events:none}
 .t10 .inv .iv{font:italic 500 clamp(11px,3.5cqw,15.5px)/1.3 'Playfair Display',serif;color:#7d0c22;max-width:94%;margin-top:.8cqw}
 .t10 .ar{color:#860a22;font-size:4.2cqw;animation:t10-bn 1.4s infinite;margin-top:.4cqw}
@@ -368,8 +368,8 @@ export default function render({ guest = {}, wedding = {}, events = [] } = {}) {
 
   const brideParents = clean(w.bride_parents || w.bride_father || '');
   const groomParents = clean(w.groom_parents || w.groom_father || '');
-  const brideAddr = clean(w.bride_address || '');
-  const groomAddr = clean(w.groom_address || '');
+  const brideAddr = clean(w.bride_address || w.bride_city || '');
+  const groomAddr = clean(w.groom_address || w.groom_city || '');
 
   const bridePhoto = safeImg(
     w.bride_photo || w.bride_photo_url || w.bride_image || w.photo_bride || w.image2

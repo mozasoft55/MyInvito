@@ -50,6 +50,7 @@
             'template-05': './assets/template-05-cover.webp',
             'template-06': './assets/bengali-entry-complete-bg.webp',
             'template-07': './assets/template-07-v6-1.avif',
+            'template-08': './assets/t8-cover.webp',
             'template-09': './assets/template-09-v2-cover.webp',
             'template-10': './assets/template-10-cover.webp',
             'template-11': './assets/template-11-cover.webp',
@@ -3006,6 +3007,69 @@
       requestAnimationFrame(() => setTimeout(runDeferredRsvp, 0));
     }
 
+    const COVER_ASSET_MAP = {
+      'template-01': './assets/template-01-envelope.webp',
+      'template-03': './assets/template-03-envelope.webp',
+      'template-04': './assets/template-04-landing.webp',
+      'template-05': './assets/template-05-cover.webp',
+      'template-06': './assets/bengali-entry-complete-bg.webp',
+      'template-07': './assets/template-07-v6-1.avif',
+      'template-08': './assets/t8-cover.webp',
+      'template-09': './assets/template-09-v2-cover.webp',
+      'template-10': './assets/template-10-cover.webp',
+      'template-11': './assets/template-11-cover.webp',
+      'template-12': './assets/template-12-cover.webp',
+      'template-13': './assets/template-13-cover.webp',
+      'template-14': './assets/template-14-cover.webp',
+      'template-15': './assets/template-15-cover.webp'
+    };
+
+    function preloadAndDecodeImage(src) {
+      return new Promise((resolve) => {
+        if (!src || typeof Image !== 'function') {
+          resolve();
+          return;
+        }
+        try {
+          const img = new Image();
+          try { img.fetchPriority = 'high'; } catch (_) {}
+          img.onload = () => resolve();
+          img.onerror = () => resolve();
+          img.src = src;
+          if (img.complete) {
+            resolve();
+            return;
+          }
+          if (typeof img.decode === 'function') {
+            img.decode().then(resolve, () => {});
+          }
+        } catch (_) {
+          resolve();
+        }
+      });
+    }
+
+    async function waitForCoverAssetReady(templateId, wedding, mountEl) {
+      const urls = new Set();
+      const mapped = (templateId === 'template-15' && wedding?.landing_background)
+        ? wedding.landing_background
+        : COVER_ASSET_MAP[templateId];
+      if (mapped) urls.add(mapped);
+      if (mountEl && typeof mountEl.querySelectorAll === 'function') {
+        const eagerImgs = mountEl.querySelectorAll('img:not([loading="lazy"])');
+        for (let i = 0; i < Math.min(2, eagerImgs.length); i++) {
+          const s = eagerImgs[i]?.getAttribute?.('src');
+          if (s && !s.startsWith('data:')) urls.add(s);
+        }
+      }
+      if (!urls.size) return;
+      const tasks = Array.from(urls, preloadAndDecodeImage);
+      await Promise.race([
+        Promise.allSettled(tasks),
+        new Promise((r) => setTimeout(r, 2600))
+      ]);
+    }
+
     let bootstrapStarted = false;
     let bootstrapInFlight = false;
     let bootRetryCount = 0;
@@ -3350,8 +3414,8 @@
         wedding.groom_parents = (wedding.groom_parents || wedding.groom_father || orderMetadata?.groom_parents || orderMetadata?.groom_father || (orderRef ? getStored('wedding_groom_parents_' + orderRef) : '') || '').trim();
         wedding.bride_father = wedding.bride_parents;
         wedding.groom_father = wedding.groom_parents;
-        wedding.bride_address = (wedding.bride_address || orderMetadata?.bride_address || (orderRef ? getStored('wedding_bride_address_' + orderRef) : '') || '').trim();
-        wedding.groom_address = (wedding.groom_address || orderMetadata?.groom_address || (orderRef ? getStored('wedding_groom_address_' + orderRef) : '') || '').trim();
+        wedding.bride_address = (wedding.bride_address || wedding.bride_city || orderMetadata?.bride_address || orderMetadata?.bride_city || (orderRef ? getStored('wedding_bride_address_' + orderRef) : '') || '').trim();
+        wedding.groom_address = (wedding.groom_address || wedding.groom_city || orderMetadata?.groom_address || orderMetadata?.groom_city || (orderRef ? getStored('wedding_groom_address_' + orderRef) : '') || '').trim();
 
         const landingBg = wedding.landing_background
           || wedding.landingBackground
@@ -3514,7 +3578,7 @@
 
           const isInteractiveTouchTarget = (target) => {
             if (!target || typeof target.closest !== 'function') return false;
-            return Boolean(target.closest('canvas, input, textarea, select, [data-scratch], #t04-tassel-handle, .t04-tassel-handle, .t9-scratch-card, .car, #ts, #std-hg, .t8-rail, .t9-flow'));
+            return Boolean(target.closest('canvas, input, textarea, select, [data-scratch], #t04-tassel-handle, .t04-tassel-handle, .t9-scratch-card, .t8-pilebox:not(.t8-blown), .car, #ts, #std-hg, .t8-rail, .t9-flow'));
           };
 
           const onTouchStart = (e) => {
@@ -3725,8 +3789,9 @@
           }
           initUniversalScrollEnhancer(mount);
           initProgressiveLazyLoader(mount);
+          await waitForCoverAssetReady(templateId, weddingPayload.wedding, mount);
 
-          // Mark critical render visible & dismiss loader before mounting secondary RSVP/Map modal DOM
+          // Mark critical render visible & dismiss loader only once first cover artwork is ready
           try {
             performance.mark('invitation_dom_mounted');
             if (window.__PERF_METRICS) window.__PERF_METRICS.dom_mounted = Math.round(performance.now());

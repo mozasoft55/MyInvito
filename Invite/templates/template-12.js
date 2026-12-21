@@ -824,9 +824,10 @@ export default function renderTemplate12({ guest = {}, wedding = {}, events = []
   font: 700 clamp(11px, 3.1cqw, 14.5px)/1.22 'Cormorant Garamond', serif;
   color: #38240f;
   text-shadow: 0 0 1.2cqw rgba(255, 248, 236, 0.95);
+  white-space: normal;
   text-wrap: balance;
   overflow-wrap: break-word;
-  word-break: normal;
+  word-break: break-word;
 }
 
 /* Footer Tagline on Screen 1 */
@@ -2075,11 +2076,9 @@ export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
   if (suiteReplayBtn) suiteReplayBtn.addEventListener('click', replayIntro);
   if (bottomReplayBtn) bottomReplayBtn.addEventListener('click', replayIntro);
 
-  // Reveal intro on boot
+  // Reveal intro immediately on boot (cover pre-decoded before loader dismissal)
   if (intro && intro.classList) {
-    setTimeout(() => {
-      intro.classList.add('ready');
-    }, 100);
+    intro.classList.add('ready');
   }
 
   /* 5. Scratch & Reveal Wedding Date Card */

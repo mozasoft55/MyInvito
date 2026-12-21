@@ -1,55 +1,46 @@
 /* ==========================================================================
-   Royal Gold & Silver — "Celestial Gate" Wedding Invitation (template 8)
-   Midnight stage, liquid gold + silver foil, 3D palace gates, armillary seal,
-   orbiting rings, tilt-reactive arch, 3D event carousel, sparkle dust canvas.
+   Royal Palace & Eternal Vow — Wedding Invitation (template 08)
+   Standalone 3D starry palace door entrance with glowing lamps, phuljhari &
+   fireworks, unified Ram-Sita blessing + dual couple portraits, scroll-synced
+   ring ceremony, interactive petal-pile Save-the-Date + royal countdown,
+   sequential unrolling programme scrolls, venue, RSVP, and Prime eCard footer.
 
-   Contract (same as template 7):
+   Contract:
      export default function render({ guest, wedding, events }) -> html string
      export function mount(root, { guest, wedding, events }) -> cleanup()
-   render() alone is a complete, readable static invitation (no JS needed).
-
-   wedding fields (all optional): bride_name, groom_name, name_order, date, time,
-     timezone_offset, venue, address, city, map_url, invocation, invite_text,
-     families | footer_text, poem, hashtag, hero_image, venue_image, rsvp_number,
-     rsvp_contacts, story[{title,text,image}], travel_info, stay_info, music_url,
-     theme: 'royal'(default)|'emerald'|'maroon'|'noir',
-     accent_color (gold), accent2_color (silver), paper_color (stage bg),
-     gallery: [https urls]
    ========================================================================== */
 import { PRIME_FOOTER_CSS, renderPrimeFooter } from './promo-footer.js';
-import { computeNameScale, bindCoupleNameFit } from './couple-layout.js';
+import { computeNameScale, getCoupleNameAttrs, bindCoupleNameFit } from './couple-layout.js';
+import { getEventImage } from '../onboarding-core.js';
 
-/* ---------- helpers ---------- */
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ESC[c]);
 const clean = v => String(v ?? '').trim();
-const safeUrl = u => (/^https?:\/\//i.test(clean(u)) ? esc(clean(u)) : '');
+const safeUrl = u => (/^https?:\/\/[^\s'"<>]+$/i.test(clean(u)) ? esc(clean(u)) : '');
 const safeAudioUrl = u => {
   const s = clean(u);
   if (!s || /^(javascript|vbscript):/i.test(s)) return '';
-  if (/^(https?:\/\/|\/|\.\/|\.\.\/|data:audio\/|music\/|user-music\/|[a-z0-9_.-]+\.mp3)/i.test(s)) return esc(s);
+  if (/^(https?:\/\/|\/|\.\/|\.\.\/|data:audio\/|music\/|user-music\/|[a-z0-9_.-]+\.(?:mp3|m4a|ogg|wav|aac))/i.test(s)) return esc(s);
   return '';
 };
 const safeImg = u => {
-  const s = clean(u);
+  const s = clean(u).replace(/['"<>`;\r\n]/g, '');
   if (!s) return '';
   if (/^https?:\/\/[^\s'"<>]+$/i.test(s)) return s;
   if (/^blob:[^\s'"<>]+$/i.test(s)) return s;
   if (/^\.?\/?assets\/[^\s'"<>]+$/i.test(s)) return s;
-  if (s.startsWith('data:image/') && s.includes(';base64,')) {
-    if (!/[\s'"<>]/.test(s.slice(0, 50))) return s;
-  }
+  if (/^data:image\/(?:png|jpeg|jpg|webp|gif|avif);base64,/i.test(s)) return s;
   return '';
 };
 const getStoredPhoto = k => {
   try {
     if (typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function') {
       const v = localStorage.getItem(k);
-      if (v) return v;
+      if (v) return safeImg(v);
     }
     if (typeof sessionStorage !== 'undefined' && typeof sessionStorage.getItem === 'function') {
       const v = sessionStorage.getItem(k);
-      if (v) return v;
+      if (v) return safeImg(v);
     }
   } catch { return ''; }
   return '';
@@ -59,15 +50,16 @@ const pad = n => String(n).padStart(2, '0');
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const ORD = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'];
-const FONT_HREF = 'https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Noto+Serif+Devanagari:wght@400;600&family=Pinyon+Script&display=swap';
+const FONT_HREF = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Cinzel:wght@500;700&display=swap';
 
 function dparts(v) {
-  const raw = clean(v);
+  const raw = clean(v).replace(/^[A-Za-z]+,\s*/, '');
   let m = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:$|[T\s])/), y, mo, d;
   if (m) [y, mo, d] = [+m[1], +m[2], +m[3]];
   else if ((m = raw.match(/^(\d{1,2})[\s/-]+([A-Za-z]{3,9})[\s/-]+(\d{4})$/))) {
     mo = MONTHS.findIndex(n => n.slice(0, 3).toLowerCase() === m[2].slice(0, 3).toLowerCase()) + 1; [y, d] = [+m[3], +m[1]];
+  } else if ((m = raw.match(/^([A-Za-z]{3,9})\s+(\d{1,2}),?\s+(\d{4})$/))) {
+    mo = MONTHS.findIndex(n => n.slice(0, 3).toLowerCase() === m[1].slice(0, 3).toLowerCase()) + 1; [y, d] = [+m[3], +m[2]];
   } else if ((m = raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/))) [y, mo, d] = [+m[3], +m[2], +m[1]];
   else return null;
   if (!mo) return null;
@@ -111,964 +103,1085 @@ function parseWhen(dv, tv, offset = '+05:30') {
   return Number.isNaN(ts) ? null : ts;
 }
 
-/* ---------- theme: midnight stage + gold + silver ---------- */
+function buildCalendarHtml(day) {
+  if (!day) return '';
+  const heads = 'SMTWTFS'.split('').map(d => `<span class="t8-ch">${d}</span>`).join('');
+  const firstDow = new Date(Date.UTC(day.y, day.mo - 1, 1)).getUTCDay();
+  const daysInMonth = new Date(Date.UTC(day.y, day.mo, 0)).getUTCDate();
+  let cells = heads + '<span></span>'.repeat(firstDow);
+  for (let i = 1; i <= daysInMonth; i++) {
+    cells += i === day.d
+      ? `<span class="t8-con"><svg aria-hidden="true"><use href="#t8-fl"/></svg>${i}</span>`
+      : `<span>${i}</span>`;
+  }
+  return cells;
+}
+
+function getEventThumb(ev) {
+  const custom = safeImg(ev?.photo || ev?.photo_url || ev?.event_photo || ev?.image || ev?.image_url);
+  if (custom) return custom;
+  const fn = getEventImage(clean(ev?.event_name || ev?.name || ''));
+  return `./assets/${fn || 'reception.webp'}`;
+}
+
 const PRESETS = {
-  maroon: { bg: '#1b0709', g: '#d9b24c', s: '#d8d0d4' },
-  royal: { bg: '#1b0709', g: '#d9b24c', s: '#d8d0d4' },
-  emerald: { bg: '#06150f', g: '#d4af37', s: '#cfd8d2' },
-  navy: { bg: '#050c20', g: '#dfb85f', s: '#cbcfd8' },
-  rose: { bg: '#180518', g: '#e4b67a', s: '#e4c8d3' },
-  noir: { bg: '#09090b', g: '#d4af37', s: '#d0d0d4' }
+  maroon: { wine: '#5d002b', wineD: '#2a0508', red: '#a80f25', gold: '#d4a347' },
+  royal: { wine: '#5d002b', wineD: '#2a0508', red: '#a80f25', gold: '#d4a347' },
+  emerald: { wine: '#0b3828', wineD: '#051a13', red: '#145a41', gold: '#d4af37' },
+  navy: { wine: '#0c1d45', wineD: '#050c20', red: '#1a356e', gold: '#dfb85f' },
+  rose: { wine: '#5c1430', wineD: '#250714', red: '#8f244c', gold: '#e4b67a' }
 };
-const hex6 = v => {
-  const m = clean(v).match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
-  if (!m) return null;
-  return '#' + (m[1].length === 3 ? m[1].split('').map(c => c + c).join('') : m[1]).toLowerCase();
-};
-const rgbOf = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-const hexOf = a => '#' + a.map(c => pad(Math.max(0, Math.min(255, Math.round(c))).toString(16))).join('');
-const scale = (h, k) => hexOf(rgbOf(h).map(c => c * k));
-const mix = (h1, h2, t) => { const a = rgbOf(h1), b = rgbOf(h2); return hexOf(a.map((c, i) => c + (b[i] - c) * t)); };
-const lumOf = h => { const [r, g, b] = rgbOf(h); return 0.299 * r + 0.587 * g + 0.114 * b; };
 
+const safeCssColor = v => (/^#[0-9a-f]{3,8}$|^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\)$/i.test(clean(v)) ? clean(v) : '');
 function themeVars(w) {
-  const p = PRESETS[clean(w.theme || w.theme_name).toLowerCase()] || PRESETS.maroon || PRESETS.royal;
-  const g = hex6(w.accent_color) || p.g, s = hex6(w.accent2_color) || p.s;
-  const paperCand = hex6(w.paper_color);
-  // Protect Template 08: Must maintain a midnight stage background (lum < 65)
-  const bg = (paperCand && lumOf(paperCand) < 65) ? paperCand : p.bg;
-  const rgb = h => rgbOf(h).join(',');
-  return `--bg:${bg};--bg2:${mix(bg, '#ffffff', .07)};--card:${mix(bg, '#ffffff', .05)};--g:${g};--gl:${mix(g, '#ffffff', .5)};--gx:${mix(g, '#ffffff', .85)};--gd:${scale(g, .5)};--s:${s};--sl:${mix(s, '#ffffff', .6)};--sd:${scale(s, .5)};--g-rgb:${rgb(g)};--s-rgb:${rgb(s)};--bg-rgb:${rgb(bg)};--ivory:#f6efe0`;
+  const k = String(w?.theme || w?.theme_name || 'maroon').toLowerCase();
+  const p = PRESETS[k] || PRESETS.maroon;
+  const tc = w?.theme_colors && typeof w.theme_colors === 'object' ? w.theme_colors : {};
+  return `--t8-wine:${safeCssColor(tc.primary) || p.wine};--t8-wined:${safeCssColor(tc.primary_dark) || p.wineD};--t8-red:${p.red};--t8-gold:${safeCssColor(tc.accent) || p.gold}`;
 }
 
-/* ---------- imagery ---------- */
-const U = (id, w = 800) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
-const KINDS = [
-  { re: /haldi|ubtan|pithi|gaye\s*holud/i, icon: '🌼', img: '1606216794074-735e91aa2c92', alt: '1599661046827-dacff0c0f09a', dress: '#f4c542' },
-  { re: /mehendi|mehndi|henna/i, icon: '🌿', img: '1583939003579-730e3918a45a', alt: '1465495976277-4387d4b0b4c6', dress: '#187653' },
-  { re: /sangeet|cocktail|music|garba|dandiya/i, icon: '🎶', img: '1469371670807-013ccf25f16a', alt: '1511795409834-ef04bbd61622', dress: '#7444a1' },
-  { re: /baraat|barat|procession/i, icon: '🐎', img: '1519167758481-83f550bb49b3', alt: '1606216794074-735e91aa2c92', dress: '#e88aab' },
-  { re: /jaimala|varmala|engagement|sagai|tilak|ring/i, icon: '💐', img: '1519225421980-715cb0215aed', alt: '1465495976277-4387d4b0b4c6', dress: '#d8b56e' },
-  { re: /phere|pheras|nikah|wedding|vivah|shaadi|biye|ceremony|saptapadi/i, icon: '🔥', img: '1465495976277-4387d4b0b4c6', alt: '1519741497674-611481863552', dress: '#8e1e32' },
-  { re: /reception|walima|dinner|aashirbaad|aashirvad|blessing/i, icon: '✨', img: '1511795409834-ef04bbd61622', alt: '1469371670807-013ccf25f16a', dress: '#e6cbd3' }
-];
-const DEFAULT_KIND = { icon: '✦', img: '1519741497674-611481863552', alt: '1522413452208-996ff3f3e740', dress: '#d9b8a8' };
-const kindOf = name => KINDS.find(k => k.re.test(name)) || DEFAULT_KIND;
+const MARIGOLD_GARLAND = `url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2246%22 height=%2246%22 viewBox=%220 0 46 46%22%3E%3Cpath d=%22M0 4Q23 16 46 4%22 stroke=%22%237a4d10%22 stroke-width=%221.5%22 fill=%22none%22/%3E%3Cg transform=%22translate(23 22)%22%3E%3Cellipse cy=%22-9%22 rx=%224%22 ry=%227%22 fill=%22%23e8891a%22/%3E%3Cellipse cy=%22-9%22 rx=%224%22 ry=%227%22 fill=%22%23e8891a%22 transform=%22rotate(45)%22/%3E%3Cellipse cy=%22-9%22 rx=%224%22 ry=%227%22 fill=%22%23e8891a%22 transform=%22rotate(90)%22/%3E%3Cellipse cy=%22-9%22 rx=%224%22 ry=%227%22 fill=%22%23e8891a%22 transform=%22rotate(135)%22/%3E%3Cellipse cy=%22-9%22 rx=%224%22 ry=%227%22 fill=%22%23e8891a%22 transform=%22rotate(180)%22/%3E%3Cellipse cy=%22-9%22 rx=%224%22 ry=%227%22 fill=%22%23e8891a%22 transform=%22rotate(225)%22/%3E%3Cellipse cy=%22-9%22 rx=%224%22 ry=%227%22 fill=%22%23e8891a%22 transform=%22rotate(270)%22/%3E%3Cellipse cy=%22-9%22 rx=%224%22 ry=%227%22 fill=%22%23e8891a%22 transform=%22rotate(315)%22/%3E%3Ccircle r=%225%22 fill=%22%23f7b733%22/%3E%3Ccircle r=%222.5%22 fill=%22%23b8460f%22/%3E%3C/g%3E%3C/svg%3E")`;
 
-const DEFAULT_STORY = [
-  { title: 'How We Met', text: 'One unexpected hello became a thousand conversations, shared dreams, and a friendship that felt like home.', image: U('1529636798458-92182e662485', 700), alt: U('1519741497674-611481863552', 700) },
-  { title: 'The Proposal', text: 'With happy tears and hearts full of hope, we chose each other—and all the beautiful tomorrows still to come.', image: U('1519741497674-611481863552', 700), alt: U('1522413452208-996ff3f3e740', 700) },
-  { title: 'The Big Day', text: 'Now, surrounded by the people we love, we cannot wait to celebrate the beginning of our forever with you.', image: U('1520854221256-17451cc331bf', 700), alt: U('1606216794074-735e91aa2c92', 700) }
-];
-function readStory(raw) {
-  let a = raw;
-  if (typeof a === 'string') { try { a = JSON.parse(a); } catch { a = null; } }
-  if (!Array.isArray(a) || !a.length) return DEFAULT_STORY;
-  return a.slice(0, 3).map((s, i) => ({
-    title: clean(s?.title) || DEFAULT_STORY[i % 3].title,
-    text: clean(s?.text) || DEFAULT_STORY[i % 3].text,
-    image: safeImg(s?.image) || DEFAULT_STORY[i % 3].image,
-    alt: DEFAULT_STORY[i % 3].alt
-  }));
-}
-function readGallery(raw) {
-  let a = raw;
-  if (typeof a === 'string') { try { a = JSON.parse(a); } catch { a = lines(a); } }
-  if (!Array.isArray(a)) return [];
-  return a.map(x => safeImg(typeof x === 'string' ? x : (x?.image || x?.url))).filter(Boolean).slice(0, 9);
-}
-
-function calendarHtml(day, evDates) {
-  const first = new Date(Date.UTC(day.y, day.mo - 1, 1)).getUTCDay();
-  const dim = new Date(Date.UTC(day.y, day.mo, 0)).getUTCDate();
-  const dots = new Set(evDates.map(dparts).filter(p => p && p.y === day.y && p.mo === day.mo).map(p => p.d));
-  const head = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(c => `<span class="t8-cal-h">${c}</span>`).join('');
-  let cells = '';
-  for (let i = 0; i < first; i++) cells += '<span></span>';
-  for (let d = 1; d <= dim; d++) {
-    cells += d === day.d
-      ? `<span class="t8-cal-d t8-cal-on" aria-label="Wedding day"><b>${d}</b></span>`
-      : `<span class="t8-cal-d${dots.has(d) ? ' t8-cal-dot' : ''}">${d}</span>`;
-  }
-  return `<div class="t8-cal-grid" role="img" aria-label="${esc(MONTHS[day.mo - 1])} ${day.y} calendar">${head}${cells}</div>`;
-}
-
-/* ---------- SVG art: mandala + shared metallic gradients ---------- */
-const mandala = (() => {
-  let p = '';
-  for (let i = 0; i < 16; i++) {
-    const a = i * 22.5;
-    p += `<path transform="rotate(${a})" d="M0-40C11-52 11-64 0-70C-11-64-11-52 0-40Z"/><path transform="rotate(${a + 11.25})" d="M0-72C15-82 15-90 0-95C-15-90-15-82 0-72Z"/>`;
-  }
-  for (let i = 0; i < 8; i++) p += `<path transform="rotate(${i * 45})" d="M0-14L0-40"/>`;
-  return `<svg viewBox="-100 -100 200 200" aria-hidden="true" focusable="false"><g fill="none" stroke="url(#t8-gold)" stroke-width=".55" stroke-linejoin="round"><circle r="98"/><circle r="97" stroke-dasharray="1 3"/><circle r="72" stroke="url(#t8-silver)"/><circle r="40"/><circle r="14" stroke="url(#t8-silver)"/>${p}</g></svg>`;
-})();
-const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
-<linearGradient id="t8-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--gd)"/><stop offset=".3" style="stop-color:var(--gl)"/><stop offset=".55" style="stop-color:var(--g)"/><stop offset=".8" style="stop-color:var(--gx)"/><stop offset="1" style="stop-color:var(--gd)"/></linearGradient>
-<linearGradient id="t8-silver" x1="0" y1="1" x2="1" y2="0"><stop offset="0" style="stop-color:var(--sd)"/><stop offset=".4" style="stop-color:var(--sl)"/><stop offset=".7" style="stop-color:var(--s)"/><stop offset="1" style="stop-color:var(--sd)"/></linearGradient></defs></svg>`;
-
-/* ---------- styles ---------- */
 const STYLE = `
-.t8,.t8 *,.t8 *:before,.t8 *:after{box-sizing:border-box}
-.t8{--gold:linear-gradient(110deg,var(--gd) 0%,var(--gl) 20%,var(--g) 38%,var(--gx) 50%,var(--g) 62%,var(--gl) 80%,var(--gd) 100%);
-  --silver:linear-gradient(110deg,var(--sd) 0%,var(--sl) 25%,var(--s) 42%,#fff 50%,var(--s) 60%,var(--sl) 80%,var(--sd) 100%);
-  --f-cinzel:Cinzel,"Cormorant Garamond",serif;--f-serif:"Cormorant Garamond",Georgia,serif;--f-script:"Pinyon Script",cursive;--f-sans:Jost,system-ui,sans-serif;--ease:cubic-bezier(.22,1,.36,1);
-  position:relative;width:100%;min-height:100vh;overflow-x:clip;overflow-anchor:none;color:var(--ivory);font:300 15px/1.75 var(--f-sans);-webkit-font-smoothing:antialiased;
-  background:radial-gradient(ellipse 80% 40% at 50% 0,rgba(var(--g-rgb),.16),transparent 70%),radial-gradient(ellipse 60% 30% at 0 55%,rgba(var(--s-rgb),.08),transparent 70%),radial-gradient(ellipse 60% 30% at 100% 85%,rgba(var(--g-rgb),.1),transparent 70%),var(--bg)}
-.t8.t8-locked{height:100vh!important;height:100svh!important;max-height:100svh!important;overflow:hidden!important}
-.t8 h1,.t8 h2,.t8 h3,.t8 p,.t8 figure{margin-top:0}
-.t8 img{display:block;max-width:100%}
-.t8 button{font:inherit;color:inherit;cursor:pointer}
-.t8 a{color:inherit}
-.t8 :focus-visible{outline:2px solid var(--gl);outline-offset:3px}
-.t8-goldtx,.t8-head h2,.t8-names,.t8-quote p,.t8-ev-time,.t8-datebar strong,.t8-end h3{background:var(--gold);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:t8-shine 7s linear infinite}
-.t8-silvertx{background:var(--silver);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:t8-shine 9s linear infinite reverse}
-@keyframes t8-shine{from{background-position:200% 0}to{background-position:-50% 0}}
-.t8-progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:998;transform-origin:left;transform:scaleX(0);background:var(--gold)}
-.t8-fx{position:fixed;inset:0;width:100%;height:100%;z-index:950;pointer-events:none}
-.t8-wrap{position:relative;width:100%;max-width:1080px;margin:0 auto;padding:0 22px}
-.t8 section{position:relative;padding:92px 0}
-.t8-eyebrow{font:500 10.5px var(--f-sans);letter-spacing:.38em;text-transform:uppercase;color:var(--sl);margin-bottom:12px}
-.t8-head{text-align:center;margin-bottom:46px}
-.t8-head h2{font:500 clamp(28px,6.4vw,48px)/1.15 var(--f-cinzel);letter-spacing:.14em;margin:0 0 12px;text-transform:uppercase}
-.t8-head p{max-width:440px;margin:0 auto;color:rgba(246,239,224,.66);font-size:14px}
-.t8-orn{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--g);margin:18px auto 0;font-size:11px}
-.t8-orn:before,.t8-orn:after{content:"";height:1px;width:64px;background:linear-gradient(90deg,transparent,var(--g))}
-.t8-orn:after{transform:scaleX(-1)}
-.t8-ph{background:linear-gradient(135deg,var(--card),var(--bg2))}
-.t8.t8-js img.t8-fi{opacity:0;transition:opacity .9s ease}
-.t8 img.t8-fi.t8-loaded{opacity:1}
-.t8 img.t8-failed{opacity:0!important}
-.t8.t8-js .t8-reveal{opacity:0;transform:translateY(34px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
-.t8 .t8-reveal.t8-in{opacity:1;transform:none}
-.t8-foil{border:1px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--gold) border-box;background-size:100% 100%,250% 100%}
-.t8-shine{position:relative}
-.t8-shine:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.2),transparent 55%);mix-blend-mode:overlay}
-[data-tilt]{transition:transform .25s ease;will-change:transform}
-.t8-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 28px;border-radius:40px;border:0;text-decoration:none;font:600 11px var(--f-sans);letter-spacing:.22em;text-transform:uppercase;position:relative;overflow:hidden;color:#1a1304;background:var(--gold);background-size:250% 100%;box-shadow:0 10px 28px rgba(var(--g-rgb),.35),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .35s var(--ease),box-shadow .35s;animation:t8-shine 6s linear infinite}
-.t8-btn:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(var(--g-rgb),.5),inset 0 1px 0 rgba(255,255,255,.5)}
-.t8-btn.t8-ghost{background:transparent;color:var(--gl);box-shadow:inset 0 0 0 1px var(--g);animation:none}
-.t8-btn.t8-ghost:hover{background:rgba(var(--g-rgb),.14)}
-/* gate */
-.t8-gate{position:fixed;inset:0;z-index:900;overflow:hidden;perspective:1600px;background:radial-gradient(circle at 50% 50%,#fff3c4 0,var(--g) 22%,var(--gd) 50%,var(--bg) 82%);transition:opacity .9s ease .1s;cursor:pointer;touch-action:manipulation}
-.t8-gate.t8-leaving{opacity:0;pointer-events:none}
-.t8-door{position:absolute;top:0;bottom:0;width:50.4%;z-index:1;overflow:hidden;background:repeating-linear-gradient(90deg,rgba(var(--g-rgb),.06) 0 1px,transparent 1px 22px),linear-gradient(180deg,var(--bg2),var(--bg));transition:transform 1.9s cubic-bezier(.65,0,.25,1);backface-visibility:hidden}
-.t8-door:before{content:"";position:absolute;inset:14px;border:1px solid rgba(var(--g-rgb),.75);pointer-events:none;z-index:2}
-.t8-door:after{content:"";position:absolute;inset:22px;border:1px dashed rgba(var(--s-rgb),.35);pointer-events:none;z-index:2}
-.t8-door-l{left:0;transform-origin:0 50%;box-shadow:inset -40px 0 60px rgba(0,0,0,.5)}
-.t8-door-r{right:0;transform-origin:100% 50%;box-shadow:inset 40px 0 60px rgba(0,0,0,.5)}
-.t8-door svg{position:absolute;top:50%;width:200%;height:auto;transform:translateY(-50%);opacity:.95}
-.t8-door-l svg{left:0}.t8-door-r svg{left:-100%}
-.t8-open .t8-door-l{transform:rotateY(-104deg)}
-.t8-open .t8-door-r{transform:rotateY(104deg)}
-.t8-gate-ui{position:relative;z-index:3;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:clamp(8px,2vh,20px);text-align:center;padding:20px;overflow-y:auto;scrollbar-width:none;transition:opacity .6s ease,transform .9s var(--ease)}
-.t8-gate-ui::-webkit-scrollbar{display:none}
-.t8-boot .t8-gate-ui{opacity:1;transform:none}
-.t8-open .t8-gate-ui{opacity:0;pointer-events:none}
-.t8-kicker{font:500 10px var(--f-sans);letter-spacing:.44em;color:var(--sl)}
-.t8-gate-names{font:400 clamp(40px,11vw,72px)/1 var(--f-script);margin:0;filter:drop-shadow(0 4px 12px rgba(0,0,0,.6))}
-.t8-gate-date{font:500 11px var(--f-cinzel);letter-spacing:.3em;color:var(--gl)}
-.t8-medal{position:relative;width:clamp(118px,30vw,160px);aspect-ratio:1;margin:clamp(6px,2vh,18px) 0;perspective:700px;transform-style:preserve-3d}
-.t8-ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--gl);box-shadow:0 0 14px rgba(var(--g-rgb),.65),inset 0 0 14px rgba(var(--g-rgb),.4);animation:t8-r1 9s linear infinite;pointer-events:none}
-.t8-ring:nth-child(2){inset:9%;border-color:var(--sl);box-shadow:0 0 12px rgba(var(--s-rgb),.5);animation:t8-r2 11s linear infinite}
-.t8-ring:nth-child(3){inset:-9%;border-color:var(--g);animation:t8-r3 14s linear infinite}
-@keyframes t8-r1{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
-@keyframes t8-r2{from{transform:rotateX(0) rotateZ(35deg)}to{transform:rotateX(360deg) rotateZ(35deg)}}
-@keyframes t8-r3{from{transform:rotateZ(-50deg) rotateY(0)}to{transform:rotateZ(-50deg) rotateY(360deg)}}
-.t8-seal{position:absolute;inset:27%;border:0;border-radius:50%;display:grid;place-content:center;color:#1a1304;background:radial-gradient(circle at 32% 26%,var(--gx),var(--g) 45%,var(--gd) 95%);box-shadow:inset 0 2px 3px rgba(255,255,255,.6),inset 0 -6px 10px rgba(0,0,0,.35),0 0 30px rgba(var(--g-rgb),.8);animation:t8-pulse 2.6s ease-in-out infinite}
-.t8-seal b{font:600 clamp(15px,4vw,22px)/1 var(--f-cinzel);letter-spacing:.04em}
-.t8-seal.t8-burst{animation:t8-burst .6s ease-in forwards}
-@keyframes t8-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
-@keyframes t8-burst{40%{transform:scale(1.4)}100%{transform:scale(0);opacity:0}}
-.t8-guest-line{font:italic 500 clamp(17px,2.6vh,21px) var(--f-serif);color:var(--ivory)}
-.t8-entry-note{font:500 10px var(--f-sans);letter-spacing:.32em;text-transform:uppercase;color:var(--sl);cursor:pointer;animation:t8-blink 2.4s ease-in-out infinite}
-@keyframes t8-blink{50%{opacity:.35}}
-/* hero */
-.t8-hero{position:relative;min-height:100vh;min-height:100svh;display:grid;place-items:center;overflow:hidden;padding:clamp(56px,8vh,90px) 20px clamp(90px,12vh,116px);text-align:center;isolation:isolate}
-.t8-halo{position:absolute;left:50%;top:38%;width:min(150vw,980px);aspect-ratio:1;margin:calc(min(150vw,980px)/-2) 0 0 calc(min(150vw,980px)/-2);z-index:0;pointer-events:none;opacity:.4;animation:t8-spin 120s linear infinite}
-.t8-halo.t8-h2{width:min(104vw,700px);margin:calc(min(104vw,700px)/-2) 0 0 calc(min(104vw,700px)/-2);opacity:.55;animation-direction:reverse;animation-duration:80s}
-.t8-halo svg{width:100%;height:100%;display:block}
-@keyframes t8-spin{to{transform:rotate(360deg)}}
-.t8-hero-in{position:relative;z-index:2;max-width:640px;width:100%;display:flex;flex-direction:column;align-items:center}
-.t8-invoc{font:500 12px var(--f-cinzel);letter-spacing:.3em;color:var(--gl);margin-bottom:4px}
-.t8-arch{--aw:min(68vw,290px);position:relative;width:var(--aw);margin:clamp(16px,3vh,30px) auto 10px;perspective:1000px}
-.t8-orbit{position:absolute;left:-26%;width:152%;aspect-ratio:1;top:50%;margin-top:-76%;border-radius:50%;border:1px solid rgba(var(--g-rgb),.6);transform:rotateX(72deg);animation:t8-orbit 14s linear infinite;pointer-events:none;z-index:0}
-.t8-orbit:before{content:"";position:absolute;top:-4px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--gx);box-shadow:0 0 16px 5px rgba(var(--g-rgb),.85)}
-.t8-orbit.t8-o2{left:-12%;width:124%;margin-top:-62%;border-color:rgba(var(--s-rgb),.55);animation-duration:20s;animation-direction:reverse}
-.t8-orbit.t8-o2:before{background:#fff;box-shadow:0 0 14px 4px rgba(var(--s-rgb),.9)}
-@keyframes t8-orbit{from{transform:rotateX(72deg) rotateZ(0)}to{transform:rotateX(72deg) rotateZ(360deg)}}
-.t8-arch-tilt{position:relative;z-index:1;padding:7px;border-radius:calc(var(--aw)/2) calc(var(--aw)/2) 6px 6px;background:var(--gold);background-size:250% 100%;animation:t8-shine 7s linear infinite;box-shadow:0 0 70px rgba(var(--g-rgb),.3),0 34px 60px rgba(0,0,0,.65)}
-.t8-arch-img{position:relative;aspect-ratio:3/4;overflow:hidden;background:var(--card);border-radius:calc(var(--aw)/2 - 7px) calc(var(--aw)/2 - 7px) 2px 2px}
-.t8-hero-img{position:absolute;inset:-6% 0;background-size:cover;background-position:center;opacity:1;transition:opacity 1.6s ease;transform:translate3d(0,0,0) scale(1.08);will-change:transform}
-.t8.t8-js .t8-hero-img:not(.t8-on){opacity:0}
-.t8-hero-img.t8-on{opacity:1}
-.t8-arch-img:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);background-size:250% 100%;animation:t8-gloss 6s ease-in-out infinite;pointer-events:none}
-@keyframes t8-gloss{0%{background-position:150% 0}60%,100%{background-position:-60% 0}}
-.t8-names{font:400 calc(clamp(32px,11vw,100px) * var(--nm-scale, 1))/1.12 var(--f-script);max-width:100%;text-wrap:balance;overflow-wrap:break-word;margin:clamp(14px,2.4vh,26px) 0 0;padding:0 .1em .12em;filter:drop-shadow(0 6px 18px rgba(var(--g-rgb),.25))}
-.t8-names span{display:block;font:400 .3em var(--f-cinzel);letter-spacing:.3em;margin:2px 0}
-.t8-parents-line{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.4em .6em;margin:clamp(4px,1vh,10px) auto clamp(4px,1vh,12px);font:400 clamp(13px,1.8vw,16px)/1.25 var(--f-serif);color:#e2d4b7;max-width:100%;text-wrap:balance;overflow-wrap:break-word}
-.t8-parents-line small{font-style:italic;color:#caa969;margin-right:.25em}
-.t8-parents-line strong{font-weight:600;color:#fff}
-.t8-parents-line em{font-style:normal;font-size:.9em;color:#caa969;opacity:.85}
-.t8-parents-sep{color:var(--g);opacity:.7}
-@media(max-width:520px){.t8-parents-line{flex-direction:column;gap:4px}.t8-parents-sep{display:none}}
-.t8-hero-copy{max-width:420px;margin:10px auto 0;font:italic 500 17px/1.6 var(--f-serif);color:rgba(246,239,224,.82)}
-.t8-datebar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;max-width:430px;margin:clamp(16px,3vh,26px) auto 0}
-.t8-datebar>div{font:500 11px var(--f-cinzel);letter-spacing:.28em;text-transform:uppercase;color:var(--gl);border-top:1px solid var(--g);border-bottom:1px solid var(--g);padding:9px 0}
-.t8-datebar strong{font:500 clamp(46px,11vw,68px)/1 var(--f-cinzel)}
-.t8-where{font:italic 500 16px var(--f-serif);margin-top:12px;color:rgba(246,239,224,.78)}
-.t8-cd{display:none;justify-content:center;gap:10px;margin-top:18px}
-.t8-cd.t8-live{display:flex}
-.t8-cd div{min-width:64px;padding:10px 6px 8px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(var(--g-rgb),.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 24px rgba(0,0,0,.4);perspective:300px}
-.t8-cd b{display:block;font:500 26px/1.1 var(--f-cinzel);color:var(--gl);font-variant-numeric:tabular-nums}
-.t8-cd b.t8-tick{animation:t8-tick .6s var(--ease)}
-@keyframes t8-tick{from{transform:rotateX(-90deg);opacity:0}to{transform:none;opacity:1}}
-.t8-cd small{font:500 8px var(--f-sans);letter-spacing:.22em;color:var(--sl)}
-.t8-cd-done{font:italic 500 17px var(--f-serif);color:var(--gl)}
-.t8-pill{display:inline-block;margin-top:16px;padding:8px 20px;border-radius:30px;border:1px solid rgba(var(--s-rgb),.5);background:rgba(255,255,255,.04);font:500 10px var(--f-sans);letter-spacing:.22em;text-transform:uppercase;color:var(--sl)}
-.t8-cta{margin-top:clamp(16px,3vh,28px)}
-.t8-cue{position:absolute;bottom:18px;left:0;right:0;z-index:2;font:500 9px var(--f-sans);letter-spacing:.3em;color:var(--sl);text-transform:uppercase}
-.t8-cue i{display:block;width:1px;height:34px;margin:8px auto 0;background:linear-gradient(var(--g),transparent);transform-origin:top;animation:t8-drip 2s ease-in-out infinite}
-@keyframes t8-drip{0%{transform:scaleY(0)}60%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
-.t8-intro .t8-hero-in>*{animation:t8-up 1.2s var(--ease) both;animation-delay:calc(var(--i,0)*.1s)}
-.t8-intro .t8-arch{animation-name:t8-arch-in}
-@keyframes t8-up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
-@keyframes t8-arch-in{from{opacity:0;transform:translateY(40px) scale(.9)}to{opacity:1;transform:none}}
-/* quote */
-.t8-quote{text-align:center;max-width:640px;margin:0 auto}
-.t8-quote:before{content:"“";display:block;font:400 96px/.6 var(--f-script);color:var(--g);height:46px}
-.t8-quote p{font:italic 500 clamp(21px,4.6vw,30px)/1.6 var(--f-serif);margin:0 0 18px}
-.t8-quote small{display:block;font:500 11px var(--f-cinzel);letter-spacing:.3em;color:var(--sl);text-transform:uppercase}
-/* story */
-.t8-chap{display:grid;gap:26px;align-items:center;justify-items:center;margin-bottom:78px;text-align:center}
-.t8-chap:last-child{margin-bottom:0}
-.t8-chap-img{--aw:min(70vw,250px);width:var(--aw);aspect-ratio:3/4;padding:5px;border-radius:calc(var(--aw)/2) calc(var(--aw)/2) 8px 8px;background:var(--gold);background-size:250% 100%;box-shadow:0 26px 50px rgba(0,0,0,.6),0 0 50px rgba(var(--g-rgb),.18)}
-.t8-chap-in{width:100%;height:100%;overflow:hidden;border-radius:calc(var(--aw)/2 - 5px) calc(var(--aw)/2 - 5px) 4px 4px;position:relative}
-.t8-chap-in img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--ease)}
-.t8-chap:hover .t8-chap-in img{transform:scale(1.07)}
-.t8-num{font:500 clamp(64px,16vw,104px)/1 var(--f-cinzel);color:transparent;-webkit-text-stroke:1px var(--g);display:block}
-.t8-chap h3{font:400 clamp(36px,8vw,48px)/1.1 var(--f-script);margin:-8px 0 10px}
-.t8-chap p{max-width:390px;margin:0 auto;color:rgba(246,239,224,.74);font-size:14.5px}
-/* calendar */
-.t8-calwrap{max-width:420px;margin:0 auto}
-.t8-calcard{padding:34px 26px 30px;border-radius:26px;text-align:center;box-shadow:0 40px 80px rgba(0,0,0,.55),0 0 60px rgba(var(--g-rgb),.15)}
-.t8-calcard h3{font:500 26px var(--f-cinzel);letter-spacing:.24em;text-transform:uppercase;margin:0 0 4px}
-.t8-calcard small{display:block;font:500 11px var(--f-sans);letter-spacing:.32em;color:var(--sl);margin-bottom:20px}
-.t8-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 0;justify-items:center}
-.t8-cal-h{font:500 10px var(--f-sans);letter-spacing:.1em;color:var(--sl);padding-bottom:6px}
-.t8-cal-d{position:relative;width:34px;height:34px;display:grid;place-items:center;font:400 14px var(--f-sans);font-variant-numeric:tabular-nums;color:rgba(246,239,224,.82)}
-.t8-cal-dot:after{content:"";position:absolute;bottom:2px;width:4px;height:4px;border-radius:50%;background:var(--sl)}
-.t8-cal-on{color:#1a1304}
-.t8-cal-on b{position:relative;z-index:1;font-weight:600}
-.t8-cal-on:before{content:"";position:absolute;inset:-3px;border-radius:50%;background:radial-gradient(circle at 32% 26%,var(--gx),var(--g) 55%,var(--gd));box-shadow:0 0 22px rgba(var(--g-rgb),.8);animation:t8-pulse 2.4s ease-in-out infinite}
-.t8-cal-on:after{content:"♥";position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--gl)}
-.t8-calcard .t8-btn{margin-top:26px}
-/* celebrations: 3D rail */
-.t8-rail{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:34px max(22px,calc(50% - 170px)) 40px;perspective:1300px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.t8-rail::-webkit-scrollbar{display:none}
-.t8-ev{flex:0 0 min(78vw,340px);scroll-snap-align:center;border-radius:22px;overflow:hidden;transform:rotateY(var(--r,0deg)) scale(var(--s,1));opacity:var(--o,1);transition:transform .12s linear,opacity .12s linear;box-shadow:0 30px 60px rgba(0,0,0,.55)}
-.t8-ev-img{position:relative;height:170px;overflow:hidden}
-.t8-ev-img img{width:100%;height:100%;object-fit:cover}
-.t8-ev-img:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,var(--card))}
-.t8-ev-ic{position:absolute;right:14px;bottom:-4px;z-index:2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1px solid var(--g);font-size:18px}
-.t8-ev-day{position:absolute;left:14px;top:14px;z-index:2;padding:5px 12px;border-radius:20px;background:rgba(var(--bg-rgb),.75);border:1px solid rgba(var(--g-rgb),.6);font:500 9.5px var(--f-sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gl)}
-.t8-ev-b{padding:6px 22px 24px;text-align:center}
-.t8-ev-time{font:500 22px var(--f-cinzel);letter-spacing:.14em;margin-bottom:4px}
-.t8-ev-b h3{font:500 21px/1.2 var(--f-cinzel);letter-spacing:.08em;margin:0;text-transform:uppercase}
-.t8-ev-b small{display:block;font:400 13px "Noto Serif Devanagari",serif;color:var(--sl);margin:3px 0 8px}
-.t8-ev-meta{font-size:12.5px;color:rgba(246,239,224,.7);margin:8px 0}
-.t8-ev-meta b{color:var(--gl);font-weight:500;margin-right:5px}
-.t8-ev-b p{font-size:13px;color:rgba(246,239,224,.66);margin:0 0 12px}
-.t8-dress{display:inline-flex;align-items:center;gap:9px;padding:6px 14px 6px 8px;border-radius:30px;border:1px solid rgba(var(--s-rgb),.45);font-size:11px;letter-spacing:.04em}
-.t8-sw{width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.4)}
-.t8-nav{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:4px}
-.t8-nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--g);background:transparent;color:var(--gl);font-size:18px;transition:background .3s}
-.t8-nav button:hover{background:rgba(var(--g-rgb),.18)}
-.t8-nav span{font:500 9.5px var(--f-sans);letter-spacing:.3em;color:var(--sl);text-transform:uppercase}
-/* moments */
-.t8-masonry{column-count:2;column-gap:12px}
-.t8-masonry figure{position:relative;margin:0 0 12px;break-inside:avoid;overflow:hidden;border-radius:18px;cursor:zoom-in;box-shadow:0 16px 34px rgba(0,0,0,.5);border:1px solid rgba(var(--g-rgb),.35)}
-.t8-masonry figure:nth-child(3n+1){aspect-ratio:4/5}.t8-masonry figure:nth-child(3n+2){aspect-ratio:1/1}.t8-masonry figure:nth-child(3n){aspect-ratio:3/4}
-.t8-masonry img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--ease)}
-.t8-masonry figure:hover img{transform:scale(1.07)}
-.t8-lb{position:fixed;inset:0;z-index:960;display:grid;place-items:center;padding:20px;background:rgba(var(--bg-rgb),.94);cursor:zoom-out;animation:t8-fadein .3s ease}
-.t8-lb img{max-width:min(94vw,900px);max-height:88vh;border-radius:10px;border:1px solid var(--g);box-shadow:0 30px 80px rgba(0,0,0,.7)}
-@keyframes t8-fadein{from{opacity:0}}
-/* venue */
-.t8-venue-grid{display:grid;gap:24px}
-.t8-venue-photo{position:relative;height:clamp(250px,56vw,420px);margin:0;border-radius:200px 200px 24px 24px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.6);border:1px solid var(--g)}
-.t8-venue-photo img{width:100%;height:100%;object-fit:cover;transition:transform 1.6s var(--ease)}
-.t8-venue-photo:hover img{transform:scale(1.06)}
-.t8-vcard{padding:34px 26px;border-radius:24px;text-align:center;box-shadow:0 26px 60px rgba(0,0,0,.45)}
-.t8-vcard h3{font:500 clamp(24px,5.5vw,32px)/1.2 var(--f-cinzel);letter-spacing:.1em;margin:4px 0 10px;text-transform:uppercase;overflow-wrap:break-word}
-.t8-vcard p{font-size:14px;color:rgba(246,239,224,.72);margin:0 0 22px}
-.t8-vbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-.t8-chips{display:grid;gap:12px;margin-top:16px}
-.t8-chip{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(var(--s-rgb),.25);font-size:13px;color:rgba(246,239,224,.8)}
-.t8-chip span{font-size:20px;color:var(--gl)}
-.t8-chip p{margin:0;min-width:0;overflow-wrap:break-word}
-/* rsvp + footer */
-.t8-finale{background:radial-gradient(ellipse 70% 40% at 50% 0,rgba(var(--g-rgb),.2),transparent 70%),linear-gradient(180deg,transparent,rgba(0,0,0,.45))}
-.t8-rsvp{position:relative;max-width:540px;margin:0 auto;padding:42px 28px 34px;border-radius:28px;box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 70px rgba(var(--g-rgb),.15)}
-.t8-rsvp h2{text-align:center;font:500 clamp(22px,5vw,28px)/1.3 var(--f-cinzel);letter-spacing:.08em;margin:0 0 10px;text-transform:uppercase}
-.t8-rsvp-intro{text-align:center;font-size:13.5px;color:rgba(246,239,224,.7);margin:0 0 26px}
-.t8-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:40px;background:rgba(255,255,255,.05);border:1px solid rgba(var(--s-rgb),.3)}
-.t8-seg button{min-height:46px;border:0;border-radius:36px;background:transparent;font:500 10.5px var(--f-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--sl);transition:background .35s,color .35s,box-shadow .35s}
-.t8-seg button[aria-pressed="true"]{background:var(--gold);background-size:250% 100%;color:#1a1304;box-shadow:0 8px 22px rgba(var(--g-rgb),.45)}
-.t8-field{position:relative;margin:22px 0}
-.t8-field label{display:block;font:500 10px var(--f-sans);letter-spacing:.24em;color:var(--gl);margin-bottom:4px}
-.t8-field input,.t8-field textarea{width:100%;display:block;background:transparent;border:0;border-bottom:1px solid rgba(var(--s-rgb),.4);border-radius:0;padding:9px 0 10px;font:inherit;font-size:15px;color:var(--ivory);outline:none;-webkit-appearance:none;appearance:none}
-.t8-field textarea{resize:none;min-height:60px}
-.t8-field input::placeholder,.t8-field textarea::placeholder{color:rgba(246,239,224,.35)}
-.t8-field:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease);pointer-events:none}
-.t8-field:focus-within:after{transform:scaleX(1)}
-.t8-stepper{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.t8-stepper>div{display:flex;align-items:center;gap:6px}
-.t8-stepper button{width:40px;height:40px;border-radius:50%;border:1px solid var(--g);background:transparent;color:var(--gl);font-size:20px;line-height:1;transition:background .3s}
-.t8-stepper button:hover{background:rgba(var(--g-rgb),.2)}
-.t8-stepper output{min-width:34px;text-align:center;font:500 22px var(--f-cinzel);color:var(--ivory)}
-.t8-send{width:100%;margin-top:10px;min-height:56px;border:0;border-radius:40px;position:relative;overflow:hidden;color:#1a1304;font:600 11px var(--f-sans);letter-spacing:.22em;text-transform:uppercase;background:var(--gold);background-size:250% 100%;animation:t8-shine 6s linear infinite;box-shadow:0 14px 34px rgba(var(--g-rgb),.4);transition:transform .35s var(--ease)}
-.t8-send:hover{transform:translateY(-3px)}
-.t8-send:active{transform:scale(.98)}
-.t8-status{min-height:20px;margin:14px 0 0;font-size:12px;text-align:center;color:var(--gl)}
-.t8-contacts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}
-.t8-contact{display:inline-block;padding:9px 16px;border-radius:30px;border:1px solid rgba(var(--s-rgb),.4);text-decoration:none;font-size:12px;color:var(--sl)}
-.t8-end{text-align:center;padding:56px 22px 16px}
-.t8-coin{width:116px;height:116px;margin:0 auto 22px;perspective:600px}
-.t8-coin i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;font:500 30px var(--f-cinzel);font-style:normal;color:#1a1304;background:radial-gradient(circle at 32% 26%,var(--gx),var(--g) 50%,var(--gd));box-shadow:inset 0 0 0 6px rgba(0,0,0,.12),inset 0 0 0 7px rgba(255,255,255,.4),0 0 50px rgba(var(--g-rgb),.45);animation:t8-coin 7s linear infinite;transform-style:preserve-3d}
-@keyframes t8-coin{to{transform:rotateY(360deg)}}
-.t8-end h3{font:400 clamp(32px,7vw,46px)/1.2 var(--f-script);margin:0 0 8px}
-.t8-end p{font:500 10px var(--f-sans);letter-spacing:.3em;color:rgba(246,239,224,.6);margin:8px 0 0;text-transform:uppercase}
-.t8-end .t8-tag{font:italic 500 18px var(--f-serif);letter-spacing:.02em;text-transform:none;color:var(--gl)}
-@media(max-width:380px){
-  .t8-datebar{gap:10px}
-  .t8-datebar>div{letter-spacing:.14em;font-size:10px}
-  .t8-calcard{padding:26px 14px 24px}
-  .t8-calcard h3{font-size:21px;letter-spacing:.14em}
-  .t8-cal-d{width:100%;max-width:32px;height:auto;aspect-ratio:1}
-}
-@media(min-width:820px){
-  .t8 section{padding:120px 0}
-  .t8-chap{grid-template-columns:1fr 1fr;gap:64px;text-align:left;justify-items:stretch}
-  .t8-chap .t8-chap-img{justify-self:center}
-  .t8-chap .t8-chap-txt{max-width:400px}
-  .t8-chap:nth-child(even) .t8-chap-img{order:2}
-  .t8-chap:nth-child(even) .t8-chap-txt{justify-self:end}
-  .t8-chap p{margin:0}
-  .t8-masonry{column-count:3;column-gap:16px}
-  .t8-masonry figure{margin-bottom:16px}
-  .t8-venue-grid{grid-template-columns:1.05fr 1fr;align-items:center;gap:40px}
-  .t8-rsvp{padding:52px 48px 42px}
-}
-@media(max-width:360px){.t8-wrap{padding:0 16px}.t8-cd div{min-width:54px}.t8-cd{gap:6px}}
-@media(prefers-reduced-motion:reduce){.t8 *,.t8 *:before,.t8 *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.t8-js .t8-reveal{opacity:1!important;transform:none!important}}
-@media print{.t8-progress,.t8-gate,.t8-cue,.t8-fx{display:none!important}.t8-js .t8-reveal{opacity:1!important;transform:none!important}.t8-js img.t8-fi{opacity:1!important}}
+.t8{--t8-wine:#5d002b;--t8-wined:#2a0508;--t8-red:#a80f25;--t8-gold:#d4a347;--t8-ivory:#fbf0dc;--t8-ink:#2a0a0e;--t8-cream:#f6e7c8;
+  position:relative;width:100%;max-width:100%;overflow-x:clip;background:var(--t8-wine);color:var(--t8-ivory);
+  font:500 17px/1.45 'Cormorant Garamond',Georgia,serif;-webkit-font-smoothing:antialiased;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+.t8 *,.t8 *:before,.t8 *:after{box-sizing:border-box}
+.t8 h1,.t8 h2,.t8 h3,.t8 p{margin:0}
+.t8 h1,.t8 h2,.t8 h3{font-weight:700;line-height:1.15}
+.t8.t8-locked{height:100vh;height:100dvh;max-height:100dvh;overflow:hidden}
+.t8-wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.t8-cv{background-size:cover;background-position:center}
+
+/* 1. Template-13 3D Palace Door Entrance (Starry Night, Lamps, Phuljhari & Welcome Board) */
+.t8-gate{position:fixed;inset:0;z-index:9999;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);background:#050a1c;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;touch-action:none;transition:background 2.2s ease}
+.t8-gate.t8-frame-out{background:rgba(5,10,28,0)}
+.t8-cover-loader{position:absolute;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#3a040d 0%,#120104 100%);transition:opacity .38s ease,visibility .38s;pointer-events:none}
+.t8-gate.t8-ready .t8-cover-loader{opacity:0;visibility:hidden}
+.t8-cover-ring{width:54px;height:54px;border-radius:50%;border:1.5px solid rgba(212,175,55,.22);border-top-color:#d4af37;border-bottom-color:#ecc880;animation:t8Spin 1.1s linear infinite}
+.t8-cover-txt{margin-top:16px;font:700 10.5px/1.3 'Cinzel',serif;letter-spacing:.26em;text-transform:uppercase;color:#f0cf78}
+@keyframes t8Spin{to{transform:rotate(360deg)}}
+.t8-intro-box,.t8-intro-box *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.t8-intro-box{position:relative;width:100%;max-width:480px;height:100%;height:100dvh;overflow:hidden;container-type:size;font-family:'Cormorant Garamond',Georgia,serif}
+.t8-scene,.t8-frame-wrap,.t8-door-gate,.t8-txt{position:absolute;inset:0}
+.t8-scene{opacity:0;transition:opacity .4s ease}
+.t8-gate.t8-ready .t8-scene{opacity:1}
+.t8-layer{position:absolute;inset:0;background:url('./assets/t8-cover.webp') center/100% 100% no-repeat}
+.t8-gate.t8-frame-out .t8-frame-wrap{opacity:0;transition:opacity 3.6s ease-in-out}
+.t8-door-gate{perspective:120cqw;perspective-origin:50% 50%}
+.t8-leaf{will-change:transform}.t8-leaf-l{transform-origin:21.4% 50%}.t8-leaf-r{transform-origin:79.4% 50%}
+.t8-gate.t8-doors-open .t8-leaf-l{animation:t8SwL 7s cubic-bezier(.42,.05,.4,1) forwards}
+.t8-gate.t8-doors-open .t8-leaf-r{animation:t8SwR 7s cubic-bezier(.42,.05,.4,1) forwards}
+@keyframes t8SwL{from{transform:rotateY(0);filter:brightness(1)}to{transform:rotateY(100deg);filter:brightness(.45)}}
+@keyframes t8SwR{from{transform:rotateY(0);filter:brightness(1)}to{transform:rotateY(-100deg);filter:brightness(.45)}}
+.t8-gate.t8-leaf-out .t8-leaf{opacity:0;transition:opacity 1.2s ease}
+.t8-glow{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen;opacity:0;background:radial-gradient(circle,rgba(255,244,196,1) 0%,rgba(255,206,96,.78) 20%,rgba(255,160,50,.36) 46%,rgba(255,130,30,0) 70%);transition:opacity 1.3s ease}
+.t8-glow.on{opacity:1;animation:t8Flick 2.3s ease-in-out infinite alternate}
+@keyframes t8Flick{0%{opacity:.82;transform:translate(-50%,-50%) scale(.97)}45%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}100%{opacity:.9;transform:translate(-50%,-50%) scale(1)}}
+.t8-txt{transition:opacity .8s ease;pointer-events:none}
+.t8-gate.t8-t-out .t8-txt{opacity:0}
+.t8-gold-txt{background:linear-gradient(180deg,#fffbe8 0%,#ffe9a6 52%,#f0c35c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .3cqw .3cqw rgba(30,0,0,.8))}
+.t8-plate{position:absolute;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:700 3cqw 'Cinzel',serif;letter-spacing:.16em;text-indent:.16em}
+.t8-board{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.35cqw}
+.t8-board>*{width:100%;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.t8-l-sm{font-family:'Cinzel',serif;font-weight:800;font-size:2.65cqw;letter-spacing:.15em;text-indent:.15em;color:#5a3806;margin:.3cqw 0}
+.t8-l-nm{font-family:'Great Vibes',cursive;font-size:9.6cqw;font-weight:700;line-height:1.14;padding-top:.25cqw;color:#7a1220;text-shadow:0 .25cqw 0 rgba(255,238,196,.95)}
+.t8-l-gst{font-family:'Cormorant Garamond',serif;font-weight:800;font-size:7.3cqw;line-height:1.08;color:#2b1204;margin-top:.35cqw;text-shadow:0 .15em .35em rgba(255,245,210,.95),0 0 .8em rgba(255,220,140,.8),0 .05em .1em rgba(40,15,0,.4)}
+.t8-l-prs{width:auto!important;display:inline-flex;font-family:'Cinzel',serif;font-weight:700;font-size:clamp(11px,3.1cqw,13.5px);line-height:1.15;letter-spacing:.08em;color:#5c101b;max-width:92%;margin:.7cqw auto 0;padding:.55cqw 2.4cqw;border-radius:999px;background:linear-gradient(135deg,rgba(122,18,32,.09),rgba(212,163,71,.24));border:.22cqw solid rgba(138,90,20,.45);overflow:hidden;text-overflow:ellipsis}
+.t8-obtn{pointer-events:auto;cursor:pointer;outline:none;margin-top:1.5cqw;width:auto!important;padding:1.45cqw 7.4cqw;border-radius:5cqw;font:700 3.7cqw 'Cinzel',serif;letter-spacing:.3em;text-indent:.3em;color:#ffe9a6;border:.32cqw solid #e9c46a;background:linear-gradient(180deg,#a02236 0%,#6e0f20 55%,#4d0a16 100%);animation:t8Pulse 1.9s ease-in-out infinite}
+.t8-skip-btn{pointer-events:auto;cursor:pointer;margin-top:.75cqw;background:transparent;border:0;font:700 2.35cqw 'Cinzel',serif;letter-spacing:.2em;color:#7a1220;text-decoration:underline;text-shadow:0 .2cqw .4cqw rgba(255,255,255,.7);width:auto!important}
+.t8-tap{pointer-events:auto;cursor:pointer;position:absolute;outline:none;border-radius:6cqw;border:.4cqw solid #e9c46a;font:italic 700 3.1cqw 'Cormorant Garamond',serif;letter-spacing:.03em;color:#ffe9a6;background:linear-gradient(180deg,#8f1a2c,#4d0a16);animation:t8Pulse2 2.6s ease-in-out infinite;white-space:nowrap;display:flex;align-items:center;justify-content:center}
+@keyframes t8Pulse{0%,100%{box-shadow:0 .5cqw 1cqw rgba(60,0,0,.5),0 0 1.4cqw .2cqw rgba(255,200,90,.45)}50%{box-shadow:0 .5cqw 1cqw rgba(60,0,0,.5),0 0 4.6cqw 1.3cqw rgba(255,214,110,.95)}}
+@keyframes t8Pulse2{0%,100%{box-shadow:0 0 1.2cqw rgba(255,214,110,.3)}50%{box-shadow:0 0 3.8cqw .7cqw rgba(255,226,140,.8)}}
+.t8-gate.t8-go .t8-tap,.t8-gate.t8-go .t8-obtn,.t8-gate.t8-go .t8-skip-btn{pointer-events:none;animation:none}
+.t8-gate.t8-go .t8-tap{opacity:0;transition:opacity .4s}
+.t8-spark{position:absolute;inset:0;width:100%;height:100%;z-index:80;pointer-events:none;mix-blend-mode:screen}
+@keyframes t8-bob{50%{transform:translateY(-6px)}}
+
+/* 2. Unified Divine Blessing (Ram-Sita) + Couple Portraits & Details */
+.t8-story{background:var(--t8-cream);color:var(--t8-ink)}
+.t8-bless{padding:clamp(22px,4.5vh,40px) 12px clamp(24px,4.5vh,36px);display:flex;flex-direction:column;align-items:center}
+.t8-bless-card{position:relative;width:min(94vw,460px);border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#f7e5c3,#f4dcb4);border:2px solid rgba(212,163,71,.78);box-shadow:0 16px 36px rgba(42,10,14,.2)}
+.t8-bless-art{position:relative;width:100%;aspect-ratio:100/77;background-color:#ebd4a8;background-size:100% auto;background-position:center top;background-repeat:no-repeat}
+.t8-bless-card.t8-img-on .t8-bless-art{background-image:url('./assets/t8-bless.webp')}
+.t8-bless-art::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:24%;background:linear-gradient(to bottom,rgba(247,229,195,0),#f7e5c3);pointer-events:none}
+.t8-bless-card canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.t8-bless-body{position:relative;z-index:2;padding:4px clamp(10px,3.2vw,20px) clamp(18px,3.8vw,26px);text-align:center}
+.t8-cap{text-align:center;padding:6px 12px 0;color:var(--t8-ink)}
+.t8-cap h2{font-size:clamp(1.35rem,4.6vw,2rem);color:var(--t8-red)}.t8-cap p{font-size:1rem;margin-top:3px;opacity:.92}
+
+/* Couple Columns directly under Ram-Sita Blessing */
+.t8-kicker{font:700 clamp(9.5px,2.4vw,11.5px)/1.2 'Cinzel',serif;letter-spacing:.22em;color:var(--t8-gold);text-transform:uppercase;margin-top:10px}
+.t8-bless .t8-kicker{color:#8c530c}
+.t8-subhead{font:italic 500 clamp(.95rem,3.1vw,1.15rem)/1.28 'Cormorant Garamond',serif;color:#5a242c;margin-top:2px}
+.t8-couple-grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(16px,4vw,28px) minmax(0,1fr);align-items:start;gap:clamp(4px,1.5vw,10px);width:100%;margin:clamp(14px,3vh,22px) auto 0}
+.t8-person{display:flex;flex-direction:column;align-items:center;min-width:0;width:100%}
+.t8-portrait{width:clamp(80px,22vw,118px);height:clamp(80px,22vw,118px);border-radius:50%;padding:3.5px;background:conic-gradient(from 20deg,#f7de8e,#b8872a,#fff1b8,#9b6a18,#f7de8e);box-shadow:0 6px 18px rgba(42,10,14,.28)}
+.t8-portrait-in{width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(#530a18,#26030a);border:2px solid #fff8ea;display:grid;place-items:center;font:400 2rem 'Great Vibes',cursive;color:var(--t8-gold)}
+.t8-portrait-in img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.t8-role-lbl{font:700 clamp(9px,2.3vw,11px)/1.2 'Cinzel',serif;letter-spacing:.18em;color:#8a520a;text-transform:uppercase;margin-top:8px}
+.t8-nm-slot{width:100%;min-height:clamp(38px,9vw,52px);display:flex;align-items:center;justify-content:center;margin-top:3px}
+.t8-p-name{font:400 calc(clamp(18px,5.6vw,30px) * var(--nm-scale,1))/1.18 'Great Vibes',cursive;color:#7a091b;white-space:normal;text-wrap:balance;overflow-wrap:break-word;word-break:normal;max-width:100%;width:100%;text-align:center}
+.t8-rel-lbl{font:italic 700 clamp(9.5px,2.2vw,11px)/1.2 'Cinzel',serif;color:#7d4a08;text-transform:lowercase;margin-top:3px}
+.t8-parent-nm{font:600 clamp(12.5px,3.1vw,15px)/1.22 'Cormorant Garamond',serif;color:#2a0a0e;max-width:100%;text-wrap:balance;overflow-wrap:break-word;word-break:normal;margin-top:2px}
+.t8-person-addr{font:500 clamp(11px,2.7vw,13.5px)/1.25 'Cormorant Garamond',serif;color:#4a1c22;max-width:100%;white-space:normal;text-wrap:balance;overflow-wrap:break-word;word-break:break-word;margin-top:3px}
+.t8-amp{font:400 clamp(22px,5.5vw,30px)/1 'Great Vibes',cursive;color:#a80f25;padding-top:clamp(26px,7.5vw,42px)}
+.t8-couple-quote{margin-top:clamp(14px,3vh,20px);padding-top:10px;border-top:1px solid rgba(168,15,37,.22);max-width:92%;margin-inline:auto}
+.t8-couple-quote p{font:italic 500 clamp(.95rem,3vw,1.1rem)/1.3 'Cormorant Garamond',serif;color:#4a1c22}
+
+/* 3. Ring Hands Centered Scroll Stage (No blank gap, no sticky clipping) */
+.t8-ring{position:relative;overflow:hidden;padding:clamp(26px,5.5vh,46px) 16px clamp(30px,6vh,50px);display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--t8-cream);color:var(--t8-ink)}
+.t8-wash{position:absolute;inset:0;background:linear-gradient(180deg,var(--t8-wine),var(--t8-wined));opacity:0;transition:opacity .4s ease;pointer-events:none;z-index:0}
+.t8-hands-stage{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:480px;margin:0 auto}
+.t8-hands{position:relative;width:min(86vw,380px);aspect-ratio:992/1013;margin:0 auto}
+.t8-hands>*{position:absolute;inset:0;width:100%;height:100%;background-size:100% 100%;will-change:transform}
+.t8-gh{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%);mask-image:linear-gradient(90deg,transparent,#000 9%)}
+.t8-bh{-webkit-mask-image:linear-gradient(270deg,transparent,#000 6%);mask-image:linear-gradient(270deg,transparent,#000 6%)}
+.t8-ring.t8-img-on .t8-gh{background-image:url('./assets/t8-gh.webp')}
+.t8-ring.t8-img-on .t8-bh{background-image:url('./assets/t8-bh.webp')}
+.t8-ring.t8-img-on .t8-tip{background-image:url('./assets/t8-tip.webp')}
+.t8-ring .t8-cap{padding-top:10px;transition:color .35s ease}
+.t8-ring.t8-joined .t8-wash{opacity:1}
+.t8-ring.t8-joined .t8-cap{color:var(--t8-ivory)}
+.t8-ring.t8-joined .t8-cap h2{color:var(--t8-gold)}
+
+/* 4. Calendar + Date + Interactive Petal Pile */
+.t8-date-sec{max-width:760px;margin:0 auto;padding:12px 16px 28px;text-align:center;color:var(--t8-ivory)}
+.t8-gar{height:42px;background:${MARIGOLD_GARLAND} repeat-x center top/42px 42px;margin:0 -16px}
+.t8-gar.t8-gar-b{transform:scaleY(-1);margin-top:20px}
+.t8-pilebox{position:relative;min-height:230px;padding:14px 12px 20px;margin-top:8px;border-radius:14px;background:rgba(42,5,8,.42);border:1px solid rgba(212,163,71,.4);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.t8-pilebox.t8-blown{touch-action:pan-y}
+.t8-pilebox:not(.t8-ready)>:not(canvas):not(.t8-pile-hint){visibility:hidden}
+.t8-pilebox canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.t8-pile-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;display:inline-block;max-width:calc(100% - 24px);padding:8px 16px;border-radius:999px;background:rgba(42,5,8,.9);border:1.5px solid var(--t8-gold);color:#ffe49e;font:700 .78rem/1.3 'Cinzel',serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+.t8-pilebox.t8-blown .t8-pile-hint{display:none}
+.t8-date-sec h2{font-size:clamp(1.35rem,4.6vw,2rem);color:var(--t8-gold);margin-top:8px}
+.t8-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:320px;margin:12px auto 16px;font-size:.98rem}
+.t8-cal span{padding:6px 0;position:relative}
+.t8-cal .t8-ch{color:var(--t8-gold);font-size:.82rem;font-weight:700}
+.t8-cal .t8-con{color:#fff;font-weight:700;z-index:0}
+.t8-cal .t8-con svg{position:absolute;left:50%;top:50%;width:34px;height:34px;transform:translate(-50%,-50%);z-index:-1}
+.t8-big{font-size:clamp(2rem,9.5vw,3.8rem);font-weight:700;color:#fff;margin:4px 0}
+.t8-cd-wrap{max-width:390px;margin:18px auto 6px;padding:15px 12px 16px;border-radius:18px;background:linear-gradient(165deg,rgba(78,8,22,.82),rgba(29,3,7,.92));border:1.5px solid rgba(212,163,71,.72);box-shadow:inset 0 0 0 3px rgba(38,4,9,.65),inset 0 0 0 4px rgba(212,163,71,.28),0 14px 30px rgba(0,0,0,.38);position:relative;overflow:hidden}
+.t8-cd-wrap::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(245,216,140,.14),transparent 65%);pointer-events:none}
+.t8-cd-hdr{font:700 clamp(9.5px,2.5vw,11px)/1.25 'Cinzel',serif;letter-spacing:.2em;color:#f5d88c;text-transform:uppercase;margin:0 0 12px;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.t8-cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,2vw,10px);position:relative;z-index:1}
+.t8-cd-tile{padding:11px 4px 9px;border:1px solid rgba(212,163,71,.68);border-radius:13px 13px 9px 9px;background:radial-gradient(circle at 50% 22%,rgba(128,16,36,.85),rgba(32,3,8,.96));box-shadow:inset 0 1px 0 rgba(255,240,185,.42),0 6px 14px rgba(0,0,0,.32);display:flex;flex-direction:column;align-items:center}
+.t8-cd b{display:block;font:700 clamp(1.4rem,5.6vw,2rem)/1.05 'Cinzel',serif;font-variant-numeric:tabular-nums;color:#fff0bc;text-shadow:0 2px 10px rgba(212,163,71,.35)}
+.t8-cd-sep{width:54%;height:1px;background:linear-gradient(90deg,transparent,rgba(212,163,71,.75),transparent);margin:5px 0 4px}
+.t8-cd small{font:700 clamp(8.5px,2.2vw,10px)/1 'Cinzel',serif;letter-spacing:.12em;text-transform:uppercase;color:#edd088}
+.t8-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;padding:11px 24px;background:linear-gradient(135deg,#f0cf78,var(--t8-gold));color:var(--t8-wined);font:700 .9rem 'Cinzel',serif;letter-spacing:.1em;text-transform:uppercase;border:0;border-radius:999px;text-decoration:none;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.t8-btn-ghost{background:transparent;color:#ffe6a3;border:1px solid rgba(212,163,71,.75)}
+
+/* 6. Dynamic Programme Scrolls (1-by-1 Scroll-Synced Unroll with Tassel) */
+.t8-prog{position:relative;overflow:hidden;padding:clamp(38px,7vh,64px) 16px;background:linear-gradient(180deg,var(--t8-wined),var(--t8-wine))}
+.t8-prog>h2{text-align:center;font-size:clamp(1.7rem,5.5vw,2.6rem);color:var(--t8-gold);margin-bottom:clamp(24px,5vh,42px);position:relative;z-index:1}
+.t8-mand{position:absolute;width:min(76vw,420px);aspect-ratio:1211/1299;background-size:contain;background-repeat:no-repeat;opacity:.22;pointer-events:none;will-change:transform}
+.t8-prog.t8-img-on .t8-mand{background-image:url('./assets/t8-mandala.webp')}
+.t8-mand-l{left:-38vw}.t8-mand-r{right:-38vw}
+@media(min-width:900px){.t8-mand-l{left:calc(50% - 540px)}.t8-mand-r{right:calc(50% - 540px)}}
+.t8-sc{position:relative;z-index:1;width:min(440px,88vw);margin:0 auto clamp(34px,6vh,50px);--u:0}
+.t8-roll{position:relative;height:20px;border-radius:10px;background:linear-gradient(#7a4d10,#f0cf78 45%,#7a4d10);box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.t8-roll::before,.t8-roll::after{content:'';position:absolute;top:2px;width:9px;height:16px;border-radius:4px;background:linear-gradient(#9b6a18,#fff1b8 50%,#7a4d10);border:1px solid #6b4308}
+.t8-roll::before{left:-4px}.t8-roll::after{right:-4px}
+.t8-sc .t8-roll-b{z-index:2;transform:translateY(calc((1 - var(--u,0)) * var(--ph,220px) * -1));will-change:transform}
+.t8-roll-tassel{position:absolute;left:50%;top:100%;transform:translateX(-50%);width:22px;height:28px;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.t8-par{background:#f7e6bf;color:var(--t8-ink);margin:0 10px;text-align:center;clip-path:inset(0 0 calc((1 - var(--u,0)) * var(--ph,220px)) 0);will-change:clip-path}
+.t8-par-img{width:100%;aspect-ratio:16/10;overflow:hidden;background:#ebd5a7}
+.t8-par-img img{width:100%;height:100%;object-fit:cover;display:block}
+.t8-par h3{font-size:clamp(1.3rem,4.5vw,1.65rem);color:var(--t8-red);padding:12px 12px 2px;overflow-wrap:break-word;word-break:break-word}
+.t8-par-dt{font:700 .92rem 'Cinzel',serif;color:#6e430f;padding:2px 12px;overflow-wrap:break-word}
+.t8-par-loc{font-size:.95rem;color:#3d161b;padding:4px 12px 2px;overflow-wrap:break-word;word-break:break-word}
+.t8-par-note{font-style:italic;font-size:.92rem;color:#5a242c;padding:2px 14px 14px;overflow-wrap:break-word;word-break:break-word}
+
+/* 7. Banquet & Venue */
+.t8-venue{text-align:center;color:var(--t8-ivory);padding:clamp(38px,7vh,60px) 16px;max-width:680px;margin:0 auto}
+.t8-venue h2{color:var(--t8-gold);font-size:clamp(1.65rem,5.4vw,2.4rem);margin-top:4px;overflow-wrap:break-word;word-break:break-word}
+.t8-venue-addr{font-size:1.05rem;color:#f6e2bb;margin-top:6px;white-space:normal;overflow-wrap:break-word;word-break:break-word}
+.t8-venue-img{position:relative;max-width:480px;aspect-ratio:16/10;margin:16px auto;border:2px solid var(--t8-gold);border-radius:12px;overflow:hidden;background:#2a0508}
+.t8-venue-img img{width:100%;height:100%;object-fit:cover;display:block}
+.t8-pin{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:2.4rem;animation:t8-bob 1.6s ease-in-out infinite;filter:drop-shadow(0 6px 6px rgba(0,0,0,.6))}
+.t8-vbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px}
+
+/* 8. Finale Reveal + Unified RSVP + Footer */
+.t8-line{padding:clamp(42px,8vh,74px) 16px 24px;text-align:center}
+.t8-line p{font:italic 600 clamp(1.3rem,5vw,2.1rem)/1.35 'Cormorant Garamond',serif;color:var(--t8-ivory);max-width:640px;margin:0 auto}
+.t8-line span{opacity:.25;transition:opacity .3s ease}
+.t8-rsvp-sec{padding:26px 16px 32px;text-align:center}
+.t8-rsvp-sec h2{font-size:clamp(1.7rem,5vw,2.3rem);color:var(--t8-gold);margin-top:4px}
+.t8-contacts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.t8-contact{color:#ffe6a3;text-decoration:none;border:1px solid rgba(212,163,71,.5);border-radius:999px;padding:6px 14px;font-size:.95rem}
+.t8-end{background:var(--t8-wined);color:var(--t8-gold);text-align:center;padding:28px 16px 18px;font-size:1.05rem;line-height:1.55}
+@media(prefers-reduced-motion:reduce){.t8 *,.t8 *:before,.t8 *:after{transition-duration:.01s!important;transition-delay:0s!important;animation:none!important}.t8-sc .t8-par{clip-path:none!important}.t8-sc .t8-roll:last-child{transform:none!important}.t8-line span{opacity:1!important}}
 `;
 
-/* ---------- render ---------- */
 export default function render({ guest, wedding, events = [] } = {}) {
   const w = wedding || {};
   const orderRef = clean(w.order_reference) || clean(w.ref) || '';
   const isT08Match = !w.template_id || w.template_id === 'template-08' || w.template_id === '08';
-  const storedCouple = (isT08Match && orderRef) ? getStoredPhoto(`wedding_couple_photo_${orderRef}`) : '';
-  const storedVenue = (isT08Match && orderRef) ? getStoredPhoto(`wedding_venue_photo_${orderRef}`) : '';
-  const evs = Array.isArray(events) ? events : [];
-  const offset = clean(w.timezone_offset) || '+05:30';
 
   const rawBride = clean(w.bride_name) || 'Bride';
   const rawGroom = clean(w.groom_name) || 'Groom';
   const brideFirst = clean(w.name_order) === 'bride_first';
   const [rawFirst, rawSecond] = brideFirst ? [rawBride, rawGroom] : [rawGroom, rawBride];
   const first = esc(rawFirst), second = esc(rawSecond);
+
   const brideParents = clean(w.bride_parents || w.bride_father || '');
   const groomParents = clean(w.groom_parents || w.groom_father || '');
-  const brideAddr = clean(w.bride_address || '');
-  const groomAddr = clean(w.groom_address || '');
-  const monoInit = `${esc(rawFirst.charAt(0).toUpperCase())}&amp;${esc(rawSecond.charAt(0).toUpperCase())}`;
-  const guestName = esc(clean(guest?.name) || 'Respected Guest');
-  const guestLine = guest?.with_family ? `${guestName} &amp; Family` : guestName;
-  const invocation = esc(clean(w.invocation) || 'Shree Ganeshaya Namah');
-  const venue = esc(clean(w.venue) || 'Wedding Venue');
-  const address = esc(clean(w.address));
+  const brideAddr = clean(w.bride_address || w.bride_city || '');
+  const groomAddr = clean(w.groom_address || w.groom_city || '');
+
+  const bridePhoto = safeImg(
+    w.bride_photo || w.bride_photo_url || w.bride_image || w.photo_bride || w.image2
+    || (isT08Match && orderRef ? getStoredPhoto(`wedding_bride_photo_${orderRef}`) : '')
+  ) || './assets/template-06-bride.webp';
+  const groomPhoto = safeImg(
+    w.groom_photo || w.groom_photo_url || w.groom_image || w.photo_groom || w.image1
+    || (isT08Match && orderRef ? getStoredPhoto(`wedding_groom_photo_${orderRef}`) : '')
+  ) || './assets/template-06-groom.webp';
+  const venuePhoto = safeImg(
+    w.venue_photo || w.venue_photo_url || w.venue_image || w.banquet_photo || w.banquet_image || w.photo_venue || w.image4
+    || (isT08Match && orderRef ? getStoredPhoto(`wedding_venue_photo_${orderRef}`) : '')
+  ) || './assets/t8-bless.webp';
+
+  const guestRaw = clean(guest?.name || guest?.guest_name) || 'Respected Guest';
+  const guestEsc = esc(guestRaw);
+  const isFamily = Boolean(guest?.with_family) || String(guest?.category || '').toLowerCase() === 'family';
+  const personsCount = Math.max(1, parseInt(guest?.persons || guest?.family_members || 1, 10) || 1);
+  const guestLine = (isFamily && !/family/i.test(guestRaw)) ? `${guestEsc} &amp; Family` : guestEsc;
+  const inviteBadgeText = isFamily
+    ? 'Family Invitation'
+    : `${personsCount} ${personsCount === 1 ? 'Person' : 'Persons'} · Personal Invite`;
+
+  const invocation = esc(clean(w.invocation) || '॥ श्री गणेशाय नमः ॥');
+  const venue = esc(clean(w.venue_title || w.venue_name || w.venue || w.banquet_name) || 'Wedding Celebration Venue');
+  const address = esc(clean(w.venue_address || w.address || w.location));
   const city = esc(clean(w.city));
-  const where = [venue, city].filter(Boolean).join(', ');
-  const families = clean(w.families);
-  const signature = esc(clean(w.footer_text) || families || `The ${clean(w.bride_name).split(/\s+/).pop() || 'Bride'} & ${clean(w.groom_name).split(/\s+/).pop() || 'Groom'} Families`);
-  const poem = esc(clean(w.poem) || 'Two hearts, one beautiful story, one promise, a lifetime of love. May every tomorrow shine brighter together.');
-  const inviteText = esc(clean(w.invite_text) || 'Request the pleasure of your company as they begin their beautiful journey together.');
-  const hashtag = esc(clean(w.hashtag));
-
-  const day = dparts(w.date);
-  const dateLong = day ? longDate(day) : 'Date to be announced';
-  const dayName = day ? weekday(day) : '';
-  const timeText = fmtTime(w.time);
-  const whenTs = parseWhen(w.date, w.time, offset);
-
-  const mapUrl = safeUrl(w.map_url) || (clean(w.venue) || clean(w.address)
-    ? esc(`https://www.google.com/maps/search/?${new URLSearchParams({ api: '1', query: [w.venue, w.address].filter(Boolean).join(', ') })}`) : '');
-  const iso = t => new Date(t).toISOString().replace(/[-:]|\.\d{3}/g, '');
-  const calUrl = (whenTs && clean(w.time))
-    ? esc(`https://calendar.google.com/calendar/render?${new URLSearchParams({ action: 'TEMPLATE', text: `Wedding of ${rawFirst} & ${rawSecond}`, dates: `${iso(whenTs)}/${iso(whenTs + 4 * 3600e3)}`, location: [w.venue, w.address, w.city].map(clean).filter(Boolean).join(', ') })}`) : '';
+  const whereShort = [venue, address || city].filter(Boolean).join(', ');
+  const venueNote = clean(w.venue_comment || w.venue_note || w.comment || '');
+  const signature = esc(clean(w.footer_text) || clean(w.families) || `The ${rawFirst} & ${rawSecond} Families`);
+  const poem = esc(clean(w.poem) || 'Two hearts, two families, one beautiful beginning, and you are part of it.');
   const contacts = lines(w.rsvp_contacts);
-  const phoneRaw = clean(w.rsvp_number) || contacts[0] || '';
-  const digits = phoneRaw.replace(/\D/g, '');
-  const wa = digits.length === 10 ? `91${digits}` : digits;
-  const canRsvp = wa.length >= 10;
 
-  const heroList = [safeImg(w.hero_image), U('1519741497674-611481863552', 1200), U('1465495976277-4387d4b0b4c6', 1200), U('1522413452208-996ff3f3e740', 1200)].filter(Boolean);
-  const venueImg = safeImg(w.venue_image) || U('1477587458883-47145ed94245', 1200);
-  const story = readStory(w.story);
-  const gallery = readGallery(w.gallery);
-
-  /* events: sorted, day index per unique date */
-  const stamp = e => parseWhen(e.event_date, e.event_time, offset) ?? (dparts(e.event_date) ? Date.UTC(dparts(e.event_date).y, dparts(e.event_date).mo - 1, dparts(e.event_date).d) : Infinity);
-  const sorted = [...evs].sort((a, b) => stamp(a) - stamp(b));
-  const dayKeys = [];
-  const eventsHtml = sorted.map(e => {
-    const name = clean(e.event_name) || 'Celebration';
-    const k = kindOf(name);
-    const p = dparts(e.event_date);
-    const key = p ? `${p.y}-${p.mo}-${p.d}` : 'tbd';
-    if (!dayKeys.includes(key)) dayKeys.push(key);
-    const gi = dayKeys.indexOf(key);
-    const label = `Day ${ORD[gi] || gi + 1}${p ? ` · ${shortDate(p)}` : ''}`;
-    const img = safeImg(e.image_url) || U(k.img);
-    const loc = clean(e.venue || e.address) || clean(w.venue);
-    const t = fmtTime(e.event_time);
-    const color = /^#[0-9a-f]{3,8}$/i.test(clean(e.dress_color)) ? clean(e.dress_color) : k.dress;
-    return `<article class="t8-ev t8-foil">
-      <div class="t8-ev-img t8-ph"><img class="t8-fi" src="${esc(img)}" data-fallback="${esc(U(k.alt))}" alt="${esc(name)}" loading="lazy" decoding="async"><span class="t8-ev-day">${esc(label)}</span><span class="t8-ev-ic" aria-hidden="true">${k.icon}</span></div>
-      <div class="t8-ev-b"><div class="t8-ev-time">${t ? esc(t) : '✦'}</div><h3>${esc(name)}</h3>${clean(e.local_name) ? `<small>${esc(e.local_name)}</small>` : ''}
-        ${loc ? `<div class="t8-ev-meta"><b>⌖</b>${esc(loc)}</div>` : ''}
-        ${clean(e.note || e.comment || e.description || e.event_comment) ? `<p class="t8-desc">${esc(e.note || e.comment || e.description || e.event_comment)}</p>` : ''}
-        ${clean(e.dress_code) ? `<div class="t8-dress"><span class="t8-sw" style="background:${color}"></span>Dress code: ${esc(e.dress_code)}</div>` : ''}
-      </div></article>`;
-  }).join('');
-
-  const travel = [clean(w.travel_info) && ['✈', w.travel_info], clean(w.stay_info) && ['⌂', w.stay_info]].filter(Boolean);
+  const evs = Array.isArray(events) ? events : [];
+  const offset = clean(w.timezone_offset) || '+05:30';
+  const rawDate = clean(w.date || w.event_date) || clean(evs.find(e => clean(e?.event_date || e?.date))?.event_date || evs[0]?.date);
+  const day = dparts(rawDate);
+  const dateLong = day ? longDate(day) : 'Date to be announced';
   const dateNums = day ? `${pad(day.d)} · ${pad(day.mo)} · ${day.y}` : 'To be announced';
+  const dayName = day ? weekday(day) : '';
+  const timeText = fmtTime(w.time || w.ceremony_time);
+  const whenTs = parseWhen(rawDate, w.time || w.ceremony_time, offset);
+  const cdWhen = whenTs ?? parseWhen(rawDate, '', offset);
+
+  const mapUrl = safeUrl(w.map_url) || (clean(w.venue || w.address)
+    ? esc(`https://www.google.com/maps/search/?${new URLSearchParams({ api: '1', query: [w.venue || w.venue_name, w.address || w.venue_address].filter(Boolean).join(', ') })}`) : '');
+  const iso = t => new Date(t).toISOString().replace(/[-:]|\.\d{3}/g, '');
+  const calUrl = (whenTs && clean(w.time || w.ceremony_time))
+    ? esc(`https://calendar.google.com/calendar/render?${new URLSearchParams({ action: 'TEMPLATE', text: `Wedding of ${rawFirst} & ${rawSecond}`, dates: `${iso(whenTs)}/${iso(whenTs + 4 * 3600e3)}`, location: [w.venue, w.address, w.city].map(clean).filter(Boolean).join(', ') })}`) : '';
+
+  const sortedEvs = [...evs].sort((a, b) => (
+    (parseWhen(a.event_date, a.event_time, offset) ?? Infinity) - (parseWhen(b.event_date, b.event_time, offset) ?? Infinity)
+  ));
+
+  const brideCol = { role: 'Bride', name: rawBride, photo: bridePhoto, rel: 'd/o', parents: brideParents, addr: brideAddr, init: rawBride.charAt(0).toUpperCase() || 'B' };
+  const groomCol = { role: 'Groom', name: rawGroom, photo: groomPhoto, rel: 's/o', parents: groomParents, addr: groomAddr, init: rawGroom.charAt(0).toUpperCase() || 'G' };
+  const coupleCols = brideFirst ? [brideCol, groomCol] : [groomCol, brideCol];
 
   return `
 <link href="${FONT_HREF}" rel="stylesheet" media="print" onload="this.media='all'" data-t8-fonts>
 <style>${STYLE}${PRIME_FOOTER_CSS}</style>
-<noscript><style>.t8-gate{display:none!important}.t8.t8-locked{height:auto!important;max-height:none!important;overflow:visible!important}.t8-reveal{opacity:1!important;transform:none!important}.t8 img.t8-fi{opacity:1!important}.t8-hero-img{opacity:1}</style></noscript>
-<div class="t8 t8-js t8-locked" style="${themeVars(w)}" data-when="${esc(String(whenTs ?? parseWhen(w.date, '', offset) ?? ''))}" data-wa="${esc(canRsvp ? wa : '')}" data-music="${safeAudioUrl(w.music_url)}" data-hero-imgs="${esc(JSON.stringify(heroList))}" data-names="${esc(`${rawGroom} & ${rawBride}`)}" data-venue="${esc(clean(w.venue))}">
-  ${DEFS}
-  <div class="t8-progress" aria-hidden="true"></div>
+<noscript><style>.t8-gate{display:none!important}.t8.t8-locked{height:auto!important;max-height:none!important;overflow:visible!important}.t8-bless-art{background-image:url('./assets/t8-bless.webp')!important}.t8-gh{background-image:url('./assets/t8-gh.webp')!important}.t8-bh{background-image:url('./assets/t8-bh.webp')!important}.t8-tip{background-image:url('./assets/t8-tip.webp')!important}.t8-mand{background-image:url('./assets/t8-mandala.webp')!important}.t8-sc .t8-par{clip-path:none!important}.t8-sc .t8-roll:last-child{transform:none!important}.t8-pilebox>*{visibility:visible!important}</style></noscript>
 
-  <div class="t8-gate" role="dialog" tabindex="0" aria-label="Wedding invitation gate" data-open>
-    <div class="t8-door t8-door-l" aria-hidden="true">${mandala}</div>
-    <div class="t8-door t8-door-r" aria-hidden="true">${mandala}</div>
-    <div class="t8-gate-ui">
-      <div class="t8-kicker">YOU ARE INVITED</div>
-      <h2 class="t8-gate-names t8-goldtx">${first} &amp; ${second}</h2>
-      <div class="t8-gate-date">${esc(day ? longDate(day) : city)}</div>
-      <div class="t8-medal"><i class="t8-ring"></i><i class="t8-ring"></i><i class="t8-ring"></i>
-        <button class="t8-seal" type="button" data-open aria-label="Open wedding invitation"><b>${esc(rawFirst.charAt(0).toUpperCase())}${esc(rawSecond.charAt(0).toUpperCase())}</b></button></div>
-      <div class="t8-guest-line">Dear ${guestLine}</div>
-      <div class="t8-entry-note">Tap the seal to open the gates</div>
+<div class="t8 t8-js t8-locked" data-template="template-08" style="${themeVars(w)}" data-when="${esc(String(whenTs ?? parseWhen(rawDate, '', offset) ?? ''))}" data-music="${safeAudioUrl(w.music_url)}" data-names="${esc(`${rawFirst} & ${rawSecond}`)}" data-venue="${venue}">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="t8-fl" viewBox="-20 -20 40 40">
+      <circle r="13" fill="#e8891a"/><circle r="8.5" fill="#f7b733"/><circle r="4" fill="#b8460f"/>
+    </symbol>
+  </svg>
+
+  <!-- 1. 3D Palace Door Entrance (Copied Exactly from Template 13 Front Page) -->
+  <div class="t8-gate" id="t8-intro" role="button" tabindex="0" data-open aria-label="Open invitation">
+    <div class="t8-cover-loader" aria-hidden="true">
+      <div class="t8-cover-ring"></div>
+      <div class="t8-cover-txt">Opening Palace Gates</div>
+    </div>
+    <div class="t8-intro-box">
+      <div class="t8-scene">
+        <div class="t8-frame-wrap" id="t8-frame-wrap">
+          <div class="t8-layer t8-frame" id="t8-frame"></div>
+          <div class="t8-glow" style="left:8.78%;top:76.37%;width:34.85%;height:23.24%;transform:translate(-50%,-50%);animation-delay:0s;animation-duration:2s"></div>
+          <div class="t8-glow" style="left:91.65%;top:76.37%;width:34.85%;height:23.24%;transform:translate(-50%,-50%);animation-delay:-0.61s;animation-duration:2.27s"></div>
+        </div>
+        <div class="t8-door-gate" id="t8-door-gate">
+          <div class="t8-layer t8-leaf t8-leaf-l" id="t8-leaf-l"></div>
+          <div class="t8-layer t8-leaf t8-leaf-r" id="t8-leaf-r"></div>
+        </div>
+        <div class="t8-txt" id="t8-txt">
+          <div class="t8-plate t8-gold-txt" style="left:38.95%;top:23.24%;width:21.67%;height:2.93%">WELCOME</div>
+          <div class="t8-board" id="t8-board" style="left:20.5%;top:38.5%;width:59%;height:33.8%">
+            <div class="t8-l-sm" data-fit>A CELEBRATION OF LOVE</div>
+            <div class="t8-l-nm" data-fit>${first}</div>
+            <div class="t8-l-nm" data-fit>&amp; ${second}</div>
+            <div class="t8-l-sm" data-fit>CORDIALLY INVITED</div>
+            <div class="t8-l-gst" data-fit>${guestLine}</div>
+            <div class="t8-l-prs">${esc(inviteBadgeText)}</div>
+            <button type="button" class="t8-obtn" id="t8-hit-open" data-open aria-label="Open invitation">OPEN</button>
+            <button type="button" class="t8-skip-btn" id="t8-skip-btn" aria-label="Skip Intro">SKIP INTRO</button>
+          </div>
+          <button type="button" class="t8-tap" id="t8-hit-tap" data-open style="left:21%;top:93.2%;width:58%;min-height:36px;height:auto;padding:1cqw 3cqw" aria-label="Tap to open the invitation">✦ Tap to open the invitation ✦</button>
+        </div>
+      </div>
+      <canvas class="t8-spark" id="t8-spark" aria-hidden="true"></canvas>
     </div>
   </div>
 
-  <main>
-    <header class="t8-hero" data-hero>
-      <div class="t8-halo" aria-hidden="true">${mandala}</div>
-      <div class="t8-halo t8-h2" aria-hidden="true">${mandala}</div>
-      <div class="t8-hero-in">
-        <div class="t8-invoc" style="--i:0">${invocation}</div>
-        <div class="t8-eyebrow" style="--i:1">Together with their families</div>
-        <div class="t8-arch" style="--i:2"><i class="t8-orbit"></i><i class="t8-orbit t8-o2"></i>
-          <div class="t8-arch-tilt t8-shine" data-tilt="12" data-arch><div class="t8-arch-img t8-ph"><i class="t8-hero-img"></i></div></div></div>
-        <h1 class="t8-names" data-couple-name="1" style="--i:3;--nm-scale:${computeNameScale(`${first} ${second}`, { minScale: 0.58 })}">${first} <span class="t8-silvertx">&amp;</span> ${second}</h1>
-        ${(brideParents || groomParents) ? `
-          <div class="t8-parents-line" style="--i:3.5">
-            ${brideFirst ? `
-              ${brideParents ? `<span class="t8-par-item"><small>Daughter of</small> <strong>${esc(brideParents)}</strong>${brideAddr ? `<em>, ${esc(brideAddr)}</em>` : ''}</span>` : ''}
-              ${(brideParents && groomParents) ? `<span class="t8-parents-sep">•</span>` : ''}
-              ${groomParents ? `<span class="t8-par-item"><small>Son of</small> <strong>${esc(groomParents)}</strong>${groomAddr ? `<em>, ${esc(groomAddr)}</em>` : ''}</span>` : ''}
-            ` : `
-              ${groomParents ? `<span class="t8-par-item"><small>Son of</small> <strong>${esc(groomParents)}</strong>${groomAddr ? `<em>, ${esc(groomAddr)}</em>` : ''}</span>` : ''}
-              ${(brideParents && groomParents) ? `<span class="t8-parents-sep">•</span>` : ''}
-              ${brideParents ? `<span class="t8-par-item"><small>Daughter of</small> <strong>${esc(brideParents)}</strong>${brideAddr ? `<em>, ${esc(brideAddr)}</em>` : ''}</span>` : ''}
-            `}
-          </div>` : ''}
-        <p class="t8-hero-copy" style="--i:4">${inviteText}</p>
-        <div class="t8-datebar" style="--i:5" aria-label="Wedding date">
-          <div>${esc(dayName || 'Save the date')}</div>
-          <strong>${day ? pad(day.d) : '--'}</strong>
-          <div>${day ? esc(MONTHS[day.mo - 1].slice(0, 3)) + ' ' + day.y : 'TBA'}</div>
+  <!-- 2. Unified Divine Blessing (Ram-Sita) + Couple Portraits & Details -->
+  <section class="t8-story t8-bless" id="t8-bless" data-sec="story">
+    <div class="t8-bless-card">
+      <div class="t8-bless-art" role="img" aria-label="Lord Ram and Goddess Sita showering divine floral blessings"></div>
+      <canvas id="t8-pet" aria-hidden="true"></canvas>
+      <div class="t8-bless-body">
+        <div class="t8-cap">
+          <h2>With Divine Blessings</h2>
+          <p>Celebrating a sacred bond of love &amp; togetherness</p>
         </div>
-        <p class="t8-where" style="--i:6">${esc(where)}${timeText ? ` · ${esc(timeText)}` : ''}</p>
-        <div class="t8-cd" style="--i:6" role="timer"><div><b data-u="d">--</b><small>DAYS</small></div><div><b data-u="h">--</b><small>HRS</small></div><div><b data-u="m">--</b><small>MIN</small></div><div><b data-u="s">--</b><small>SEC</small></div></div>
-        <div class="t8-pill" style="--i:7">Invited: ${guestLine}</div>
-        <div class="t8-cta" style="--i:8"><a href="#" data-goto="story" class="t8-btn">Discover our story <span aria-hidden="true">↓</span></a></div>
-      </div>
-      <div class="t8-cue" aria-hidden="true">Scroll<i></i></div>
-    </header>
 
-    <section data-sec="story">
-      <div class="t8-wrap">
-        <div class="t8-quote t8-reveal"><p>${poem}</p>${families ? `<small>${esc(families)}</small>` : ''}<div class="t8-orn"><span>✦</span></div></div>
-      </div>
-      <div class="t8-wrap" style="margin-top:84px">
-        ${story.map((s, i) => `<article class="t8-chap t8-reveal">
-          <div class="t8-chap-img t8-shine" data-tilt="9"><div class="t8-chap-in t8-ph"><img class="t8-fi" src="${esc(s.image)}" data-fallback="${esc(s.alt)}" alt="${esc(s.title)}" loading="lazy" decoding="async"></div></div>
-          <div class="t8-chap-txt"><span class="t8-num" aria-hidden="true">${pad(i + 1)}</span><h3 class="t8-goldtx">${esc(s.title)}</h3><p>${esc(s.text)}</p></div></article>`).join('')}
-      </div>
-    </section>
+        <div class="t8-kicker">Two Hearts · One Destiny</div>
+        <h3 style="font-size:clamp(1.35rem,4.4vw,1.9rem);color:#7a091b;margin-top:3px">Together with their Families</h3>
+        <p class="t8-subhead">The Journey of Love &amp; Togetherness</p>
 
-    ${day ? `<section style="padding-top:20px">
-      <div class="t8-wrap">
-        <div class="t8-head t8-reveal"><div class="t8-eyebrow">Mark your calendar</div><h2>Save the Date</h2><div class="t8-orn"><span>✦</span></div></div>
-        <div class="t8-calwrap t8-reveal"><div class="t8-calcard t8-foil t8-shine" data-tilt="8">
-          <h3 class="t8-goldtx">${esc(MONTHS[day.mo - 1])}</h3><small>${day.y}</small>
-          ${calendarHtml(day, evs.map(e => e.event_date))}
-          <p style="margin:22px 0 0;font:italic 500 17px var(--f-serif)">${esc(dayName)}${timeText ? `, ${esc(timeText)}` : ''}</p>
-          ${calUrl ? `<a class="t8-btn" href="${calUrl}" target="_blank" rel="noopener noreferrer">✦ &nbsp;Add to calendar</a>` : ''}
-        </div></div>
-      </div>
-    </section>` : ''}
-
-    ${sorted.length ? `<section>
-      <div class="t8-wrap">
-        <div class="t8-head t8-reveal"><div class="t8-eyebrow">The festivities</div><h2>Celebrations</h2>
-          <p>Traditions, laughter, music and memories. Swipe through each celebration.</p><div class="t8-orn"><span>✦</span></div></div>
-      </div>
-      <div class="t8-rail" data-rail tabindex="0" aria-label="Celebrations">${eventsHtml}</div>
-      <div class="t8-nav"><button type="button" data-rail-nav="-1" aria-label="Previous celebration">‹</button><span>Swipe</span><button type="button" data-rail-nav="1" aria-label="Next celebration">›</button></div>
-    </section>` : ''}
-
-    ${gallery.length ? `<section style="padding-top:20px">
-      <div class="t8-wrap">
-        <div class="t8-head t8-reveal"><div class="t8-eyebrow">Glimpses of us</div><h2>Moments</h2><div class="t8-orn"><span>✦</span></div></div>
-        <div class="t8-masonry">${gallery.map((g, i) => `<figure class="t8-ph t8-reveal" data-lb="${esc(g)}"><img class="t8-fi" src="${esc(g)}" alt="Moment ${i + 1}" loading="lazy" decoding="async"></figure>`).join('')}</div>
-      </div>
-    </section>` : ''}
-
-    <section>
-      <div class="t8-wrap">
-        <div class="t8-head t8-reveal"><div class="t8-eyebrow">Join us</div><h2>The Venue</h2><p>A beautiful setting for a celebration close to our hearts.</p></div>
-        <div class="t8-venue-grid">
-          <figure class="t8-venue-photo t8-ph t8-reveal"><img class="t8-fi" src="${esc(venueImg)}" data-fallback="${esc(U('1519741497674-611481863552', 1200))}" alt="${venue}" loading="lazy" decoding="async"></figure>
-          <div class="t8-reveal">
-            <div class="t8-vcard t8-foil t8-shine" data-tilt="6">
-              <div class="t8-eyebrow">The wedding destination</div>
-              <h3 class="t8-goldtx">${venue}</h3>
-              <p>${address || city || ''}${dayName ? `<br>${esc(dayName)}, ${esc(dateLong)}${timeText ? ` · ${esc(timeText)}` : ''}` : ''}</p>
-              <div class="t8-vbtns">
-                ${mapUrl ? `<a class="t8-btn" href="${mapUrl}" target="_blank" rel="noopener noreferrer">⌖ &nbsp;Directions</a>` : ''}
-                ${calUrl ? `<a class="t8-btn t8-ghost" href="${calUrl}" target="_blank" rel="noopener noreferrer">✦ &nbsp;Calendar</a>` : ''}
-              </div>
-            </div>
-            ${travel.length ? `<div class="t8-chips">${travel.map(([i, t]) => `<div class="t8-chip"><span aria-hidden="true">${i}</span><p>${esc(t)}</p></div>`).join('')}</div>` : ''}
+        <div class="t8-couple-grid">
+          <div class="t8-person">
+            <div class="t8-portrait"><div class="t8-portrait-in"><img src="${esc(coupleCols[0].photo)}" alt="${esc(coupleCols[0].name)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='${esc(coupleCols[0].init)}'"></div></div>
+            <div class="t8-role-lbl">${coupleCols[0].role}</div>
+            <div class="t8-nm-slot"><div class="t8-p-name" ${getCoupleNameAttrs(coupleCols[0].name)}>${esc(coupleCols[0].name)}</div></div>
+            ${coupleCols[0].parents ? `<div class="t8-rel-lbl">${coupleCols[0].rel}</div><div class="t8-parent-nm">${esc(coupleCols[0].parents)}</div>` : ''}
+            ${coupleCols[0].addr ? `<div class="t8-person-addr">📍 ${esc(coupleCols[0].addr)}</div>` : ''}
+          </div>
+          <div class="t8-amp">&amp;</div>
+          <div class="t8-person">
+            <div class="t8-portrait"><div class="t8-portrait-in"><img src="${esc(coupleCols[1].photo)}" alt="${esc(coupleCols[1].name)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.textContent='${esc(coupleCols[1].init)}'"></div></div>
+            <div class="t8-role-lbl">${coupleCols[1].role}</div>
+            <div class="t8-nm-slot"><div class="t8-p-name" ${getCoupleNameAttrs(coupleCols[1].name)}>${esc(coupleCols[1].name)}</div></div>
+            ${coupleCols[1].parents ? `<div class="t8-rel-lbl">${coupleCols[1].rel}</div><div class="t8-parent-nm">${esc(coupleCols[1].parents)}</div>` : ''}
+            ${coupleCols[1].addr ? `<div class="t8-person-addr">📍 ${esc(coupleCols[1].addr)}</div>` : ''}
           </div>
         </div>
-      </div>
-    </section>
 
-    <div class="t8-finale">
-      <section class="royal-unified-rsvp-sec" data-sec="rsvp" style="padding-bottom:50px">
-        <div class="t8-wrap">
-          <div class="t8-head t8-reveal">
-            <div class="t8-eyebrow">YOUR PRESENCE IS OUR PRESENT</div>
-            <h2>Kindly RSVP</h2>
-            <p style="font-size:15.5px;color:rgba(255,255,255,0.85);margin:6px 0 0;font-style:italic">Your presence is our present — Kindly RSVP to celebrate with us.</p>
-          </div>
-          <div class="t8-reveal" style="display:flex;justify-content:center;margin-top:24px">
-            <button type="button" class="royal-rsvp-launch-btn" id="open-rsvp-modal-btn" data-trigger-rsvp="true" aria-label="Respond to Invitation RSVP">
-              <span class="royal-rsvp-icon">💌</span>
-              <span class="royal-rsvp-content">
-                <span class="royal-rsvp-title">Respond to Invitation · RSVP</span>
-                <span class="royal-rsvp-hint">${guestLine} · Click to RSVP &amp; choose ceremonies</span>
-              </span>
-              <span class="royal-rsvp-arrow">➔</span>
-            </button>
-          </div>
-          ${contacts.length ? `<div class="t8-contacts" style="margin-top:20px;justify-content:center">${contacts.map(c => `<a class="t8-contact" href="tel:${esc(c.replace(/[^\d+]/g, ''))}">📞 ${esc(c)}</a>`).join('')}</div>` : ''}
+        <div class="t8-couple-quote">
+          <div style="color:#a80f25;font-size:1rem;margin-bottom:3px">❖</div>
+          <p>Two hearts, two families, one beautiful beginning.</p>
         </div>
-      </section>
-      <footer class="t8-end">
-        <div class="t8-coin t8-reveal" aria-hidden="true"><i>${monoInit}</i></div>
-        <h3 class="t8-reveal">With love &amp; gratitude</h3>
-        ${hashtag ? `<p class="t8-tag">${hashtag.startsWith('#') ? hashtag : '#' + hashtag}</p>` : ''}
-        <p>${signature}</p>
-        <p style="margin-top:14px">${esc(dateNums)}${city ? ` &nbsp;|&nbsp; ${city}` : ''}</p>
-        ${renderPrimeFooter({ variant: 'dark', dockSafe: true, color: '#f6efe0' })}
-      </footer>
+      </div>
     </div>
-  </main>
+  </section>
+
+  <!-- 3. Centered & Scroll-Synced Ring Ceremony Hands -->
+  <section class="t8-story t8-ring" id="t8-ring">
+    <div class="t8-wash" aria-hidden="true"></div>
+    <div class="t8-hands-stage">
+      <div class="t8-hands" role="img" aria-label="Groom slides engagement ring onto the bride's hand">
+        <div class="t8-gh t8-g"></div>
+        <svg viewBox="0 0 992 1013" class="t8-rg" aria-hidden="true">
+          <g transform="translate(553 524) rotate(-39)" fill="none" stroke-linecap="round"><path d="M0-24A11 24 0 0 0 0 24" stroke="#a5721d" stroke-width="12"/></g>
+        </svg>
+        <div class="t8-bh t8-b"></div>
+        <div class="t8-tip t8-g"></div>
+        <svg viewBox="0 0 992 1013" class="t8-rg" aria-hidden="true">
+          <g transform="translate(553 524) rotate(-39)" fill="none" stroke-linecap="round">
+            <path d="M0-24A11 24 0 0 1 0 24" stroke="#6b4308" stroke-width="15"/>
+            <path d="M0-24A11 24 0 0 1 0 24" stroke="#f2c14e" stroke-width="11"/>
+            <path d="M0-24A11 24 0 0 1 0 24" stroke="#fff3b8" stroke-width="3"/>
+            <g transform="translate(5 -27) scale(.82)">
+              <circle r="20" fill="#e0ac3c" stroke="#6b4308" stroke-width="2.5"/>
+              <circle r="15" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="4 3.85"/>
+              <circle r="11" fill="#dff3ff" stroke="#5f8fae" stroke-width="1.5"/>
+              <path d="M0-11L3-3L11 0L3 3L0 11L-3 3L-11 0L-3-3Z" fill="#fff"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div class="t8-cap">
+        <h2>One Promise, Forever</h2>
+        <p>${esc(rawGroom)} &amp; ${esc(rawBride)} exchange eternal vows</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Save the Date + Interactive Rose Petal Pile + Countdown -->
+  <section class="t8-date-sec" id="dates-section" data-sec="date">
+    <div class="t8-gar" aria-hidden="true"></div>
+    <div class="t8-pilebox" id="t8-pile">
+      ${day ? `<h2>${esc(MONTHS[day.mo - 1])} ${day.y}</h2><div class="t8-cal">${buildCalendarHtml(day)}</div>` : ''}
+      <h2>The Sacred Wedding Date</h2>
+      <div class="t8-big">${esc(dateNums)}</div>
+      <p>${dayName ? `${esc(dayName)} · ` : ''}${venue}${timeText ? ` · ${esc(timeText)}` : ''}</p>
+      <canvas aria-hidden="true"></canvas>
+      <button type="button" class="t8-pile-hint" id="t8-pile-btn">✨ Brush petals or tap to reveal date</button>
+    </div>
+    <div class="t8-cd-wrap">
+      <div class="t8-cd-hdr">${cdWhen ? '✦ Counting Down to Our Forever ✦' : '✦ Save Our Wedding Date ✦'}</div>
+      <div class="t8-cd" role="timer" aria-label="Wedding countdown">
+        <div class="t8-cd-tile"><b data-u="d">00</b><span class="t8-cd-sep" aria-hidden="true"></span><small>Days</small></div>
+        <div class="t8-cd-tile"><b data-u="h">00</b><span class="t8-cd-sep" aria-hidden="true"></span><small>Hours</small></div>
+        <div class="t8-cd-tile"><b data-u="m">00</b><span class="t8-cd-sep" aria-hidden="true"></span><small>Mins</small></div>
+        <div class="t8-cd-tile"><b data-u="s">00</b><span class="t8-cd-sep" aria-hidden="true"></span><small>Secs</small></div>
+      </div>
+    </div>
+    ${calUrl ? `<a class="t8-btn" target="_blank" rel="noopener noreferrer" href="${calUrl}">📅 Save the Date</a>` : ''}
+    <div class="t8-gar t8-gar-b" aria-hidden="true"></div>
+  </section>
+
+  <!-- 6. Dynamic Wedding Programme (Scroll Cards from Onboarding) -->
+  <section class="t8-prog" id="t8-prog" data-sec="events">
+    <div class="t8-mand t8-mand-l" style="top:4%" aria-hidden="true"></div>
+    <div class="t8-mand t8-mand-r" style="top:52%" aria-hidden="true"></div>
+    <h2>Wedding Programme</h2>
+    ${sortedEvs.length ? sortedEvs.map((ev, i) => {
+      const evName = clean(ev.event_name || ev.name) || `Ceremony ${i + 1}`;
+      const rawEvDate = clean(ev.event_date || ev.date || rawDate);
+      const evP = dparts(rawEvDate);
+      const evDate = evP ? `${weekday(evP).slice(0, 3)}, ${longDate(evP)}` : rawEvDate;
+      const evTime = fmtTime(ev.event_time || ev.time) || timeText;
+      const evLoc = clean(ev.venue || ev.location || ev.place || ev.address) || clean(w.venue_title || w.venue_name || w.venue || '');
+      const evNote = clean(ev.note || ev.comment || ev.description || ev.event_comment || ev.remarks || ev.subtitle) || venueNote;
+      return `<div class="t8-sc">
+        <div class="t8-roll" aria-hidden="true"></div>
+        <div class="t8-par">
+          <div class="t8-par-img"><img src="${esc(getEventThumb(ev))}" alt="${esc(evName)}" loading="lazy" decoding="async" onerror="this.src='./assets/reception.webp'"></div>
+          <h3>${esc(evName)}</h3>
+          ${evDate ? `<p class="t8-par-dt">📅 ${esc(evDate)}</p>` : ''}
+          ${evTime ? `<p class="t8-par-dt">⏰ ${esc(evTime)}</p>` : ''}
+          ${evLoc ? `<p class="t8-par-loc">📍 ${esc(evLoc)}</p>` : ''}
+          ${evNote ? `<p class="t8-par-note">💬 ${esc(evNote)}</p>` : ''}
+        </div>
+        <div class="t8-roll t8-roll-b" aria-hidden="true"><svg class="t8-roll-tassel" viewBox="0 0 24 30"><line x1="12" y1="0" x2="12" y2="9" stroke="#e8c36a" stroke-width="2.5"/><circle cx="12" cy="11" r="3.5" fill="#d4a347" stroke="#6b4308"/><path d="M8 14h8l3 14H5z" fill="#b80f2a" stroke="#d4a347"/></svg></div>
+      </div>`;
+    }).join('') : `<div class="t8-sc">
+      <div class="t8-roll" aria-hidden="true"></div>
+      <div class="t8-par">
+        <h3>Sacred Wedding Celebration</h3>
+        ${rawDate ? `<p class="t8-par-dt">📅 ${esc(dayName ? `${dayName.slice(0, 3)}, ${dateLong}` : dateLong)}</p>` : ''}
+        ${timeText ? `<p class="t8-par-dt">⏰ ${esc(timeText)}</p>` : ''}
+        ${venue ? `<p class="t8-par-loc">📍 ${venue}</p>` : ''}
+        <p class="t8-par-note">💬 ${esc(venueNote || 'Your blessings mean the world to us')}</p>
+      </div>
+      <div class="t8-roll t8-roll-b" aria-hidden="true"><svg class="t8-roll-tassel" viewBox="0 0 24 30"><line x1="12" y1="0" x2="12" y2="9" stroke="#e8c36a" stroke-width="2.5"/><circle cx="12" cy="11" r="3.5" fill="#d4a347" stroke="#6b4308"/><path d="M8 14h8l3 14H5z" fill="#b80f2a" stroke="#d4a347"/></svg></div>
+    </div>`}
+  </section>
+
+  <!-- 7. Banquet & Venue -->
+  <section class="t8-venue" id="map-section" data-sec="venue">
+    <div class="t8-kicker">The Wedding Destination</div>
+    <h2>${venue}</h2>
+    <p class="t8-venue-addr">${address || city || ''}${dayName ? `<br>${esc(dayName)}, ${esc(dateLong)}${timeText ? ` · ${esc(timeText)}` : ''}` : ''}</p>
+    ${venueNote ? `<p style="font-style:italic;color:#f5deb0;margin-top:6px">💬 ${esc(venueNote)}</p>` : ''}
+    <div class="t8-venue-img">
+      <img src="${esc(venuePhoto)}" alt="${venue}" loading="lazy" decoding="async" onerror="this.src='./assets/t8-bless.webp'">
+      <span class="t8-pin" aria-hidden="true">📍</span>
+    </div>
+    <div class="t8-vbtns">
+      ${mapUrl ? `<a class="t8-btn" target="_blank" rel="noopener noreferrer" href="${mapUrl}">⌖ Get Directions</a>` : ''}
+      ${calUrl ? `<a class="t8-btn t8-btn-ghost" target="_blank" rel="noopener noreferrer" href="${calUrl}">📅 Calendar</a>` : ''}
+    </div>
+  </section>
+
+  <!-- 8. Final Quote, Unified RSVP & Prime eCard Footer -->
+  <section class="t8-line"><p id="t8-lp">${poem}</p></section>
+
+  <section class="royal-unified-rsvp-sec t8-rsvp-sec" data-sec="rsvp">
+    <div class="t8-kicker">YOUR PRESENCE IS OUR PRESENT</div>
+    <h2>Kindly RSVP</h2>
+    <div style="display:flex;justify-content:center;margin-top:18px">
+      <button type="button" class="royal-rsvp-launch-btn royal-venue-rsvp-btn" id="open-rsvp-modal-btn" data-trigger-rsvp="true" aria-label="Respond to Invitation RSVP">
+        <span class="royal-rsvp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="#f2d27a"><path d="M12 21s-8.5-5.4-8.5-11.2A4.8 4.8 0 0 1 12 7.1a4.8 4.8 0 0 1 8.5 2.7C20.5 15.6 12 21 12 21z"/></svg></span>
+        <span class="royal-rsvp-title">RESPOND · RSVP</span>
+      </button>
+    </div>
+    ${contacts.length ? `<div class="t8-contacts">${contacts.map(c => `<a class="t8-contact" href="tel:${esc(c.replace(/[^\d+]/g, ''))}">📞 ${esc(c)}</a>`).join('')}</div>` : ''}
+  </section>
+
+  <footer class="t8-end">
+    <p style="font-size:1.25rem;color:#ffe6a3">With love &amp; warmest regards</p>
+    <p>${signature}</p>
+    <p style="opacity:.9;font-size:.95rem;margin-top:4px">${esc(dateNums)}${city ? ` · ${city}` : ''}</p>
+    ${renderPrimeFooter({ variant: 'dark', dockSafe: true, color: '#fbf0dc' })}
+  </footer>
 </div>`;
 }
 
-/* ---------- mount ---------- */
-export function mount(root, { guest = {}, wedding = {}, events = [] } = {}) {
+export function mount(root) {
   const host = root?.classList?.contains('t8') ? root : root?.querySelector?.('.t8');
   if (!host) return () => {};
   if (typeof host._t8Cleanup === 'function') host._t8Cleanup();
 
   const doc = host.ownerDocument || document;
   const win = doc.defaultView || window;
-  if (!doc.querySelector('link[data-t8-fonts]')) {
+  if (doc.head && !doc.querySelector('link[data-t8-fonts]')) {
     const l = doc.createElement('link');
     l.rel = 'stylesheet'; l.href = FONT_HREF; l.setAttribute('data-t8-fonts', '');
-    (doc.head || doc.body).appendChild(l);
+    doc.head.appendChild(l);
   }
 
-  const $ = (s, r = host) => r.querySelector(s);
-  const $$ = (s, r = host) => [...r.querySelectorAll(s)];
+  const $ = s => host.querySelector(s);
+  const $$ = s => [...host.querySelectorAll(s)];
+  const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const reduce = typeof win.matchMedia === 'function' ? win.matchMedia('(prefers-reduced-motion: reduce)').matches : false;
-  const rand = (a, b) => a + Math.random() * (b - a);
   const undo = [];
-  const on = (t, e, f, o) => { if (t) { t.addEventListener(e, f, o); undo.push(() => t.removeEventListener(e, f, o)); } };
   const timers = [];
+  const on = (t, e, f, o) => { if (t) { t.addEventListener(e, f, o); undo.push(() => t.removeEventListener(e, f, o)); } };
   const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
   let dead = false;
 
-  /* scroll lock while the gate is closed */
   const html = doc.documentElement, body = doc.body;
   let locked = false;
-  const lock = () => {
-    if (locked) return; locked = true;
-    if (typeof win.scrollTo === 'function') win.scrollTo(0, 0);
-    html.style.overflow = 'hidden';
-    body.style.overflow = 'hidden';
-  };
-  const unlock = () => {
-    if (!locked) return; locked = false;
-    html.style.overflow = '';
-    body.style.overflow = '';
-  };
-  host.classList.add('t8-js');
-  host.classList.remove('t8-boot');
+  const lock = () => { if (locked) return; locked = true; html.style.overflow = 'hidden'; body.style.overflow = 'hidden'; };
+  const unlock = () => { if (!locked) return; locked = false; html.style.overflow = ''; body.style.overflow = ''; };
   lock();
 
-  /* boot: reveal gate UI immediately and ensure boot class is removed */
-  (() => {
-    const f = doc.fonts;
-    if (f && typeof f.load === 'function') {
-      Promise.all([f.load('40px "Pinyon Script"'), f.load('500 20px Cinzel'), f.load('300 15px Jost')]).catch(() => {});
+  /* 1. Template-13 3D Palace Door Intro, Glowing Lamps, Phuljhari Fireworks & Sound */
+  const gate = $('.t8-gate'), introBox = $('.t8-intro-box');
+  const markGateReady = () => { if (!dead && gate?.classList) gate.classList.add('t8-ready'); };
+  if (typeof win.Image === 'function') {
+    const cImg = new win.Image();
+    try { cImg.fetchPriority = 'high'; } catch {}
+    cImg.onload = markGateReady;
+    cImg.onerror = markGateReady;
+    cImg.src = './assets/t8-cover.webp';
+    if (cImg.complete) markGateReady();
+    else if (typeof cImg.decode === 'function') cImg.decode().then(markGateReady, () => {});
+    later(markGateReady, 2200);
+  } else {
+    markGateReady();
+  }
+  const leafL = $('#t8-leaf-l'), leafR = $('#t8-leaf-r'), frame = $('#t8-frame');
+  const sparkCanvas = $('#t8-spark'), skipBtn = $('#t8-skip-btn'), glows = $$('.t8-glow');
+  const DOOR_POLY = [[344, 282], [290, 284], [225, 295], [180, 315], [152, 345], [146, 380], [146, 942], [344, 942]];
+  const pct = (v, t) => `${(v / t * 100).toFixed(2)}%`;
+  const polyStr = pts => pts.map(p => `${pct(p[0], 683)} ${pct(p[1], 1024)}`).join(',');
+  const shrink = (pts, k) => {
+    let cx = 0, cy = 0; pts.forEach(p => { cx += p[0]; cy += p[1]; });
+    cx /= pts.length; cy /= pts.length;
+    return pts.map(p => [cx + (p[0] - cx) * k, cy + (p[1] - cy) * k]);
+  };
+  const dLeft = DOOR_POLY, dRight = DOOR_POLY.map(p => [688 - p[0], p[1]]).reverse();
+  const hl = shrink(dLeft, 0.992), hr = shrink(dRight, 0.992);
+  if (leafL?.style) leafL.style.clipPath = `polygon(${polyStr(dLeft)})`;
+  if (leafR?.style) leafR.style.clipPath = `polygon(${polyStr(dRight)})`;
+  if (frame?.style) frame.style.clipPath = `polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${polyStr(hl)},${polyStr([hl[0]])},0 0,${polyStr(hr)},${polyStr([hr[0]])},0 0)`;
+
+  const fitBoard = () => {
+    if (typeof win.getComputedStyle !== 'function') return;
+    const list = $$('[data-fit]').filter(e => e?.style && e.parentNode);
+    for (const e of list) e.style.fontSize = '';
+    const upd = [];
+    for (const e of list) {
+      const mx = (e.parentNode.clientWidth || 0) - 4, sw = e.scrollWidth || 0;
+      if (sw > mx && mx > 0) upd.push({ e, next: Math.max(7, parseFloat(win.getComputedStyle(e).fontSize || '16') * (mx / sw) * 0.98) });
     }
-    win.requestAnimationFrame(() => host.classList.remove('t8-boot'));
-  })();
+    for (const u of upd) u.e.style.fontSize = `${u.next}px`;
+  };
+  fitBoard();
+  if (doc.fonts?.ready) doc.fonts.ready.then(fitBoard).catch(() => {});
+  on(win, 'resize', fitBoard, { passive: true });
 
-  /* hero image: one candidate at a time */
-  const heroImgEl = $('.t8-hero-img');
-  let heroList = [];
-  try { heroList = JSON.parse(host.dataset.heroImgs || '[]'); } catch { heroList = []; }
-  const tryHero = i => {
-    if (dead || !heroImgEl || i >= heroList.length) return;
-    const im = new Image();
-    im.onload = () => {
-      if (dead) return;
-      const show = () => { heroImgEl.style.backgroundImage = `url("${heroList[i]}")`; win.requestAnimationFrame(() => heroImgEl.classList.add('t8-on')); };
-      (typeof im.decode === 'function' ? im.decode().catch(() => {}) : Promise.resolve()).then(show);
-    };
-    im.onerror = () => tryHero(i + 1);
-    im.src = heroList[i];
-  };
-  tryHero(0);
+  const isMutedNow = () => (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('guest_music_muted') === 'true')
+    || (typeof win.__isMusicMutedByUser === 'function' && win.__isMusicMutedByUser());
+  let audioCtx = null, sparkRaf = 0, sRun = false, opened = false;
 
-  /* images: fade in, one fallback */
-  $$('img').forEach(img => {
-    const ok = () => img.classList.add('t8-loaded');
-    const fail = () => {
-      if (img.dataset.fallback && !img.dataset.tried) { img.dataset.tried = '1'; img.src = img.dataset.fallback; }
-      else img.classList.add('t8-failed');
-    };
-    on(img, 'load', ok); on(img, 'error', fail);
-    if (img.complete) { if (img.naturalWidth > 0) ok(); else if (img.currentSrc) fail(); }
-  });
-  later(() => $$('img.t8-fi').forEach(i => i.classList.add('t8-loaded')), 5000);
-
-  /* gold & silver sparkle dust (canvas) */
-  const cv = doc.createElement('canvas');
-  cv.className = 't8-fx'; cv.setAttribute('aria-hidden', 'true');
-  host.appendChild(cv);
-  const cx = cv.getContext && cv.getContext('2d');
-  const cs = win.getComputedStyle(host);
-  const GOLD = cs.getPropertyValue('--gl').trim() || '#f1d98a';
-  const SILVER = cs.getPropertyValue('--sl').trim() || '#e3e6ea';
-  let W = 0, H = 0, raf = 0;
-  const P = [];
-  const fit = () => {
-    const dpr = Math.min(2, win.devicePixelRatio || 1);
-    W = win.innerWidth || 800; H = win.innerHeight || 600;
-    cv.width = W * dpr; cv.height = H * dpr;
-    if (cx) cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  };
-  fit(); on(win, 'resize', fit);
-  const ambient = () => ({ x: rand(0, W), y: rand(0, H), vx: rand(-.12, .12), vy: -rand(.1, .5), r: rand(.6, 2.1), a: rand(0, 6.28), sp: rand(.015, .045), c: Math.random() < .72 ? GOLD : SILVER, star: Math.random() < .2 });
-  const star = (x, y, r) => {
-    cx.beginPath();
-    cx.moveTo(x, y - r * 4); cx.quadraticCurveTo(x, y, x + r * 4, y); cx.quadraticCurveTo(x, y, x, y + r * 4); cx.quadraticCurveTo(x, y, x - r * 4, y); cx.quadraticCurveTo(x, y, x, y - r * 4);
-    cx.fill();
-  };
-  const burst = (x, y, n = 90) => {
-    if (reduce || !cx) return;
-    for (let i = 0; i < n; i++) {
-      const ang = rand(0, 6.28), sp = rand(1.5, 9);
-      P.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 1, r: rand(.8, 2.6), life: rand(50, 110), max: 110, c: Math.random() < .7 ? GOLD : SILVER, star: Math.random() < .25, burst: true });
-    }
-  };
-  if (cx && !reduce) {
-    const count = W < 600 ? 34 : 60;
-    for (let i = 0; i < count; i++) P.push(ambient());
-    const frame = () => {
-      if (dead) return;
-      if (doc.hidden) { raf = 0; return; }
-      cx.clearRect(0, 0, W, H);
-      for (let i = P.length - 1; i >= 0; i--) {
-        const p = P[i];
-        p.x += p.vx; p.y += p.vy;
-        let al;
-        if (p.burst) {
-          p.vx *= .96; p.vy = p.vy * .96 + .06; p.life--;
-          if (p.life <= 0) { P.splice(i, 1); continue; }
-          al = Math.min(1, p.life / 50);
-        } else {
-          p.a += p.sp;
-          if (p.y < -10) { p.y = H + 10; p.x = rand(0, W); }
-          if (p.x < -10) p.x = W + 10; else if (p.x > W + 10) p.x = -10;
-          al = .15 + .6 * Math.abs(Math.sin(p.a));
-        }
-        cx.globalAlpha = al; cx.fillStyle = p.c;
-        if (p.star) star(p.x, p.y, p.r); else { cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill(); }
-      }
-      cx.globalAlpha = 1;
-      raf = win.requestAnimationFrame(frame);
-    };
-    const startParticles = () => {
-      if (!dead && !doc.hidden && !raf) raf = win.requestAnimationFrame(frame);
-    };
-    startParticles();
-    on(doc, 'visibilitychange', () => {
-      if (doc.hidden) {
-        if (raf) { win.cancelAnimationFrame(raf); raf = 0; }
-      } else {
-        startParticles();
-      }
-    });
+  function playSparklerAudio() {
+    if (isMutedNow()) return;
+    try {
+      const AC = win.AudioContext || win.webkitAudioContext; if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const bs = audioCtx.sampleRate * 2.2, buf = audioCtx.createBuffer(1, bs, audioCtx.sampleRate), out = buf.getChannelData(0);
+      for (let i = 0; i < bs; i++) { const w0 = Math.random() * 2 - 1; out[i] = Math.random() < 0.08 ? w0 * 0.45 : w0 * 0.04; }
+      const n = audioCtx.createBufferSource(); n.buffer = buf;
+      const flt = audioCtx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = 3200; flt.Q.value = 1.2;
+      const g = audioCtx.createGain(); g.gain.setValueAtTime(0.01, audioCtx.currentTime);
+      g.gain.linearRampToValueAtTime(0.18, audioCtx.currentTime + 0.4); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 2.1);
+      n.connect(flt); flt.connect(g); g.connect(audioCtx.destination); n.start();
+      const osc = audioCtx.createOscillator(), og = audioCtx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(659.25, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.9);
+      og.gain.setValueAtTime(0.001, audioCtx.currentTime); og.gain.linearRampToValueAtTime(0.15, audioCtx.currentTime + 0.1); og.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.8);
+      osc.connect(og); og.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 1.9);
+    } catch {}
   }
 
-  /* 3D tilt (pointer) + optional gyro on the hero arch after explicit user open */
-  $$('[data-tilt]').forEach(el => {
-    const max = Number(el.dataset.tilt) || 10;
-    on(el, 'pointermove', e => {
-      if (reduce) return;
-      const r = el.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-      el.style.setProperty('--mx', (px * 100).toFixed(1) + '%'); el.style.setProperty('--my', (py * 100).toFixed(1) + '%');
-      el.style.transform = `perspective(900px) rotateX(${((.5 - py) * max).toFixed(2)}deg) rotateY(${((px - .5) * max).toFixed(2)}deg)`;
+  function stopSparkler() {
+    sRun = false;
+    if (sparkRaf && typeof win.cancelAnimationFrame === 'function') win.cancelAnimationFrame(sparkRaf);
+    sparkRaf = 0;
+    if (sparkCanvas?.style) sparkCanvas.style.display = 'none';
+    const sc = sparkCanvas?.getContext ? sparkCanvas.getContext('2d') : null;
+    if (sc && sc.clearRect) sc.clearRect(0, 0, sparkCanvas.width || 0, sparkCanvas.height || 0);
+  }
+
+  function startSparkler() {
+    const sc = sparkCanvas?.getContext ? sparkCanvas.getContext('2d') : null;
+    if (!sc || reduce) return;
+    if (sparkCanvas?.style) sparkCanvas.style.display = '';
+    const dpr = Math.min(win.devicePixelRatio || 1, 2);
+    const W = introBox?.clientWidth || win.innerWidth || 400, H = introBox?.clientHeight || win.innerHeight || 700;
+    sparkCanvas.width = Math.round(W * dpr); sparkCanvas.height = Math.round(H * dpr);
+    const CW = sparkCanvas.width, CH = sparkCanvas.height, u = W / 100 * dpr;
+    const parts = [], shells = [], pts = [0.2, 0.35, 0.5, 0.65, 0.8];
+    const pal = ['255,246,214', '255,226,140', '255,196,84', '255,160,50', '255,255,255'];
+    const bursts = [[255, 214, 110], [255, 96, 96], [255, 150, 210], [150, 214, 255], [255, 255, 255], [190, 255, 170], [255, 170, 70]];
+    const t0 = win.performance?.now ? win.performance.now() : Date.now();
+    let last = t0, nextShell = 0;
+    sRun = true;
+    const emit = (dt, k) => pts.forEach(px => {
+      const n = Math.round(260 * dt * k + Math.random());
+      for (let i = 0; i < n; i++) {
+        const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.25, sp = (26 + Math.random() * 44) * u;
+        parts.push({ x: px * CW + (Math.random() - 0.5) * u * 0.8, y: 0.88 * CH, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: 60 * u, d: 0.992, l: 0, L: 0.45 + Math.random() * 0.85, c: pal[(Math.random() * pal.length) | 0], w: (0.28 + Math.random() * 0.5) * u * 0.55 });
+      }
     });
-    on(el, 'pointerleave', () => { el.style.transform = ''; });
-  });
-  const archEl = $('[data-arch]');
-  let gyroBound = false;
-  let gyroRaf = 0;
-  const bindArchGyro = () => {
-    if (gyroBound || !archEl || reduce) return;
-    gyroBound = true;
-    let pending = null;
-    on(win, 'deviceorientation', e => {
-      if (dead || doc.hidden || !e || e.gamma == null || e.beta == null) return;
-      pending = e;
-      if (!gyroRaf) {
-        gyroRaf = win.requestAnimationFrame(() => {
-          gyroRaf = 0;
-          if (!dead && pending && !doc.hidden) {
-            const ry = Math.max(-14, Math.min(14, pending.gamma * .45)), rx = Math.max(-12, Math.min(12, (45 - pending.beta) * .3));
-            archEl.style.transform = `perspective(900px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
+    const launch = () => {
+      const x = CW * (0.14 + Math.random() * 0.72), ty = CH * (0.1 + Math.random() * 0.32), dur = 0.85 + Math.random() * 0.45;
+      shells.push({ x, y: CH * 0.9, vx: (Math.random() - 0.5) * u * 5, vy: -(CH * 0.9 - ty) / dur, ty, c: bursts[(Math.random() * bursts.length) | 0] });
+    };
+    const burst = s => {
+      const n = 70 + ((Math.random() * 50) | 0), sp0 = (15 + Math.random() * 13) * u, two = Math.random() < 0.4, c2 = bursts[(Math.random() * bursts.length) | 0];
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * 6.283, sp = sp0 * (Math.sqrt(Math.random()) * 0.55 + 0.45), cc = (two && i % 2) ? c2 : s.c;
+        parts.push({ x: s.x, y: s.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: 15 * u, d: 0.975, l: 0, L: 1.1 + Math.random() * 0.9, c: cc.join(','), w: (0.35 + Math.random() * 0.4) * u * 0.5, tw: Math.random() < 0.35 });
+      }
+      parts.push({ flash: 1, x: s.x, y: s.y, l: 0, L: 0.35, c: s.c.join(','), r: u * 7 });
+    };
+    const frameLoop = now => {
+      if (!sRun || dead) return;
+      const dt = Math.min(0.05, (now - last) / 1000), el = now - t0; last = now;
+      if (el > 4100) { stopSparkler(); return; }
+      sc.globalCompositeOperation = 'destination-out'; sc.fillStyle = 'rgba(0,0,0,0.22)'; sc.fillRect?.(0, 0, CW, CH);
+      sc.globalCompositeOperation = 'lighter'; sc.lineCap = 'round';
+      const k = el < 2600 ? 1 : Math.max(0, 1 - (el - 2600) / 900);
+      if (k > 0) emit(dt, k);
+      if (el < 2800 && el >= nextShell) { launch(); nextShell = el + 420 + Math.random() * 520; }
+      for (let i = shells.length - 1; i >= 0; i--) {
+        const s = shells[i], px = s.x, py = s.y; s.x += s.vx * dt; s.y += s.vy * dt;
+        sc.strokeStyle = 'rgba(255,236,180,0.9)'; sc.lineWidth = u * 0.5;
+        sc.beginPath?.(); sc.moveTo?.(px, py); sc.lineTo?.(s.x, s.y); sc.stroke?.();
+        if (s.y <= s.ty) { burst(s); shells.splice(i, 1); }
+      }
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i]; p.l += dt; if (p.l > p.L) { parts.splice(i, 1); continue; }
+        const f = 1 - p.l / p.L;
+        if (p.flash) {
+          if (sc.createRadialGradient) {
+            const gr = sc.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * (1 + p.l * 3));
+            gr.addColorStop(0, `rgba(255,255,255,${(f * 0.45).toFixed(3)})`); gr.addColorStop(1, `rgba(${p.c},0)`);
+            sc.fillStyle = gr; sc.beginPath?.(); sc.arc?.(p.x, p.y, p.r * (1 + p.l * 3), 0, 6.3); sc.fill?.();
           }
+          continue;
+        }
+        const ox = p.x, oy = p.y; p.vy += p.g * dt; p.vx *= p.d; if (p.g <= 20 * u) p.vy *= p.d; p.x += p.vx * dt; p.y += p.vy * dt;
+        let al = f * 0.95; if (p.tw) al *= 0.55 + 0.45 * Math.sin(p.l * 38 + i);
+        sc.strokeStyle = `rgba(${p.c},${al.toFixed(3)})`; sc.lineWidth = p.w * (0.5 + f);
+        sc.beginPath?.(); sc.moveTo?.(ox, oy); sc.lineTo?.(p.x, p.y); sc.stroke?.();
+      }
+      if (parts.length > 2200) parts.splice(0, parts.length - 2200);
+      if (!doc.hidden && typeof win.requestAnimationFrame === 'function') sparkRaf = win.requestAnimationFrame(frameLoop); else sparkRaf = 0;
+    };
+    if (!doc.hidden && typeof win.requestAnimationFrame === 'function') sparkRaf = win.requestAnimationFrame(frameLoop);
+  }
+
+  const fireUnveil = () => {
+    try {
+      if (!isMutedNow() && typeof win.__startWeddingMusic === 'function') win.__startWeddingMusic(false);
+      if (typeof win.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') win.dispatchEvent(new CustomEvent('invitation-unveiled'));
+    } catch {}
+  };
+
+  const finishIntro = () => {
+    stopSparkler();
+    host.classList.remove('t8-locked');
+    unlock();
+    if (gate) { gate.style.display = 'none'; gate.style.pointerEvents = 'none'; }
+    if (!blessShowered) startBlessRain();
+    measureScrolls();
+  };
+
+  const openGate = (e) => {
+    if (e?.target?.closest?.('#t8-skip-btn, .t8-skip-btn')) return;
+    if (opened) return;
+    opened = true;
+    markGateReady();
+    $('.t8-bless-card')?.classList?.add('t8-img-on');
+    loadPetImgs();
+    fireUnveil();
+    if (gate) { gate.classList.add('t8-open', 't8-go'); gate.style.pointerEvents = 'none'; }
+    if (reduce) { later(finishIntro, 40); return; }
+    glows.forEach((g, i) => later(() => g?.classList?.add('on'), i * 420));
+    later(() => {
+      playSparklerAudio();
+      startSparkler();
+    }, 500);
+    later(() => {
+      if (gate) gate.classList.add('t8-doors-open', 't8-t-out');
+    }, 2200);
+    later(stopSparkler, 4600);
+    later(() => { if (gate) gate.classList.add('t8-frame-out'); }, 4800);
+    later(() => {
+      if (gate) gate.classList.add('t8-leaf-out');
+      if (!blessShowered) startBlessRain();
+    }, 7600);
+    later(finishIntro, 9200);
+  };
+
+  const skipIntro = (e) => {
+    e?.preventDefault?.(); e?.stopPropagation?.();
+    markGateReady();
+    $('.t8-bless-card')?.classList?.add('t8-img-on');
+    if (!opened) { opened = true; fireUnveil(); }
+    if (gate) gate.classList.add('t8-open', 't8-go');
+    finishIntro();
+  };
+
+  if (skipBtn) on(skipBtn, 'click', skipIntro);
+  $$('[data-open]').forEach(el => {
+    on(el, 'click', openGate);
+    on(el, 'touchend', (e) => { e?.preventDefault?.(); openGate(e); }, { passive: false });
+    on(el, 'keydown', (e) => {
+      if (e && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault?.(); openGate(e); }
+    });
+  });
+
+  /* 2. Blessing Petals Canvas (rich 3-second multi-color flower shower strictly from Ram-Sita hands over Bride & Groom) */
+  const P_SRCS = ['./assets/t8-petal-0.webp', './assets/t8-petal-1.webp', './assets/t8-petal-2.webp', './assets/t8-petal-3.webp'];
+  const pImgs = P_SRCS.map(() => (typeof win.Image === 'function' ? new win.Image() : {}));
+  let petImgsLoaded = false;
+  const loadPetImgs = () => {
+    if (!petImgsLoaded) {
+      petImgsLoaded = true;
+      pImgs.forEach((im, idx) => { im.src = P_SRCS[idx]; });
+    }
+    return Promise.all(pImgs.map(i => (i.decode ? i.decode().catch(() => {}) : Promise.resolve())));
+  };
+
+  const blessSec = $('#t8-bless'), petCv = $('#t8-pet');
+  const pc = petCv?.getContext ? petCv.getContext('2d') : null;
+  let pets = [], petRaf = 0, spawnUntil = 0, blessShowered = false;
+  function sizePet() {
+    if (!petCv || !pc) return;
+    const r = petCv.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const d = Math.min(win.devicePixelRatio || 1, 2);
+    petCv.width = r.width * d; petCv.height = r.height * d;
+    pc.setTransform(d, 0, 0, d, 0, 0);
+    petCv._w = r.width; petCv._h = r.height;
+  }
+  function fallPet(now) {
+    petRaf = 0;
+    if (dead || !pc || doc.hidden) return;
+    if (!petCv._w || !petCv._h) sizePet();
+    const W = petCv._w || 320, H = petCv._h || 620;
+    const artH = W * 0.77;
+    const tNow = now ?? (win.performance?.now ? win.performance.now() : Date.now());
+    pc.clearRect(0, 0, W, H);
+    if (tNow < spawnUntil) {
+      for (let i = 0; i < 3; i++) {
+        const s = Math.random() < .5;
+        pets.push({
+          x: W * (s ? .455 + Math.random() * .045 : .58 + Math.random() * .045),
+          y: artH * (s ? .555 + Math.random() * .03 : .605 + Math.random() * .03),
+          vx: (s ? -0.95 + Math.random() * 0.9 : -0.15 + Math.random() * 0.95),
+          vy: 2.1 + Math.random() * 1.6,
+          sz: W * (.042 + Math.random() * .026),
+          a: Math.random() * 6.3, va: (Math.random() - .5) * .1,
+          ph: Math.random() * 6.3,
+          land: H * (0.74 + Math.random() * 0.24),
+          t: 0, k: (Math.random() * 4) | 0
         });
       }
-    });
-  };
-
-  /* gate open sequence */
-  const gate = $('.t8-gate'), seal = $('[data-open]'), note = $('.t8-entry-note'), hero = $('[data-hero]');
-  let opened = false;
-  const open = () => {
-    if (opened) return; opened = true;
-    try {
-      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-        DeviceOrientationEvent.requestPermission().then(res => {
-          if (res === 'granted') bindArchGyro();
-        }).catch(() => 0);
+    }
+    const fbCols = ['#c40e29', '#eab308', '#f472b6', '#e11d48'];
+    for (let i = pets.length - 1; i >= 0; i--) {
+      const p = pets[i];
+      if (p.y < p.land) {
+        p.ph += .05; p.x += p.vx + Math.sin(p.ph) * .65 * (W / 500); p.y += p.vy * (H / 560); p.a += p.va;
+      } else if (++p.t > 90) {
+        pets.splice(i, 1); continue;
+      }
+      pc.save();
+      pc.globalAlpha = p.t ? Math.max(0, 1 - p.t / 90) : 0.95;
+      pc.translate(p.x, p.y); pc.rotate(p.a);
+      pc.scale(1, .65 + .35 * Math.abs(Math.sin(p.ph)));
+      const im = pImgs[p.k];
+      if (im?.width) {
+        pc.drawImage(im, -p.sz / 2, -p.sz / 2, p.sz, p.sz * im.height / im.width);
       } else {
-        bindArchGyro();
+        pc.fillStyle = fbCols[p.k]; pc.beginPath(); pc.ellipse(0, 0, p.sz * .22, p.sz * .32, 0, 0, 6.3); pc.fill();
       }
-    } catch {}
-    if (typeof win !== 'undefined') {
-      let mutedStored = false;
-      try { mutedStored = typeof sessionStorage !== 'undefined' && sessionStorage.getItem('guest_music_muted') === 'true'; } catch {}
-      const isMuted = mutedStored
-        || (typeof win.__isMusicMutedByUser === 'function' && win.__isMusicMutedByUser());
-      if (!isMuted && typeof win.__startWeddingMusic === 'function') {
-        try { win.__startWeddingMusic(false); } catch {}
-      }
-      if (typeof win.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
-        try { win.dispatchEvent(new CustomEvent('invitation-unveiled')); } catch {}
-      }
+      pc.restore();
     }
-    if (seal) {
-      const r = seal.getBoundingClientRect();
-      seal.classList.add('t8-burst');
-      burst(r.left + r.width / 2, r.top + r.height / 2, 110);
-    }
-    if (gate) {
-      gate.classList.add('t8-open');
-      gate.style.pointerEvents = 'none';
-    }
-    later(() => burst(W / 2, H / 2, 80), 900);
-    later(() => { if (hero) hero.classList.add('t8-intro'); }, 1500);
-    later(() => {
-      if (gate) gate.classList.add('t8-leaving');
-      host.classList.remove('t8-locked');
-      unlock();
-    }, 1750);
-    later(() => {
-      if (gate) gate.remove();
-      host.classList.remove('t8-locked');
-      unlock(); onScroll();
-    }, 2650);
+    if ((tNow < spawnUntil || pets.length) && !dead) petRaf = win.requestAnimationFrame(fallPet);
+  }
+  const startBlessRain = () => {
+    if (reduce || !pc || !opened) return;
+    blessShowered = true;
+    loadPetImgs();
+    sizePet();
+    const tNow = win.performance?.now ? win.performance.now() : Date.now();
+    spawnUntil = tNow + 3000;
+    if (!petRaf) petRaf = win.requestAnimationFrame(fallPet);
   };
-  on(seal, 'click', open);
-  on(seal, 'touchend', open, { passive: true });
-  on(note, 'click', open);
-  on(note, 'touchend', open, { passive: true });
-  if (gate) {
-    on(gate, 'click', (e) => { if (!e?.target?.closest?.('button')) open(); });
-    on(gate, 'touchend', (e) => { if (!e?.target?.closest?.('button')) open(); }, { passive: true });
-    on(gate, 'keydown', (e) => {
-      if (e && (e.key === 'Enter' || e.key === ' ')) {
-        e.preventDefault?.();
-        open();
-      }
+
+  /* 3. Scrolls height + Blessing Rain observer */
+  const scrolls = $$('.t8-sc');
+  const scrollState = scrolls.map(() => 0);
+  const measureScrolls = () => {
+    scrolls.forEach(s => {
+      const par = s.querySelector('.t8-par');
+      const h = par?.offsetHeight || 220;
+      if (s._ph !== h) { s._ph = h; s.style.setProperty('--ph', `${h}px`); }
     });
+  };
+  measureScrolls();
+  on(win, 'resize', measureScrolls, { passive: true });
+  on(win, 'load', measureScrolls, { passive: true });
+
+  const blessCard = $('.t8-bless-card'), lazyRing = $('#t8-ring'), lazyProg = $('#t8-prog');
+  if (typeof win.IntersectionObserver === 'function') {
+    if (blessSec) {
+      const io = new win.IntersectionObserver(es => es.forEach(e => {
+        if (e.isIntersecting && e.target === blessSec && opened && !blessShowered) startBlessRain();
+      }), { threshold: .22 });
+      io.observe(blessSec);
+      undo.push(() => io.disconnect());
+    }
+    const bgTargets = [blessCard, lazyRing, lazyProg].filter(Boolean);
+    if (bgTargets.length) {
+      const bgIo = new win.IntersectionObserver(es => es.forEach(e => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('t8-img-on');
+        bgIo.unobserve(e.target);
+      }), { rootMargin: '550px 0px', threshold: 0.01 });
+      bgTargets.forEach(el => bgIo.observe(el));
+      undo.push(() => bgIo.disconnect());
+    }
+  } else {
+    [blessCard, lazyRing, lazyProg].forEach(el => el?.classList?.add('t8-img-on'));
   }
+  if (reduce) scrolls.forEach(s => s.style.setProperty('--u', '1'));
 
-  $$('[data-goto]').forEach(a => on(a, 'click', e => {
-    e.preventDefault();
-    $(`[data-sec="${a.dataset.goto}"]`)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-  }));
-
-  /* progress + hero parallax */
-  const bar = $('.t8-progress');
-  let tick = false;
-  function onScroll() {
-    if (tick || locked) return; tick = true;
-    win.requestAnimationFrame(() => {
-      tick = false;
-      const scY = win.scrollY ?? html.scrollTop ?? 0;
-      const vh = win.innerHeight || html.clientHeight || 800;
-      const max = (html.scrollHeight || body.scrollHeight || vh) - vh;
-      if (bar) bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scY / max) : 0})`;
-      if (hero && heroImgEl && !reduce) {
-        const top = hero.getBoundingClientRect().top;
-        if (top < 0 && -top < vh * 1.3) heroImgEl.style.transform = `translate3d(0,${-top * .12}px,0) scale(1.08)`;
-        else if (top >= 0) heroImgEl.style.transform = '';
-      }
-    });
-  }
-  on(win, 'scroll', onScroll, { passive: true });
-
-  /* reveals */
-  const clearDelay = el => later(() => { el.style.transitionDelay = ''; }, 1400);
-  if (typeof IntersectionObserver !== 'undefined') {
-    const io = new IntersectionObserver(es => {
-      es.filter(e => e.isIntersecting)
-        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left)
-        .forEach((e, k) => { e.target.style.transitionDelay = `${k * 90}ms`; e.target.classList.add('t8-in'); clearDelay(e.target); io.unobserve(e.target); });
-    }, { threshold: .12, rootMargin: '0px 0px -5% 0px' });
-    $$('.t8-reveal').forEach(el => io.observe(el));
-    undo.push(() => io.disconnect());
-  } else $$('.t8-reveal').forEach(el => el.classList.add('t8-in'));
-
-  /* 3D celebration rail */
-  const rail = $('[data-rail]');
-  if (rail) {
-    const cards = $$('.t8-ev', rail);
-    let rt = false;
-    const upd = () => {
-      rt = false;
-      const rc = rail.getBoundingClientRect(), mid = rc.left + rc.width / 2;
-      cards.forEach(c => {
-        const b = c.getBoundingClientRect();
-        const d = Math.max(-1.4, Math.min(1.4, (b.left + b.width / 2 - mid) / (rc.width / 2)));
-        const a = Math.min(1, Math.abs(d));
-        c.style.setProperty('--r', reduce ? '0deg' : (-d * 36).toFixed(1) + 'deg');
-        c.style.setProperty('--s', (1 - a * .12).toFixed(3));
-        c.style.setProperty('--o', (1 - a * .4).toFixed(2));
-      });
-    };
-    const req = () => { if (!rt) { rt = true; win.requestAnimationFrame(upd); } };
-    on(rail, 'scroll', req, { passive: true }); on(win, 'resize', req, { passive: true });
-    later(upd, 300); later(upd, 1200);
-    $$('[data-rail-nav]').forEach(b => on(b, 'click', () => {
-      const step = (cards[0]?.getBoundingClientRect().width || 300) + 18;
-      rail.scrollBy({ left: step * Number(b.dataset.railNav), behavior: reduce ? 'auto' : 'smooth' });
-    }));
-  }
-
-  /* countdown */
+  /* 4. Countdown Timer (Always keeps 4 luxury tiles visible cleanly) */
   const when = Number(host.dataset.when);
-  const cdBox = $('.t8-cd');
+  const cdWrap = $('.t8-cd-wrap'), cdBox = $('.t8-cd'), cdHdr = $('.t8-cd-hdr');
   if (when && cdBox) {
-    const set = (k, v) => {
-      const el = $(`[data-u="${k}"]`, cdBox); if (!el) return;
-      const t = pad(v);
-      if (el.textContent !== t) { el.textContent = t; if (!reduce) el.classList.add('t8-tick'); }
-    };
-    let id;
+    const setCd = (k, v) => { const e = cdBox.querySelector(`[data-u="${k}"]`); if (e) e.textContent = pad(v); };
+    let cdId;
     const step = () => {
       const left = when - Date.now();
-      if (left <= 0) { cdBox.innerHTML = '<span class="t8-cd-done">The celebration has begun ✦</span>'; clearInterval(id); return; }
+      if (left <= 0) {
+        setCd('d', 0); setCd('h', 0); setCd('m', 0); setCd('s', 0);
+        if (cdHdr) cdHdr.textContent = '✦ The Celebration Has Begun ✦';
+        if (cdWrap) cdWrap.dataset.complete = '1';
+        clearInterval(cdId);
+        return;
+      }
       const s = Math.floor(left / 1000);
-      set('d', Math.floor(s / 86400)); set('h', Math.floor(s % 86400 / 3600)); set('m', Math.floor(s % 3600 / 60)); set('s', s % 60);
+      setCd('d', Math.floor(s / 86400)); setCd('h', Math.floor(s % 86400 / 3600));
+      setCd('m', Math.floor(s % 3600 / 60)); setCd('s', s % 60);
     };
-    cdBox.classList.add('t8-live'); step();
-    id = setInterval(step, 1000); timers.push(id);
+    step();
+    cdId = setInterval(step, 1000);
+    timers.push(cdId);
   }
 
-  /* lightbox */
-  const closeLb = () => { $('.t8-lb')?.remove(); };
-  $$('[data-lb]').forEach(f => on(f, 'click', () => {
-    const src = f.dataset.lb; if (!src) return;
-    closeLb();
-    const lb = doc.createElement('div'); lb.className = 't8-lb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-label', 'Photo');
-    const im = doc.createElement('img'); im.src = src; im.alt = 'Moment';
-    lb.appendChild(im); lb.addEventListener('click', closeLb); host.appendChild(lb);
-  }));
-  on(doc, 'keydown', e => { if (e.key === 'Escape') closeLb(); });
+  /* 5. Scroll Effects: Engagement Hands + Mandalas + Poetic Word Reveal */
+  const ring = $('#t8-ring'), handsEl = ring ? ring.querySelector('.t8-hands') : null, lp = $('#t8-lp'), mands = $$('.t8-mand'), prog = $('#t8-prog');
+  if (lp && lp.textContent) {
+    lp.innerHTML = lp.textContent.split(' ').map(word => `<span>${esc(word)}</span>`).join(' ');
+  }
+  const lpSpans = lp ? [...lp.querySelectorAll('span')] : [];
+  const G = ring ? [...ring.querySelectorAll('.t8-g'), ...ring.querySelectorAll('.t8-rg')] : [];
+  const B = ring ? ring.querySelector('.t8-b') : null;
+  let shown = 0, sRaf = 0;
+  const ez = t => t * t * (3 - 2 * t);
+  const mv = (el, x, y) => { el.style.transform = `translate(${(x / 9.92).toFixed(2)}%,${(y / 10.13).toFixed(2)}%)`; };
 
-  /* RSVP */
+  function updateScrollFx() {
+    sRaf = 0;
+    if (dead) return;
+    const VH = win.innerHeight || 700, sy = win.scrollY || 0;
+    let needMore = false;
+    if (ring && G.length && B) {
+      if (reduce) {
+        G.forEach(e => mv(e, -58, 53));
+        mv(B, 0, 0);
+        ring.classList.add('t8-joined');
+      } else {
+        const r = ring.getBoundingClientRect();
+        const hr = handsEl ? handsEl.getBoundingClientRect() : r;
+        const handCenterY = hr.height ? (hr.top + hr.height * 0.5) : (r.top + r.height * 0.42);
+        const to = cl((VH * 0.92 - handCenterY) / Math.max(120, VH * 0.44));
+        shown += (to - shown) * 0.38;
+        if (Math.abs(to - shown) < 0.004) shown = to; else needMore = true;
+        const a = ez(cl(shown / 0.66)), b = ez(cl((shown - 0.66) / 0.30));
+        const gx = -520 + 382 * a + 80 * b, gy = 108 - 55 * b;
+        G.forEach(e => mv(e, gx, gy));
+        mv(B, 500 * (1 - a), 0);
+        ring.classList.toggle('t8-joined', shown >= 0.86);
+      }
+    }
+    if (lp && lpSpans.length) {
+      const lr = lp.getBoundingClientRect();
+      const p = cl((VH * .9 - lr.top) / (VH * .5));
+      lpSpans.forEach((sp, i) => { sp.style.opacity = String((.22 + .78 * cl(p * lpSpans.length - i)).toFixed(2)); });
+    }
+    if (scrolls.length && !reduce) {
+      let prevTarget = 1;
+      scrolls.forEach((s, i) => {
+        const par = s.querySelector('.t8-par');
+        const h = par?.offsetHeight || 220;
+        if (s._ph !== h) { s._ph = h; s.style.setProperty('--ph', `${h}px`); }
+        const sr = s.getBoundingClientRect();
+        const rawU = cl((VH * 0.76 - sr.top) / Math.max(180, VH * 0.44));
+        const gateFactor = i === 0 ? 1 : (prevTarget < 0.72 ? 0 : cl((prevTarget - 0.72) / 0.28));
+        const targetU = rawU * gateFactor;
+        prevTarget = targetU;
+        let cur = scrollState[i];
+        cur += (targetU - cur) * 0.24;
+        if (Math.abs(targetU - cur) < 0.004) cur = targetU; else needMore = true;
+        scrollState[i] = cur;
+        s.style.setProperty('--u', cur.toFixed(3));
+      });
+    }
+    if (!reduce && prog && mands.length) {
+      const pb = prog.getBoundingClientRect();
+      if (pb.top < VH && pb.bottom > 0) mands.forEach((m, i) => { m.style.transform = `rotate(${((i % 2 ? -1 : 1) * sy * .06).toFixed(1)}deg)`; });
+    }
+    if (needMore && !dead) sRaf = win.requestAnimationFrame(updateScrollFx);
+  }
+  const kickScroll = () => { if (!sRaf && !dead) sRaf = win.requestAnimationFrame(updateScrollFx); };
+  on(win, 'scroll', kickScroll, { passive: true });
+  on(win, 'resize', kickScroll, { passive: true });
+  updateScrollFx();
+
+  /* 6. Interactive Save-the-Date Petal Pile */
+  const pile = $('#t8-pile'), pCv = pile?.querySelector?.('canvas'), pcCtx = pCv?.getContext ? pCv.getContext('2d') : null;
+  const pHint = $('#t8-pile-btn');
+  if (pile && pCv && pcCtx) {
+    let parts = [], W = 0, H = 0, pRaf = 0, blown = false, inView = false;
+    const rnd = (a, b) => a + Math.random() * (b - a);
+
+    const buildPile = () => {
+      if (blown || dead) return;
+      const d = Math.min(win.devicePixelRatio || 1, 2);
+      W = pCv.clientWidth || pile.clientWidth || 300;
+      H = pCv.clientHeight || pile.clientHeight || 280;
+      pCv.width = W * d; pCv.height = H * d;
+      pcCtx.setTransform(d, 0, 0, d, 0, 0);
+      parts = [];
+      const w = Math.min(W, 480), x0 = (W - w) / 2;
+      for (let y = 12; y < H - 8; y += 22) {
+        for (let x = x0 + 16; x < x0 + w - 10; x += 24) {
+          parts.push({ x: x + rnd(-7, 7), y: y + rnd(-7, 7), a: rnd(0, 6.3), s: rnd(32, 42), k: (Math.random() * 4) | 0, vx: 0, vy: 0 });
+        }
+      }
+      pile.classList.add('t8-ready');
+      drawPile();
+    };
+
+    const drawPile = () => {
+      pRaf = 0;
+      if (dead) return;
+      pcCtx.clearRect(0, 0, W, H);
+      for (const p of parts) {
+        if (blown) { p.x += p.vx; p.y += p.vy; p.vx *= 1.04; p.a += .14; }
+        const im = pImgs[p.k];
+        if (im?.width) {
+          pcCtx.save(); pcCtx.translate(p.x, p.y); pcCtx.rotate(p.a);
+          pcCtx.drawImage(im, -p.s / 2, -p.s / 2, p.s, p.s * im.height / im.width);
+          pcCtx.restore();
+        }
+      }
+      if (blown) {
+        parts = parts.filter(p => p.x > -50 && p.x < W + 50 && p.y > -50 && p.y < H + 50);
+        if (parts.length && inView && !reduce) pRaf = win.requestAnimationFrame(drawPile);
+      }
+    };
+
+    const finishReveal = () => {
+      if (blown) return;
+      blown = true;
+      pile.classList.add('t8-blown');
+      if (reduce) { parts = []; drawPile(); return; }
+      parts.forEach(p => {
+        const side = p.x < W / 2 ? -1 : 1;
+        p.vx = side * rnd(5, 11);
+        p.vy = rnd(-3.5, 2.5);
+      });
+      if (!pRaf) pRaf = win.requestAnimationFrame(drawPile);
+    };
+
+    const brush = e => {
+      if (blown || !parts.length) return;
+      const r = pCv.getBoundingClientRect();
+      const pt = e.touches?.[0] || e;
+      const x = pt.clientX - r.left, y = pt.clientY - r.top;
+      let cleared = 0;
+      for (const p of parts) {
+        const dx = p.x - x, dy = p.y - y, dist = Math.hypot(dx, dy) || 1;
+        if (dist < 42) {
+          p.x = x + dx / dist * 52; p.y = y + dy / dist * 52; p.a += .65;
+        }
+        if (p.x < 12 || p.x > W - 12 || p.y < 12 || p.y > H - 12 || Math.hypot(p.x - W / 2, p.y - H / 2) > W * .35) cleared++;
+      }
+      drawPile();
+      if (cleared / parts.length > 0.34) finishReveal();
+    };
+
+    on(pile, 'pointerdown', brush);
+    on(pile, 'pointermove', brush);
+    on(pHint, 'click', finishReveal);
+    let pileBooted = false;
+    const bootPile = () => {
+      if (pileBooted || dead) return;
+      pileBooted = true;
+      loadPetImgs().then(buildPile);
+    };
+    if (typeof win.IntersectionObserver === 'function') {
+      const pio = new win.IntersectionObserver(([e]) => {
+        inView = Boolean(e?.isIntersecting);
+        if (inView) bootPile();
+        if (inView && blown && parts.length && !pRaf) pRaf = win.requestAnimationFrame(drawPile);
+      }, { rootMargin: '480px 0px', threshold: 0.01 });
+      pio.observe(pile);
+      undo.push(() => pio.disconnect());
+    } else {
+      bootPile();
+    }
+    undo.push(() => { if (pRaf) win.cancelAnimationFrame(pRaf); });
+  } else if (pile) {
+    pile.classList.add('t8-ready', 't8-blown');
+  }
+
+  /* 7. Unified RSVP Button & Couple Name Fit */
   const openRsvpBtn = $('#open-rsvp-modal-btn');
   if (openRsvpBtn) {
     on(openRsvpBtn, 'click', (e) => {
-      e?.preventDefault?.();
-      e?.stopPropagation?.();
-      if (typeof win.__openRoyalRsvpModal === 'function') {
-        win.__openRoyalRsvpModal();
-      } else {
-        const dockRsvp = doc?.getElementById ? doc.getElementById('royalDockRsvp') : null;
-        if (dockRsvp) dockRsvp.click();
-      }
+      e?.preventDefault?.(); e?.stopPropagation?.();
+      if (typeof win.__openRoyalRsvpModal === 'function') win.__openRoyalRsvpModal();
+      else doc.getElementById('royalDockRsvp')?.click?.();
     });
   }
-
-  undo.push(bindCoupleNameFit(host, '.t8-names', { maxLines: 3, minPx: 24 }));
+  undo.push(bindCoupleNameFit(host, '.t8-p-name', { maxLines: 2, minPx: 14 }));
 
   const cleanup = () => {
     dead = true;
-    if (raf) win.cancelAnimationFrame(raf);
-    if (gyroRaf) win.cancelAnimationFrame(gyroRaf);
+    stopSparkler();
+    if (petRaf) win.cancelAnimationFrame(petRaf);
+    if (sRaf) win.cancelAnimationFrame(sRaf);
     timers.forEach(t => { clearTimeout(t); clearInterval(t); });
     undo.forEach(f => f());
-    closeLb();
-    cv.remove();
+    if (audioCtx && audioCtx.state !== 'closed') { try { audioCtx.close(); } catch {} }
     unlock();
-    host.classList.remove('t8-js', 't8-locked');
+    host.classList.remove('t8-locked');
     delete host._t8Cleanup;
   };
   host._t8Cleanup = cleanup;
